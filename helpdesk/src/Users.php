@@ -48,14 +48,27 @@ class Users
      */
     public static function search(string $term, int $limit = 10): array
     {
-        $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $term) . '%';
+        $term = trim($term);
 
+        if ($term === '') {
+            return DB::all(
+                'SELECT id, name, email, role FROM users
+                 WHERE is_active = 1
+                 ORDER BY name
+                 LIMIT ' . (int) $limit
+            );
+        }
+
+        $like   = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $term) . '%';
+        $prefix = str_replace(['%', '_'], ['\\%', '\\_'], $term) . '%';
+
+        // Träffar i början av namn eller e-post visas först
         return DB::all(
             'SELECT id, name, email, role FROM users
              WHERE is_active = 1 AND (name LIKE ? OR email LIKE ?)
-             ORDER BY name
+             ORDER BY CASE WHEN name LIKE ? OR email LIKE ? THEN 0 ELSE 1 END, name
              LIMIT ' . (int) $limit,
-            [$like, $like]
+            [$like, $like, $prefix, $prefix]
         );
     }
 

@@ -102,7 +102,7 @@ class Catalog
     /**
      * Skapa en beställning som ärende.
      *
-     * $info: for_whom, delivery_location, needed_by, message
+     * $info: for_whom, message
      */
     public static function createOrder(array $user, array $lines, array $info): array
     {
@@ -166,14 +166,6 @@ class Catalog
         $text  = "Beställda artiklar:\n" . implode("\n", $rows) . "\n\n";
         $text .= 'Beställare: ' . $user['name'] . ' <' . $user['email'] . ">\n";
         $text .= 'Beställs till: ' . (trim($info['for_whom'] ?? '') !== '' ? trim($info['for_whom']) : $user['name']) . "\n";
-
-        if (trim($info['delivery_location'] ?? '') !== '') {
-            $text .= 'Leveransplats: ' . trim($info['delivery_location']) . "\n";
-        }
-
-        if (trim($info['needed_by'] ?? '') !== '') {
-            $text .= 'Önskas senast: ' . trim($info['needed_by']) . "\n";
-        }
 
         if (trim($info['message'] ?? '') !== '') {
             $text .= "\nÖvrigt:\n" . trim($info['message']) . "\n";

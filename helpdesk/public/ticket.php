@@ -267,7 +267,7 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                             <span>
                                 <?= h($participant['name']) ?>
                                 <?php if ((int) $participant['id'] === (int) $ticket['requester_id']): ?>
-                                    <span class="muted small">(beställare)</span>
+                                    <span class="muted small">(<?= $ticket['ticket_type'] === 'order' ? 'beställare' : 'rapportör' ?>)</span>
                                 <?php endif; ?>
                                 <br><span class="muted small"><?= h($participant['email']) ?></span>
                             </span>

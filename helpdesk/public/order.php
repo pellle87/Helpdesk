@@ -11,10 +11,8 @@ $errors = [];
 $qty    = [];
 $notes  = [];
 $info   = [
-    'for_whom'          => '',
-    'delivery_location' => '',
-    'needed_by'         => '',
-    'message'           => '',
+    'for_whom' => '',
+    'message'  => '',
 ];
 
 if (is_post()) {
@@ -25,10 +23,6 @@ if (is_post()) {
 
     foreach ($info as $key => $default) {
         $info[$key] = trim((string) ($_POST[$key] ?? ''));
-    }
-
-    if ($info['needed_by'] !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $info['needed_by'])) {
-        $errors[] = 'Ogiltigt datum.';
     }
 
     $validated = Catalog::validateLines($qty, $notes);
@@ -113,13 +107,6 @@ layout_header('Beställ', 'order');
                     <label for="for_whom">Beställs till</label>
                     <input type="text" id="for_whom" name="for_whom" value="<?= h($info['for_whom']) ?>"
                            placeholder="<?= h($user['name']) ?> (lämna tomt om det gäller dig)">
-
-                    <label for="delivery_location">Leveransplats</label>
-                    <input type="text" id="delivery_location" name="delivery_location"
-                           value="<?= h($info['delivery_location']) ?>" placeholder="Kontor, rum eller adress">
-
-                    <label for="needed_by">Önskas senast</label>
-                    <input type="date" id="needed_by" name="needed_by" value="<?= h($info['needed_by']) ?>">
 
                     <label for="message">Övrigt</label>
                     <textarea id="message" name="message" rows="3"><?= h($info['message']) ?></textarea>

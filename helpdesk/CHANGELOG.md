@@ -1,5 +1,13 @@
 # Ändringslogg
 
+## 0.07 - 2026-12-05
+
+- Nytt ärende: "Beställare" heter nu "Rapportör" (beställningar säger fortfarande beställare)
+- E-postfältet för rapportör och deltagare visar en lista direkt när man klickar i det och filtrerar
+  för varje tecken. Piltangenter och Enter väljer, träffen markeras.
+  Finns inte adressen visas "Skapa ny användare", och användaren skapas när ärendet sparas
+- Beställning: fälten Leveransplats och Önskas senast är borttagna
+
 ## 0.06 - 2026-12-05
 
 - Uppdateringssidan visade "HTTP 404" när repot ännu inte har några releaser. Nu står det att inga releaser är publicerade

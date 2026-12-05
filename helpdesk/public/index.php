@@ -94,7 +94,7 @@ layout_header('Ärenden', 'tickets');
                     <th>Status</th>
                     <th>Prioritet</th>
                     <?php if ($isOperator): ?>
-                        <th>Beställare</th>
+                        <th>Rapportör</th>
                         <th>Handläggare</th>
                     <?php endif; ?>
                     <th>Uppdaterad</th>

@@ -193,11 +193,7 @@ try {
         case 'search_users':
             api_require_operator($isOperator);
 
-            $term = trim((string) ($_GET['q'] ?? ''));
-
-            if (mb_strlen($term) < 2) {
-                json_response(['ok' => true, 'users' => []]);
-            }
+            $term = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
 
             json_response(['ok' => true, 'users' => Users::search($term)]);
 

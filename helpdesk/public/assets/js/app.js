@@ -287,13 +287,39 @@
     });
 
     // ---------------------------------------------------------
-    // Autocomplete för användare (operatörer)
+    // Användarlista för e-postfält (operatörer)
+    // Visas när fältet får fokus och filtreras för varje tecken.
+    // Finns inte adressen erbjuds "Skapa ny användare".
     // ---------------------------------------------------------
 
+    function highlight(text, term) {
+        var safe = escapeHtml(text);
+
+        if (!term) {
+            return safe;
+        }
+
+        var index = text.toLowerCase().indexOf(term.toLowerCase());
+
+        if (index < 0) {
+            return safe;
+        }
+
+        return escapeHtml(text.slice(0, index))
+            + '<mark>' + escapeHtml(text.slice(index, index + term.length)) + '</mark>'
+            + escapeHtml(text.slice(index + term.length));
+    }
+
+    function looksLikeEmail(value) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
     $('.user-autocomplete').each(function () {
-        var $input = $(this);
-        var $list  = $('<ul class="autocomplete-list"></ul>').hide().appendTo('body');
-        var timer  = null;
+        var $input   = $(this);
+        var $list    = $('<ul class="autocomplete-list"></ul>').hide().appendTo('body');
+        var timer    = null;
+        var request  = null;
+        var active   = -1;
 
         function position() {
             var offset = $input.offset();
@@ -305,47 +331,117 @@
             });
         }
 
-        $input.on('input', function () {
-            clearTimeout(timer);
-            var term = $input.val().trim();
+        function setActive(index) {
+            var $items = $list.children('li');
 
-            if (term.length < 2) {
-                $list.hide();
+            if (!$items.length) {
                 return;
             }
 
+            active = (index + $items.length) % $items.length;
+            $items.removeClass('active').eq(active).addClass('active');
+        }
+
+        function choose($item) {
+            $input.val($item.data('email'));
+            $list.hide();
+            $input.trigger('change');
+        }
+
+        function render(users, term) {
+            $list.empty();
+            active = -1;
+
+            $.each(users, function (_, user) {
+                $('<li></li>')
+                    .html(
+                        '<span class="ac-name">' + highlight(user.name, term) + '</span>'
+                        + '<span class="ac-email">' + highlight(user.email, term) + '</span>'
+                    )
+                    .data('email', user.email)
+                    .appendTo($list);
+            });
+
+            var exact = users.some(function (user) {
+                return user.email.toLowerCase() === term.toLowerCase();
+            });
+
+            if (looksLikeEmail(term) && !exact) {
+                $('<li class="ac-create"></li>')
+                    .html('+ Skapa ny användare: <strong>' + escapeHtml(term) + '</strong>')
+                    .data('email', term)
+                    .appendTo($list);
+            }
+
+            if (!$list.children().length) {
+                $('<li class="ac-empty"></li>').text('Ingen träff. Skriv hela e-postadressen för att skapa en ny användare.').appendTo($list);
+            }
+
+            position();
+            $list.show();
+        }
+
+        function search() {
+            var term = $input.val().trim();
+
+            clearTimeout(timer);
+
             timer = setTimeout(function () {
-                $.getJSON(baseUrl + '/api.php', { action: 'search_users', q: term }, function (res) {
-                    $list.empty();
+                if (request) {
+                    request.abort();
+                }
 
-                    if (!res.users || !res.users.length) {
-                        $list.hide();
-                        return;
+                request = $.getJSON(baseUrl + '/api.php', { action: 'search_users', q: term }, function (res) {
+                    // Svaret gäller bara om fältet inte har ändrats under tiden
+                    if ($input.val().trim() === term && $input.is(':focus')) {
+                        render(res.users || [], term);
                     }
-
-                    $.each(res.users, function (_, user) {
-                        $('<li></li>')
-                            .html(escapeHtml(user.name) + ' <span class="muted small">' + escapeHtml(user.email) + '</span>')
-                            .data('email', user.email)
-                            .appendTo($list);
-                    });
-
-                    position();
-                    $list.show();
                 });
-            }, 200);
+            }, 120);
+        }
+
+        $input.on('focus input', search);
+
+        $input.on('keydown', function (e) {
+            if (!$list.is(':visible')) {
+                if (e.key === 'ArrowDown') {
+                    search();
+                }
+                return;
+            }
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setActive(active + 1);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActive(active - 1);
+            } else if (e.key === 'Enter' && active >= 0) {
+                e.preventDefault();
+                choose($list.children('li').eq(active));
+            } else if (e.key === 'Escape') {
+                $list.hide();
+            }
         });
 
         $list.on('mousedown', 'li', function (e) {
             e.preventDefault();
-            $input.val($(this).data('email'));
-            $list.hide();
+
+            if (!$(this).hasClass('ac-empty')) {
+                choose($(this));
+            }
         });
 
         $input.on('blur', function () {
             setTimeout(function () {
                 $list.hide();
             }, 150);
+        });
+
+        $(window).on('resize', function () {
+            if ($list.is(':visible')) {
+                position();
+            }
         });
     });
 

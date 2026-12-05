@@ -38,12 +38,12 @@ if (is_post()) {
         $form['priority'] = 'normal';
     }
 
-    // Operatörer kan ange en annan beställare
+    // Operatörer kan ange en annan rapportör
     $requester = $user;
 
     if ($isOperator && $form['requester_email'] !== '') {
         if (!filter_var($form['requester_email'], FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Ogiltig e-postadress för beställaren.';
+            $errors[] = 'Ogiltig e-postadress för rapportören.';
         }
     }
 
@@ -94,12 +94,12 @@ layout_header('Nytt ärende', 'new');
     <?= csrf_field() ?>
 
     <?php if ($isOperator): ?>
-        <label for="requester_email">Beställare (e-post)</label>
+        <label for="requester_email">Rapportör</label>
         <input type="email" id="requester_email" name="requester_email"
                value="<?= h($form['requester_email']) ?>"
                class="user-autocomplete" autocomplete="off"
-               placeholder="Lämna tomt för att skapa ärendet i ditt namn">
-        <p class="hint">Finns inte användaren skapas den automatiskt och får mail om ärendet.</p>
+               placeholder="Börja skriva namn eller e-post (tomt = du själv)">
+        <p class="hint">Finns inte adressen skapas användaren automatiskt och får mail om ärendet.</p>
     <?php endif; ?>
 
     <label for="subject">Ämne</label>
