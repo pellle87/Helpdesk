@@ -32,6 +32,12 @@ Enkelt helpdesksystem i PHP, MariaDB, HTML, JavaScript och jQuery.
 
 1. Lägg mappen på servern, t.ex. `/var/www/helpdesk`.
 2. Peka webbserverns dokumentrot på **`public/`**. Övriga mappar ska inte nås från webben.
+   Kan du inte det (t.ex. installation i en undermapp) fungerar `https://server/helpdesk/public` också.
+   På Apache spärrar medföljande `.htaccess` de andra mapparna. På nginx behöver du spärra dem själv:
+
+   ```nginx
+   location ~ ^/helpdesk/(src|install|cron|storage|config\.php) { deny all; }
+   ```
 3. Skapa databasen och läs in schemat:
 
    ```sql
@@ -44,7 +50,8 @@ Enkelt helpdesksystem i PHP, MariaDB, HTML, JavaScript och jQuery.
    mysql -u helpdesk -p helpdesk < install/schema.sql
    ```
 
-4. Kopiera konfigurationen och fyll i den:
+4. Kopiera konfigurationen och fyll i den. `app.base_url` är adressen till **public-mappen**,
+   t.ex. `https://helpdesk.example.se` eller `https://server.example.se/helpdesk/public`:
 
    ```bash
    cp config.sample.php config.php

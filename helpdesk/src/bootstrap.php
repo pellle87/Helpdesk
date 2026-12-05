@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '0.03');
+define('APP_VERSION', '0.04');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -67,7 +67,7 @@ if (PHP_SAPI !== 'cli' && is_file($maintenanceFlag)) {
 }
 
 if (PHP_SAPI !== 'cli') {
-    $secure = str_starts_with(config('app.base_url', ''), 'https://');
+    $secure = str_starts_with(base_url(), 'https://');
 
     session_name('helpdesk_sid');
     session_set_cookie_params([

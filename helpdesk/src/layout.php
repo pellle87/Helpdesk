@@ -7,7 +7,7 @@ function layout_header(string $title, string $active = ''): void
 {
     $user    = Auth::user();
     $appName = config('app.name', 'Helpdesk');
-    $base    = rtrim(config('app.base_url', ''), '/');
+    $base    = base_url();
     $theme   = $user['theme'] ?? 'auto';
     ?>
 <!DOCTYPE html>
@@ -53,6 +53,20 @@ function layout_header(string $title, string $active = ''): void
 <?php endif; ?>
 
 <main class="container">
+    <?php
+        // Visas för administratörer och på sidorna för utloggade (t.ex. inloggningen),
+        // eftersom fel adress ofta gör att man inte kommer längre än så
+        $showUrlWarning = !$user || Auth::isAdmin();
+    ?>
+    <?php if ($showUrlWarning && ($detected = base_url_mismatch())): ?>
+        <div class="alert alert-error">
+            <strong>Fel adress i config.php:</strong>
+            <code>app.base_url</code> är <code><?= h(config('app.base_url')) ?></code>,
+            men sidan nås på <code><?= h($detected) ?></code>.
+            Länkar och omdirigeringar blir fel tills du ändrar den.
+        </div>
+    <?php endif; ?>
+
     <?php foreach (take_flash() as $flash): ?>
         <div class="alert alert-<?= h($flash['type']) ?>"><?= h($flash['message']) ?></div>
     <?php endforeach; ?>
@@ -61,7 +75,7 @@ function layout_header(string $title, string $active = ''): void
 
 function layout_footer(): void
 {
-    $base = rtrim(config('app.base_url', ''), '/');
+    $base = base_url();
     ?>
 </main>
 

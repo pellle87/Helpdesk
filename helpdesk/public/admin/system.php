@@ -66,6 +66,14 @@ admin_nav('system');
     <div class="card">
         <h3>Inställningar</h3>
         <dl class="details">
+            <dt>Adress (base_url)</dt>
+            <dd>
+                <?php if (trim((string) config('app.base_url')) === ''): ?>
+                    <?= h(base_url()) ?> <span class="muted small">(automatisk, fyll i config.php för korrekta länkar i mail från cron)</span>
+                <?php else: ?>
+                    <?= h(config('app.base_url')) ?>
+                <?php endif; ?>
+            </dd>
             <dt>Version</dt>
             <dd><?= APP_VERSION ?></dd>
             <dt>PHP</dt>

@@ -29,11 +29,86 @@ function h(?string $text): string
 }
 
 /**
+ * Räkna ut adressen till public/ utifrån det aktuella anropet.
+ * Fungerar både när webbroten pekar på public/ och när systemet ligger
+ * i en undermapp, t.ex. https://server/helpdesk/public.
+ * Returnerar null från kommandoraden.
+ */
+function detect_base_url(): ?string
+{
+    static $detected = false;
+
+    if ($detected !== false) {
+        return $detected;
+    }
+
+    if (PHP_SAPI === 'cli' || empty($_SERVER['HTTP_HOST'])) {
+        return $detected = null;
+    }
+
+    $publicDir  = str_replace('\\', '/', (string) realpath(APP_ROOT . '/public'));
+    $scriptFile = str_replace('\\', '/', (string) realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')));
+    $scriptName = (string) ($_SERVER['SCRIPT_NAME'] ?? '');
+
+    if ($publicDir === '' || !str_starts_with($scriptFile, $publicDir . '/')) {
+        return $detected = null;
+    }
+
+    // Skriptets sökväg inom public/, t.ex. "admin/users.php"
+    $relative = substr($scriptFile, strlen($publicDir));
+
+    if (!str_ends_with($scriptName, $relative)) {
+        return $detected = null;
+    }
+
+    $basePath = substr($scriptName, 0, -strlen($relative));
+
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+
+    return $detected = ($https ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . $basePath;
+}
+
+/**
+ * Adressen till public/ utan avslutande snedstreck.
+ * Värdet i config.php gäller. Är det tomt räknas adressen ut automatiskt.
+ */
+function base_url(): string
+{
+    $configured = trim((string) config('app.base_url', ''));
+
+    if ($configured !== '') {
+        return rtrim($configured, '/');
+    }
+
+    return rtrim((string) detect_base_url(), '/');
+}
+
+/**
+ * Är base_url i config.php fel jämfört med adressen sidan faktiskt nås på?
+ * Returnerar den upptäckta adressen om de skiljer sig, annars null.
+ */
+function base_url_mismatch(): ?string
+{
+    $configured = rtrim(trim((string) config('app.base_url', '')), '/');
+    $detected   = detect_base_url();
+
+    if ($configured === '' || $detected === null) {
+        return null;
+    }
+
+    // Jämför utan protokoll, eftersom en proxy kan terminera HTTPS
+    $strip = fn (string $u) => strtolower(preg_replace('~^https?://~i', '', $u));
+
+    return $strip($configured) === $strip($detected) ? null : $detected;
+}
+
+/**
  * Bygg en absolut URL till en sida i public/.
  */
 function url(string $path = '', array $query = []): string
 {
-    $url = rtrim(config('app.base_url', ''), '/') . '/' . ltrim($path, '/');
+    $url = base_url() . '/' . ltrim($path, '/');
 
     if ($query) {
         $url .= '?' . http_build_query($query);

@@ -19,12 +19,12 @@ class Passkeys
 
     public static function rpId(): string
     {
-        return (string) parse_url(config('app.base_url'), PHP_URL_HOST);
+        return (string) parse_url(base_url(), PHP_URL_HOST);
     }
 
     public static function origin(): string
     {
-        $parts = parse_url(config('app.base_url'));
+        $parts = parse_url(base_url());
         $port  = isset($parts['port']) ? ':' . $parts['port'] : '';
 
         return $parts['scheme'] . '://' . $parts['host'] . $port;

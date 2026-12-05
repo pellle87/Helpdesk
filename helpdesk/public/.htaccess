@@ -1,3 +1,6 @@
+# Allt i public/ får nås (upphäver spärren i mappen ovanför)
+Require all granted
+
 # Apache: grundläggande säkerhetshuvuden
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"

@@ -10,8 +10,12 @@ return [
 
     'app' => [
         'name'      => 'Helpdesk',
-        // Fullständig URL till public-mappen, utan avslutande snedstreck
-        'base_url'  => getenv('HELPDESK_BASE_URL') ?: 'https://helpdesk.example.se',
+        // Fullständig URL till public-mappen, utan avslutande snedstreck.
+        // Ligger systemet i en undermapp ska /public vara med, t.ex.
+        // 'https://server.example.se/helpdesk/public'
+        // Lämna tomt för att räkna ut adressen automatiskt. Länkar i mail som skapas
+        // av cron (inkommande mail) blir då fel, så fyll gärna i den.
+        'base_url'  => getenv('HELPDESK_BASE_URL') ?: '',
         'timezone'  => getenv('TZ') ?: 'Europe/Stockholm',
         // Sätt till true under utveckling för att visa fel
         'debug'     => false,

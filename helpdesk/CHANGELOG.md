@@ -1,5 +1,14 @@
 # Ändringslogg
 
+## 0.04 - 2026-12-05
+
+- Fungerar i en undermapp, t.ex. `https://server/helpdesk/public`. Lämnas `app.base_url` tom räknas adressen ut automatiskt
+- Varning på inloggningssidan och för administratörer om `app.base_url` inte stämmer med adressen sidan nås på
+  (gav tidigare omdirigering till fel sida och sidor utan stil)
+- `https://server/helpdesk/` skickar vidare till `public/`
+- Apache: `.htaccess` spärrar config.php, src/, install/, cron/ och storage/ men släpper fram public/ även i en undermapp
+- Systemsidan visar vilken adress som används
+
 ## 0.03 - 2026-12-05
 
 - Uppdatering från GitHub-releaser direkt i appen (Administration → Uppdatering), som i vmmon:
