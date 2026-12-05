@@ -136,13 +136,18 @@ class Updater
     }
 
     /**
-     * Senaste release på GitHub.
+     * Senaste release på GitHub, eller null om inga releaser är publicerade än.
      *
-     * @return array{version:string, url:string, notes:string, page:string}
+     * @return array{version:string, url:string, notes:string, page:string}|null
      */
-    public static function latestRelease(): array
+    public static function latestRelease(): ?array
     {
         [$code, $body, $error] = self::githubGet('https://api.github.com/repos/' . self::repo() . '/releases/latest');
+
+        // GitHub svarar 404 när repot finns men saknar releaser
+        if ($code === 404) {
+            return null;
+        }
 
         $json = $code === 200 ? json_decode($body, true) : null;
 
@@ -203,6 +208,16 @@ class Updater
         }
 
         DB::setSetting('update_error', '');
+
+        if ($release === null) {
+            DB::setSetting('update_latest', '');
+            DB::setSetting('update_notes', '');
+            DB::setSetting('update_no_release', '1');
+
+            return null;
+        }
+
+        DB::setSetting('update_no_release', '');
         DB::setSetting('update_latest', $release['version']);
         DB::setSetting('update_notes', mb_substr($release['notes'], 0, 5000));
 

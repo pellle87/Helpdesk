@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 0.06 - 2026-12-05
+
+- Uppdateringssidan visade "HTTP 404" när repot ännu inte har några releaser. Nu står det att inga releaser är publicerade
+- Felet från versionskontrollen visas bara en gång direkt efter en kontroll
+
 ## 0.05 - 2026-12-05
 
 - Uppdateringssidan gav fel 500 om webbservern inte fick skapa `storage/backups`.

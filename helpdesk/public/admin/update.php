@@ -30,6 +30,10 @@ function update_stage(string $file): void
     ];
 }
 
+// Efter en kontroll visas resultatet som meddelande högst upp, inte en gång till i rutan
+$justChecked = !empty($_SESSION['update_just_checked']);
+unset($_SESSION['update_just_checked']);
+
 if (is_post()) {
     csrf_check();
 
@@ -39,10 +43,18 @@ if (is_post()) {
         switch ($action) {
 
             case 'check':
+                $_SESSION['update_just_checked'] = true;
                 $release = Updater::autoCheck(true);
 
                 if ($release === null) {
-                    throw new RuntimeException((string) DB::getSetting('update_error') ?: 'Kunde inte kontakta GitHub.');
+                    $checkError = (string) DB::getSetting('update_error');
+
+                    if ($checkError !== '') {
+                        throw new RuntimeException($checkError);
+                    }
+
+                    flash('info', 'Det finns inga publicerade releaser på GitHub ännu.');
+                    break;
                 }
 
                 flash('success', version_compare($release['version'], APP_VERSION, '>')
@@ -56,6 +68,10 @@ if (is_post()) {
                 }
 
                 $release = Updater::latestRelease();
+
+                if ($release === null) {
+                    throw new RuntimeException('Det finns inga publicerade releaser på GitHub ännu.');
+                }
 
                 if (!version_compare($release['version'], APP_VERSION, '>')) {
                     throw new RuntimeException('Du har redan senaste versionen.');
@@ -223,6 +239,8 @@ sudo chmod -R u+rwX <?= h(APP_ROOT) ?></pre>
                     <?php if ($hasNew): ?>
                         <span class="badge status-new">Ny version</span>
                     <?php endif; ?>
+                <?php elseif (DB::getSetting('update_no_release') === '1'): ?>
+                    <span class="muted">Inga releaser publicerade ännu</span>
                 <?php else: ?>
                     <span class="muted">Inte kontrollerad ännu</span>
                 <?php endif; ?>
@@ -233,7 +251,7 @@ sudo chmod -R u+rwX <?= h(APP_ROOT) ?></pre>
             <dd><a href="https://github.com/<?= h(Updater::repo()) ?>/releases" target="_blank" rel="noopener">github.com/<?= h(Updater::repo()) ?></a></dd>
         </dl>
 
-        <?php if ($checkErr !== ''): ?>
+        <?php if ($checkErr !== '' && !$justChecked): ?>
             <div class="alert alert-error"><?= h($checkErr) ?></div>
         <?php endif; ?>
 
