@@ -18,6 +18,7 @@ Användare ser bara sina egna ärenden och får mail när något händer.
 - **Att göra för operatörer:** en personlig lista och gemensamma listor med valfria operatörer, med datum, ansvarig och koppling till ärenden
 - **Beställningssida** för tangentbord och mus, skärmar, datorer, behörigheter med mera. Blir ett ärende till operatörerna
 - **Inloggning** med lokala konton, Microsoft 365 (Entra ID), SAML 2.0 (SSO) och passkeys
+- **Roller via grupper i Entra ID**, inställt på administrationssidan (t.ex. IT-support blir operatörer)
 - **Glömt lösenord** och inbjudningar via mail
 - **Ljust och mörkt tema** som varje användare väljer själv
 - **Uppdatering från GitHub** direkt i appen, med backup och automatiska databasmigreringar
@@ -39,6 +40,8 @@ Användare ser bara sina egna ärenden och får mail när något händer.
 | Uppdatering i ett klick, med backup | Administration av användare |
 | ![Inloggning](screenshots/login.png) | ![Användarens ärenden](screenshots/user-dark.png) |
 | Inloggning med M365, passkey eller lösenord | Användarens egna ärenden, mörkt tema |
+| ![Microsoft 365](screenshots/admin-m365.png) | |
+| Roller via grupper i Entra ID | |
 
 ### Mobil
 

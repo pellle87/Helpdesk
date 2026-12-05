@@ -1806,3 +1806,32 @@ details.card summary {
 .table-scroll {
     overflow-x: auto;
 }
+
+/* Microsoft 365: grupper -> roller */
+.mono {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.85rem;
+}
+
+.group-map td {
+    vertical-align: middle;
+}
+
+.group-map td:nth-child(2) {
+    min-width: 300px;
+}
+
+.group-add {
+    position: relative;
+    max-width: 640px;
+}
+
+.group-results {
+    position: absolute;
+    left: 0;
+    right: 0;
+}
+
+.group-results[hidden] {
+    display: none;
+}

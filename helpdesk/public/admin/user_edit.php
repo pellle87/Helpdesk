@@ -125,6 +125,9 @@ admin_nav('users');
         <?php endif; ?>
 
         <label for="role">Roll</label>
+        <?php if ($target['auth_source'] === 'm365' && M365Roles::groupMap()): ?>
+            <p class="hint">Rollen styrs av grupperna under Microsoft 365 och sätts om vid nästa inloggning.</p>
+        <?php endif; ?>
         <select id="role" name="role">
             <?php foreach (role_labels() as $key => $label): ?>
                 <option value="<?= h($key) ?>" <?= $target['role'] === $key ? 'selected' : '' ?>><?= h($label) ?></option>

@@ -693,6 +693,126 @@
     }
 
     // ---------------------------------------------------------
+    // Administration: grupper i Entra ID -> roller
+    // ---------------------------------------------------------
+
+    var $groupRows = $('#group-rows');
+
+    if ($groupRows.length) {
+        var groupIndex = $groupRows.children('tr').length;
+        var guidRe     = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        var $results   = $('.group-results');
+        var $search    = $('#group-search');
+        var searchTimer = null;
+
+        function addGroupRow(id, name) {
+            id = id.toLowerCase();
+
+            var exists = $groupRows.find('input[name$="[group_id]"]').filter(function () {
+                return this.value.toLowerCase() === id;
+            }).length;
+
+            if (exists) {
+                alert('Gruppen finns redan i listan.');
+                return;
+            }
+
+            var $row = $($('#group-row-template').html());
+
+            $row.find('[data-field]').each(function () {
+                $(this).attr('name', 'map[' + groupIndex + '][' + $(this).data('field') + ']');
+            });
+
+            $row.find('[data-field="group_id"]').val(id);
+            $row.find('[data-field="group_name"]').val(name || '');
+            $groupRows.append($row);
+            groupIndex++;
+
+            $('#no-groups').prop('hidden', true);
+            $search.val('');
+            $results.prop('hidden', true).empty();
+        }
+
+        $(document).on('click', '.remove-group', function () {
+            $(this).closest('tr').remove();
+            $('#no-groups').prop('hidden', $groupRows.children('tr').length > 0);
+        });
+
+        $('#group-add-id').on('click', function () {
+            var value = $search.val().trim();
+
+            if (!guidRe.test(value)) {
+                alert('Klistra in gruppens Object ID (ett GUID), eller sök på namnet och välj i listan.');
+                return;
+            }
+
+            addGroupRow(value, '');
+        });
+
+        $search.on('input', function () {
+            var term = $search.val().trim();
+
+            clearTimeout(searchTimer);
+
+            if (term.length < 2 || guidRe.test(term)) {
+                $results.prop('hidden', true).empty();
+                return;
+            }
+
+            searchTimer = setTimeout(function () {
+                $.ajax({
+                    url: baseUrl + '/api.php?action=m365_groups',
+                    method: 'POST',
+                    data: { q: term },
+                    dataType: 'json'
+                }).done(function (res) {
+                    $results.empty();
+
+                    if (!res.groups.length) {
+                        $results.append('<li class="ac-empty">Inga grupper hittades.</li>');
+                    }
+
+                    $.each(res.groups, function (_, group) {
+                        $('<li></li>')
+                            .html('<span class="ac-name">' + escapeHtml(group.name) + '</span>'
+                                + '<span class="ac-email">' + escapeHtml(group.description || group.id) + '</span>')
+                            .data('group', group)
+                            .appendTo($results);
+                    });
+
+                    $results.prop('hidden', false);
+                }).fail(function (xhr) {
+                    $results.empty()
+                        .append($('<li class="ac-empty"></li>').text((xhr.responseJSON && xhr.responseJSON.error) || 'Sökningen misslyckades.'))
+                        .prop('hidden', false);
+                });
+            }, 250);
+        });
+
+        $results.on('mousedown', 'li', function (e) {
+            e.preventDefault();
+            var group = $(this).data('group');
+
+            if (group) {
+                addGroupRow(group.id, group.name);
+            }
+        });
+
+        $search.on('blur', function () {
+            setTimeout(function () {
+                $results.prop('hidden', true);
+            }, 150);
+        });
+
+        $search.on('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                $('#group-add-id').trigger('click');
+            }
+        });
+    }
+
+    // ---------------------------------------------------------
     // Passkeys (WebAuthn)
     // ---------------------------------------------------------
 

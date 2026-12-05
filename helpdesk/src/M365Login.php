@@ -133,24 +133,23 @@ class M365Login
                 'auth_source' => 'm365',
             ], 'id = :id', ['id' => $user['id']]);
 
-            return Users::find((int) $user['id']);
+            // Rollen styrs av gruppkopplingarna i Administration -> Microsoft 365
+            return M365Roles::applyOnLogin(Users::find((int) $user['id']), $claims);
         }
 
-        if (!config('m365.auto_provision', true)) {
+        if (!M365Roles::autoProvision()) {
             throw new RuntimeException('Det finns inget konto för ' . $email . '. Kontakta supporten.');
         }
-
-        $role = config('m365.default_role', 'user');
 
         $id = DB::insert('users', [
             'email'       => $email,
             'name'        => $name,
-            'role'        => in_array($role, ['user', 'operator', 'admin'], true) ? $role : 'user',
+            'role'        => M365Roles::defaultRole(),
             'auth_source' => 'm365',
             'm365_oid'    => $oid,
         ]);
 
-        return Users::find($id);
+        return M365Roles::applyOnLogin(Users::find($id), $claims);
     }
 
     private static function decodeJwtPayload(string $jwt): array

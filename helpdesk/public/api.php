@@ -237,6 +237,22 @@ try {
             json_response(['ok' => true, 'html' => Kb::render((string) ($_POST['body'] ?? ''))]);
 
         // -------------------------------------------------
+        // Sök grupper i Entra ID (administratörer)
+        // -------------------------------------------------
+        case 'm365_groups':
+            if (!Auth::isAdmin($user)) {
+                json_response(['ok' => false, 'error' => 'Behörighet saknas.'], 403);
+            }
+
+            try {
+                $groups = M365Roles::searchGroups((string) ($_POST['q'] ?? ''));
+            } catch (Throwable $e) {
+                json_response(['ok' => false, 'error' => 'Kunde inte söka i Entra ID. Saknas behörigheten GroupMember.Read.All?'], 502);
+            }
+
+            json_response(['ok' => true, 'groups' => $groups]);
+
+        // -------------------------------------------------
         // Tema (auto / ljust / mörkt)
         // -------------------------------------------------
         case 'set_theme':

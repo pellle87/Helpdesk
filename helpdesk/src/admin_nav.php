@@ -9,6 +9,7 @@ function admin_nav(string $active): void
         'users'      => ['admin/users.php', 'Användare'],
         'categories' => ['admin/categories.php', 'Kategorier'],
         'catalog'    => ['admin/catalog.php', 'Beställningskatalog'],
+        'm365'       => ['admin/m365.php', 'Microsoft 365'],
         'system'     => ['admin/system.php', 'System'],
         'update'     => ['admin/update.php', 'Uppdatering'],
     ];

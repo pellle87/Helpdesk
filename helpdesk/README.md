@@ -128,6 +128,21 @@ En app-registrering räcker för inloggning, mailhämtning och mailutskick.
 6. Klicka på **Bevilja administratörsmedgivande**.
 7. Fyll i `tenant_id` (katalog-id, GUID) och `client_id` (program-id) i `config.php`.
 
+### Roller via grupper i Entra ID
+
+Under **Administration → Microsoft 365** kopplar du grupper i Entra ID till roller, t.ex. gruppen
+*IT-support* till Operatör och *IT-admin* till Administratör. Där ställer du också in standardrollen
+och om konton skapas automatiskt vid första inloggningen.
+
+- Är någon grupp tillagd sätts rollen vid varje inloggning: högsta rollen bland användarens grupper,
+  annars standardrollen. Är listan tom ändras rollerna inte, och du sätter dem för hand under Användare.
+- Den sista aktiva administratören degraderas aldrig, så du kan inte låsa ute dig själv.
+- Gruppmedlemskapet läses på ett av två sätt:
+  1. **Gruppanspråk i token** (rekommenderas): app-registreringen → *Token configuration* →
+     *Add groups claim* → *Security groups*.
+  2. **Microsoft Graph**: lägg till programbehörigheten `GroupMember.Read.All` och ge administratörsmedgivande.
+     Den behövs också för gruppsökningen och testknappen på sidan, och för användare i fler än 200 grupper.
+
 **Begränsa åtkomsten till brevlådan.** Programbehörigheterna gäller annars alla brevlådor i organisationen. Begränsa dem med en Application Access Policy i Exchange Online:
 
 ```powershell

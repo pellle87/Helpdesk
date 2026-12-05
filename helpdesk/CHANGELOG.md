@@ -1,5 +1,15 @@
 # Ändringslogg
 
+## 0.10 - 2026-12-05
+
+- Ny administrationssida **Microsoft 365**:
+  - Standardroll och automatisk kontoskapning för M365-konton ställs in här (i stället för config.php)
+  - Koppla grupper i Entra ID till roller. Rollen sätts vid varje inloggning: högsta rollen bland
+    användarens grupper, annars standardrollen. Den sista administratören degraderas aldrig
+  - Sök grupper på namn eller klistra in Object ID
+  - Testa vilken roll en viss användare skulle få
+- Gruppmedlemskap läses från gruppanspråk i token, eller från Microsoft Graph (GroupMember.Read.All)
+
 ## 0.09 - 2026-12-05
 
 - **Instruktioner** (meny "Instruktioner"): korta guider för att lösa vanliga problem
