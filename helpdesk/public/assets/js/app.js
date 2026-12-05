@@ -75,8 +75,11 @@
         var order = ['auto', 'light', 'dark'];
         var next  = order[(order.indexOf($btn.attr('data-theme')) + 1) % order.length];
 
+        var labels = { auto: 'Tema: följ systemet', light: 'Tema: ljust', dark: 'Tema: mörkt' };
+
         $('html').attr('data-theme', next);
         $btn.attr('data-theme', next);
+        $btn.find('.theme-label').text(labels[next]);
 
         api('set_theme', { theme: next });
     });

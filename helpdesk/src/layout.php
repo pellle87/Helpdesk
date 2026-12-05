@@ -25,7 +25,10 @@ function layout_header(string $title, string $active = ''): void
 
 <?php if ($user): ?>
     <header class="topbar">
-        <a class="brand" href="<?= h(url('index.php')) ?>"><?= h($appName) ?></a>
+        <a class="brand" href="<?= h(url('index.php')) ?>">
+            <img src="<?= h($base) ?>/assets/favicon.svg" alt="" width="26" height="26">
+            <?= h($appName) ?>
+        </a>
 
         <button class="menu-toggle" type="button" aria-label="Meny">&#9776;</button>
 
@@ -52,8 +55,9 @@ function layout_header(string $title, string $active = ''): void
         </nav>
 
         <div class="usermenu">
-            <button type="button" class="theme-toggle" title="Byt tema (auto / ljust / mörkt)" data-theme="<?= h($theme) ?>">
+            <button type="button" class="theme-toggle" title="Byt tema (följ systemet / ljust / mörkt)" data-theme="<?= h($theme) ?>">
                 <span class="theme-icon"></span>
+                <span class="theme-label"><?= h(['auto' => 'Tema: följ systemet', 'light' => 'Tema: ljust', 'dark' => 'Tema: mörkt'][$theme] ?? '') ?></span>
             </button>
             <a href="<?= h(url('profile.php')) ?>" class="<?= $active === 'profile' ? 'active' : '' ?>">
                 <?= h($user['name']) ?>

@@ -1,5 +1,15 @@
 # Ändringslogg
 
+## 0.11 - 2026-12-05
+
+- Ljust och mörkt tema är enhetliga:
+  - Toppmenyn följer temat (ljus i ljust läge, mörk i mörkt läge)
+  - Status-, prioritets- och beställningsmärken har egna färger för mörkt läge i stället för ljusa klossar
+  - Meddelanden (lyckat, fel, info) och interna anteckningar är dämpade i mörkt läge
+- Mobilmenyn: namn, tema och Logga ut i en egen del. Temat är en rad med text, t.ex. "Tema: mörkt".
+  Menyn följer med när man skrollar
+- Logga vid namnet i toppmenyn
+
 ## 0.10 - 2026-12-05
 
 - Ny administrationssida **Microsoft 365**:
