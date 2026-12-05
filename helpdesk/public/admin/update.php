@@ -1,6 +1,9 @@
 <?php
 /**
  * Administration: uppdatering från GitHub och backuper.
+ *
+ * Flöde: "Sök efter uppdatering" -> finns en ny version visas "Uppdatera till x.xx"
+ * -> ett klick hämtar, tar backup, installerar och migrerar databasen.
  */
 require __DIR__ . '/../../src/bootstrap.php';
 require APP_ROOT . '/src/admin_nav.php';
@@ -8,31 +11,33 @@ require APP_ROOT . '/src/admin_nav.php';
 $admin       = Auth::requireAdmin();
 $isContainer = Updater::isContainer();
 $log         = $_SESSION['update_log'] ?? [];
-$error       = '';
 
 unset($_SESSION['update_log']);
 
 /**
- * Spara en nedladdad/uppladdad fil i sessionen så att den kan installeras i nästa steg.
+ * Installera en zip-fil och spara loggen till nästa sidvisning.
  */
-function update_stage(string $file): void
+function update_run(string $file): void
 {
-    $info = Updater::inspect($file);
+    session_write_close();
 
-    if (!version_compare($info['version'], APP_VERSION, '>')) {
-        @unlink($file);
-        throw new RuntimeException('Filen innehåller version ' . $info['version'] . ', som inte är nyare än ' . APP_VERSION . '.');
+    try {
+        $result = Updater::install($file);
+        $ok     = true;
+    } catch (Throwable $e) {
+        $result = [$e->getMessage()];
+        $ok     = false;
     }
 
-    $_SESSION['update_staged'] = [
-        'file'    => $file,
-        'version' => $info['version'],
-    ];
-}
+    session_start();
+    $_SESSION['update_log'] = $result;
 
-// Efter en kontroll visas resultatet som meddelande högst upp, inte en gång till i rutan
-$justChecked = !empty($_SESSION['update_just_checked']);
-unset($_SESSION['update_just_checked']);
+    if ($ok) {
+        flash('success', 'Uppdateringen är klar.');
+    } else {
+        flash('error', 'Uppdateringen misslyckades. Se loggen nedan.');
+    }
+}
 
 if (is_post()) {
     csrf_check();
@@ -43,7 +48,6 @@ if (is_post()) {
         switch ($action) {
 
             case 'check':
-                $_SESSION['update_just_checked'] = true;
                 $release = Updater::autoCheck(true);
 
                 if ($release === null) {
@@ -54,36 +58,31 @@ if (is_post()) {
                     }
 
                     flash('info', 'Det finns inga publicerade releaser på GitHub ännu.');
-                    break;
+                } elseif (!version_compare($release['version'], APP_VERSION, '>')) {
+                    flash('success', 'Du har senaste versionen (' . APP_VERSION . ').');
                 }
-
-                flash('success', version_compare($release['version'], APP_VERSION, '>')
-                    ? 'Version ' . $release['version'] . ' finns att hämta.'
-                    : 'Du har senaste versionen (' . APP_VERSION . ').');
                 break;
 
-            case 'download':
+            // Hämta, ta backup och installera i ett steg
+            case 'update':
                 if ($isContainer) {
                     break;
                 }
 
                 $release = Updater::latestRelease();
 
-                if ($release === null) {
-                    throw new RuntimeException('Det finns inga publicerade releaser på GitHub ännu.');
-                }
-
-                if (!version_compare($release['version'], APP_VERSION, '>')) {
-                    throw new RuntimeException('Du har redan senaste versionen.');
+                if ($release === null || !version_compare($release['version'], APP_VERSION, '>')) {
+                    throw new RuntimeException('Det finns ingen nyare version att installera.');
                 }
 
                 if ($release['url'] === '') {
                     throw new RuntimeException('Releasen saknar en zip-fil.');
                 }
 
-                update_stage(Updater::download($release['url']));
+                update_run(Updater::download($release['url']));
                 break;
 
+            // Installera från en uppladdad zip i ett steg
             case 'upload':
                 if ($isContainer) {
                     break;
@@ -101,31 +100,7 @@ if (is_post()) {
                     throw new RuntimeException('Kunde inte spara den uppladdade filen.');
                 }
 
-                update_stage($target);
-                break;
-
-            case 'cancel':
-                if (!empty($_SESSION['update_staged']['file'])) {
-                    @unlink($_SESSION['update_staged']['file']);
-                }
-                unset($_SESSION['update_staged']);
-                break;
-
-            case 'install':
-                $staged = $_SESSION['update_staged'] ?? null;
-
-                if (!$staged || !is_file($staged['file'])) {
-                    throw new RuntimeException('Ingen uppdatering är förberedd. Hämta eller ladda upp igen.');
-                }
-
-                unset($_SESSION['update_staged']);
-                session_write_close();
-
-                $result = Updater::install($staged['file']);
-
-                session_start();
-                $_SESSION['update_log'] = $result;
-                flash('success', 'Uppdateringen är klar.');
+                update_run($target);
                 break;
 
             case 'backup':
@@ -191,14 +166,13 @@ if (isset($_GET['download'])) {
 
 $latest    = (string) DB::getSetting('update_latest');
 $checkedAt = (int) DB::getSetting('update_checked_at');
-$checkErr  = (string) DB::getSetting('update_error');
 $notes     = (string) DB::getSetting('update_notes');
+$noRelease = DB::getSetting('update_no_release') === '1';
 $hasNew    = $latest !== '' && version_compare($latest, APP_VERSION, '>');
-$staged    = $_SESSION['update_staged'] ?? null;
 $backups   = Backup::all();
 $zipOk     = class_exists('ZipArchive');
 $problems  = Updater::permissionProblems();
-$canWrite  = !$problems;
+$canUpdate = $zipOk && !$problems && !$isContainer;
 
 layout_header('Uppdatering', 'admin');
 admin_nav('update');
@@ -218,111 +192,94 @@ sudo chmod -R u+rwX <?= h(APP_ROOT) ?></pre>
     </div>
 <?php endif; ?>
 
-<?php if ($log): ?>
-    <div class="card">
-        <h3>Logg</h3>
-        <pre class="log"><?= h(implode("\n", $log)) ?></pre>
-    </div>
+<?php if (!$zipOk): ?>
+    <div class="alert alert-error">PHP-tillägget zip saknas. Installera php-zip för att kunna uppdatera härifrån.</div>
 <?php endif; ?>
 
-<div class="grid-2">
-    <div class="card">
-        <h3>Version</h3>
+<div class="card update-card">
+    <div class="update-status">
+        <div>
+            <div class="muted small">Installerad version</div>
+            <div class="update-version"><?= APP_VERSION ?></div>
+        </div>
 
-        <dl class="details">
-            <dt>Installerad</dt>
-            <dd><strong><?= APP_VERSION ?></strong></dd>
-            <dt>Senaste på GitHub</dt>
-            <dd>
-                <?php if ($latest !== ''): ?>
-                    <?= h($latest) ?>
-                    <?php if ($hasNew): ?>
-                        <span class="badge status-new">Ny version</span>
-                    <?php endif; ?>
-                <?php elseif (DB::getSetting('update_no_release') === '1'): ?>
-                    <span class="muted">Inga releaser publicerade ännu</span>
-                <?php else: ?>
-                    <span class="muted">Inte kontrollerad ännu</span>
-                <?php endif; ?>
-            </dd>
-            <dt>Kontrollerad</dt>
-            <dd><?= $checkedAt ? h(date('Y-m-d H:i', $checkedAt)) : '-' ?></dd>
-            <dt>Källa</dt>
-            <dd><a href="https://github.com/<?= h(Updater::repo()) ?>/releases" target="_blank" rel="noopener">github.com/<?= h(Updater::repo()) ?></a></dd>
-        </dl>
-
-        <?php if ($checkErr !== '' && !$justChecked): ?>
-            <div class="alert alert-error"><?= h($checkErr) ?></div>
-        <?php endif; ?>
-
-        <form method="post" class="inline-form">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="check">
-            <button type="submit" class="btn">Sök efter uppdatering</button>
-        </form>
-
-        <p class="hint">Systemet kontrollerar själv två gånger per dygn och mailar administratörerna när en ny version finns.</p>
-    </div>
-
-    <div class="card">
-        <?php if ($isContainer): ?>
-            <h3>Docker</h3>
-            <p>Helpdesk körs i en container. Uppdatera genom att hämta den nya imagen och starta om:</p>
-            <pre class="log">docker compose pull
-docker compose up -d</pre>
-            <p class="muted small">Databasen migreras automatiskt när containern startar. Data och inställningar ligger kvar i volymerna.</p>
-        <?php elseif ($staged): ?>
-            <h3>Redo att installera <?= h($staged['version']) ?></h3>
-            <p>Innan filerna ersätts tas en backup av filer och databas. Under installationen visas en underhållssida för användarna.</p>
-
-            <div class="button-row">
-                <form method="post" class="confirm" data-confirm="Installera version <?= h($staged['version']) ?> nu?">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="install">
-                    <button type="submit" class="btn btn-primary">Installera <?= h($staged['version']) ?></button>
-                </form>
-                <form method="post">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="cancel">
-                    <button type="submit" class="btn">Avbryt</button>
-                </form>
-            </div>
-        <?php else: ?>
-            <h3>Installera</h3>
-
-            <?php if (!$zipOk): ?>
-                <div class="alert alert-error">PHP-tillägget zip saknas. Installera php-zip för att kunna uppdatera härifrån.</div>
+        <div class="update-state">
+            <?php if ($hasNew): ?>
+                <span class="badge status-new">Version <?= h($latest) ?> finns</span>
+            <?php elseif ($noRelease): ?>
+                <span class="muted">Inga releaser publicerade ännu</span>
+            <?php elseif ($latest !== ''): ?>
+                <span class="badge status-resolved">Senaste versionen</span>
             <?php endif; ?>
 
-            <?php if ($hasNew): ?>
-                <form method="post">
+            <div class="muted small">
+                <?= $checkedAt ? 'Kontrollerad ' . h(time_ago(date('Y-m-d H:i:s', $checkedAt))) : 'Inte kontrollerad ännu' ?>
+                &middot;
+                <a href="https://github.com/<?= h(Updater::repo()) ?>/releases" target="_blank" rel="noopener">Releaser på GitHub</a>
+            </div>
+        </div>
+
+        <div class="update-actions">
+            <?php if ($hasNew && !$isContainer): ?>
+                <form method="post" class="confirm update-form"
+                      data-confirm="Uppdatera till <?= h($latest) ?>? En backup tas först och sidan visar underhåll en kort stund.">
                     <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="download">
-                    <button type="submit" class="btn btn-primary" <?= $zipOk && $canWrite ? '' : 'disabled' ?>>Hämta version <?= h($latest) ?></button>
+                    <input type="hidden" name="action" value="update">
+                    <button type="submit" class="btn btn-primary" <?= $canUpdate ? '' : 'disabled' ?>>
+                        Uppdatera till <?= h($latest) ?>
+                    </button>
                 </form>
             <?php else: ?>
-                <p class="muted">Det finns ingen ny version att hämta just nu.</p>
+                <form method="post" class="update-form">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="check">
+                    <button type="submit" class="btn">Sök efter uppdatering</button>
+                </form>
             <?php endif; ?>
+        </div>
+    </div>
 
-            <form method="post" enctype="multipart/form-data" class="form">
+    <?php if ($hasNew && $isContainer): ?>
+        <div class="alert alert-info" style="margin: 16px 0 0;">
+            Helpdesk körs i Docker. Uppdatera med <code>docker compose pull &amp;&amp; docker compose up -d</code>.
+            Databasen migreras automatiskt när containern startar.
+        </div>
+    <?php endif; ?>
+
+    <?php if ($hasNew && $notes !== ''): ?>
+        <div class="update-notes">
+            <strong>Nyheter i <?= h($latest) ?></strong>
+            <pre class="log"><?= h($notes) ?></pre>
+        </div>
+    <?php endif; ?>
+
+    <div id="update-progress" class="alert alert-info" hidden style="margin: 16px 0 0;">
+        Uppdaterar: hämtar, tar backup och installerar. Det kan ta en minut, stäng inte sidan.
+    </div>
+
+    <?php if ($log): ?>
+        <div class="update-notes">
+            <strong>Logg</strong>
+            <pre class="log"><?= h(implode("\n", $log)) ?></pre>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!$isContainer): ?>
+        <details class="update-upload">
+            <summary>Installera från en zip-fil i stället</summary>
+
+            <form method="post" enctype="multipart/form-data" class="inline-form update-form">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="upload">
-                <label for="zip">Eller ladda upp en release-zip (Helpdesk_x.xx.zip)</label>
-                <div class="inline-form">
-                    <input type="file" id="zip" name="zip" accept=".zip" required>
-                    <button type="submit" class="btn" <?= $zipOk && $canWrite ? '' : 'disabled' ?>>Ladda upp</button>
-                </div>
+                <input type="file" name="zip" accept=".zip" required>
+                <button type="submit" class="btn" <?= $canUpdate ? '' : 'disabled' ?>>Ladda upp och installera</button>
             </form>
-        <?php endif; ?>
-    </div>
-</div>
+            <p class="hint">Använd en Helpdesk_x.xx.zip från GitHub. En backup tas innan filerna ersätts.</p>
+        </details>
+    <?php endif; ?>
 
-<?php if ($hasNew && $notes !== ''): ?>
-    <div class="card">
-        <h3>Nyheter i <?= h($latest) ?></h3>
-        <pre class="log"><?= h($notes) ?></pre>
-    </div>
-<?php endif; ?>
+    <p class="hint">Systemet söker själv efter nya versioner två gånger per dygn och mailar administratörerna.</p>
+</div>
 
 <div class="card table-wrap">
     <div class="page-head" style="padding: 16px 16px 0; margin-bottom: 8px;">
@@ -330,7 +287,7 @@ docker compose up -d</pre>
         <form method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="backup">
-            <button type="submit" class="btn btn-small" <?= $zipOk && $canWrite ? '' : 'disabled' ?>>Ta backup nu</button>
+            <button type="submit" class="btn btn-small" <?= $zipOk && !$problems ? '' : 'disabled' ?>>Ta backup nu</button>
         </form>
     </div>
 

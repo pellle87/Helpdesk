@@ -90,6 +90,12 @@ layout_header('Nytt ärende', 'new');
     <div class="alert alert-error"><?= h($error) ?></div>
 <?php endforeach; ?>
 
+<?php if (!$isOperator && Kb::countVisible($user) > 0): ?>
+    <div class="alert alert-info form-narrow">
+        Tips: kolla <a href="<?= h(url('kb.php')) ?>">Instruktioner</a>, det kanske redan finns en lösning.
+    </div>
+<?php endif; ?>
+
 <form method="post" enctype="multipart/form-data" class="card form form-narrow">
     <?= csrf_field() ?>
 

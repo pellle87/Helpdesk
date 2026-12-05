@@ -22,6 +22,7 @@ $attachments  = Attachments::forTicketGrouped($ticketId);
 $participants = Tickets::participants($ticketId);
 $orderLines   = $ticket['ticket_type'] === 'order' ? Catalog::orderLines($ticketId) : [];
 $isClosed     = in_array($ticket['status'], ['resolved', 'closed'], true);
+$doneAt       = $isClosed ? ($ticket['resolved_at'] ?: $ticket['closed_at']) : null;
 
 if ($isOperator) {
     $operators  = Users::operators();
@@ -82,9 +83,12 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                     <span class="badge badge-order">Beställning</span>
                 <?php endif; ?>
                 <span class="muted small">
-                    Skapat <?= h(format_datetime($ticket['created_at'])) ?>
+                    Inskickat <?= h(format_datetime($ticket['created_at'])) ?>
                     av <?= h($ticket['requester_name']) ?>
                     <?php if ($ticket['source'] === 'email'): ?>(via mail)<?php endif; ?>
+                    <?php if ($doneAt): ?>
+                        &middot; Klarmarkerat <?= h(format_datetime($doneAt)) ?>
+                    <?php endif; ?>
                 </span>
             </div>
         </div>
@@ -256,6 +260,18 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                         <button type="button" class="btn btn-block close-own" data-status="resolved">Markera som löst</button>
                     <?php endif; ?>
                 <?php endif; ?>
+            </div>
+
+            <div class="card">
+                <h3>Tider</h3>
+                <dl class="details">
+                    <dt>Inskickat</dt>
+                    <dd><?= h(format_datetime($ticket['created_at'])) ?></dd>
+                    <dt>Senaste aktivitet</dt>
+                    <dd><?= h(format_datetime($ticket['last_activity_at'])) ?></dd>
+                    <dt>Klarmarkerat</dt>
+                    <dd><?= $doneAt ? h(format_datetime($doneAt)) : '<span class="muted">Inte ännu</span>' ?></dd>
+                </dl>
             </div>
 
             <div class="card">

@@ -218,6 +218,25 @@ try {
             json_response(['ok' => true]);
 
         // -------------------------------------------------
+        // Instruktioner: bilduppladdning och förhandsgranskning (operatörer)
+        // -------------------------------------------------
+        case 'kb_upload':
+            api_require_operator($isOperator);
+
+            try {
+                $imageId = Kb::storeImage($_FILES['image'] ?? [], (int) $user['id']);
+            } catch (InvalidArgumentException $e) {
+                json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+            }
+
+            json_response(['ok' => true, 'id' => $imageId, 'tag' => '[bild:' . $imageId . ']']);
+
+        case 'kb_preview':
+            api_require_operator($isOperator);
+
+            json_response(['ok' => true, 'html' => Kb::render((string) ($_POST['body'] ?? ''))]);
+
+        // -------------------------------------------------
         // Tema (auto / ljust / mörkt)
         // -------------------------------------------------
         case 'set_theme':

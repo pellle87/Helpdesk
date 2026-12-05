@@ -1,5 +1,22 @@
 # Ändringslogg
 
+## 0.09 - 2026-12-05
+
+- **Instruktioner** (meny "Instruktioner"): korta guider för att lösa vanliga problem
+  - Bara operatörer skapar och redigerar. Välj om instruktionen är synlig för användare eller bara för operatörer
+  - Bilder: klistra in skärmdumpar, dra in filer eller använd knappen Bild
+  - Enkel formatering: rubriker, punkt- och steglistor, fet text, kod och kodblock, förhandsgranskning
+  - Sök och kategorier. Användare tipsas om instruktionerna när de skapar ett ärende
+- **Avklarade ärenden**: flikarna Aktiva, Avklarade och Alla. Sök fungerar även bland avklarade
+- Ärendelistan visar när ärendet skickades in, och för avklarade när det klarmarkerades
+- Ärendesidan visar Inskickat, Senaste aktivitet och Klarmarkerat
+- **Enklare uppdatering**: "Sök efter uppdatering" och sedan en knapp "Uppdatera till x.xx" som hämtar,
+  tar backup och installerar i ett steg. Allt i samma ruta. Uppladdning av zip installerar också direkt
+- **Bättre på mobil**: ärendelistan visas som kort, kompakta siffror, filter i två kolumner,
+  fast knapp till beställningen, tabeller scrollar inuti sitt kort, ingen inzoomning i fält på iPhone,
+  undermenyn i administrationen kan svepas
+- Databas: `install/upgrade_0.09.sql`
+
 ## 0.08 - 2026-12-05
 
 - Att göra för operatörer (menyn "Att göra"):

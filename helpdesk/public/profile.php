@@ -219,6 +219,7 @@ layout_header('Min profil', 'profile');
         </p>
 
         <?php if ($passkeys): ?>
+            <div class="table-scroll">
             <table class="table">
                 <thead>
                     <tr>
@@ -246,6 +247,7 @@ layout_header('Min profil', 'profile');
                     <?php endforeach; ?>
                 </tbody>
             </table>
+            </div>
         <?php endif; ?>
 
         <div class="inline-form passkey-add">

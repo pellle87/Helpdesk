@@ -1,6 +1,6 @@
 -- ============================================================
 -- Helpdesk - databasschema
--- Version 0.08
+-- Version 0.09
 -- MariaDB 10.4+ / MySQL 8+
 -- ============================================================
 
@@ -310,6 +310,42 @@ CREATE TABLE IF NOT EXISTS todo_items (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+-- Instruktioner (kunskapsbank). Skrivs av operatörer.
+-- is_public = 1: vanliga användare kan läsa den.
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS kb_articles (
+    id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    title       VARCHAR(200) NOT NULL,
+    category    VARCHAR(100) NULL,
+    body        MEDIUMTEXT NOT NULL,
+    is_public   TINYINT(1) NOT NULL DEFAULT 1,
+    views       INT UNSIGNED NOT NULL DEFAULT 0,
+    created_by  INT UNSIGNED NULL,
+    updated_by  INT UNSIGNED NULL,
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_kb_public (is_public),
+    CONSTRAINT fk_kb_created FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL,
+    CONSTRAINT fk_kb_updated FOREIGN KEY (updated_by) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Bilder i instruktioner. article_id är NULL tills instruktionen sparas.
+CREATE TABLE IF NOT EXISTS kb_images (
+    id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    article_id     INT UNSIGNED NULL,
+    original_name  VARCHAR(255) NOT NULL,
+    stored_name    VARCHAR(255) NOT NULL,
+    mime_type      VARCHAR(100) NOT NULL,
+    size_bytes     INT UNSIGNED NOT NULL,
+    uploaded_by    INT UNSIGNED NULL,
+    created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_kb_images_article (article_id),
+    CONSTRAINT fk_kb_images_article FOREIGN KEY (article_id) REFERENCES kb_articles (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 -- Startdata
 -- ------------------------------------------------------------
 INSERT INTO categories (name, sort_order) VALUES
@@ -335,4 +371,4 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
     ('Behörighet',  'Distributionslista / grupp', 'Medlemskap i mail- eller säkerhetsgrupp', 1, 'Gruppens namn',              1, 110),
     ('Programvara', 'Programvara / licens',   'Ange vilken programvara',                   1, 'Programvara',                 1, 120);
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.08');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.09');

@@ -50,6 +50,18 @@ layout_header('Ärenden', 'tickets');
     </div>
 <?php endif; ?>
 
+<?php
+    $isDone = $filters['status'] === 'done';
+    $tabUrl = function (string $status) use ($filters): string {
+        return '?' . http_build_query(array_merge($filters, ['status' => $status, 'page' => 1]));
+    };
+?>
+<nav class="tabs">
+    <a href="<?= h($tabUrl('active')) ?>" class="<?= $filters['status'] === 'active' ? 'active' : '' ?>">Aktiva</a>
+    <a href="<?= h($tabUrl('done')) ?>" class="<?= $isDone ? 'active' : '' ?>">Avklarade</a>
+    <a href="<?= h($tabUrl('all')) ?>" class="<?= $filters['status'] === 'all' ? 'active' : '' ?>">Alla</a>
+</nav>
+
 <form method="get" class="filters card">
     <?php if ($isOperator): ?>
         <select name="view">
@@ -62,6 +74,7 @@ layout_header('Ärenden', 'tickets');
 
     <select name="status">
         <option value="active" <?= $filters['status'] === 'active' ? 'selected' : '' ?>>Aktiva</option>
+        <option value="done"   <?= $filters['status'] === 'done' ? 'selected' : '' ?>>Avklarade</option>
         <option value="all"    <?= $filters['status'] === 'all' ? 'selected' : '' ?>>Alla statusar</option>
         <?php foreach (status_labels() as $key => $label): ?>
             <option value="<?= h($key) ?>" <?= $filters['status'] === $key ? 'selected' : '' ?>><?= h($label) ?></option>
@@ -75,14 +88,15 @@ layout_header('Ärenden', 'tickets');
         <?php endforeach; ?>
     </select>
 
-    <input type="search" name="q" value="<?= h($filters['q']) ?>" placeholder="Sök ämne, text, namn eller #nummer">
+    <input type="search" name="q" value="<?= h($filters['q']) ?>"
+           placeholder="<?= $isDone ? 'Sök bland avklarade: ämne, text, namn eller #nummer' : 'Sök ämne, text, namn eller #nummer' ?>">
 
     <button type="submit" class="btn">Filtrera</button>
 </form>
 
 <?php if (!$result['rows']): ?>
     <div class="card empty">
-        <p>Inga ärenden hittades.</p>
+        <p><?= $isDone ? 'Inga avklarade ärenden hittades.' : 'Inga ärenden hittades.' ?></p>
     </div>
 <?php else: ?>
     <div class="card table-wrap">
@@ -97,14 +111,15 @@ layout_header('Ärenden', 'tickets');
                         <th>Rapportör</th>
                         <th>Handläggare</th>
                     <?php endif; ?>
-                    <th>Uppdaterad</th>
+                    <th>Inskickat</th>
+                    <th><?= $isDone ? 'Klarmarkerat' : 'Uppdaterad' ?></th>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($result['rows'] as $row): ?>
                     <tr class="clickable" data-href="<?= h(url('ticket.php', ['id' => $row['id']])) ?>">
-                        <td class="muted"><?= (int) $row['id'] ?></td>
-                        <td>
+                        <td class="muted col-id">#<?= (int) $row['id'] ?></td>
+                        <td class="col-subject">
                             <a href="<?= h(url('ticket.php', ['id' => $row['id']])) ?>" class="ticket-subject">
                                 <?= h($row['subject']) ?>
                             </a>
@@ -116,15 +131,21 @@ layout_header('Ärenden', 'tickets');
                                 &middot; <?= (int) $row['comment_count'] ?> inlägg
                             </div>
                         </td>
-                        <td><?= status_badge($row['status']) ?></td>
-                        <td><?= priority_badge($row['priority']) ?></td>
+                        <td class="col-badge"><?= status_badge($row['status']) ?></td>
+                        <td class="col-badge"><?= priority_badge($row['priority']) ?></td>
                         <?php if ($isOperator): ?>
-                            <td><?= h($row['requester_name']) ?></td>
-                            <td><?= $row['assignee_name'] ? h($row['assignee_name']) : '<span class="muted">-</span>' ?></td>
+                            <td class="col-meta" data-label="Rapportör"><?= h($row['requester_name']) ?></td>
+                            <td class="col-meta" data-label="Handläggare"><?= $row['assignee_name'] ? h($row['assignee_name']) : '<span class="muted">-</span>' ?></td>
                         <?php endif; ?>
-                        <td class="nowrap" title="<?= h(format_datetime($row['last_activity_at'])) ?>">
-                            <?= h(time_ago($row['last_activity_at'])) ?>
-                        </td>
+                        <td class="nowrap small col-meta" data-label="Inskickat"><?= h(format_datetime($row['created_at'])) ?></td>
+                        <?php if ($isDone): ?>
+                            <?php $doneAt = $row['resolved_at'] ?: $row['closed_at']; ?>
+                            <td class="nowrap small col-meta" data-label="Klar"><?= h(format_datetime($doneAt)) ?></td>
+                        <?php else: ?>
+                            <td class="nowrap col-meta" data-label="Uppdaterad" title="<?= h(format_datetime($row['last_activity_at'])) ?>">
+                                <?= h(time_ago($row['last_activity_at'])) ?>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

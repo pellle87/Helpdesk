@@ -1,0 +1,141 @@
+<?php
+/**
+ * Instruktioner: skapa och redigera (bara operatörer).
+ */
+require __DIR__ . '/../src/bootstrap.php';
+
+$user    = Auth::requireOperator();
+$id      = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
+$article = $id ? Kb::find($id) : null;
+$errors  = [];
+
+if ($id && !$article) {
+    flash('error', 'Instruktionen hittades inte.');
+    redirect('kb.php');
+}
+
+$form = [
+    'title'     => $article['title'] ?? '',
+    'category'  => $article['category'] ?? '',
+    'body'      => $article['body'] ?? '',
+    'is_public' => $article ? (bool) $article['is_public'] : true,
+];
+
+if (is_post()) {
+    csrf_check();
+
+    if (($_POST['action'] ?? '') === 'delete' && $article) {
+        Kb::delete((int) $article['id']);
+        flash('success', 'Instruktionen är borttagen.');
+        redirect('kb.php');
+    }
+
+    $form = [
+        'title'     => trim((string) ($_POST['title'] ?? '')),
+        'category'  => trim((string) ($_POST['category'] ?? '')),
+        'body'      => (string) ($_POST['body'] ?? ''),
+        'is_public' => !empty($_POST['is_public']),
+    ];
+
+    if ($form['title'] === '') {
+        $errors[] = 'Ange en rubrik.';
+    }
+
+    if (trim($form['body']) === '') {
+        $errors[] = 'Skriv instruktionen.';
+    }
+
+    if (!$errors) {
+        $savedId = Kb::save($article ? (int) $article['id'] : null, $form, (int) $user['id']);
+
+        flash('success', 'Instruktionen är sparad.');
+        redirect('kb_article.php', ['id' => $savedId]);
+    }
+}
+
+$categories = Kb::categories($user);
+
+layout_header($article ? 'Redigera instruktion' : 'Ny instruktion', 'kb');
+?>
+
+<div class="page-head">
+    <div>
+        <a href="<?= h($article ? url('kb_article.php', ['id' => $article['id']]) : url('kb.php')) ?>" class="back-link">&larr; Tillbaka</a>
+        <h1><?= $article ? 'Redigera instruktion' : 'Ny instruktion' ?></h1>
+    </div>
+</div>
+
+<?php foreach ($errors as $error): ?>
+    <div class="alert alert-error"><?= h($error) ?></div>
+<?php endforeach; ?>
+
+<form method="post" class="card form kb-editor">
+    <?= csrf_field() ?>
+    <input type="hidden" name="id" value="<?= (int) ($article['id'] ?? 0) ?>">
+
+    <div class="row">
+        <div>
+            <label for="title">Rubrik</label>
+            <input type="text" id="title" name="title" value="<?= h($form['title']) ?>" maxlength="200" required
+                   placeholder="t.ex. Så ansluter du till VPN hemifrån">
+        </div>
+        <div>
+            <label for="category">Kategori</label>
+            <input type="text" id="category" name="category" value="<?= h($form['category']) ?>" maxlength="100"
+                   list="kb-categories" placeholder="t.ex. Nätverk">
+            <datalist id="kb-categories">
+                <?php foreach ($categories as $cat): ?>
+                    <option value="<?= h($cat) ?>">
+                <?php endforeach; ?>
+            </datalist>
+        </div>
+    </div>
+
+    <label class="checkbox">
+        <input type="checkbox" name="is_public" value="1" <?= $form['is_public'] ? 'checked' : '' ?>>
+        Synlig för användare (annars bara för operatörer)
+    </label>
+
+    <label for="kb-body">Instruktion</label>
+
+    <div class="kb-toolbar">
+        <button type="button" class="btn btn-small" data-wrap="## " data-line="1" title="Rubrik">Rubrik</button>
+        <button type="button" class="btn btn-small" data-wrap="**" title="Fet text"><strong>F</strong></button>
+        <button type="button" class="btn btn-small" data-wrap="- " data-line="1" title="Punktlista">&bull; Lista</button>
+        <button type="button" class="btn btn-small" data-wrap="1. " data-line="1" title="Numrerad lista">1. Steg</button>
+        <button type="button" class="btn btn-small" data-wrap="`" title="Kod">Kod</button>
+        <button type="button" class="btn btn-small" id="kb-image-button" title="Infoga bild">&#128247; Bild</button>
+        <input type="file" id="kb-image-input" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+
+        <span class="kb-tabs">
+            <button type="button" class="btn btn-small active" data-tab="write">Skriv</button>
+            <button type="button" class="btn btn-small" data-tab="preview">Förhandsgranska</button>
+        </span>
+    </div>
+
+    <textarea id="kb-body" name="body" rows="18" class="kb-textarea"
+              placeholder="Skriv steg för steg. Klistra in eller dra hit skärmdumpar så läggs de in automatiskt."><?= h($form['body']) ?></textarea>
+    <div id="kb-preview" class="kb-body kb-preview" hidden></div>
+
+    <p class="hint">
+        <code># Rubrik</code> &middot; <code>- punkt</code> &middot; <code>1. steg</code> &middot;
+        <code>**fet**</code> &middot; <code>`kod`</code> &middot; <code>```</code> för kodblock &middot;
+        bilder läggs in som <code>[bild:12]</code>
+    </p>
+
+    <div class="form-actions">
+        <a href="<?= h($article ? url('kb_article.php', ['id' => $article['id']]) : url('kb.php')) ?>" class="btn">Avbryt</a>
+        <button type="submit" class="btn btn-primary">Spara</button>
+    </div>
+</form>
+
+<?php if ($article): ?>
+    <form method="post" class="confirm" data-confirm="Ta bort instruktionen och dess bilder?">
+        <?= csrf_field() ?>
+        <input type="hidden" name="id" value="<?= (int) $article['id'] ?>">
+        <input type="hidden" name="action" value="delete">
+        <button type="submit" class="btn btn-small btn-danger">Ta bort instruktionen</button>
+    </form>
+<?php endif; ?>
+
+<?php layout_footer(); ?>

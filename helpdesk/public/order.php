@@ -98,7 +98,7 @@ layout_header('Beställ', 'order');
             </div>
 
             <aside class="order-side">
-                <div class="card sticky form">
+                <div class="card sticky form" id="order-summary">
                     <h3>Din beställning</h3>
                     <ul class="cart-list" id="cart-list">
                         <li class="muted">Inget valt ännu.</li>
@@ -114,6 +114,12 @@ layout_header('Beställ', 'order');
                     <button type="submit" class="btn btn-primary btn-block">Skicka beställning</button>
                 </div>
             </aside>
+        </div>
+
+        <!-- Mobil: fast rad längst ner som leder till beställningen -->
+        <div class="order-mobile-bar" hidden>
+            <span id="order-mobile-count"></span>
+            <a href="#order-summary" class="btn btn-primary">Till beställningen</a>
         </div>
     </form>
 <?php endif; ?>

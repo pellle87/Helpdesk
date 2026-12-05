@@ -54,6 +54,21 @@
         }
     });
 
+    // Uppdatering: visa förlopp och lås knapparna (efter ev. bekräftelse)
+    $(document).on('submit', '.update-form', function (e) {
+        if (e.isDefaultPrevented()) {
+            return;
+        }
+
+        var action = $(this).find('input[name="action"]').val();
+
+        if (action === 'update' || action === 'upload') {
+            $('#update-progress').prop('hidden', false);
+        }
+
+        $('.update-form button').prop('disabled', true);
+    });
+
     // Tema: auto -> ljust -> mörkt -> auto
     $('.theme-toggle').on('click', function () {
         var $btn  = $(this);
@@ -471,6 +486,10 @@
         if (count === 0) {
             $cart.append('<li class="muted">Inget valt ännu.</li>');
         }
+
+        // Mobil: visa raden längst ner när något är valt
+        $('.order-mobile-bar').prop('hidden', count === 0);
+        $('#order-mobile-count').text(count + (count === 1 ? ' artikel vald' : ' artiklar valda'));
     }
 
     $('.qty-btn').on('click', function () {
@@ -549,6 +568,129 @@
         var $edit = $('#edit-list');
         $edit.prop('hidden', !$edit.prop('hidden'));
     });
+
+    // ---------------------------------------------------------
+    // Instruktioner: editor
+    // ---------------------------------------------------------
+
+    var $kbBody = $('#kb-body');
+
+    /**
+     * Infoga text vid markören. Med "line" läggs prefixet först på raden.
+     */
+    function kbInsert(before, after, line) {
+        var area  = $kbBody[0];
+        var start = area.selectionStart;
+        var end   = area.selectionEnd;
+        var value = area.value;
+
+        if (line) {
+            var lineStart = value.lastIndexOf('\n', start - 1) + 1;
+            area.value = value.slice(0, lineStart) + before + value.slice(lineStart);
+            area.selectionStart = area.selectionEnd = start + before.length;
+        } else {
+            var selected = value.slice(start, end);
+            area.value = value.slice(0, start) + before + selected + after + value.slice(end);
+            area.selectionStart = start + before.length;
+            area.selectionEnd   = start + before.length + selected.length;
+        }
+
+        area.focus();
+    }
+
+    function kbUploadImages(files) {
+        $.each(files, function (_, file) {
+            if (file.type.indexOf('image/') !== 0) {
+                return;
+            }
+
+            var data = new FormData();
+            data.append('image', file);
+
+            var placeholder = '[laddar upp ' + file.name + '...]';
+            kbInsert('\n' + placeholder + '\n', '', false);
+
+            $.ajax({
+                url: baseUrl + '/api.php?action=kb_upload',
+                method: 'POST',
+                data: data,
+                processData: false,
+                contentType: false,
+                dataType: 'json'
+            }).done(function (res) {
+                $kbBody.val($kbBody.val().replace(placeholder, res.tag));
+            }).fail(function (xhr) {
+                $kbBody.val($kbBody.val().replace(placeholder, ''));
+                alert((xhr.responseJSON && xhr.responseJSON.error) || 'Bilden kunde inte laddas upp.');
+            });
+        });
+    }
+
+    if ($kbBody.length) {
+        $('.kb-toolbar [data-wrap]').on('click', function () {
+            var wrap = $(this).data('wrap');
+            var line = !!$(this).data('line');
+
+            kbInsert(wrap, line ? '' : wrap, line);
+        });
+
+        $('#kb-image-button').on('click', function () {
+            $('#kb-image-input').trigger('click');
+        });
+
+        $('#kb-image-input').on('change', function () {
+            kbUploadImages(this.files);
+            this.value = '';
+        });
+
+        $kbBody.on('paste', function (e) {
+            var items = (e.originalEvent.clipboardData || {}).items || [];
+            var files = [];
+
+            for (var i = 0; i < items.length; i++) {
+                if (items[i].kind === 'file' && items[i].type.indexOf('image/') === 0) {
+                    var blob = items[i].getAsFile();
+                    files.push(new File([blob], 'skarmdump.' + (blob.type.split('/')[1] || 'png'), { type: blob.type }));
+                }
+            }
+
+            if (files.length) {
+                e.preventDefault();
+                kbUploadImages(files);
+            }
+        });
+
+        $kbBody.on('dragover', function (e) {
+            e.preventDefault();
+        });
+
+        $kbBody.on('drop', function (e) {
+            var files = e.originalEvent.dataTransfer.files;
+
+            if (files.length) {
+                e.preventDefault();
+                kbUploadImages(files);
+            }
+        });
+
+        $('.kb-tabs [data-tab]').on('click', function () {
+            var preview = $(this).data('tab') === 'preview';
+
+            $('.kb-tabs [data-tab]').removeClass('active');
+            $(this).addClass('active');
+
+            if (!preview) {
+                $('#kb-preview').prop('hidden', true);
+                $kbBody.prop('hidden', false).trigger('focus');
+                return;
+            }
+
+            api('kb_preview', { body: $kbBody.val() }).done(function (res) {
+                $('#kb-preview').html(res.html || '<p class="muted">Inget att visa.</p>').prop('hidden', false);
+                $kbBody.prop('hidden', true);
+            });
+        });
+    }
 
     // ---------------------------------------------------------
     // Passkeys (WebAuthn)

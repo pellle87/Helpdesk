@@ -12,6 +12,9 @@ Användare ser bara sina egna ärenden och får mail när något händer.
 - **Mail till ärende:** mail till en M365-brevlåda blir ärenden, och svar via mail hamnar i rätt ärende
 - **Kommentarer, interna anteckningar och bilagor.** Skärmdumpar kan klistras in direkt i textfältet
 - **Mailnotiser** vid nytt ärende, ny kommentar, statusändring och tilldelning
+- **Instruktioner** med bilder som operatörer skriver. Välj om de är synliga för användarna eller bara för operatörer
+- **Avklarade ärenden** kan filtreras fram och sökas i. Datum för inskickat och klarmarkerat visas
+- **Fungerar på mobil**
 - **Att göra för operatörer:** en personlig lista och gemensamma listor med valfria operatörer, med datum, ansvarig och koppling till ärenden
 - **Beställningssida** för tangentbord och mus, skärmar, datorer, behörigheter med mera. Blir ett ärende till operatörerna
 - **Inloggning** med lokala konton, Microsoft 365 (Entra ID), SAML 2.0 (SSO) och passkeys
@@ -24,16 +27,26 @@ Användare ser bara sina egna ärenden och får mail när något händer.
 
 | | |
 |---|---|
-| ![Ärende](screenshots/ticket.png) | ![Beställning](screenshots/order.png) |
-| Ärende med tidslinje, intern anteckning och deltagare | Beställningssidan |
-| ![Mörkt tema](screenshots/user-order-dark.png) | ![Användarens ärenden i mörkt tema](screenshots/user-dark.png) |
-| Beställning sedd av användaren, mörkt tema | Användarens egna ärenden |
-| ![Nytt ärende](screenshots/new-ticket.png) | ![Inloggning](screenshots/login.png) |
-| Nytt ärende | Inloggning med M365, passkey eller lösenord |
-| ![Att göra](screenshots/todo.png) | ![Användare](screenshots/admin-users.png) |
-| Gemensam att göra-lista för operatörer | Administration av användare |
-| ![Uppdatering](screenshots/admin-update.png) | |
-| Uppdatering och backuper | |
+| ![Ärende](screenshots/ticket.png) | ![Avklarade ärenden](screenshots/tickets-done.png) |
+| Ärende med tidslinje, intern anteckning och deltagare | Avklarade ärenden med datum för inskickat och klarmarkerat |
+| ![Instruktioner](screenshots/kb.png) | ![Instruktion](screenshots/kb-article.png) |
+| Instruktioner, sorterade per kategori | En instruktion med bild, mörkt tema |
+| ![Beställning](screenshots/order.png) | ![Beställning sedd av användaren](screenshots/user-order-dark.png) |
+| Beställningssidan | Beställning sedd av användaren |
+| ![Att göra](screenshots/todo.png) | ![Nytt ärende](screenshots/new-ticket.png) |
+| Gemensam att göra-lista för operatörer | Nytt ärende |
+| ![Uppdatering](screenshots/admin-update.png) | ![Användare](screenshots/admin-users.png) |
+| Uppdatering i ett klick, med backup | Administration av användare |
+| ![Inloggning](screenshots/login.png) | ![Användarens ärenden](screenshots/user-dark.png) |
+| Inloggning med M365, passkey eller lösenord | Användarens egna ärenden, mörkt tema |
+
+### Mobil
+
+<p>
+  <img src="screenshots/mobile-tickets.png" width="260" alt="Ärendelistan på mobil">
+  &nbsp;
+  <img src="screenshots/mobile-ticket.png" width="260" alt="Ärende på mobil">
+</p>
 
 ## Installation med Docker (rekommenderas)
 

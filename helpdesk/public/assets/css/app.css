@@ -1326,3 +1326,483 @@ details.card summary {
         opacity: 1;
     }
 }
+
+/* Flikar ovanför ärendelistan */
+.tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.tabs a {
+    padding: 6px 16px;
+    border-radius: 6px;
+    color: var(--text-muted);
+}
+
+.tabs a.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    font-weight: 600;
+}
+
+.tabs a:hover {
+    text-decoration: none;
+    color: var(--text);
+}
+
+/* Uppdateringssidan */
+.update-status {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.update-version {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.update-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.update-notes {
+    margin-top: 16px;
+}
+
+.update-notes .log {
+    margin-top: 6px;
+}
+
+.update-upload {
+    margin-top: 16px;
+}
+
+.update-upload summary {
+    cursor: pointer;
+    color: var(--text-muted);
+}
+
+/* ------------------------------------------------------------
+   Instruktioner
+   ------------------------------------------------------------ */
+
+.kb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.kb-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    color: var(--text);
+}
+
+.kb-card:hover {
+    border-color: var(--primary);
+    text-decoration: none;
+}
+
+.kb-card-meta {
+    margin-top: auto;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.kb-article-page {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.kb-article {
+    margin-top: 8px;
+    padding: 28px 32px;
+}
+
+.kb-article-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+}
+
+.kb-body {
+    line-height: 1.65;
+}
+
+.kb-body h2 {
+    font-size: 1.3rem;
+    margin: 24px 0 8px;
+}
+
+.kb-body h3 {
+    font-size: 1.1rem;
+    margin: 20px 0 6px;
+}
+
+.kb-body h4 {
+    font-size: 1rem;
+    margin: 16px 0 4px;
+}
+
+.kb-body ol,
+.kb-body ul {
+    padding-left: 24px;
+}
+
+.kb-body li {
+    margin: 4px 0;
+}
+
+.kb-body code {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.9em;
+}
+
+.kb-code {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    overflow-x: auto;
+    font-size: 0.9rem;
+}
+
+.kb-figure {
+    margin: 12px 0;
+}
+
+.kb-image {
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+.kb-help {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.kb-toolbar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+
+.kb-tabs {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+}
+
+.kb-tabs .btn.active {
+    background: var(--surface-2);
+    font-weight: 600;
+}
+
+.kb-textarea {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.kb-preview {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    min-height: 300px;
+}
+
+.kb-card-meta {
+    flex-wrap: wrap;
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------------------
+   Mobil (utöver reglerna ovan)
+   ------------------------------------------------------------ */
+
+/* Grid-kolumner får krympa så att breda tabeller scrollar inuti kortet */
+.grid-2 > *,
+.grid-2-1 > *,
+.ticket-layout > *,
+.order-layout > *,
+.todo-layout > * {
+    min-width: 0;
+}
+
+.order-mobile-bar {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    .container {
+        padding: 16px 12px;
+    }
+
+    h1 {
+        font-size: 1.35rem;
+    }
+
+    .card {
+        padding: 16px;
+        border-radius: 8px;
+    }
+
+    /* 16 px i fält hindrar iPhone från att zooma in */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="search"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    .page-head .actions {
+        width: 100%;
+    }
+
+    .page-head .actions .btn {
+        flex: 1;
+    }
+
+    /* Kompakta siffror */
+    .stats {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+    }
+
+    .stat {
+        padding: 8px;
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 1.3rem;
+    }
+
+    .stat-label {
+        font-size: 0.7rem;
+        line-height: 1.2;
+        display: block;
+    }
+
+    .filters select {
+        flex: 1 1 45%;
+    }
+
+    .filters input[type="search"] {
+        flex: 1 1 100%;
+        order: -1;
+    }
+
+    .filters .btn {
+        flex: 1 1 100%;
+    }
+
+    /* Ärendelistan som kort */
+    .tickets-table thead {
+        display: none;
+    }
+
+    .tickets-table,
+    .tickets-table tbody {
+        display: block;
+    }
+
+    .tickets-table tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .tickets-table td {
+        border: 0;
+        padding: 0;
+    }
+
+    .tickets-table .col-subject {
+        flex: 1 1 100%;
+        order: -2;
+    }
+
+    .tickets-table .col-id {
+        order: -1;
+        font-size: 0.8rem;
+    }
+
+    .tickets-table .col-meta {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .tickets-table .col-meta::before {
+        content: attr(data-label) ": ";
+    }
+
+    .tickets-table .col-meta[data-label="Uppdaterad"] {
+        margin-left: auto;
+    }
+
+    .tickets-table .col-meta[data-label="Uppdaterad"]::before {
+        content: "";
+    }
+
+    /* Ärendesidan */
+    .ticket-meta {
+        gap: 6px;
+    }
+
+    .comment {
+        padding: 12px 14px;
+    }
+
+    .thumb img {
+        width: 110px;
+        height: 80px;
+    }
+
+    .form-actions .checkbox {
+        flex: 1 1 100%;
+    }
+
+    .form-actions select {
+        flex: 1;
+    }
+
+    /* Att göra */
+    .todo-add {
+        flex-wrap: wrap;
+    }
+
+    .todo-add input[name="title"] {
+        flex: 1 1 100%;
+    }
+
+    .todo-add input[type="date"],
+    .todo-add select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .todo-item {
+        flex-wrap: wrap;
+    }
+
+    .todo-meta {
+        margin-left: 28px;
+    }
+
+    .todo-head {
+        flex-direction: column;
+    }
+
+    /* Beställning: fast rad längst ner */
+    .order-mobile-bar:not([hidden]) {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+        z-index: 400;
+    }
+
+    .order-form {
+        padding-bottom: 70px;
+    }
+
+    /* Tabeller i admin scrollar inuti kortet */
+    .table-wrap .table:not(.tickets-table) {
+        min-width: 560px;
+    }
+
+    .inline-form {
+        flex-wrap: wrap;
+    }
+
+    .inline-form input {
+        flex: 1 1 180px;
+    }
+
+    .kb-article {
+        padding: 18px 16px;
+    }
+
+    .kb-article-head {
+        flex-direction: column;
+    }
+
+    .kb-help {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .kb-tabs {
+        margin-left: 0;
+    }
+
+    .update-status {
+        gap: 12px;
+    }
+
+    .update-actions,
+    .update-actions .btn {
+        width: 100%;
+    }
+
+    .login-box {
+        margin: 24px auto;
+        padding: 24px 20px;
+    }
+
+    .subnav {
+        padding: 12px 12px 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .subnav a {
+        white-space: nowrap;
+    }
+}
+
+.table-scroll {
+    overflow-x: auto;
+}

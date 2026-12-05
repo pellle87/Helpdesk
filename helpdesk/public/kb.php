@@ -1,0 +1,88 @@
+<?php
+/**
+ * Instruktioner: lista och sök.
+ */
+require __DIR__ . '/../src/bootstrap.php';
+
+$user       = Auth::requireLogin();
+$isOperator = Auth::isOperator($user);
+$q          = trim((string) ($_GET['q'] ?? ''));
+$category   = trim((string) ($_GET['category'] ?? ''));
+$articles   = Kb::search($user, $q, $category);
+$categories = Kb::categories($user);
+
+// Gruppera per kategori när man inte söker
+$grouped = [];
+
+foreach ($articles as $article) {
+    $grouped[$article['category'] ?: 'Övrigt'][] = $article;
+}
+
+layout_header('Instruktioner', 'kb');
+?>
+
+<div class="page-head">
+    <div>
+        <h1>Instruktioner</h1>
+        <p class="muted">Korta guider för att lösa vanliga problem själv.</p>
+    </div>
+
+    <?php if ($isOperator): ?>
+        <div class="actions">
+            <a class="btn btn-primary" href="<?= h(url('kb_edit.php')) ?>">+ Ny instruktion</a>
+        </div>
+    <?php endif; ?>
+</div>
+
+<form method="get" class="filters card">
+    <input type="search" name="q" value="<?= h($q) ?>" placeholder="Sök, t.ex. skrivare, vpn eller lösenord" autofocus>
+
+    <?php if ($categories): ?>
+        <select name="category">
+            <option value="">Alla kategorier</option>
+            <?php foreach ($categories as $cat): ?>
+                <option value="<?= h($cat) ?>" <?= $cat === $category ? 'selected' : '' ?>><?= h($cat) ?></option>
+            <?php endforeach; ?>
+        </select>
+    <?php endif; ?>
+
+    <button type="submit" class="btn">Sök</button>
+</form>
+
+<?php if (!$articles): ?>
+    <div class="card empty">
+        <p>
+            <?php if ($q !== '' || $category !== ''): ?>
+                Inga instruktioner matchar sökningen.
+            <?php elseif ($isOperator): ?>
+                Inga instruktioner ännu. Skapa den första med knappen ovan.
+            <?php else: ?>
+                Inga instruktioner ännu.
+            <?php endif; ?>
+        </p>
+        <?php if (!$isOperator): ?>
+            <a class="btn btn-primary" href="<?= h(url('ticket_new.php')) ?>">Skapa ett ärende i stället</a>
+        <?php endif; ?>
+    </div>
+<?php else: ?>
+    <?php foreach ($grouped as $groupName => $items): ?>
+        <h2 class="catalog-group"><?= h($groupName) ?></h2>
+
+        <div class="kb-grid">
+            <?php foreach ($items as $article): ?>
+                <a class="card kb-card" href="<?= h(url('kb_article.php', ['id' => $article['id']])) ?>">
+                    <strong><?= h($article['title']) ?></strong>
+                    <span class="muted small"><?= h(Kb::excerpt($article['body'])) ?></span>
+                    <span class="kb-card-meta small muted">
+                        <?php if (!$article['is_public']): ?>
+                            <span class="badge badge-internal">Bara operatörer</span>
+                        <?php endif; ?>
+                        Uppdaterad <?= h(date('Y-m-d', strtotime($article['updated_at']))) ?>
+                    </span>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    <?php endforeach; ?>
+<?php endif; ?>
+
+<?php layout_footer(); ?>

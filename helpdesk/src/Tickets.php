@@ -79,6 +79,8 @@ class Tickets
 
         if ($status === 'active') {
             $where[] = "t.status NOT IN ('resolved', 'closed')";
+        } elseif ($status === 'done') {
+            $where[] = "t.status IN ('resolved', 'closed')";
         } elseif (array_key_exists($status, status_labels())) {
             $where[]  = 't.status = ?';
             $params[] = $status;
@@ -107,6 +109,11 @@ class Tickets
 
         $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
+        // Avklarade sorteras på när de blev klara, övriga på prioritet och aktivitet
+        $orderBy = $status === 'done'
+            ? 'COALESCE(t.resolved_at, t.closed_at, t.last_activity_at) DESC'
+            : "FIELD(t.priority, 'urgent', 'high', 'normal', 'low'), t.last_activity_at DESC";
+
         $total = (int) DB::value(
             "SELECT COUNT(*) FROM tickets t JOIN users r ON r.id = t.requester_id {$whereSql}",
             $params
@@ -126,7 +133,7 @@ class Tickets
              LEFT JOIN users a      ON a.id = t.assigned_to
              LEFT JOIN categories c ON c.id = t.category_id
              {$whereSql}
-             ORDER BY FIELD(t.priority, 'urgent', 'high', 'normal', 'low'), t.last_activity_at DESC
+             ORDER BY {$orderBy}
              LIMIT " . self::PER_PAGE . " OFFSET " . $offset,
             $params
         );
