@@ -175,6 +175,49 @@ try {
             json_response(['ok' => $ok, 'error' => $ok ? null : 'Kunde inte ta bort deltagaren.']);
 
         // -------------------------------------------------
+        // Att göra (operatörer)
+        // -------------------------------------------------
+        case 'todo_add':
+            api_require_operator($isOperator);
+
+            $list = Todos::findForUser((int) ($_POST['list_id'] ?? 0), (int) $user['id']);
+
+            if (!$list) {
+                json_response(['ok' => false, 'error' => 'Listan hittades inte.'], 404);
+            }
+
+            try {
+                $itemId = Todos::addItem(
+                    $list,
+                    (int) $user['id'],
+                    (string) ($_POST['title'] ?? ''),
+                    ($_POST['due_date'] ?? '') !== '' ? (string) $_POST['due_date'] : null,
+                    ($_POST['assigned_to'] ?? '') !== '' ? (int) $_POST['assigned_to'] : null
+                );
+            } catch (InvalidArgumentException $e) {
+                json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+            }
+
+            json_response(['ok' => true, 'id' => $itemId]);
+
+        case 'todo_toggle':
+        case 'todo_delete':
+            api_require_operator($isOperator);
+
+            $item = Todos::findItemForUser((int) ($_POST['id'] ?? 0), (int) $user['id']);
+
+            if (!$item) {
+                json_response(['ok' => false, 'error' => 'Punkten hittades inte.'], 404);
+            }
+
+            if ($action === 'todo_toggle') {
+                json_response(['ok' => true, 'done' => Todos::toggleItem($item, (int) $user['id'])]);
+            }
+
+            Todos::deleteItem($item);
+            json_response(['ok' => true]);
+
+        // -------------------------------------------------
         // Tema (auto / ljust / mörkt)
         // -------------------------------------------------
         case 'set_theme':

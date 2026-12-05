@@ -12,6 +12,7 @@ Användare ser bara sina egna ärenden och får mail när något händer.
 - **Mail till ärende:** mail till en M365-brevlåda blir ärenden, och svar via mail hamnar i rätt ärende
 - **Kommentarer, interna anteckningar och bilagor.** Skärmdumpar kan klistras in direkt i textfältet
 - **Mailnotiser** vid nytt ärende, ny kommentar, statusändring och tilldelning
+- **Att göra för operatörer:** en personlig lista och gemensamma listor med valfria operatörer, med datum, ansvarig och koppling till ärenden
 - **Beställningssida** för tangentbord och mus, skärmar, datorer, behörigheter med mera. Blir ett ärende till operatörerna
 - **Inloggning** med lokala konton, Microsoft 365 (Entra ID), SAML 2.0 (SSO) och passkeys
 - **Glömt lösenord** och inbjudningar via mail
@@ -29,8 +30,10 @@ Användare ser bara sina egna ärenden och får mail när något händer.
 | Beställning sedd av användaren, mörkt tema | Användarens egna ärenden |
 | ![Nytt ärende](screenshots/new-ticket.png) | ![Inloggning](screenshots/login.png) |
 | Nytt ärende | Inloggning med M365, passkey eller lösenord |
-| ![Användare](screenshots/admin-users.png) | ![Uppdatering](screenshots/admin-update.png) |
-| Administration av användare | Uppdatering och backuper |
+| ![Att göra](screenshots/todo.png) | ![Användare](screenshots/admin-users.png) |
+| Gemensam att göra-lista för operatörer | Administration av användare |
+| ![Uppdatering](screenshots/admin-update.png) | |
+| Uppdatering och backuper | |
 
 ## Installation med Docker (rekommenderas)
 

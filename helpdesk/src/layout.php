@@ -34,6 +34,16 @@ function layout_header(string $title, string $active = ''): void
             <a href="<?= h(url('ticket_new.php')) ?>" class="<?= $active === 'new' ? 'active' : '' ?>">Nytt ärende</a>
             <a href="<?= h(url('order.php')) ?>" class="<?= $active === 'order' ? 'active' : '' ?>">Beställ</a>
 
+            <?php if (Auth::isOperator()): ?>
+                <?php $todoCount = Todos::openCount((int) $user['id']); ?>
+                <a href="<?= h(url('todo.php')) ?>" class="<?= $active === 'todo' ? 'active' : '' ?>">
+                    Att göra
+                    <?php if ($todoCount > 0): ?>
+                        <span class="nav-count"><?= $todoCount ?></span>
+                    <?php endif; ?>
+                </a>
+            <?php endif; ?>
+
             <?php if (Auth::isAdmin()): ?>
                 <a href="<?= h(url('admin/users.php')) ?>" class="<?= $active === 'admin' ? 'active' : '' ?>">Administration</a>
             <?php endif; ?>

@@ -489,6 +489,68 @@
     }
 
     // ---------------------------------------------------------
+    // Att göra
+    // ---------------------------------------------------------
+
+    /**
+     * Ladda om punkterna och antalet i menyn utan att ladda om hela sidan.
+     */
+    function reloadTodos() {
+        var $panel = $('#todo-items');
+        var open   = $panel.find('details.todo-done').prop('open');
+
+        $.get(window.location.href, function (html) {
+            var $page = $('<div>').append($.parseHTML(html));
+
+            $panel.html($page.find('#todo-items').html());
+            $panel.find('details.todo-done').prop('open', open);
+            $('.todo-lists').html($page.find('.todo-lists').html());
+            $('.mainnav').html($page.find('.mainnav').html());
+        });
+    }
+
+    $('#todo-add').on('submit', function (e) {
+        e.preventDefault();
+
+        var $form  = $(this);
+        var $title = $form.find('input[name="title"]');
+
+        api('todo_add', {
+            list_id: $form.data('list'),
+            title: $title.val(),
+            due_date: $form.find('input[name="due_date"]').val(),
+            assigned_to: $form.find('select[name="assigned_to"]').val() || ''
+        }).done(function () {
+            $title.val('').trigger('focus');
+            $form.find('input[name="due_date"]').val('');
+            reloadTodos();
+        });
+    });
+
+    $(document).on('change', '.todo-toggle', function () {
+        var $item = $(this).closest('.todo-item');
+
+        $item.toggleClass('done', this.checked);
+
+        api('todo_toggle', { id: $item.data('id') }).done(function () {
+            setTimeout(reloadTodos, 250);
+        });
+    });
+
+    $(document).on('click', '.todo-delete', function () {
+        var $item = $(this).closest('.todo-item');
+
+        api('todo_delete', { id: $item.data('id') }).done(function () {
+            $item.fadeOut(150, reloadTodos);
+        });
+    });
+
+    $('#edit-list-toggle').on('click', function () {
+        var $edit = $('#edit-list');
+        $edit.prop('hidden', !$edit.prop('hidden'));
+    });
+
+    // ---------------------------------------------------------
     // Passkeys (WebAuthn)
     // ---------------------------------------------------------
 

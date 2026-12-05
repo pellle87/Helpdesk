@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '0.07');
+define('APP_VERSION', '0.08');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -28,6 +28,7 @@ require APP_ROOT . '/src/Users.php';
 require APP_ROOT . '/src/Attachments.php';
 require APP_ROOT . '/src/Tickets.php';
 require APP_ROOT . '/src/Catalog.php';
+require APP_ROOT . '/src/Todos.php';
 require APP_ROOT . '/src/Notifier.php';
 require APP_ROOT . '/src/MailFetcher.php';
 require APP_ROOT . '/src/M365Login.php';

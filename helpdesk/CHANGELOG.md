@@ -1,5 +1,15 @@
 # Ändringslogg
 
+## 0.08 - 2026-12-05
+
+- Att göra för operatörer (menyn "Att göra"):
+  - Personlig lista som bara du ser
+  - Gemensamma listor med valfria operatörer. Ägaren byter namn, ändrar medlemmar och tar bort listan
+  - Punkter med datum (försenade markeras rött), ansvarig i gemensamma listor och koppling till ärende med `#123`
+  - Bocka av, ta bort och rensa klara punkter
+  - Antal öppna punkter (personliga och tilldelade dig) visas i menyn
+- Databas: `install/upgrade_0.08.sql` (körs automatiskt vid uppdatering)
+
 ## 0.07 - 2026-12-05
 
 - Nytt ärende: "Beställare" heter nu "Rapportör" (beställningar säger fortfarande beställare)
