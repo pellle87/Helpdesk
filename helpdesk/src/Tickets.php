@@ -1,0 +1,430 @@
+<?php
+/**
+ * Ärenden: skapa, lista, kommentera, uppdatera och deltagare.
+ */
+
+class Tickets
+{
+    public const PER_PAGE = 30;
+
+    public static function find(int $id): ?array
+    {
+        return DB::one(
+            'SELECT t.*,
+                    r.name  AS requester_name,
+                    r.email AS requester_email,
+                    a.name  AS assignee_name,
+                    c.name  AS category_name
+             FROM tickets t
+             JOIN users r           ON r.id = t.requester_id
+             LEFT JOIN users a      ON a.id = t.assigned_to
+             LEFT JOIN categories c ON c.id = t.category_id
+             WHERE t.id = ?',
+            [$id]
+        );
+    }
+
+    /**
+     * Får användaren se ärendet? Operatörer ser allt, övriga bara ärenden de deltar i.
+     */
+    public static function canView(array $ticket, array $user): bool
+    {
+        if (Auth::isOperator($user)) {
+            return true;
+        }
+
+        return self::isParticipant((int) $ticket['id'], (int) $user['id']);
+    }
+
+    public static function isParticipant(int $ticketId, int $userId): bool
+    {
+        return (bool) DB::value(
+            'SELECT 1 FROM ticket_users WHERE ticket_id = ? AND user_id = ?',
+            [$ticketId, $userId]
+        );
+    }
+
+    /**
+     * Lista ärenden med filter. Returnerar ['rows' => [...], 'total' => n].
+     *
+     * Filter: status (active|all|new|open|...), view (mine|unassigned|all|my_requests),
+     *         q (fritext), type (incident|order), page
+     */
+    public static function listFor(array $user, array $filters): array
+    {
+        $where  = [];
+        $params = [];
+
+        // Vanliga användare ser bara sina egna ärenden
+        if (!Auth::isOperator($user)) {
+            $where[]  = 't.id IN (SELECT ticket_id FROM ticket_users WHERE user_id = ?)';
+            $params[] = $user['id'];
+        } else {
+            switch ($filters['view'] ?? 'all') {
+                case 'mine':
+                    $where[]  = 't.assigned_to = ?';
+                    $params[] = $user['id'];
+                    break;
+                case 'unassigned':
+                    $where[] = 't.assigned_to IS NULL';
+                    break;
+                case 'my_requests':
+                    $where[]  = 't.id IN (SELECT ticket_id FROM ticket_users WHERE user_id = ?)';
+                    $params[] = $user['id'];
+                    break;
+            }
+        }
+
+        $status = $filters['status'] ?? 'active';
+
+        if ($status === 'active') {
+            $where[] = "t.status NOT IN ('resolved', 'closed')";
+        } elseif (array_key_exists($status, status_labels())) {
+            $where[]  = 't.status = ?';
+            $params[] = $status;
+        }
+
+        $type = $filters['type'] ?? '';
+
+        if (array_key_exists($type, type_labels())) {
+            $where[]  = 't.ticket_type = ?';
+            $params[] = $type;
+        }
+
+        $q = trim($filters['q'] ?? '');
+
+        if ($q !== '') {
+            if (preg_match('/^#?(\d+)$/', $q, $m)) {
+                $where[]  = 't.id = ?';
+                $params[] = (int) $m[1];
+            } else {
+                $like     = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
+                $where[]  = '(t.subject LIKE ? OR r.name LIKE ? OR r.email LIKE ?
+                              OR t.id IN (SELECT ticket_id FROM comments WHERE body LIKE ?))';
+                array_push($params, $like, $like, $like, $like);
+            }
+        }
+
+        $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+
+        $total = (int) DB::value(
+            "SELECT COUNT(*) FROM tickets t JOIN users r ON r.id = t.requester_id {$whereSql}",
+            $params
+        );
+
+        $page   = max(1, (int) ($filters['page'] ?? 1));
+        $offset = ($page - 1) * self::PER_PAGE;
+
+        $rows = DB::all(
+            "SELECT t.*,
+                    r.name AS requester_name,
+                    a.name AS assignee_name,
+                    c.name AS category_name,
+                    (SELECT COUNT(*) FROM comments cm WHERE cm.ticket_id = t.id) AS comment_count
+             FROM tickets t
+             JOIN users r           ON r.id = t.requester_id
+             LEFT JOIN users a      ON a.id = t.assigned_to
+             LEFT JOIN categories c ON c.id = t.category_id
+             {$whereSql}
+             ORDER BY FIELD(t.priority, 'urgent', 'high', 'normal', 'low'), t.last_activity_at DESC
+             LIMIT " . self::PER_PAGE . " OFFSET " . $offset,
+            $params
+        );
+
+        return ['rows' => $rows, 'total' => $total];
+    }
+
+    /**
+     * Räknare till startsidan för operatörer.
+     */
+    public static function counters(array $user): array
+    {
+        return DB::one(
+            "SELECT
+                SUM(status = 'new')                                        AS new_count,
+                SUM(status NOT IN ('resolved', 'closed') AND assigned_to IS NULL) AS unassigned_count,
+                SUM(status NOT IN ('resolved', 'closed') AND assigned_to = ?)     AS mine_count,
+                SUM(status = 'pending')                                    AS pending_count
+             FROM tickets",
+            [$user['id']]
+        ) ?? [];
+    }
+
+    /**
+     * Skapa ett ärende. Returnerar ['ticket_id' => x, 'comment_id' => y].
+     *
+     * $data: subject, body, requester_id, created_by, category_id, priority, source, ticket_type
+     */
+    public static function create(array $data): array
+    {
+        return DB::transaction(function () use ($data) {
+            $ticketId = DB::insert('tickets', [
+                'subject'      => mb_substr(trim($data['subject']), 0, 255),
+                'status'       => 'new',
+                'priority'     => $data['priority'] ?? 'normal',
+                'category_id'  => $data['category_id'] ?: null,
+                'requester_id' => $data['requester_id'],
+                'ticket_type'  => $data['ticket_type'] ?? 'incident',
+                'source'       => $data['source'] ?? 'web',
+            ]);
+
+            DB::insert('ticket_users', [
+                'ticket_id' => $ticketId,
+                'user_id'   => $data['requester_id'],
+                'added_by'  => $data['created_by'] ?? null,
+            ]);
+
+            $commentId = DB::insert('comments', [
+                'ticket_id' => $ticketId,
+                'user_id'   => $data['created_by'] ?? $data['requester_id'],
+                'body'      => $data['body'],
+                'source'    => ($data['source'] ?? 'web') === 'email' ? 'email' : 'web',
+            ]);
+
+            self::logEvent($ticketId, $data['created_by'] ?? $data['requester_id'], 'created', null, $data['source'] ?? 'web');
+
+            return ['ticket_id' => $ticketId, 'comment_id' => $commentId];
+        });
+    }
+
+    /**
+     * Lägg till en kommentar och justera status automatiskt:
+     *  - användare svarar på väntande/löst ärende  => Pågående
+     *  - operatör svarar publikt på nytt ärende     => Pågående
+     */
+    public static function addComment(int $ticketId, ?int $userId, string $body, bool $internal = false, string $source = 'web'): int
+    {
+        $ticket = self::find($ticketId);
+        $author = $userId ? Users::find($userId) : null;
+
+        $commentId = DB::insert('comments', [
+            'ticket_id'   => $ticketId,
+            'user_id'     => $userId,
+            'body'        => $body,
+            'is_internal' => $internal ? 1 : 0,
+            'source'      => $source,
+        ]);
+
+        DB::update('tickets', ['last_activity_at' => date('Y-m-d H:i:s')], 'id = :id', ['id' => $ticketId]);
+
+        if (!$internal && $ticket) {
+            $isOperator = $author && Auth::isOperator($author);
+
+            if (!$isOperator && in_array($ticket['status'], ['pending', 'resolved', 'closed'], true)) {
+                self::setField($ticketId, 'status', 'open', $userId);
+            } elseif ($isOperator && $ticket['status'] === 'new') {
+                self::setField($ticketId, 'status', 'open', $userId);
+            }
+        }
+
+        return $commentId;
+    }
+
+    /**
+     * Ändra ett fält på ärendet och logga händelsen. Returnerar true om något ändrades.
+     */
+    public static function setField(int $ticketId, string $field, mixed $value, ?int $userId): bool
+    {
+        $allowed = ['status', 'priority', 'category_id', 'assigned_to', 'subject'];
+
+        if (!in_array($field, $allowed, true)) {
+            throw new InvalidArgumentException('Fältet kan inte ändras: ' . $field);
+        }
+
+        $ticket = DB::one('SELECT * FROM tickets WHERE id = ?', [$ticketId]);
+
+        if (!$ticket) {
+            return false;
+        }
+
+        $value = ($value === '' || $value === null) ? null : $value;
+
+        if ((string) $ticket[$field] === (string) $value) {
+            return false;
+        }
+
+        $update = [$field => $value, 'last_activity_at' => date('Y-m-d H:i:s')];
+
+        if ($field === 'status') {
+            if ($value === 'resolved') {
+                $update['resolved_at'] = date('Y-m-d H:i:s');
+            }
+            if ($value === 'closed') {
+                $update['closed_at'] = date('Y-m-d H:i:s');
+            }
+            if (in_array($value, ['new', 'open', 'pending'], true)) {
+                $update['resolved_at'] = null;
+                $update['closed_at']   = null;
+            }
+        }
+
+        DB::update('tickets', $update, 'id = :id', ['id' => $ticketId]);
+
+        self::logEvent(
+            $ticketId,
+            $userId,
+            $field,
+            self::displayValue($field, $ticket[$field]),
+            self::displayValue($field, $value)
+        );
+
+        return true;
+    }
+
+    /**
+     * Läsbar text för ett fältvärde i händelseloggen.
+     */
+    private static function displayValue(string $field, mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return match ($field) {
+            'status'      => status_label((string) $value),
+            'priority'    => priority_label((string) $value),
+            'assigned_to' => DB::value('SELECT name FROM users WHERE id = ?', [$value]),
+            'category_id' => DB::value('SELECT name FROM categories WHERE id = ?', [$value]),
+            default       => (string) $value,
+        };
+    }
+
+    public static function logEvent(int $ticketId, ?int $userId, string $type, ?string $old, ?string $new): void
+    {
+        DB::insert('ticket_events', [
+            'ticket_id'  => $ticketId,
+            'user_id'    => $userId,
+            'event_type' => $type,
+            'old_value'  => $old !== null ? mb_substr($old, 0, 255) : null,
+            'new_value'  => $new !== null ? mb_substr($new, 0, 255) : null,
+        ]);
+    }
+
+    // ---------------------------------------------------------
+    // Deltagare
+    // ---------------------------------------------------------
+
+    public static function participants(int $ticketId): array
+    {
+        return DB::all(
+            'SELECT u.id, u.name, u.email, u.role, tu.created_at
+             FROM ticket_users tu
+             JOIN users u ON u.id = tu.user_id
+             WHERE tu.ticket_id = ?
+             ORDER BY tu.created_at',
+            [$ticketId]
+        );
+    }
+
+    public static function addParticipant(int $ticketId, int $userId, ?int $addedBy): bool
+    {
+        if (self::isParticipant($ticketId, $userId)) {
+            return false;
+        }
+
+        DB::insert('ticket_users', [
+            'ticket_id' => $ticketId,
+            'user_id'   => $userId,
+            'added_by'  => $addedBy,
+        ]);
+
+        $name = DB::value('SELECT name FROM users WHERE id = ?', [$userId]);
+        self::logEvent($ticketId, $addedBy, 'participant_added', null, $name);
+
+        return true;
+    }
+
+    public static function removeParticipant(int $ticketId, int $userId, ?int $removedBy): bool
+    {
+        $ticket = DB::one('SELECT requester_id FROM tickets WHERE id = ?', [$ticketId]);
+
+        // Beställaren kan inte tas bort
+        if (!$ticket || (int) $ticket['requester_id'] === $userId) {
+            return false;
+        }
+
+        $name = DB::value('SELECT name FROM users WHERE id = ?', [$userId]);
+
+        DB::query('DELETE FROM ticket_users WHERE ticket_id = ? AND user_id = ?', [$ticketId, $userId]);
+        self::logEvent($ticketId, $removedBy, 'participant_removed', $name, null);
+
+        return true;
+    }
+
+    // ---------------------------------------------------------
+    // Tidslinje (kommentarer + händelser)
+    // ---------------------------------------------------------
+
+    public static function comments(int $ticketId, bool $includeInternal): array
+    {
+        $sql = 'SELECT c.*, u.name AS author_name, u.role AS author_role
+                FROM comments c
+                LEFT JOIN users u ON u.id = c.user_id
+                WHERE c.ticket_id = ?';
+
+        if (!$includeInternal) {
+            $sql .= ' AND c.is_internal = 0';
+        }
+
+        return DB::all($sql . ' ORDER BY c.created_at, c.id', [$ticketId]);
+    }
+
+    public static function events(int $ticketId): array
+    {
+        return DB::all(
+            "SELECT e.*, u.name AS user_name
+             FROM ticket_events e
+             LEFT JOIN users u ON u.id = e.user_id
+             WHERE e.ticket_id = ? AND e.event_type <> 'created'
+             ORDER BY e.created_at, e.id",
+            [$ticketId]
+        );
+    }
+
+    /**
+     * Kommentarer och händelser sorterade efter tid.
+     */
+    public static function timeline(int $ticketId, bool $includeInternal): array
+    {
+        $items = [];
+
+        foreach (self::comments($ticketId, $includeInternal) as $comment) {
+            $items[] = ['kind' => 'comment', 'at' => $comment['created_at'], 'data' => $comment];
+        }
+
+        foreach (self::events($ticketId) as $event) {
+            $items[] = ['kind' => 'event', 'at' => $event['created_at'], 'data' => $event];
+        }
+
+        usort($items, function ($a, $b) {
+            return [$a['at'], $a['kind'] === 'event' ? 1 : 0] <=> [$b['at'], $b['kind'] === 'event' ? 1 : 0];
+        });
+
+        return $items;
+    }
+
+    /**
+     * Text som beskriver en händelse i tidslinjen.
+     */
+    public static function describeEvent(array $event): string
+    {
+        $who = $event['user_name'] ?: 'Systemet';
+        $old = $event['old_value'];
+        $new = $event['new_value'];
+
+        return match ($event['event_type']) {
+            'status'              => "{$who} ändrade status från {$old} till {$new}",
+            'priority'            => "{$who} ändrade prioritet från {$old} till {$new}",
+            'category_id'         => "{$who} ändrade kategori till " . ($new ?? 'ingen'),
+            'assigned_to'         => match (true) {
+                $new === null => "{$who} tog bort tilldelningen",
+                $new === $who => "{$who} tog ärendet",
+                default       => "{$who} tilldelade ärendet till {$new}",
+            },
+            'subject'             => "{$who} ändrade ämnet till \"{$new}\"",
+            'participant_added'   => "{$who} lade till {$new} i ärendet",
+            'participant_removed' => "{$who} tog bort {$old} från ärendet",
+            default               => "{$who}: {$event['event_type']}",
+        };
+    }
+}

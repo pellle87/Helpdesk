@@ -1,0 +1,506 @@
+/**
+ * Helpdesk - klientlogik (jQuery)
+ */
+(function ($) {
+    'use strict';
+
+    var csrfToken = $('meta[name="csrf-token"]').attr('content');
+    var baseUrl   = $('meta[name="base-url"]').attr('content');
+
+    // Skicka CSRF-token med alla AJAX-anrop
+    $.ajaxSetup({
+        headers: { 'X-CSRF-Token': csrfToken }
+    });
+
+    /**
+     * POST till api.php och returnera ett jQuery-promise.
+     */
+    function api(action, data) {
+        return $.ajax({
+            url: baseUrl + '/api.php?action=' + encodeURIComponent(action),
+            method: 'POST',
+            data: data,
+            dataType: 'json'
+        }).fail(function (xhr) {
+            var message = (xhr.responseJSON && xhr.responseJSON.error) || 'Något gick fel. Försök igen.';
+            alert(message);
+        });
+    }
+
+    function escapeHtml(text) {
+        return $('<div>').text(text == null ? '' : text).html();
+    }
+
+    // ---------------------------------------------------------
+    // Allmänt
+    // ---------------------------------------------------------
+
+    // Mobilmeny
+    $('.menu-toggle').on('click', function () {
+        $('.topbar').toggleClass('open');
+    });
+
+    // Klickbara tabellrader
+    $(document).on('click', 'tr.clickable', function (e) {
+        if ($(e.target).closest('a, button, input, select').length === 0) {
+            window.location = $(this).data('href');
+        }
+    });
+
+    // Bekräftelse före formulär skickas
+    $(document).on('submit', 'form.confirm', function (e) {
+        if (!window.confirm($(this).data('confirm') || 'Är du säker?')) {
+            e.preventDefault();
+        }
+    });
+
+    // Tema: auto -> ljust -> mörkt -> auto
+    $('.theme-toggle').on('click', function () {
+        var $btn  = $(this);
+        var order = ['auto', 'light', 'dark'];
+        var next  = order[(order.indexOf($btn.attr('data-theme')) + 1) % order.length];
+
+        $('html').attr('data-theme', next);
+        $btn.attr('data-theme', next);
+
+        api('set_theme', { theme: next });
+    });
+
+    // Bildvisare för miniatyrer
+    $(document).on('click', 'a.lightbox', function (e) {
+        e.preventDefault();
+
+        var $overlay = $('<div class="lightbox-overlay"></div>')
+            .append($('<img>').attr('src', $(this).attr('href')))
+            .appendTo('body');
+
+        $overlay.on('click', function () {
+            $overlay.remove();
+        });
+    });
+
+    $(document).on('keydown', function (e) {
+        if (e.key === 'Escape') {
+            $('.lightbox-overlay').remove();
+        }
+    });
+
+    // ---------------------------------------------------------
+    // Filuppladdning: klick, dra och släpp, klistra in bilder
+    // ---------------------------------------------------------
+
+    /**
+     * Lägg till filer i en <input type="file"> med DataTransfer.
+     */
+    function addFiles(input, newFiles) {
+        var dt = new DataTransfer();
+        var i;
+
+        for (i = 0; i < input.files.length; i++) {
+            dt.items.add(input.files[i]);
+        }
+        for (i = 0; i < newFiles.length; i++) {
+            dt.items.add(newFiles[i]);
+        }
+
+        input.files = dt.files;
+        renderFileList(input);
+    }
+
+    function removeFile(input, index) {
+        var dt = new DataTransfer();
+
+        for (var i = 0; i < input.files.length; i++) {
+            if (i !== index) {
+                dt.items.add(input.files[i]);
+            }
+        }
+
+        input.files = dt.files;
+        renderFileList(input);
+    }
+
+    function renderFileList(input) {
+        var $list = $(input).closest('.dropzone').find('.file-list').empty();
+
+        $.each(input.files, function (index, file) {
+            var size = file.size > 1048576
+                ? (file.size / 1048576).toFixed(1) + ' MB'
+                : Math.ceil(file.size / 1024) + ' kB';
+
+            $list.append(
+                '<li><span>' + escapeHtml(file.name) + ' <span class="muted">(' + size + ')</span></span>' +
+                '<span class="remove-file" data-index="' + index + '" title="Ta bort">&times;</span></li>'
+            );
+        });
+    }
+
+    $(document).on('click', '.dropzone', function (e) {
+        if ($(e.target).closest('.remove-file, input').length === 0) {
+            $(this).find('input[type="file"]')[0].click();
+        }
+    });
+
+    $(document).on('click', '.remove-file', function (e) {
+        e.stopPropagation();
+        var input = $(this).closest('.dropzone').find('input[type="file"]')[0];
+        removeFile(input, parseInt($(this).data('index'), 10));
+    });
+
+    $(document).on('change', '.dropzone input[type="file"]', function () {
+        renderFileList(this);
+    });
+
+    $(document).on('dragover dragenter', '.dropzone', function (e) {
+        e.preventDefault();
+        $(this).addClass('dragover');
+    });
+
+    $(document).on('dragleave drop', '.dropzone', function () {
+        $(this).removeClass('dragover');
+    });
+
+    $(document).on('drop', '.dropzone', function (e) {
+        e.preventDefault();
+        var files = e.originalEvent.dataTransfer.files;
+        addFiles($(this).find('input[type="file"]')[0], files);
+    });
+
+    // Klistra in skärmdumpar direkt i textfältet
+    $(document).on('paste', '.paste-target', function (e) {
+        var items = (e.originalEvent.clipboardData || {}).items || [];
+        var files = [];
+
+        for (var i = 0; i < items.length; i++) {
+            if (items[i].kind === 'file' && items[i].type.indexOf('image/') === 0) {
+                var blob = items[i].getAsFile();
+                var ext  = blob.type.split('/')[1] || 'png';
+                var name = 'skarmdump-' + new Date().toISOString().replace(/[:.]/g, '-') + '.' + ext;
+
+                files.push(new File([blob], name, { type: blob.type }));
+            }
+        }
+
+        if (files.length) {
+            e.preventDefault();
+            var input = $(this).closest('form').find('.dropzone input[type="file"]')[0];
+            addFiles(input, files);
+        }
+    });
+
+    // ---------------------------------------------------------
+    // Ärendesidan
+    // ---------------------------------------------------------
+
+    var $ticketPage = $('.ticket-page');
+    var ticketId    = $ticketPage.data('ticket-id');
+
+    // Skicka kommentar
+    $('#comment-form').on('submit', function (e) {
+        e.preventDefault();
+
+        var $form   = $(this);
+        var $button = $form.find('button[type="submit"]');
+        var data    = new FormData(this);
+
+        $button.prop('disabled', true).text('Skickar...');
+
+        $.ajax({
+            url: baseUrl + '/api.php?action=add_comment',
+            method: 'POST',
+            data: data,
+            processData: false,
+            contentType: false,
+            dataType: 'json'
+        }).done(function () {
+            // Ladda om sidan så att status, tidslinje och bilagor uppdateras
+            window.location.reload();
+        }).fail(function (xhr) {
+            alert((xhr.responseJSON && xhr.responseJSON.error) || 'Kunde inte spara kommentaren.');
+            $button.prop('disabled', false).text('Skicka');
+        });
+    });
+
+    // Ctrl+Enter skickar kommentaren
+    $('#comment-form textarea').on('keydown', function (e) {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            $('#comment-form').trigger('submit');
+        }
+    });
+
+    // Ändra status, prioritet, handläggare eller kategori
+    $('.ticket-field').on('change', function () {
+        api('update_field', {
+            ticket_id: ticketId,
+            field: $(this).data('field'),
+            value: $(this).val()
+        }).done(function () {
+            window.location.reload();
+        });
+    });
+
+    // Ta ärendet själv
+    $('.take-ticket').on('click', function () {
+        api('update_field', {
+            ticket_id: ticketId,
+            field: 'assigned_to',
+            value: $(this).data('user')
+        }).done(function () {
+            window.location.reload();
+        });
+    });
+
+    // Användaren markerar sitt ärende som löst
+    $('.close-own').on('click', function () {
+        if (!window.confirm('Markera ärendet som löst?')) {
+            return;
+        }
+
+        api('resolve_own', { ticket_id: ticketId }).done(function () {
+            window.location.reload();
+        });
+    });
+
+    // Deltagare
+    $('#participant-form').on('submit', function (e) {
+        e.preventDefault();
+
+        api('add_participant', {
+            ticket_id: ticketId,
+            email: $(this).find('input[name="email"]').val()
+        }).done(function () {
+            window.location.reload();
+        });
+    });
+
+    $('.remove-participant').on('click', function () {
+        if (!window.confirm('Ta bort deltagaren från ärendet?')) {
+            return;
+        }
+
+        api('remove_participant', {
+            ticket_id: ticketId,
+            user_id: $(this).data('user')
+        }).done(function () {
+            window.location.reload();
+        });
+    });
+
+    // ---------------------------------------------------------
+    // Autocomplete för användare (operatörer)
+    // ---------------------------------------------------------
+
+    $('.user-autocomplete').each(function () {
+        var $input = $(this);
+        var $list  = $('<ul class="autocomplete-list"></ul>').hide().appendTo('body');
+        var timer  = null;
+
+        function position() {
+            var offset = $input.offset();
+
+            $list.css({
+                top: offset.top + $input.outerHeight(),
+                left: offset.left,
+                width: $input.outerWidth()
+            });
+        }
+
+        $input.on('input', function () {
+            clearTimeout(timer);
+            var term = $input.val().trim();
+
+            if (term.length < 2) {
+                $list.hide();
+                return;
+            }
+
+            timer = setTimeout(function () {
+                $.getJSON(baseUrl + '/api.php', { action: 'search_users', q: term }, function (res) {
+                    $list.empty();
+
+                    if (!res.users || !res.users.length) {
+                        $list.hide();
+                        return;
+                    }
+
+                    $.each(res.users, function (_, user) {
+                        $('<li></li>')
+                            .html(escapeHtml(user.name) + ' <span class="muted small">' + escapeHtml(user.email) + '</span>')
+                            .data('email', user.email)
+                            .appendTo($list);
+                    });
+
+                    position();
+                    $list.show();
+                });
+            }, 200);
+        });
+
+        $list.on('mousedown', 'li', function (e) {
+            e.preventDefault();
+            $input.val($(this).data('email'));
+            $list.hide();
+        });
+
+        $input.on('blur', function () {
+            setTimeout(function () {
+                $list.hide();
+            }, 150);
+        });
+    });
+
+    // ---------------------------------------------------------
+    // Beställningssidan
+    // ---------------------------------------------------------
+
+    function updateCart() {
+        var $cart = $('#cart-list').empty();
+        var count = 0;
+
+        $('.catalog-item').each(function () {
+            var $item = $(this);
+            var qty   = parseInt($item.find('.qty-input').val(), 10) || 0;
+
+            $item.toggleClass('selected', qty > 0);
+            $item.find('.item-note').prop('hidden', qty <= 0);
+
+            if (qty > 0) {
+                count++;
+                $cart.append(
+                    '<li><span>' + escapeHtml($item.data('name')) + '</span><strong>' + qty + ' st</strong></li>'
+                );
+            }
+        });
+
+        if (count === 0) {
+            $cart.append('<li class="muted">Inget valt ännu.</li>');
+        }
+    }
+
+    $('.qty-btn').on('click', function () {
+        var $input = $(this).siblings('.qty-input');
+        var max    = parseInt($input.attr('max'), 10) || 99;
+        var value  = (parseInt($input.val(), 10) || 0) + parseInt($(this).data('step'), 10);
+
+        $input.val(Math.max(0, Math.min(max, value)));
+        updateCart();
+    });
+
+    $('.qty-input').on('input change', updateCart);
+
+    if ($('#order-form').length) {
+        updateCart();
+    }
+
+    // ---------------------------------------------------------
+    // Passkeys (WebAuthn)
+    // ---------------------------------------------------------
+
+    function b64urlToBuffer(value) {
+        var base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+        var binary = atob(base64 + '==='.slice((base64.length + 3) % 4));
+        var bytes  = new Uint8Array(binary.length);
+
+        for (var i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+        }
+
+        return bytes.buffer;
+    }
+
+    function bufferToB64url(buffer) {
+        var bytes  = new Uint8Array(buffer);
+        var binary = '';
+
+        for (var i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i]);
+        }
+
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function passkeyPost(action, payload) {
+        return $.ajax({
+            url: baseUrl + '/passkey.php?action=' + action,
+            method: 'POST',
+            data: JSON.stringify(payload || {}),
+            contentType: 'application/json',
+            dataType: 'json'
+        });
+    }
+
+    function passkeyError(xhr) {
+        alert((xhr && xhr.responseJSON && xhr.responseJSON.error) || 'Passkey-åtgärden misslyckades.');
+    }
+
+    var passkeysSupported = !!(window.PublicKeyCredential && navigator.credentials);
+
+    // Logga in med passkey
+    $('#passkey-login').on('click', function () {
+        if (!passkeysSupported) {
+            alert('Din webbläsare stöder inte passkeys.');
+            return;
+        }
+
+        passkeyPost('login_options').done(function (res) {
+            var options = res.options;
+            options.challenge = b64urlToBuffer(options.challenge);
+
+            navigator.credentials.get({ publicKey: options }).then(function (cred) {
+                passkeyPost('login', {
+                    id: cred.id,
+                    clientDataJSON: bufferToB64url(cred.response.clientDataJSON),
+                    authenticatorData: bufferToB64url(cred.response.authenticatorData),
+                    signature: bufferToB64url(cred.response.signature)
+                }).done(function (result) {
+                    window.location = result.redirect;
+                }).fail(passkeyError);
+            }).catch(function () {
+                // Användaren avbröt
+            });
+        }).fail(passkeyError);
+    });
+
+    // Registrera ny passkey på profilsidan
+    $('#passkey-register').on('click', function () {
+        if (!passkeysSupported) {
+            alert('Din webbläsare stöder inte passkeys.');
+            return;
+        }
+
+        var name = $('#passkey-name').val().trim() || 'Passkey';
+
+        passkeyPost('register_options').done(function (res) {
+            var options = res.options;
+
+            options.challenge = b64urlToBuffer(options.challenge);
+            options.user.id   = b64urlToBuffer(options.user.id);
+            options.excludeCredentials = options.excludeCredentials.map(function (c) {
+                return { type: c.type, id: b64urlToBuffer(c.id) };
+            });
+
+            navigator.credentials.create({ publicKey: options }).then(function (cred) {
+                var response = cred.response;
+
+                if (typeof response.getPublicKey !== 'function' || !response.getPublicKey()) {
+                    alert('Webbläsaren är för gammal för passkeys. Uppdatera och försök igen.');
+                    return;
+                }
+
+                passkeyPost('register', {
+                    name: name,
+                    id: cred.id,
+                    clientDataJSON: bufferToB64url(response.clientDataJSON),
+                    authenticatorData: bufferToB64url(response.getAuthenticatorData()),
+                    publicKey: bufferToB64url(response.getPublicKey()),
+                    publicKeyAlgorithm: response.getPublicKeyAlgorithm()
+                }).done(function () {
+                    window.location.reload();
+                }).fail(passkeyError);
+            }).catch(function () {
+                // Användaren avbröt
+            });
+        }).fail(passkeyError);
+    });
+
+})(jQuery);

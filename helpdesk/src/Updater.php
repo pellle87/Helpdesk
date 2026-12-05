@@ -1,0 +1,496 @@
+<?php
+/**
+ * Uppdatering från GitHub-releaser (samma princip som i vmmon).
+ *
+ * Flöde:
+ *  1. Hämta senaste release från GitHub (eller ladda upp en zip manuellt)
+ *  2. Kontrollera att zip-filen är en Helpdesk-release och läs versionen
+ *  3. Backup av filer och databas
+ *  4. Underhållsläge, ersätt filer (config.php och storage/ rörs inte)
+ *  5. Kör SQL-migreringar install/upgrade_<version>.sql mellan gammal och ny version
+ *
+ * I Docker-containern är uppdateringen avstängd. Där uppdaterar man imagen i stället.
+ */
+
+class Updater
+{
+    // Kontrollera GitHub högst var 12:e timme (vid fel: en gång i timmen)
+    private const CHECK_INTERVAL       = 43200;
+    private const CHECK_INTERVAL_ERROR = 3600;
+
+    public static function repo(): string
+    {
+        return (string) config('update.repo', 'pellle87/Helpdesk');
+    }
+
+    public static function isContainer(): bool
+    {
+        return getenv('HELPDESK_CONTAINER') === '1';
+    }
+
+    public static function tmpDir(): string
+    {
+        $dir = APP_ROOT . '/storage/update_tmp';
+
+        if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) {
+            throw new RuntimeException('Kan inte skapa mappen ' . $dir);
+        }
+
+        return $dir;
+    }
+
+    // ---------------------------------------------------------
+    // GitHub
+    // ---------------------------------------------------------
+
+    /**
+     * HTTP GET mot GitHub. Sparar till fil om $file anges.
+     *
+     * @return array{0:int, 1:string, 2:string} [statuskod, innehåll, felmeddelande]
+     */
+    private static function githubGet(string $url, ?string $file = null): array
+    {
+        $ch     = curl_init($url);
+        $handle = $file ? fopen($file, 'wb') : null;
+
+        $options = [
+            CURLOPT_FOLLOWLOCATION  => true,
+            CURLOPT_MAXREDIRS       => 5,
+            CURLOPT_TIMEOUT         => 120,
+            CURLOPT_CONNECTTIMEOUT  => 10,
+            CURLOPT_USERAGENT       => 'helpdesk/' . APP_VERSION,
+            CURLOPT_HTTPHEADER      => ['Accept: application/vnd.github+json'],
+            CURLOPT_PROTOCOLS       => CURLPROTO_HTTPS,
+            CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
+        ];
+
+        if ($handle) {
+            $options[CURLOPT_FILE] = $handle;
+        } else {
+            $options[CURLOPT_RETURNTRANSFER] = true;
+        }
+
+        curl_setopt_array($ch, $options);
+
+        $body  = curl_exec($ch);
+        $code  = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        $error = curl_error($ch);
+
+        curl_close($ch);
+
+        if ($handle) {
+            fclose($handle);
+        }
+
+        return [$code, is_string($body) ? $body : '', $error];
+    }
+
+    /**
+     * Senaste release på GitHub.
+     *
+     * @return array{version:string, url:string, notes:string, page:string}
+     */
+    public static function latestRelease(): array
+    {
+        [$code, $body, $error] = self::githubGet('https://api.github.com/repos/' . self::repo() . '/releases/latest');
+
+        $json = $code === 200 ? json_decode($body, true) : null;
+
+        if (!is_array($json) || empty($json['tag_name'])) {
+            throw new RuntimeException('Kunde inte hämta senaste release från GitHub: ' . ($error ?: 'HTTP ' . $code));
+        }
+
+        $version = ltrim((string) $json['tag_name'], 'vV');
+
+        if (!preg_match('/^\d+(\.\d+)*$/', $version)) {
+            throw new RuntimeException('Releasens tagg är inte ett versionsnummer: ' . $json['tag_name']);
+        }
+
+        // Föredra Helpdesk_<version>.zip, annars GitHubs källkods-zip
+        $url = '';
+
+        foreach ((array) ($json['assets'] ?? []) as $asset) {
+            if (preg_match('/^helpdesk[_-].*\.zip$/i', (string) ($asset['name'] ?? '')) && !empty($asset['browser_download_url'])) {
+                $url = (string) $asset['browser_download_url'];
+                break;
+            }
+        }
+
+        if ($url === '') {
+            $url = (string) ($json['zipball_url'] ?? '');
+        }
+
+        return [
+            'version' => $version,
+            'url'     => str_starts_with($url, 'https://') ? $url : '',
+            'notes'   => (string) ($json['body'] ?? ''),
+            'page'    => (string) ($json['html_url'] ?? ''),
+        ];
+    }
+
+    /**
+     * Kontrollera om det finns en ny version. Sparar resultatet i settings och
+     * mailar administratörerna en gång per ny version.
+     */
+    public static function autoCheck(bool $force = false): ?array
+    {
+        $now       = time();
+        $lastCheck = (int) DB::getSetting('update_checked_at');
+        $lastError = (string) DB::getSetting('update_error');
+        $interval  = $lastError === '' ? self::CHECK_INTERVAL : self::CHECK_INTERVAL_ERROR;
+
+        if (!$force && $now - $lastCheck < $interval) {
+            return null;
+        }
+
+        DB::setSetting('update_checked_at', (string) $now);
+
+        try {
+            $release = self::latestRelease();
+        } catch (Throwable $e) {
+            DB::setSetting('update_error', $e->getMessage());
+            return null;
+        }
+
+        DB::setSetting('update_error', '');
+        DB::setSetting('update_latest', $release['version']);
+        DB::setSetting('update_notes', mb_substr($release['notes'], 0, 5000));
+
+        if (
+            version_compare($release['version'], APP_VERSION, '>')
+            && DB::getSetting('update_notified') !== $release['version']
+            && config('update.notify_admins', true)
+        ) {
+            self::notifyAdmins($release);
+            DB::setSetting('update_notified', $release['version']);
+        }
+
+        return $release;
+    }
+
+    private static function notifyAdmins(array $release): void
+    {
+        $link    = url('admin/update.php');
+        $version = h($release['version']);
+        $current = h(APP_VERSION);
+        $notes   = $release['notes'] !== '' ? '<pre style="white-space:pre-wrap;font-family:inherit;">' . h($release['notes']) . '</pre>' : '';
+
+        $how = self::isContainer()
+            ? '<p>Uppdatera med <code>docker compose pull &amp;&amp; docker compose up -d</code>.</p>'
+            : '<p><a href="' . h($link) . '">Öppna uppdateringssidan</a> för att installera.</p>';
+
+        $html = "<p>Version {$version} av Helpdesk finns (du har {$current}).</p>{$notes}{$how}";
+
+        foreach (DB::all("SELECT * FROM users WHERE role = 'admin' AND is_active = 1") as $admin) {
+            Mailer::queue($admin['email'], $admin['name'], 'Ny version av Helpdesk: ' . $release['version'], $html);
+        }
+    }
+
+    public static function download(string $url): string
+    {
+        foreach (glob(self::tmpDir() . '/release-*.zip') ?: [] as $old) {
+            @unlink($old);
+        }
+
+        $file = self::tmpDir() . '/release-' . bin2hex(random_bytes(6)) . '.zip';
+
+        [$code, , $error] = self::githubGet($url, $file);
+
+        if ($code !== 200 || !is_file($file) || filesize($file) < 1000) {
+            @unlink($file);
+            throw new RuntimeException('Nedladdningen från GitHub misslyckades: ' . ($error ?: 'HTTP ' . $code));
+        }
+
+        return $file;
+    }
+
+    // ---------------------------------------------------------
+    // Zip-hantering
+    // ---------------------------------------------------------
+
+    /**
+     * Kontrollera att zip-filen är en Helpdesk-release.
+     *
+     * @return array{version:string, prefix:string}
+     */
+    public static function inspect(string $file): array
+    {
+        if (!class_exists('ZipArchive')) {
+            throw new RuntimeException('PHP-tillägget zip (ZipArchive) saknas på servern.');
+        }
+
+        $zip = new ZipArchive();
+
+        if ($zip->open($file) !== true) {
+            throw new RuntimeException('Filen är ingen giltig zip-fil.');
+        }
+
+        // Hitta src/bootstrap.php med kortast sökväg (fungerar för både vår zip och GitHubs källkods-zip)
+        $best = null;
+
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = (string) $zip->getNameIndex($i);
+
+            if (preg_match('~^((?:[^/]+/)*)src/bootstrap\.php$~', $name, $m)) {
+                if ($best === null || strlen($m[1]) < strlen($best['prefix'])) {
+                    $best = ['prefix' => $m[1], 'index' => $i];
+                }
+            }
+        }
+
+        if ($best === null) {
+            $zip->close();
+            throw new RuntimeException('Filen verkar inte vara en Helpdesk-release (src/bootstrap.php saknas).');
+        }
+
+        $bootstrap = (string) $zip->getFromIndex($best['index']);
+        $zip->close();
+
+        if (!preg_match("~define\('APP_VERSION',\s*'([0-9][0-9.]*)'\)~", $bootstrap, $m)) {
+            throw new RuntimeException('Kunde inte läsa versionen i zip-filen.');
+        }
+
+        return ['version' => $m[1], 'prefix' => $best['prefix']];
+    }
+
+    /**
+     * Filer som aldrig ersätts: lokal konfiguration och allt i storage/.
+     */
+    private static function skip(string $relative): bool
+    {
+        return $relative === 'config.php'
+            || str_starts_with($relative, 'storage/');
+    }
+
+    /**
+     * Packa upp filerna under $prefix till $target. Returnerar antal filer.
+     */
+    public static function extract(string $file, string $prefix, string $target): int
+    {
+        $zip = new ZipArchive();
+
+        if ($zip->open($file) !== true) {
+            throw new RuntimeException('Kan inte öppna zip-filen.');
+        }
+
+        $count = 0;
+
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = (string) $zip->getNameIndex($i);
+
+            if ($prefix !== '' && !str_starts_with($name, $prefix)) {
+                continue;
+            }
+
+            $relative = substr($name, strlen($prefix));
+
+            // Mappar, sökvägar som försöker ta sig ut och skyddade filer hoppas över
+            if (
+                $relative === ''
+                || str_ends_with($relative, '/')
+                || str_contains($relative, '..')
+                || str_starts_with($relative, '/')
+                || str_contains($relative, "\0")
+                || self::skip($relative)
+            ) {
+                continue;
+            }
+
+            $destination = $target . '/' . $relative;
+            $directory   = dirname($destination);
+
+            if (!is_dir($directory) && !@mkdir($directory, 0755, true) && !is_dir($directory)) {
+                throw new RuntimeException('Kan inte skapa mappen ' . dirname($relative));
+            }
+
+            $data = $zip->getFromIndex($i);
+
+            if ($data === false) {
+                throw new RuntimeException('Kan inte läsa ' . $relative . ' ur zip-filen.');
+            }
+
+            // Skriv till temporär fil och byt namn, så att ingen sida läser en halvskriven fil
+            $temp = $destination . '.upd' . getmypid();
+
+            if (@file_put_contents($temp, $data) === false || !@rename($temp, $destination)) {
+                @unlink($temp);
+
+                if (@file_put_contents($destination, $data) === false) {
+                    throw new RuntimeException('Kan inte skriva ' . $relative . '. Kontrollera filrättigheterna.');
+                }
+            }
+
+            $count++;
+        }
+
+        $zip->close();
+
+        return $count;
+    }
+
+    /**
+     * SQL-migreringar i zip-filen som ska köras (version > gammal och <= ny).
+     *
+     * @return array<string, string> version => sökväg i zip-filen
+     */
+    public static function migrations(string $file, string $prefix, string $old, string $new): array
+    {
+        $zip = new ZipArchive();
+        $zip->open($file);
+
+        $found = [];
+
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = (string) $zip->getNameIndex($i);
+
+            if (
+                preg_match('~^' . preg_quote($prefix, '~') . 'install/upgrade_(\d+\.\d+)\.sql$~', $name, $m)
+                && version_compare($m[1], $old, '>')
+                && version_compare($m[1], $new, '<=')
+            ) {
+                $found[$m[1]] = $name;
+            }
+        }
+
+        $zip->close();
+        uksort($found, 'version_compare');
+
+        return $found;
+    }
+
+    public static function readEntry(string $file, string $name): string
+    {
+        $zip = new ZipArchive();
+        $zip->open($file);
+        $data = $zip->getFromName($name);
+        $zip->close();
+
+        return $data === false ? '' : $data;
+    }
+
+    /**
+     * Kör en SQL-fil sats för sats. Satser som redan är utförda
+     * (tabell/kolumn/index finns redan) hoppas över.
+     */
+    public static function runSql(string $sql, array &$log): void
+    {
+        $pdo = DB::pdo();
+        $sql = preg_replace('/^\s*--.*$/m', '', $sql);
+
+        // Felkoder som betyder "finns redan" eller "finns inte" och kan ignoreras
+        $ignore = [1050, 1060, 1061, 1062, 1068, 1091];
+
+        foreach (preg_split('/;\s*(?:\R|$)/', $sql) as $statement) {
+            $statement = trim($statement);
+
+            if ($statement === '') {
+                continue;
+            }
+
+            try {
+                $pdo->exec($statement);
+            } catch (PDOException $e) {
+                $code = (int) ($e->errorInfo[1] ?? 0);
+
+                if (in_array($code, $ignore, true)) {
+                    $log[] = '  hoppade över (finns redan): ' . mb_substr(preg_replace('/\s+/', ' ', $statement), 0, 70);
+                    continue;
+                }
+
+                throw $e;
+            }
+        }
+    }
+
+    // ---------------------------------------------------------
+    // Underhållsläge
+    // ---------------------------------------------------------
+
+    public static function maintenanceFile(): string
+    {
+        return APP_ROOT . '/storage/maintenance.flag';
+    }
+
+    public static function setMaintenance(bool $on): void
+    {
+        if ($on) {
+            @file_put_contents(self::maintenanceFile(), (string) time());
+        } else {
+            @unlink(self::maintenanceFile());
+        }
+    }
+
+    // ---------------------------------------------------------
+    // Installation
+    // ---------------------------------------------------------
+
+    /**
+     * Installera en nedladdad/uppladdad release. Returnerar en logg.
+     */
+    public static function install(string $file): array
+    {
+        if (self::isContainer()) {
+            throw new RuntimeException('Uppdatering görs med en ny Docker-image i containerversionen.');
+        }
+
+        @set_time_limit(600);
+        ignore_user_abort(true);
+
+        $log  = [];
+        $info = self::inspect($file);
+        $old  = APP_VERSION;
+        $new  = $info['version'];
+
+        if (!version_compare($new, $old, '>')) {
+            throw new RuntimeException("Versionen i filen ({$new}) är inte nyare än den installerade ({$old}).");
+        }
+
+        $backup = Backup::create('fore-' . $new);
+        $log[]  = 'Backup skapad: ' . basename($backup);
+
+        $migrations = self::migrations($file, $info['prefix'], $old, $new);
+
+        self::setMaintenance(true);
+
+        try {
+            try {
+                $count = self::extract($file, $info['prefix'], APP_ROOT);
+                $log[] = "{$count} filer ersatta (config.php och storage/ rördes inte).";
+            } catch (Throwable $e) {
+                $log[] = 'FEL: ' . $e->getMessage();
+                self::extract($backup, 'helpdesk/', APP_ROOT);
+                $log[] = 'Filerna återställdes från backupen.';
+                throw new RuntimeException('Uppdateringen avbröts. ' . $e->getMessage());
+            }
+
+            if (function_exists('opcache_reset')) {
+                opcache_reset();
+            }
+
+            foreach ($migrations as $version => $entry) {
+                $log[] = "Kör install/upgrade_{$version}.sql";
+
+                try {
+                    self::runSql(self::readEntry($file, $entry), $log);
+                } catch (Throwable $e) {
+                    $log[] = 'FEL i SQL: ' . $e->getMessage();
+                    throw new RuntimeException(
+                        'SQL-migreringen misslyckades. Filerna är redan ersatta. Rätta felet och kör filen manuellt, eller återställ backupen.'
+                    );
+                }
+            }
+
+            if (!$migrations) {
+                $log[] = 'Inga SQL-migreringar behövdes.';
+            }
+
+            DB::setSetting('schema_version', $new);
+            $log[] = "Helpdesk är uppdaterad från {$old} till {$new}.";
+        } finally {
+            self::setMaintenance(false);
+            @unlink($file);
+        }
+
+        return $log;
+    }
+}

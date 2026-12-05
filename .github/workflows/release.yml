@@ -1,0 +1,98 @@
+# Skapar en GitHub Release med Helpdesk_<version>.zip (används av uppdateringen i appen)
+# och helpdesk.zip (fast namn för nedladdningslänk), samt Docker-imagen på GHCR.
+# Kör genom att pusha en tagg, t.ex. v0.03, eller manuellt: Actions -> Release -> Run workflow
+# (taggen skapas då från versionen i helpdesk/src/bootstrap.php).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Läs versionen
+        run: |
+          CFG=$(grep -o "APP_VERSION', '[0-9.]*" helpdesk/src/bootstrap.php | grep -o "[0-9.]*$")
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"
+            [ "${TAG#v}" = "$CFG" ] || { echo "Taggen $TAG matchar inte APP_VERSION $CFG"; exit 1; }
+          else
+            TAG="v$CFG"
+          fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VER=${TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Kontrollera PHP-syntax
+        run: |
+          find helpdesk -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Bygg zip
+        run: |
+          ./make-release.sh
+          cp "Helpdesk_${VER}.zip" helpdesk.zip
+
+      - name: Release notes från CHANGELOG.md
+        run: |
+          awk -v v="$VER" '
+            $0 ~ "^## " v "( |$)" { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' helpdesk/CHANGELOG.md > notes.txt
+          [ -s notes.txt ] || echo "Helpdesk $VER" > notes.txt
+
+      - name: Skapa eller uppdatera releasen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "Helpdesk_${VER}.zip" helpdesk.zip --clobber
+          else
+            gh release create "$TAG" "Helpdesk_${VER}.zip" helpdesk.zip \
+              --target "$GITHUB_SHA" \
+              --title "Helpdesk ${VER}" \
+              --notes-file notes.txt
+          fi
+
+  # Container-image: ghcr.io/pellle87/helpdesk:<version> och :latest
+  docker:
+    runs-on: ubuntu-latest
+    needs: release
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Läs versionen
+        run: |
+          CFG=$(grep -o "APP_VERSION', '[0-9.]*" helpdesk/src/bootstrap.php | grep -o "[0-9.]*$")
+          echo "VER=$CFG" >> "$GITHUB_ENV"
+          echo "OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr A-Z a-z)" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: |
+            ghcr.io/${{ env.OWNER }}/helpdesk:${{ env.VER }}
+            ghcr.io/${{ env.OWNER }}/helpdesk:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ env.VER }}
+            org.opencontainers.image.title=Helpdesk

@@ -1,0 +1,53 @@
+# Ändringslogg
+
+## 0.03 - 2026-12-05
+
+- Uppdatering från GitHub-releaser direkt i appen (Administration → Uppdatering), som i vmmon:
+  backup av filer och databas, underhållsläge, ersättning av filer och automatiska SQL-migreringar
+- Automatisk versionskontroll två gånger per dygn med mail till administratörerna
+- Backuper kan tas, laddas ner, återställas och tas bort. De fem senaste sparas
+- Docker-version: `ghcr.io/pellle87/helpdesk` med rollerna web och worker, compose-exempel och automatisk databasmigrering vid start
+- Sida för första start där administratörskontot skapas i webbläsaren
+- jQuery skickas med lokalt, så att systemet fungerar utan internetåtkomst
+- Ikon (favicon)
+- "X tog ärendet" i tidslinjen när någon tilldelar sig själv
+- GitHub Actions-arbetsflöde som bygger release-zip och Docker-image
+
+## 0.02 - 2026-12-05
+
+- SAML 2.0-inloggning (SP-initierad, HTTP-Redirect/HTTP-POST, signerad assertion eller response med SHA-256/512)
+  med skydd mot signature wrapping, återanvändning av svar och XML-attacker. SP-metadata på `saml_metadata.php`
+- "Glömt lösenord" på inloggningssidan med engångslänk (lagras som hash, giltig i 2 timmar)
+- Inbjudningar via mail när administratören skapar användare, och knapp för att skicka länk i efterhand
+- Konton som skapats via inkommande mail kan välja lösenord och blir då lokala konton
+- Notismail till sådana konton tipsar om hur man loggar in på webben
+- Profilsidan hanterar SAML-konton som M365-konton (e-post och lösenord hanteras hos IdP:n)
+- Uppgraderingsskript: `install/upgrade_0.02.sql`
+
+## 0.01 - 2026-12-05
+
+Första versionen.
+
+- Inloggning med lokala konton, Microsoft 365 (OpenID Connect) och passkeys (WebAuthn)
+- Roller: användare, operatör och administratör
+- Ärenden med status, prioritet, kategori, handläggare och deltagare
+- Kommentarer, interna anteckningar och bilagor (dra och släpp, klistra in skärmdumpar)
+- Mailhämtning från en M365-brevlåda via Microsoft Graph. Svar via mail blir kommentarer
+- Mailnotiser via Graph eller SMTP med mailkö
+- Beställningssida med katalog som admin underhåller
+- Ljust och mörkt tema per användare
+- Profilsida med byte av namn, e-post och lösenord samt hantering av passkeys
+- Administration av användare, kategorier, beställningskatalog och systemstatus
+
+## Planerat till 0.03
+
+- Färdiga svarsmallar för operatörer
+- SLA / svarstider per prioritet med markering av försenade ärenden
+- Sammanslagning av dubblettärenden
+- Godkännande av beställningar (t.ex. chef godkänner innan operatören tar den)
+
+## Senare
+
+- Kunskapsbank / vanliga frågor
+- Rapporter och statistik
+- Synkning av användare och grupper från Entra ID

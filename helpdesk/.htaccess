@@ -1,0 +1,2 @@
+# Webbroten ska peka på public/. Detta skyddar om den ändå pekar hit.
+Require all denied

@@ -1,0 +1,212 @@
+<?php
+/**
+ * AJAX-anrop från ärendesidan. Svarar alltid med JSON.
+ */
+require __DIR__ . '/../src/bootstrap.php';
+
+$user = Auth::user();
+
+if (!$user) {
+    json_response(['ok' => false, 'error' => 'Du är inte inloggad.'], 401);
+}
+
+$action = $_GET['action'] ?? '';
+
+// Sökning är GET, allt annat kräver POST + CSRF
+if ($action !== 'search_users') {
+    if (!is_post()) {
+        json_response(['ok' => false, 'error' => 'Fel metod.'], 405);
+    }
+    csrf_check();
+}
+
+$isOperator = Auth::isOperator($user);
+
+/**
+ * Hämta ärendet från request och kontrollera behörighet.
+ */
+function api_ticket(array $user): array
+{
+    $ticketId = (int) ($_POST['ticket_id'] ?? 0);
+    $ticket   = Tickets::find($ticketId);
+
+    if (!$ticket || !Tickets::canView($ticket, $user)) {
+        json_response(['ok' => false, 'error' => 'Ärendet hittades inte.'], 404);
+    }
+
+    return $ticket;
+}
+
+function api_require_operator(bool $isOperator): void
+{
+    if (!$isOperator) {
+        json_response(['ok' => false, 'error' => 'Behörighet saknas.'], 403);
+    }
+}
+
+try {
+    switch ($action) {
+
+        // -------------------------------------------------
+        // Ny kommentar med ev. bilagor och statusbyte
+        // -------------------------------------------------
+        case 'add_comment':
+            $ticket   = api_ticket($user);
+            $ticketId = (int) $ticket['id'];
+            $body     = trim((string) ($_POST['body'] ?? ''));
+            $internal = $isOperator && !empty($_POST['internal']);
+            $files    = Attachments::normalizeFiles($_FILES['files'] ?? null);
+            $hasFiles = (bool) array_filter($files, fn ($f) => $f['error'] !== UPLOAD_ERR_NO_FILE);
+
+            if ($body === '' && !$hasFiles) {
+                json_response(['ok' => false, 'error' => 'Skriv något eller bifoga en fil.'], 422);
+            }
+
+            $errors = Attachments::validateUploads($files);
+
+            if ($errors) {
+                json_response(['ok' => false, 'error' => implode(' ', $errors)], 422);
+            }
+
+            if ($body === '') {
+                $body = '(bifogade filer)';
+            }
+
+            $commentId = Tickets::addComment($ticketId, (int) $user['id'], $body, $internal, 'web');
+            Attachments::saveUploads($files, $ticketId, $commentId, (int) $user['id']);
+
+            Notifier::commentAdded($ticketId, $commentId);
+
+            $newStatus = (string) ($_POST['set_status'] ?? '');
+
+            if ($isOperator && array_key_exists($newStatus, status_labels())) {
+                $changed = Tickets::setField($ticketId, 'status', $newStatus, (int) $user['id']);
+
+                // Vid intern anteckning har användaren inte fått mail, skicka statusnotis
+                if ($changed && $internal) {
+                    Notifier::statusChanged($ticketId, $newStatus, (int) $user['id']);
+                }
+            }
+
+            json_response(['ok' => true, 'comment_id' => $commentId]);
+
+        // -------------------------------------------------
+        // Ändra status, prioritet, handläggare eller kategori
+        // -------------------------------------------------
+        case 'update_field':
+            api_require_operator($isOperator);
+
+            $ticket   = api_ticket($user);
+            $ticketId = (int) $ticket['id'];
+            $field    = (string) ($_POST['field'] ?? '');
+            $value    = (string) ($_POST['value'] ?? '');
+
+            $valid = match ($field) {
+                'status'      => array_key_exists($value, status_labels()),
+                'priority'    => array_key_exists($value, priority_labels()),
+                'assigned_to' => $value === '' || (bool) DB::value(
+                    "SELECT 1 FROM users WHERE id = ? AND role IN ('operator', 'admin') AND is_active = 1",
+                    [(int) $value]
+                ),
+                'category_id' => $value === '' || (bool) DB::value('SELECT 1 FROM categories WHERE id = ?', [(int) $value]),
+                default       => false,
+            };
+
+            if (!$valid) {
+                json_response(['ok' => false, 'error' => 'Ogiltigt värde.'], 422);
+            }
+
+            $changed = Tickets::setField($ticketId, $field, $value === '' ? null : $value, (int) $user['id']);
+
+            if ($changed && $field === 'status') {
+                Notifier::statusChanged($ticketId, $value, (int) $user['id']);
+            }
+
+            if ($changed && $field === 'assigned_to' && $value !== '') {
+                Notifier::assigned($ticketId, (int) $value, (int) $user['id']);
+            }
+
+            json_response(['ok' => true, 'changed' => $changed]);
+
+        // -------------------------------------------------
+        // Användaren markerar sitt eget ärende som löst
+        // -------------------------------------------------
+        case 'resolve_own':
+            $ticket   = api_ticket($user);
+            $ticketId = (int) $ticket['id'];
+
+            if (Tickets::setField($ticketId, 'status', 'resolved', (int) $user['id'])) {
+                Notifier::notifyAssignee(
+                    $ticketId,
+                    $user['name'] . ' har markerat ärendet som löst.',
+                    (int) $user['id']
+                );
+            }
+
+            json_response(['ok' => true]);
+
+        // -------------------------------------------------
+        // Deltagare
+        // -------------------------------------------------
+        case 'add_participant':
+            api_require_operator($isOperator);
+
+            $ticket = api_ticket($user);
+            $email  = trim((string) ($_POST['email'] ?? ''));
+
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                json_response(['ok' => false, 'error' => 'Ogiltig e-postadress.'], 422);
+            }
+
+            $participant = Users::findOrCreate($email, '', 'email');
+
+            if (Tickets::addParticipant((int) $ticket['id'], (int) $participant['id'], (int) $user['id'])) {
+                Notifier::participantAdded((int) $ticket['id'], (int) $participant['id'], (int) $user['id']);
+            }
+
+            json_response(['ok' => true]);
+
+        case 'remove_participant':
+            api_require_operator($isOperator);
+
+            $ticket = api_ticket($user);
+            $ok     = Tickets::removeParticipant((int) $ticket['id'], (int) ($_POST['user_id'] ?? 0), (int) $user['id']);
+
+            json_response(['ok' => $ok, 'error' => $ok ? null : 'Kunde inte ta bort deltagaren.']);
+
+        // -------------------------------------------------
+        // Tema (auto / ljust / mörkt)
+        // -------------------------------------------------
+        case 'set_theme':
+            $theme = (string) ($_POST['theme'] ?? 'auto');
+
+            if (!in_array($theme, ['auto', 'light', 'dark'], true)) {
+                $theme = 'auto';
+            }
+
+            DB::update('users', ['theme' => $theme], 'id = :id', ['id' => $user['id']]);
+            json_response(['ok' => true, 'theme' => $theme]);
+
+        // -------------------------------------------------
+        // Autocomplete för användare (bara operatörer)
+        // -------------------------------------------------
+        case 'search_users':
+            api_require_operator($isOperator);
+
+            $term = trim((string) ($_GET['q'] ?? ''));
+
+            if (mb_strlen($term) < 2) {
+                json_response(['ok' => true, 'users' => []]);
+            }
+
+            json_response(['ok' => true, 'users' => Users::search($term)]);
+
+        default:
+            json_response(['ok' => false, 'error' => 'Okänd åtgärd.'], 400);
+    }
+} catch (Throwable $e) {
+    error_log('Helpdesk API: ' . $e->getMessage());
+
+    $message = config('app.debug', false) ? $e->getMessage() : 'Ett fel uppstod.';
+    json_response(['ok' => false, 'error' => $message], 500);
+}

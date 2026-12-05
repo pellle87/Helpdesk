@@ -1,0 +1,100 @@
+<?php
+/**
+ * Gemensam sidlayout: header med meny och footer.
+ */
+
+function layout_header(string $title, string $active = ''): void
+{
+    $user    = Auth::user();
+    $appName = config('app.name', 'Helpdesk');
+    $base    = rtrim(config('app.base_url', ''), '/');
+    $theme   = $user['theme'] ?? 'auto';
+    ?>
+<!DOCTYPE html>
+<html lang="sv" data-theme="<?= h($theme) ?>">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="<?= h(csrf_token()) ?>">
+    <meta name="base-url" content="<?= h($base) ?>">
+    <title><?= h($title) ?> - <?= h($appName) ?></title>
+    <link rel="icon" href="<?= h($base) ?>/assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="<?= h($base) ?>/assets/css/app.css?v=<?= APP_VERSION ?>">
+</head>
+<body>
+
+<?php if ($user): ?>
+    <header class="topbar">
+        <a class="brand" href="<?= h(url('index.php')) ?>"><?= h($appName) ?></a>
+
+        <button class="menu-toggle" type="button" aria-label="Meny">&#9776;</button>
+
+        <nav class="mainnav">
+            <a href="<?= h(url('index.php')) ?>" class="<?= $active === 'tickets' ? 'active' : '' ?>">Ärenden</a>
+            <a href="<?= h(url('ticket_new.php')) ?>" class="<?= $active === 'new' ? 'active' : '' ?>">Nytt ärende</a>
+            <a href="<?= h(url('order.php')) ?>" class="<?= $active === 'order' ? 'active' : '' ?>">Beställ</a>
+
+            <?php if (Auth::isAdmin()): ?>
+                <a href="<?= h(url('admin/users.php')) ?>" class="<?= $active === 'admin' ? 'active' : '' ?>">Administration</a>
+            <?php endif; ?>
+        </nav>
+
+        <div class="usermenu">
+            <button type="button" class="theme-toggle" title="Byt tema (auto / ljust / mörkt)" data-theme="<?= h($theme) ?>">
+                <span class="theme-icon"></span>
+            </button>
+            <a href="<?= h(url('profile.php')) ?>" class="<?= $active === 'profile' ? 'active' : '' ?>">
+                <?= h($user['name']) ?>
+                <span class="role-tag"><?= h(role_labels()[$user['role']] ?? '') ?></span>
+            </a>
+            <a href="<?= h(url('logout.php')) ?>">Logga ut</a>
+        </div>
+    </header>
+<?php endif; ?>
+
+<main class="container">
+    <?php foreach (take_flash() as $flash): ?>
+        <div class="alert alert-<?= h($flash['type']) ?>"><?= h($flash['message']) ?></div>
+    <?php endforeach; ?>
+<?php
+}
+
+function layout_footer(): void
+{
+    $base = rtrim(config('app.base_url', ''), '/');
+    ?>
+</main>
+
+<footer class="footer">
+    <?= h(config('app.name', 'Helpdesk')) ?> &middot; version <?= APP_VERSION ?>
+</footer>
+
+<!-- jQuery skickas med lokalt så att systemet fungerar utan internet -->
+<script src="<?= h($base) ?>/assets/vendor/jquery-3.6.1.min.js"></script>
+<script src="<?= h($base) ?>/assets/js/app.js?v=<?= APP_VERSION ?>"></script>
+</body>
+</html>
+<?php
+}
+
+/**
+ * Enkel sidnumrering.
+ */
+function pagination(int $total, int $perPage, int $page, array $query): string
+{
+    $pages = (int) ceil($total / $perPage);
+
+    if ($pages <= 1) {
+        return '';
+    }
+
+    $html = '<nav class="pagination">';
+
+    for ($i = 1; $i <= $pages; $i++) {
+        $query['page'] = $i;
+        $class = $i === $page ? ' class="active"' : '';
+        $html .= '<a href="?' . h(http_build_query($query)) . '"' . $class . '>' . $i . '</a>';
+    }
+
+    return $html . '</nav>';
+}

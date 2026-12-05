@@ -1,0 +1,248 @@
+<?php
+/**
+ * Små hjälpfunktioner som används överallt.
+ */
+
+/**
+ * Hämta ett konfigurationsvärde med punktnotation, t.ex. config('db.host').
+ */
+function config(string $key, mixed $default = null): mixed
+{
+    $value = $GLOBALS['APP_CONFIG'];
+
+    foreach (explode('.', $key) as $part) {
+        if (!is_array($value) || !array_key_exists($part, $value)) {
+            return $default;
+        }
+        $value = $value[$part];
+    }
+
+    return $value;
+}
+
+/**
+ * HTML-escapa text för utskrift.
+ */
+function h(?string $text): string
+{
+    return htmlspecialchars((string) $text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/**
+ * Bygg en absolut URL till en sida i public/.
+ */
+function url(string $path = '', array $query = []): string
+{
+    $url = rtrim(config('app.base_url', ''), '/') . '/' . ltrim($path, '/');
+
+    if ($query) {
+        $url .= '?' . http_build_query($query);
+    }
+
+    return $url;
+}
+
+function redirect(string $path, array $query = []): never
+{
+    header('Location: ' . url($path, $query));
+    exit;
+}
+
+/**
+ * Flash-meddelanden som visas en gång på nästa sida.
+ */
+function flash(string $type, string $message): void
+{
+    $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
+}
+
+function take_flash(): array
+{
+    $messages = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+
+    return $messages;
+}
+
+// -------------------------------------------------------------
+// CSRF-skydd
+// -------------------------------------------------------------
+
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['csrf'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="csrf" value="' . h(csrf_token()) . '">';
+}
+
+/**
+ * Kontrollera CSRF-token från formulär eller X-CSRF-Token-header.
+ */
+function csrf_check(): void
+{
+    $sent = $_POST['csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+
+    if (!is_string($sent) || !hash_equals(csrf_token(), $sent)) {
+        http_response_code(419);
+        exit('Ogiltig säkerhetstoken. Ladda om sidan och försök igen.');
+    }
+}
+
+function is_post(): bool
+{
+    return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+}
+
+function json_response(array $data, int $status = 200): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// -------------------------------------------------------------
+// Formatering
+// -------------------------------------------------------------
+
+function format_datetime(?string $value): string
+{
+    if (!$value) {
+        return '';
+    }
+
+    return date('Y-m-d H:i', strtotime($value));
+}
+
+/**
+ * "för 5 min sedan" och liknande.
+ */
+function time_ago(?string $value): string
+{
+    if (!$value) {
+        return '';
+    }
+
+    $diff = time() - strtotime($value);
+
+    if ($diff < 60) {
+        return 'nyss';
+    }
+    if ($diff < 3600) {
+        return 'för ' . floor($diff / 60) . ' min sedan';
+    }
+    if ($diff < 86400) {
+        return 'för ' . floor($diff / 3600) . ' tim sedan';
+    }
+    if ($diff < 86400 * 7) {
+        $days = (int) floor($diff / 86400);
+        return 'för ' . $days . ($days === 1 ? ' dag' : ' dagar') . ' sedan';
+    }
+
+    return format_datetime($value);
+}
+
+function format_bytes(int $bytes): string
+{
+    if ($bytes >= 1048576) {
+        return number_format($bytes / 1048576, 1, ',', ' ') . ' MB';
+    }
+    if ($bytes >= 1024) {
+        return number_format($bytes / 1024, 0, ',', ' ') . ' kB';
+    }
+
+    return $bytes . ' B';
+}
+
+/**
+ * Gör om text till säker HTML: escapar, gör länkar klickbara och radbryter.
+ */
+function format_body(string $text): string
+{
+    $html = h($text);
+
+    $html = preg_replace(
+        '~(https?://[^\s<]+)~i',
+        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>',
+        $html
+    );
+
+    return nl2br($html);
+}
+
+// -------------------------------------------------------------
+// Etiketter för status, prioritet m.m.
+// -------------------------------------------------------------
+
+function status_labels(): array
+{
+    return [
+        'new'      => 'Ny',
+        'open'     => 'Pågående',
+        'pending'  => 'Väntar på svar',
+        'resolved' => 'Löst',
+        'closed'   => 'Stängd',
+    ];
+}
+
+function priority_labels(): array
+{
+    return [
+        'low'    => 'Låg',
+        'normal' => 'Normal',
+        'high'   => 'Hög',
+        'urgent' => 'Akut',
+    ];
+}
+
+function role_labels(): array
+{
+    return [
+        'user'     => 'Användare',
+        'operator' => 'Operatör',
+        'admin'    => 'Administratör',
+    ];
+}
+
+function type_labels(): array
+{
+    return [
+        'incident' => 'Ärende',
+        'order'    => 'Beställning',
+    ];
+}
+
+function status_label(string $status): string
+{
+    return status_labels()[$status] ?? $status;
+}
+
+function priority_label(string $priority): string
+{
+    return priority_labels()[$priority] ?? $priority;
+}
+
+function status_badge(string $status): string
+{
+    return '<span class="badge status-' . h($status) . '">' . h(status_label($status)) . '</span>';
+}
+
+function priority_badge(string $priority): string
+{
+    return '<span class="badge prio-' . h($priority) . '">' . h(priority_label($priority)) . '</span>';
+}
+
+/**
+ * Taggen i ämnesraden som kopplar mailsvar till rätt ärende.
+ */
+function ticket_tag(int $ticketId): string
+{
+    return '[Ärende #' . $ticketId . ']';
+}

@@ -1,0 +1,149 @@
+<?php
+/**
+ * Skapa nytt ärende manuellt. Operatörer kan skapa ärenden åt andra.
+ */
+require __DIR__ . '/../src/bootstrap.php';
+
+$user       = Auth::requireLogin();
+$isOperator = Auth::isOperator($user);
+$categories = DB::all('SELECT * FROM categories WHERE is_active = 1 ORDER BY sort_order, name');
+
+$errors = [];
+$form   = [
+    'subject'         => '',
+    'body'            => '',
+    'category_id'     => '',
+    'priority'        => 'normal',
+    'requester_email' => '',
+];
+
+if (is_post()) {
+    csrf_check();
+
+    foreach ($form as $key => $default) {
+        $form[$key] = trim((string) ($_POST[$key] ?? $default));
+    }
+
+    $files = Attachments::normalizeFiles($_FILES['files'] ?? null);
+
+    if ($form['subject'] === '') {
+        $errors[] = 'Ange ett ämne.';
+    }
+
+    if ($form['body'] === '') {
+        $errors[] = 'Beskriv ärendet.';
+    }
+
+    if (!array_key_exists($form['priority'], priority_labels())) {
+        $form['priority'] = 'normal';
+    }
+
+    // Operatörer kan ange en annan beställare
+    $requester = $user;
+
+    if ($isOperator && $form['requester_email'] !== '') {
+        if (!filter_var($form['requester_email'], FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Ogiltig e-postadress för beställaren.';
+        }
+    }
+
+    $errors = array_merge($errors, Attachments::validateUploads($files));
+
+    if (!$errors) {
+        if ($isOperator && $form['requester_email'] !== '') {
+            $requester = Users::findOrCreate($form['requester_email'], '', 'email');
+        }
+
+        $result = Tickets::create([
+            'subject'      => $form['subject'],
+            'body'         => $form['body'],
+            'requester_id' => (int) $requester['id'],
+            'created_by'   => (int) $user['id'],
+            'category_id'  => (int) $form['category_id'] ?: null,
+            'priority'     => $form['priority'],
+            'source'       => (int) $requester['id'] === (int) $user['id'] ? 'web' : 'operator',
+            'ticket_type'  => 'incident',
+        ]);
+
+        Attachments::saveUploads($files, $result['ticket_id'], $result['comment_id'], (int) $user['id']);
+
+        // Operatören som skapar ett ärende åt någon annan blir handläggare
+        if ((int) $requester['id'] !== (int) $user['id']) {
+            Tickets::setField($result['ticket_id'], 'assigned_to', (int) $user['id'], (int) $user['id']);
+        }
+
+        Notifier::ticketCreated($result['ticket_id'], $result['comment_id']);
+
+        flash('success', 'Ärende #' . $result['ticket_id'] . ' har skapats.');
+        redirect('ticket.php', ['id' => $result['ticket_id']]);
+    }
+}
+
+layout_header('Nytt ärende', 'new');
+?>
+
+<div class="page-head">
+    <h1>Nytt ärende</h1>
+</div>
+
+<?php foreach ($errors as $error): ?>
+    <div class="alert alert-error"><?= h($error) ?></div>
+<?php endforeach; ?>
+
+<form method="post" enctype="multipart/form-data" class="card form form-narrow">
+    <?= csrf_field() ?>
+
+    <?php if ($isOperator): ?>
+        <label for="requester_email">Beställare (e-post)</label>
+        <input type="email" id="requester_email" name="requester_email"
+               value="<?= h($form['requester_email']) ?>"
+               class="user-autocomplete" autocomplete="off"
+               placeholder="Lämna tomt för att skapa ärendet i ditt namn">
+        <p class="hint">Finns inte användaren skapas den automatiskt och får mail om ärendet.</p>
+    <?php endif; ?>
+
+    <label for="subject">Ämne</label>
+    <input type="text" id="subject" name="subject" value="<?= h($form['subject']) ?>" maxlength="255" required>
+
+    <div class="row">
+        <div>
+            <label for="category_id">Kategori</label>
+            <select id="category_id" name="category_id">
+                <option value="">Välj kategori</option>
+                <?php foreach ($categories as $category): ?>
+                    <option value="<?= (int) $category['id'] ?>" <?= (string) $category['id'] === $form['category_id'] ? 'selected' : '' ?>>
+                        <?= h($category['name']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div>
+            <label for="priority">Prioritet</label>
+            <select id="priority" name="priority">
+                <?php foreach (priority_labels() as $key => $label): ?>
+                    <option value="<?= h($key) ?>" <?= $form['priority'] === $key ? 'selected' : '' ?>><?= h($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+    </div>
+
+    <label for="body">Beskrivning</label>
+    <textarea id="body" name="body" rows="8" required class="paste-target"
+              placeholder="Beskriv vad som har hänt. Du kan klistra in skärmdumpar direkt här."><?= h($form['body']) ?></textarea>
+
+    <label>Bilagor</label>
+    <div class="dropzone" data-input="files">
+        <input type="file" name="files[]" id="files" multiple>
+        <p>Dra filer hit, klicka för att välja eller klistra in en bild i textfältet.</p>
+        <ul class="file-list"></ul>
+    </div>
+    <p class="hint">Max <?= (int) config('uploads.max_size_mb') ?> MB per fil.</p>
+
+    <div class="form-actions">
+        <a href="<?= h(url('index.php')) ?>" class="btn">Avbryt</a>
+        <button type="submit" class="btn btn-primary">Skapa ärende</button>
+    </div>
+</form>
+
+<?php layout_footer(); ?>

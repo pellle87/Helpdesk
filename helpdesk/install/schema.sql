@@ -1,0 +1,294 @@
+-- ============================================================
+-- Helpdesk - databasschema
+-- Version 0.02
+-- MariaDB 10.4+ / MySQL 8+
+-- ============================================================
+
+SET NAMES utf8mb4;
+
+-- ------------------------------------------------------------
+-- Användare (lokala, M365 och sådana som skapats via inkommande mail)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS users (
+    id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    email           VARCHAR(255) NOT NULL,
+    name            VARCHAR(255) NOT NULL,
+    password_hash   VARCHAR(255) NULL,
+    role            ENUM('user', 'operator', 'admin') NOT NULL DEFAULT 'user',
+    auth_source     ENUM('local', 'm365', 'saml', 'email') NOT NULL DEFAULT 'local',
+    m365_oid        VARCHAR(64) NULL,
+    is_active       TINYINT(1) NOT NULL DEFAULT 1,
+    notify_email    TINYINT(1) NOT NULL DEFAULT 1,
+    theme           ENUM('auto', 'light', 'dark') NOT NULL DEFAULT 'auto',
+    last_login_at   DATETIME NULL,
+    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_users_email (email),
+    UNIQUE KEY uq_users_m365_oid (m365_oid)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Passkeys (WebAuthn). Publik nyckel lagras som PEM.
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS passkeys (
+    id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id        INT UNSIGNED NOT NULL,
+    credential_id  VARCHAR(255) NOT NULL,
+    public_key     TEXT NOT NULL,
+    algorithm      INT NOT NULL,
+    sign_count     INT UNSIGNED NOT NULL DEFAULT 0,
+    name           VARCHAR(100) NOT NULL,
+    created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_used_at   DATETIME NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_passkeys_credential (credential_id),
+    KEY idx_passkeys_user (user_id),
+    CONSTRAINT fk_passkeys_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Engångslänkar för återställning av lösenord och inbjudningar.
+-- Bara en SHA-256-hash av token lagras.
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS password_tokens (
+    id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id      INT UNSIGNED NOT NULL,
+    token_hash   CHAR(64) NOT NULL,
+    purpose      ENUM('reset', 'invite') NOT NULL DEFAULT 'reset',
+    expires_at   DATETIME NOT NULL,
+    used_at      DATETIME NULL,
+    created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_password_tokens_hash (token_hash),
+    KEY idx_password_tokens_user (user_id),
+    CONSTRAINT fk_pt_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- SAML: skickade AuthnRequests (för kontroll av InResponseTo)
+-- och använda assertions (skydd mot återanvändning)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS saml_requests (
+    request_id   VARCHAR(100) NOT NULL,
+    created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (request_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS saml_assertions (
+    assertion_id  VARCHAR(255) NOT NULL,
+    expires_at    DATETIME NOT NULL,
+    PRIMARY KEY (assertion_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Kategorier
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS categories (
+    id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name        VARCHAR(100) NOT NULL,
+    sort_order  INT NOT NULL DEFAULT 0,
+    is_active   TINYINT(1) NOT NULL DEFAULT 1,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Ärenden
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS tickets (
+    id                INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    subject           VARCHAR(255) NOT NULL,
+    status            ENUM('new', 'open', 'pending', 'resolved', 'closed') NOT NULL DEFAULT 'new',
+    priority          ENUM('low', 'normal', 'high', 'urgent') NOT NULL DEFAULT 'normal',
+    category_id       INT UNSIGNED NULL,
+    requester_id      INT UNSIGNED NOT NULL,
+    assigned_to       INT UNSIGNED NULL,
+    ticket_type       ENUM('incident', 'order') NOT NULL DEFAULT 'incident',
+    source            ENUM('web', 'email', 'operator') NOT NULL DEFAULT 'web',
+    created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    last_activity_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    resolved_at       DATETIME NULL,
+    closed_at         DATETIME NULL,
+    PRIMARY KEY (id),
+    KEY idx_tickets_status (status),
+    KEY idx_tickets_assigned (assigned_to),
+    KEY idx_tickets_requester (requester_id),
+    KEY idx_tickets_activity (last_activity_at),
+    CONSTRAINT fk_tickets_category  FOREIGN KEY (category_id)  REFERENCES categories (id) ON DELETE SET NULL,
+    CONSTRAINT fk_tickets_requester FOREIGN KEY (requester_id) REFERENCES users (id),
+    CONSTRAINT fk_tickets_assigned  FOREIGN KEY (assigned_to)  REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Deltagare i ärenden (beställaren ligger alltid här också).
+-- Den som finns här får se ärendet och får mailnotiser.
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS ticket_users (
+    ticket_id   INT UNSIGNED NOT NULL,
+    user_id     INT UNSIGNED NOT NULL,
+    added_by    INT UNSIGNED NULL,
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (ticket_id, user_id),
+    KEY idx_ticket_users_user (user_id),
+    CONSTRAINT fk_tu_ticket FOREIGN KEY (ticket_id) REFERENCES tickets (id) ON DELETE CASCADE,
+    CONSTRAINT fk_tu_user   FOREIGN KEY (user_id)   REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Kommentarer (första kommentaren = ärendebeskrivningen)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS comments (
+    id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    ticket_id    INT UNSIGNED NOT NULL,
+    user_id      INT UNSIGNED NULL,
+    body         MEDIUMTEXT NOT NULL,
+    is_internal  TINYINT(1) NOT NULL DEFAULT 0,
+    source       ENUM('web', 'email') NOT NULL DEFAULT 'web',
+    created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_comments_ticket (ticket_id),
+    CONSTRAINT fk_comments_ticket FOREIGN KEY (ticket_id) REFERENCES tickets (id) ON DELETE CASCADE,
+    CONSTRAINT fk_comments_user   FOREIGN KEY (user_id)   REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Bilagor (lagras på disk utanför webbroten)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS attachments (
+    id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    ticket_id      INT UNSIGNED NOT NULL,
+    comment_id     INT UNSIGNED NULL,
+    original_name  VARCHAR(255) NOT NULL,
+    stored_name    VARCHAR(255) NOT NULL,
+    mime_type      VARCHAR(150) NOT NULL,
+    size_bytes     INT UNSIGNED NOT NULL,
+    uploaded_by    INT UNSIGNED NULL,
+    created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_attachments_ticket (ticket_id),
+    KEY idx_attachments_comment (comment_id),
+    CONSTRAINT fk_att_ticket  FOREIGN KEY (ticket_id)  REFERENCES tickets (id) ON DELETE CASCADE,
+    CONSTRAINT fk_att_comment FOREIGN KEY (comment_id) REFERENCES comments (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Händelselogg (statusbyten, tilldelning, deltagare m.m.)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS ticket_events (
+    id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    ticket_id   INT UNSIGNED NOT NULL,
+    user_id     INT UNSIGNED NULL,
+    event_type  VARCHAR(50) NOT NULL,
+    old_value   VARCHAR(255) NULL,
+    new_value   VARCHAR(255) NULL,
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_events_ticket (ticket_id),
+    CONSTRAINT fk_events_ticket FOREIGN KEY (ticket_id) REFERENCES tickets (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Utgående mailkö
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS mail_queue (
+    id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    to_email    VARCHAR(255) NOT NULL,
+    to_name     VARCHAR(255) NULL,
+    subject     VARCHAR(255) NOT NULL,
+    body_html   MEDIUMTEXT NOT NULL,
+    status      ENUM('pending', 'sent', 'failed') NOT NULL DEFAULT 'pending',
+    attempts    TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    last_error  TEXT NULL,
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    sent_at     DATETIME NULL,
+    PRIMARY KEY (id),
+    KEY idx_mail_queue_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Inkommande mail som redan hanterats (skydd mot dubbletter)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS processed_mail (
+    id                   INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    internet_message_id  VARCHAR(255) NOT NULL,
+    ticket_id            INT UNSIGNED NULL,
+    result               VARCHAR(50) NOT NULL,
+    created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_processed_mail (internet_message_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Nyckel/värde-lagring (t.ex. cachad Graph-token)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS settings (
+    k           VARCHAR(100) NOT NULL,
+    v           TEXT NULL,
+    updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (k)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Beställningskatalog (artiklar som kan beställas)
+-- needs_note = 1 betyder att beställaren måste fylla i en text,
+-- t.ex. vilket system en behörighet gäller.
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS catalog_items (
+    id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    group_name   VARCHAR(100) NOT NULL,
+    name         VARCHAR(150) NOT NULL,
+    description  VARCHAR(500) NULL,
+    needs_note   TINYINT(1) NOT NULL DEFAULT 0,
+    note_label   VARCHAR(150) NULL,
+    max_qty      INT UNSIGNED NOT NULL DEFAULT 10,
+    sort_order   INT NOT NULL DEFAULT 0,
+    is_active    TINYINT(1) NOT NULL DEFAULT 1,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Beställningsrader kopplade till ett ärende
+-- (namnet kopieras så att historiken finns kvar om artikeln ändras)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS order_lines (
+    id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    ticket_id   INT UNSIGNED NOT NULL,
+    item_id     INT UNSIGNED NULL,
+    item_name   VARCHAR(150) NOT NULL,
+    group_name  VARCHAR(100) NOT NULL,
+    quantity    INT UNSIGNED NOT NULL DEFAULT 1,
+    note        VARCHAR(500) NULL,
+    PRIMARY KEY (id),
+    KEY idx_order_lines_ticket (ticket_id),
+    CONSTRAINT fk_ol_ticket FOREIGN KEY (ticket_id) REFERENCES tickets (id) ON DELETE CASCADE,
+    CONSTRAINT fk_ol_item   FOREIGN KEY (item_id)   REFERENCES catalog_items (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Startdata
+-- ------------------------------------------------------------
+INSERT INTO categories (name, sort_order) VALUES
+    ('Allmänt', 10),
+    ('Dator / hårdvara', 20),
+    ('Programvara', 30),
+    ('Konto / behörighet', 40),
+    ('Nätverk', 50),
+    ('Skrivare', 60),
+    ('Beställning', 70);
+
+INSERT INTO catalog_items (group_name, name, description, needs_note, note_label, max_qty, sort_order) VALUES
+    ('Tillbehör',   'Tangentbord och mus',    'Trådlöst kit, svensk layout',               0, NULL,                          5, 10),
+    ('Tillbehör',   'Headset',                'USB-headset med mikrofon',                  0, NULL,                          5, 20),
+    ('Tillbehör',   'Dockningsstation',       'USB-C docka',                               0, NULL,                          5, 30),
+    ('Skärm',       'Skärm 24"',              'Full HD, höj- och sänkbar fot',             0, NULL,                          4, 40),
+    ('Skärm',       'Skärm 27"',              'QHD, höj- och sänkbar fot',                 0, NULL,                          4, 50),
+    ('Dator',       'Bärbar dator - standard','Standardmodell för kontorsarbete',          1, 'Motivering / ersätter dator', 2, 60),
+    ('Dator',       'Stationär dator',        'Standardmodell',                            1, 'Motivering / ersätter dator', 2, 70),
+    ('Mobil',       'Mobiltelefon',           'Inklusive abonnemang',                      1, 'Behov av nytt nummer? Porta?', 1, 80),
+    ('Behörighet',  'Behörighet till system', 'Ange vilket system och vilken roll',        1, 'System och roll',             1, 90),
+    ('Behörighet',  'Åtkomst till mapp / delad yta', 'Ange sökväg eller namn',             1, 'Mapp / sökväg och läs/skriv', 1, 100),
+    ('Behörighet',  'Distributionslista / grupp', 'Medlemskap i mail- eller säkerhetsgrupp', 1, 'Gruppens namn',              1, 110),
+    ('Programvara', 'Programvara / licens',   'Ange vilken programvara',                   1, 'Programvara',                 1, 120);
+
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.02');

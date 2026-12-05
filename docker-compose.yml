@@ -1,0 +1,56 @@
+# Helpdesk med Docker Compose.  Snabbstart:
+#   1. cp .env.example .env   och sätt lösenorden
+#   2. docker compose up -d
+#   3. öppna http://<server>:8080 - första besöket skapar administratörskontot
+# Uppdatering: docker compose pull && docker compose up -d
+# Inställningar för M365, SAML och mail: redigera config.php i volymen helpdesk-data (/data/config.php i containern)
+
+x-helpdesk: &helpdesk
+  image: ghcr.io/pellle87/helpdesk:${HELPDESK_TAG:-latest}
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+  environment:
+    HELPDESK_DB_HOST: db
+    HELPDESK_DB_NAME: helpdesk
+    HELPDESK_DB_USER: helpdesk
+    HELPDESK_DB_PASS: ${DB_PASSWORD:?sätt DB_PASSWORD i .env}
+    HELPDESK_BASE_URL: ${BASE_URL:-http://localhost:8080}
+    TZ: ${TZ:-Europe/Stockholm}
+  volumes:
+    - helpdesk-data:/data
+
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: helpdesk
+      MARIADB_USER: helpdesk
+      MARIADB_PASSWORD: ${DB_PASSWORD:?sätt DB_PASSWORD i .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?sätt DB_ROOT_PASSWORD i .env}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  web:
+    <<: *helpdesk
+    command: ["web"]
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+  worker:
+    <<: *helpdesk
+    command: ["worker"]
+
+volumes:
+  db-data:
+  helpdesk-data:

@@ -1,0 +1,9 @@
+helpdesk/config.php
+helpdesk/storage/attachments/*
+!helpdesk/storage/attachments/.gitkeep
+helpdesk/storage/backups/
+helpdesk/storage/update_tmp/
+helpdesk/storage/maintenance.flag
+Helpdesk_*.zip
+helpdesk.zip
+.env
