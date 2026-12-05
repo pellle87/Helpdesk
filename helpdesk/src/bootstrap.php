@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '0.04');
+define('APP_VERSION', '0.05');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -45,6 +45,28 @@ if (config('app.debug', false)) {
     ini_set('display_errors', '1');
 } else {
     ini_set('display_errors', '0');
+}
+
+// Oväntade fel: logga och visa en begriplig sida i stället för en tom 500
+if (PHP_SAPI !== 'cli') {
+    set_exception_handler(function (Throwable $e) {
+        error_log('Helpdesk: ' . $e->getMessage() . ' i ' . $e->getFile() . ':' . $e->getLine());
+
+        if (!headers_sent()) {
+            http_response_code(500);
+            header('Content-Type: text/html; charset=utf-8');
+        }
+
+        $detail = config('app.debug', false)
+            ? '<pre style="text-align:left;white-space:pre-wrap;background:#f1f5f9;padding:12px;border-radius:6px;">'
+                . htmlspecialchars($e->getMessage() . "\n" . $e->getFile() . ':' . $e->getLine(), ENT_QUOTES, 'UTF-8')
+                . '</pre>'
+            : '<p style="color:#64748b;">Detaljer finns i PHP:s fellogg. Sätt <code>app.debug</code> till true i config.php för att visa dem här.</p>';
+
+        echo '<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><title>Fel</title></head>'
+            . '<body style="font-family:sans-serif;max-width:720px;margin:60px auto;text-align:center;">'
+            . '<h1>Något gick fel</h1>' . $detail . '</body></html>';
+    });
 }
 
 // Underhållsläge under uppdatering: alla sidor utom uppdateringssidan svarar 503.

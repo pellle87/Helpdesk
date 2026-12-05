@@ -1,5 +1,11 @@
 # Ändringslogg
 
+## 0.05 - 2026-12-05
+
+- Uppdateringssidan gav fel 500 om webbservern inte fick skapa `storage/backups`.
+  Nu visas i stället vilka mappar som saknar skrivrätt och vilket kommando som rättar det
+- Oväntade fel visar en felsida i stället för en tom sida. Med `app.debug` visas detaljerna
+
 ## 0.04 - 2026-12-05
 
 - Fungerar i en undermapp, t.ex. `https://server/helpdesk/public`. Lämnas `app.base_url` tom räknas adressen ut automatiskt

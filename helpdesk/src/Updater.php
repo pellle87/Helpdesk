@@ -28,6 +28,56 @@ class Updater
         return getenv('HELPDESK_CONTAINER') === '1';
     }
 
+    /**
+     * Kontrollera att webbservern kan skriva där uppdatering och backup behöver.
+     * Returnerar en lista med problem (tom om allt är ok).
+     */
+    public static function permissionProblems(): array
+    {
+        $problems = [];
+
+        foreach (['storage', 'storage/backups', 'storage/update_tmp'] as $relative) {
+            $path = APP_ROOT . '/' . $relative;
+
+            if (!is_dir($path)) {
+                @mkdir($path, 0750, true);
+            }
+
+            if (!is_dir($path) || !is_writable($path)) {
+                $problems[] = $relative . '/';
+            }
+        }
+
+        // Programfilerna måste kunna skrivas över vid uppdatering (inte i containern)
+        if (!self::isContainer()) {
+            foreach (['', 'src', 'public', 'install'] as $relative) {
+                $path = rtrim(APP_ROOT . '/' . $relative, '/');
+
+                if (!is_writable($path)) {
+                    $problems[] = ($relative === '' ? 'programmappen' : $relative . '/');
+                }
+            }
+        }
+
+        return array_values(array_unique($problems));
+    }
+
+    /**
+     * Vem PHP körs som (för instruktionen om chown).
+     */
+    public static function phpUser(): string
+    {
+        if (function_exists('posix_geteuid') && function_exists('posix_getpwuid')) {
+            $info = posix_getpwuid(posix_geteuid());
+
+            if (!empty($info['name'])) {
+                return $info['name'];
+            }
+        }
+
+        return get_current_user() ?: 'www-data';
+    }
+
     public static function tmpDir(): string
     {
         $dir = APP_ROOT . '/storage/update_tmp';

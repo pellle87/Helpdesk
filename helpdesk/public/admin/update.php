@@ -181,6 +181,8 @@ $hasNew    = $latest !== '' && version_compare($latest, APP_VERSION, '>');
 $staged    = $_SESSION['update_staged'] ?? null;
 $backups   = Backup::all();
 $zipOk     = class_exists('ZipArchive');
+$problems  = Updater::permissionProblems();
+$canWrite  = !$problems;
 
 layout_header('Uppdatering', 'admin');
 admin_nav('update');
@@ -189,6 +191,16 @@ admin_nav('update');
 <div class="page-head">
     <h1>Uppdatering</h1>
 </div>
+
+<?php if ($problems): ?>
+    <div class="alert alert-error">
+        <strong>Webbservern saknar skrivrätt</strong> till: <?= h(implode(', ', $problems)) ?>.
+        Backup och uppdatering fungerar inte förrän det är rättat. Kör på servern:
+        <pre class="log" style="margin-top: 8px;">sudo chown -R <?= h(Updater::phpUser()) ?>:<?= h(Updater::phpUser()) ?> <?= h(APP_ROOT) ?>
+
+sudo chmod -R u+rwX <?= h(APP_ROOT) ?></pre>
+    </div>
+<?php endif; ?>
 
 <?php if ($log): ?>
     <div class="card">
@@ -268,7 +280,7 @@ docker compose up -d</pre>
                 <form method="post">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="download">
-                    <button type="submit" class="btn btn-primary" <?= $zipOk ? '' : 'disabled' ?>>Hämta version <?= h($latest) ?></button>
+                    <button type="submit" class="btn btn-primary" <?= $zipOk && $canWrite ? '' : 'disabled' ?>>Hämta version <?= h($latest) ?></button>
                 </form>
             <?php else: ?>
                 <p class="muted">Det finns ingen ny version att hämta just nu.</p>
@@ -280,7 +292,7 @@ docker compose up -d</pre>
                 <label for="zip">Eller ladda upp en release-zip (Helpdesk_x.xx.zip)</label>
                 <div class="inline-form">
                     <input type="file" id="zip" name="zip" accept=".zip" required>
-                    <button type="submit" class="btn" <?= $zipOk ? '' : 'disabled' ?>>Ladda upp</button>
+                    <button type="submit" class="btn" <?= $zipOk && $canWrite ? '' : 'disabled' ?>>Ladda upp</button>
                 </div>
             </form>
         <?php endif; ?>
@@ -300,7 +312,7 @@ docker compose up -d</pre>
         <form method="post">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="backup">
-            <button type="submit" class="btn btn-small" <?= $zipOk ? '' : 'disabled' ?>>Ta backup nu</button>
+            <button type="submit" class="btn btn-small" <?= $zipOk && $canWrite ? '' : 'disabled' ?>>Ta backup nu</button>
         </form>
     </div>
 

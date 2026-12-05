@@ -203,8 +203,13 @@ class Backup
     public static function all(): array
     {
         $list = [];
+        $dir  = APP_ROOT . '/storage/backups';
 
-        foreach (glob(self::dir() . '/helpdesk-*.zip') ?: [] as $file) {
+        if (!is_dir($dir)) {
+            return [];
+        }
+
+        foreach (glob($dir . '/helpdesk-*.zip') ?: [] as $file) {
             $list[] = [
                 'name'    => basename($file),
                 'size'    => filesize($file),
