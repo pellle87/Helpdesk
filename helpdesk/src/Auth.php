@@ -20,8 +20,17 @@ class Auth
             if ($id) {
                 self::$user = DB::one('SELECT * FROM users WHERE id = ? AND is_active = 1', [$id]);
 
+                // Sessionen gäller inte längre om lösenordet bytts eller "logga ut överallt" använts
+                if (self::$user && (int) ($_SESSION['epoch'] ?? 0) !== (int) (self::$user['session_epoch'] ?? 0)) {
+                    self::$user = null;
+                }
+
                 if (!self::$user) {
-                    unset($_SESSION['user_id']);
+                    unset($_SESSION['user_id'], $_SESSION['epoch']);
+                } elseif (time() - (int) ($_SESSION['regenerated_at'] ?? 0) > 3600) {
+                    // Byt session-id varje timme så att ett stulet id slutar fungera
+                    session_regenerate_id(true);
+                    $_SESSION['regenerated_at'] = time();
                 }
             }
         }
@@ -124,7 +133,12 @@ class Auth
     public static function login(array $user): void
     {
         session_regenerate_id(true);
-        $_SESSION['user_id'] = (int) $user['id'];
+
+        $fresh = Users::find((int) $user['id']) ?? $user;
+
+        $_SESSION['user_id']        = (int) $fresh['id'];
+        $_SESSION['epoch']          = (int) ($fresh['session_epoch'] ?? 0);
+        $_SESSION['regenerated_at'] = time();
 
         DB::update('users', ['last_login_at' => date('Y-m-d H:i:s')], 'id = :id', ['id' => $user['id']]);
 
@@ -137,6 +151,27 @@ class Auth
         session_regenerate_id(true);
         self::$user   = null;
         self::$loaded = true;
+    }
+
+    /**
+     * Avsluta användarens inloggningar på alla enheter.
+     * Med $keepCurrent fortsätter den aktuella sessionen att gälla.
+     */
+    public static function endSessions(int $userId, bool $keepCurrent = false): void
+    {
+        try {
+            DB::query('UPDATE users SET session_epoch = session_epoch + 1 WHERE id = ?', [$userId]);
+        } catch (Throwable $e) {
+            // Kolumnen saknas om databasen inte är migrerad än
+            error_log('Helpdesk: kunde inte avsluta sessioner: ' . $e->getMessage());
+            return;
+        }
+
+        if ($keepCurrent && (int) ($_SESSION['user_id'] ?? 0) === $userId) {
+            session_regenerate_id(true);
+            $_SESSION['epoch']          = (int) DB::value('SELECT session_epoch FROM users WHERE id = ?', [$userId]);
+            $_SESSION['regenerated_at'] = time();
+        }
     }
 
     /**

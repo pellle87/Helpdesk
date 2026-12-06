@@ -34,6 +34,9 @@ if ($valid && is_post()) {
             PasswordTokens::markUsed((int) $row['id']);
         });
 
+        // Alla tidigare inloggningar avslutas när lösenordet återställs
+        Auth::endSessions((int) $row['user_id']);
+
         Auth::login(Users::find((int) $row['user_id']));
 
         flash('success', 'Ditt lösenord är sparat och du är inloggad.');

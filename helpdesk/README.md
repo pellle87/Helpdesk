@@ -123,6 +123,7 @@ Från 0.03 och framåt: **Administration → Uppdatering**. Äldre versioner upp
 | Entra-klienthemlighet, SMTP-lösenord, Graph-token | Krypteras med XChaCha20-Poly1305 i databasen |
 | Krypteringsnyckeln | `storage/secret.key` (rättigheter 0600), eller miljövariabeln `HELPDESK_SECRET_KEY` |
 | Databaslösenordet | I config.php eller miljövariabel, eftersom det behövs för att nå databasen |
+| Inloggning (session) | Cookie som är HttpOnly, SameSite=Lax och Secure på HTTPS, och som gäller tills webbläsaren stängs. Sessionen sparas i `storage/sessions` (0600) och upphör efter 7 dagar utan aktivitet. Session-id byts vid inloggning och varje timme. Lösenordsbyte, återställning och inaktivering avslutar övriga inloggningar |
 
 Nyckeln ligger i `storage/`, som aldrig nås från webben och aldrig skrivs över vid uppdatering.
 Backuper innehåller nyckeln, så att de kan återställas. Förvara dem säkert.

@@ -70,6 +70,7 @@ if (is_post()) {
             $errors[] = 'E-postadressen används redan av ett annat konto.';
         } else {
             DB::update('users', ['email' => $email], 'id = :id', ['id' => $user['id']]);
+            Auth::endSessions((int) $user['id'], true);
 
             flash('success', 'E-postadressen är ändrad. Använd den nya adressen när du loggar in.');
             redirect('profile.php');
@@ -94,9 +95,22 @@ if (is_post()) {
                 'password_hash' => password_hash($new, PASSWORD_DEFAULT),
             ], 'id = :id', ['id' => $user['id']]);
 
-            flash('success', 'Lösenordet är ändrat.');
+            // Logga ut alla andra enheter, den här fortsätter
+            Auth::endSessions((int) $user['id'], true);
+
+            flash('success', 'Lösenordet är ändrat. Du är utloggad på alla andra enheter.');
             redirect('profile.php');
         }
+    }
+
+    // ---------------------------------------------------------
+    // Logga ut från alla andra enheter
+    // ---------------------------------------------------------
+    if ($action === 'end_sessions') {
+        Auth::endSessions((int) $user['id'], true);
+
+        flash('success', 'Du är utloggad på alla andra enheter.');
+        redirect('profile.php');
     }
 
     // ---------------------------------------------------------
@@ -256,5 +270,20 @@ layout_header('Min profil', 'profile');
         </div>
     </div>
 <?php endif; ?>
+
+<div class="card test-connection">
+    <div>
+        <h3 style="margin-bottom: 4px;">Inloggningar</h3>
+        <span class="muted small">
+            Du förblir inloggad tills webbläsaren stängs, eller i <?= (int) config('auth.session_idle_days', 7) ?> dagar utan aktivitet.
+            Har du loggat in på en dator du inte kontrollerar? Logga ut överallt.
+        </span>
+    </div>
+    <form method="post" class="confirm" data-confirm="Logga ut från alla andra enheter?">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="end_sessions">
+        <button type="submit" class="btn">Logga ut från alla andra enheter</button>
+    </form>
+</div>
 
 <?php layout_footer(); ?>

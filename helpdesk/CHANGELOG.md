@@ -1,5 +1,16 @@
 # Ändringslogg
 
+## 0.14 - 2026-12-06
+
+Säkrare långa inloggningar:
+
+- Byter man lösenord eller e-post loggas alla andra enheter ut. Den egna enheten fortsätter
+- Återställt lösenord via länk loggar ut alla tidigare inloggningar
+- Sätter en administratör nytt lösenord eller inaktiverar ett konto loggas användaren ut överallt
+- Knappen "Logga ut från alla andra enheter" på profilsidan
+- Session-id byts varje timme, så att ett stulet id slutar fungera
+- Databas: `install/upgrade_0.14.sql`
+
 ## 0.13 - 2026-12-06
 
 - E-post: SMTP-inställningarna (server, port, kryptering, användare, lösenord) har en egen ruta som alltid syns.

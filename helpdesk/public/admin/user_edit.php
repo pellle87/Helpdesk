@@ -67,6 +67,11 @@ if (is_post()) {
 
             DB::update('users', $data, 'id = :id', ['id' => $target['id']]);
 
+            // Nytt lösenord eller inaktiverat konto: avsluta användarens inloggningar
+            if ($password !== '' || (!$isActive && $target['is_active'])) {
+                Auth::endSessions((int) $target['id']);
+            }
+
             flash('success', 'Användaren är sparad.');
             redirect('admin/user_edit.php', ['id' => $target['id']]);
         }
