@@ -34,6 +34,17 @@ if (config('mail_fetch.enabled', false)) {
     }
 }
 
+// Ge användare som bara har e-postadressen som namn ett riktigt namn
+try {
+    $renamed = (int) date('i') % 15 === 0 ? Users::refreshPlaceholderNames() : 0;
+
+    if ($renamed > 0) {
+        echo "[{$stamp}] Uppdaterade namn på {$renamed} användare.\n";
+    }
+} catch (Throwable $e) {
+    echo "[{$stamp}] FEL vid namnuppdatering: " . $e->getMessage() . "\n";
+}
+
 // Stäng lösta ärenden som inte fått svar
 try {
     $closed = Tickets::autoClose();

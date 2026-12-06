@@ -1141,4 +1141,88 @@
         }).fail(passkeyError);
     });
 
+    // ------------------------------------------------------------------
+    // Sortering av tabeller genom klick på rubriken.
+    // Ärendelistan sorteras på servern (sort_header i layout.php),
+    // övriga tabeller sorteras här i webbläsaren.
+    // ------------------------------------------------------------------
+
+    function sortValue(cell) {
+        var raw = cell.getAttribute('data-sort');
+
+        if (raw === null) {
+            raw = cell.textContent.replace(/\s+/g, ' ').trim();
+        }
+
+        // Tal med svensk decimal, t.ex. "1 234,5" eller "21 %"
+        var numeric = raw.replace(/[\s\u00a0%]/g, '').replace(',', '.');
+
+        if (numeric !== '' && /^-?\d+(\.\d+)?$/.test(numeric)) {
+            return { number: parseFloat(numeric), text: raw };
+        }
+
+        return { number: null, text: raw };
+    }
+
+    function compareValues(a, b) {
+        var emptyA = a.text === '' || a.text === '-' || a.text === '–';
+        var emptyB = b.text === '' || b.text === '-' || b.text === '–';
+
+        // Tomma värden hamnar alltid sist
+        if (emptyA !== emptyB) {
+            return emptyA ? 1 : -1;
+        }
+
+        if (a.number !== null && b.number !== null) {
+            return a.number - b.number;
+        }
+
+        return a.text.localeCompare(b.text, 'sv', { numeric: true, sensitivity: 'base' });
+    }
+
+    $('table.table').not('.tickets-table, .no-sort').each(function () {
+        var table = this;
+        var tbody = table.tBodies[0];
+
+        if (!table.tHead || !tbody || tbody.rows.length < 2 || $(tbody).find('td[colspan]').length) {
+            return;
+        }
+
+        $(table.tHead.rows[0].cells).each(function (index, th) {
+            if ($(th).hasClass('no-sort') || $(th).text().trim() === '') {
+                return;
+            }
+
+            $(th).addClass('sortable client-sort').attr({ tabindex: 0, 'aria-sort': 'none' });
+            $(th).append('<span class="sort-arrow"></span>');
+        });
+
+        $(table.tHead).on('click keydown', 'th.client-sort', function (e) {
+            if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') {
+                return;
+            }
+
+            e.preventDefault();
+
+            var th        = this;
+            var index     = th.cellIndex;
+            var ascending = th.getAttribute('aria-sort') !== 'ascending';
+            var rows      = Array.prototype.slice.call(tbody.rows);
+
+            rows.sort(function (rowA, rowB) {
+                var result = compareValues(sortValue(rowA.cells[index]), sortValue(rowB.cells[index]));
+
+                return ascending ? result : -result;
+            });
+
+            rows.forEach(function (row) {
+                tbody.appendChild(row);
+            });
+
+            $(table.tHead).find('th.client-sort').removeClass('sorted').attr('aria-sort', 'none').find('.sort-arrow').text('');
+            $(th).addClass('sorted').attr('aria-sort', ascending ? 'ascending' : 'descending');
+            $(th).find('.sort-arrow').text(ascending ? ' ▲' : ' ▼');
+        });
+    });
+
 })(jQuery);

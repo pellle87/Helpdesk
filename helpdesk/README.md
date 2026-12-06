@@ -145,6 +145,7 @@ där hemligheterna lagras krypterade. Värden i config.php används bara om inge
    - Delegerade: `openid`, `profile`, `email`, `User.Read` (för inloggning)
    - Program: `Mail.ReadWrite` (läsa och flytta mail i brevlådan)
    - Program: `Mail.Send` (skicka notiser)
+   - Program: `User.Read.All` (för- och efternamn på rapportörer som skapas från en e-postadress)
 6. Klicka på **Bevilja administratörsmedgivande**.
 7. Fyll i katalog-id och program-id under Administration → Microsoft 365 och klicka **Testa anslutningen**.
 

@@ -13,7 +13,14 @@ $filters = [
     'type'   => $_GET['type'] ?? '',
     'q'      => $_GET['q'] ?? '',
     'resolution' => $_GET['resolution'] ?? '',
+    'sort'   => isset(Tickets::SORT_COLUMNS[$_GET['sort'] ?? '']) ? $_GET['sort'] : '',
+    'dir'    => ($_GET['dir'] ?? '') === 'asc' ? 'asc' : 'desc',
     'page'   => (int) ($_GET['page'] ?? 1),
+];
+
+// Tomma värden behöver inte synas i adressen
+$filters = array_filter($filters, fn ($value) => $value !== '' && $value !== 0) + [
+    'status' => 'active', 'view' => '', 'type' => '', 'q' => '', 'resolution' => '', 'sort' => '', 'dir' => 'desc', 'page' => 1,
 ];
 
 $result   = Tickets::listFor($user, $filters);
@@ -101,6 +108,11 @@ layout_header('Ärenden', 'tickets');
     <input type="search" name="q" value="<?= h($filters['q']) ?>"
            placeholder="<?= $isDone ? 'Sök bland avklarade: ämne, text, namn eller #nummer' : 'Sök ämne, text, namn eller #nummer' ?>">
 
+    <?php if ($filters['sort'] !== ''): ?>
+        <input type="hidden" name="sort" value="<?= h($filters['sort']) ?>">
+        <input type="hidden" name="dir" value="<?= h($filters['dir']) ?>">
+    <?php endif; ?>
+
     <button type="submit" class="btn">Filtrera</button>
 </form>
 
@@ -113,16 +125,16 @@ layout_header('Ärenden', 'tickets');
         <table class="table tickets-table">
             <thead>
                 <tr>
-                    <th>#</th>
-                    <th>Ämne</th>
-                    <th>Status</th>
-                    <th>Prioritet</th>
+                    <?= sort_header('#', 'id', $filters) ?>
+                    <?= sort_header('Ämne', 'subject', $filters) ?>
+                    <?= sort_header('Status', 'status', $filters) ?>
+                    <?= sort_header('Prioritet', 'priority', $filters) ?>
                     <?php if ($isOperator): ?>
-                        <th>Rapportör</th>
-                        <th>Handläggare</th>
+                        <?= sort_header('Rapportör', 'requester', $filters) ?>
+                        <?= sort_header('Handläggare', 'assignee', $filters) ?>
                     <?php endif; ?>
-                    <th>Inskickat</th>
-                    <th><?= $isDone ? 'Klarmarkerat' : 'Uppdaterad' ?></th>
+                    <?= sort_header('Inskickat', 'created', $filters) ?>
+                    <?= $isDone ? sort_header('Klarmarkerat', 'done', $filters) : sort_header('Uppdaterad', 'updated', $filters) ?>
                 </tr>
             </thead>
             <tbody>
@@ -149,8 +161,16 @@ layout_header('Ärenden', 'tickets');
                         </td>
                         <td class="col-badge"><?= priority_badge($row['priority']) ?></td>
                         <?php if ($isOperator): ?>
-                            <td class="col-meta" data-label="Rapportör"><?= h($row['requester_name']) ?></td>
-                            <td class="col-meta" data-label="Handläggare"><?= $row['assignee_name'] ? h($row['assignee_name']) : '<span class="muted">-</span>' ?></td>
+                            <td class="col-meta nowrap" data-label="Rapportör"><?= h($row['requester_name']) ?></td>
+                            <td class="col-meta nowrap" data-label="Handläggare">
+                                <?php if ((int) $row['assigned_to'] === (int) $user['id']): ?>
+                                    <strong title="<?= h($row['assignee_name']) ?>">Jag</strong>
+                                <?php elseif ($row['assignee_name']): ?>
+                                    <?= h($row['assignee_name']) ?>
+                                <?php else: ?>
+                                    <span class="muted">-</span>
+                                <?php endif; ?>
+                            </td>
                         <?php endif; ?>
                         <td class="nowrap small col-meta" data-label="Inskickat"><?= h(format_datetime($row['created_at'])) ?></td>
                         <?php if ($isDone): ?>

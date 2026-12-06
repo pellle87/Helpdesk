@@ -116,10 +116,7 @@ class Tickets
 
         $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
-        // Avklarade sorteras på när de blev klara, övriga på prioritet och aktivitet
-        $orderBy = $status === 'done'
-            ? 'COALESCE(t.resolved_at, t.closed_at, t.last_activity_at) DESC'
-            : "FIELD(t.priority, 'urgent', 'high', 'normal', 'low'), t.last_activity_at DESC";
+        $orderBy = self::orderBy($filters['sort'] ?? '', $filters['dir'] ?? '', $status === 'done');
 
         $total = (int) DB::value(
             "SELECT COUNT(*) FROM tickets t JOIN users r ON r.id = t.requester_id {$whereSql}",
@@ -146,6 +143,36 @@ class Tickets
         );
 
         return ['rows' => $rows, 'total' => $total];
+    }
+
+    /**
+     * Kolumner som ärendelistan kan sorteras på. Nyckeln kommer från
+     * adressen och värdet är SQL, så bara de här värdena kan användas.
+     */
+    public const SORT_COLUMNS = [
+        'id'        => 't.id',
+        'subject'   => 't.subject',
+        'status'    => "FIELD(t.status, 'new', 'open', 'pending', 'resolved', 'closed')",
+        'priority'  => "FIELD(t.priority, 'low', 'normal', 'high', 'urgent')",
+        'requester' => 'r.name',
+        'assignee'  => "COALESCE(a.name, '')",
+        'created'   => 't.created_at',
+        'updated'   => 't.last_activity_at',
+        'done'      => 'COALESCE(t.resolved_at, t.closed_at, t.last_activity_at)',
+    ];
+
+    private static function orderBy(string $sort, string $dir, bool $done): string
+    {
+        if (!isset(self::SORT_COLUMNS[$sort])) {
+            // Standard: avklarade på när de blev klara, övriga på prioritet och aktivitet
+            return $done
+                ? 'COALESCE(t.resolved_at, t.closed_at, t.last_activity_at) DESC'
+                : "FIELD(t.priority, 'urgent', 'high', 'normal', 'low'), t.last_activity_at DESC";
+        }
+
+        $direction = strtolower($dir) === 'asc' ? 'ASC' : 'DESC';
+
+        return self::SORT_COLUMNS[$sort] . ' ' . $direction . ', t.id DESC';
     }
 
     /**

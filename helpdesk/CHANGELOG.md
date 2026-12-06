@@ -1,5 +1,16 @@
 # Ändringslogg
 
+## 0.17 - 2026-12-06
+
+- **Rapportör visas med för- och efternamn.** När en användare skapas från en e-postadress hämtas namnet från
+  Entra ID (kräver programbehörigheten `User.Read.All`). Finns personen inte där görs namnet om från adressen,
+  t.ex. anna.lind@… blir "Anna Lind". Kommer ett riktigt namn senare (mail eller inloggning) ersätts det.
+  Befintliga användare som bara har adressen som namn uppdateras automatiskt
+- M365-inloggning använder för- och efternamn när de finns
+- **Sortering:** klicka på en kolumnrubrik för att sortera, klicka igen för omvänd ordning. Ärendelistan sorteras
+  på servern så att sorteringen gäller alla sidor, övriga tabeller (rapporter, administration) i webbläsaren
+- Ärenden där du själv är handläggare visar **Jag** i listan
+
 ## 0.16 - 2026-12-06
 
 - **Löst och Stängt kräver orsak och lösning.** Orsak väljs i en lista (t.ex. Åtgärdat, Dubblett, Åtgärdas inte,

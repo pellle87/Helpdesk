@@ -114,7 +114,15 @@ class M365Login
         // E-postanspråket används bara om UPN inte är en e-postadress.
         $upn   = (string) ($claims['preferred_username'] ?? '');
         $email = mb_strtolower(filter_var($upn, FILTER_VALIDATE_EMAIL) ? $upn : (string) ($claims['email'] ?? ''));
-        $name  = (string) ($claims['name'] ?? $email);
+        $name  = trim(($claims['given_name'] ?? '') . ' ' . ($claims['family_name'] ?? ''));
+
+        if ($name === '') {
+            $name = (string) ($claims['name'] ?? '');
+        }
+
+        if ($name === '' || Users::isPlaceholderName($name, $email)) {
+            $name = Users::directoryName($email) ?? Users::nameFromEmail($email);
+        }
 
         if ($oid === '' || $email === '') {
             throw new RuntimeException('Microsoft-kontot saknar e-postadress.');

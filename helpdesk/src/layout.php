@@ -123,6 +123,26 @@ function layout_footer(): void
 /**
  * Enkel sidnumrering.
  */
+/**
+ * Klickbar kolumnrubrik som sorterar listan på servern.
+ * Första klicket sorterar stigande, nästa fallande.
+ */
+function sort_header(string $label, string $key, array $filters, string $class = ''): string
+{
+    $active = ($filters['sort'] ?? '') === $key;
+    $dir    = $active && ($filters['dir'] ?? '') === 'asc' ? 'desc' : 'asc';
+    $query  = http_build_query(array_filter(
+        array_merge($filters, ['sort' => $key, 'dir' => $dir, 'page' => 1]),
+        fn ($value) => $value !== '' && $value !== null
+    ));
+
+    $aria  = $active ? (($filters['dir'] ?? '') === 'asc' ? 'ascending' : 'descending') : 'none';
+    $arrow = $active ? (($filters['dir'] ?? '') === 'asc' ? ' ▲' : ' ▼') : '';
+
+    return '<th class="sortable' . ($active ? ' sorted' : '') . ($class !== '' ? ' ' . h($class) : '') . '" aria-sort="' . $aria . '">'
+        . '<a href="?' . h($query) . '">' . h($label) . '<span class="sort-arrow">' . $arrow . '</span></a></th>';
+}
+
 function pagination(int $total, int $perPage, int $page, array $query): string
 {
     $pages = (int) ceil($total / $perPage);

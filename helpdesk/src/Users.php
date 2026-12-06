@@ -27,20 +27,145 @@ class Users
             throw new InvalidArgumentException('Ogiltig e-postadress: ' . $email);
         }
 
+        $name = trim($name);
+
+        // Ett namn som bara är adressen räknas inte som namn
+        if ($name !== '' && self::isPlaceholderName($name, $email)) {
+            $name = '';
+        }
+
         $user = self::findByEmail($email);
 
         if ($user) {
+            // Byt ut ett tillfälligt namn när ett riktigt namn dyker upp
+            if ($name !== '' && self::isPlaceholderName($user['name'], $email)) {
+                DB::update('users', ['name' => $name], 'id = :id', ['id' => $user['id']]);
+                $user['name'] = $name;
+            }
+
             return $user;
+        }
+
+        if ($name === '') {
+            $name = self::directoryName($email) ?? self::nameFromEmail($email);
         }
 
         $id = DB::insert('users', [
             'email'       => $email,
-            'name'        => trim($name) !== '' ? trim($name) : strstr($email, '@', true),
+            'name'        => $name,
             'role'        => 'user',
             'auth_source' => $source,
         ]);
 
         return self::find($id);
+    }
+
+    /**
+     * Är namnet bara e-postadressen eller delen före @?
+     */
+    public static function isPlaceholderName(string $name, string $email): bool
+    {
+        $name  = trim($name);
+        $email = mb_strtolower(trim($email));
+        $local = (string) strstr($email, '@', true);
+
+        return $name === '' || $name === $email || $name === $local;
+    }
+
+    /**
+     * Gissa ett namn ur adressen: anna.lind@... blir "Anna Lind".
+     */
+    public static function nameFromEmail(string $email): string
+    {
+        $local = (string) strstr(mb_strtolower(trim($email)), '@', true);
+        $parts = preg_split('/[._\-]+/', $local, -1, PREG_SPLIT_NO_EMPTY);
+        $parts = array_filter($parts, fn ($part) => !ctype_digit($part));
+
+        if (!$parts) {
+            return $local !== '' ? $local : $email;
+        }
+
+        return implode(' ', array_map(fn ($part) => mb_convert_case($part, MB_CASE_TITLE), $parts));
+    }
+
+    /**
+     * Slå upp för- och efternamn i Entra ID. Kräver behörigheten User.Read.All
+     * för appen. Returnerar null om M365 inte är konfigurerat eller om
+     * personen inte finns i katalogen.
+     */
+    public static function directoryName(string $email): ?string
+    {
+        if (!self::graphConfigured()) {
+            return null;
+        }
+
+        $select = '$select=givenName,surname,displayName';
+        $paths  = [
+            '/users/' . rawurlencode($email) . '?' . $select,
+            '/users?' . $select . '&$top=1&$filter=' . rawurlencode("mail eq '" . str_replace("'", "''", $email) . "'"),
+        ];
+
+        foreach ($paths as $path) {
+            try {
+                $result = Graph::call('GET', $path);
+            } catch (Throwable $e) {
+                continue;
+            }
+
+            $person = isset($result['value']) ? ($result['value'][0] ?? null) : $result;
+
+            if (!is_array($person)) {
+                continue;
+            }
+
+            $full = trim(($person['givenName'] ?? '') . ' ' . ($person['surname'] ?? ''));
+
+            if ($full === '') {
+                $full = trim((string) ($person['displayName'] ?? ''));
+            }
+
+            if ($full !== '') {
+                return $full;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Ge användare som bara har adressen som namn ett riktigt namn.
+     * Körs av cron i små omgångar.
+     */
+    public static function refreshPlaceholderNames(int $limit = 25): int
+    {
+        $users   = DB::all('SELECT id, name, email FROM users WHERE is_active = 1');
+        $updated = 0;
+
+        foreach ($users as $user) {
+            if ($updated >= $limit) {
+                break;
+            }
+
+            if (!self::isPlaceholderName($user['name'], $user['email'])) {
+                continue;
+            }
+
+            $name = self::directoryName($user['email']) ?? self::nameFromEmail($user['email']);
+
+            if ($name !== '' && $name !== $user['name']) {
+                DB::update('users', ['name' => $name], 'id = :id', ['id' => $user['id']]);
+                $updated++;
+            }
+        }
+
+        return $updated;
+    }
+
+    private static function graphConfigured(): bool
+    {
+        return config('m365.tenant_id', '') !== ''
+            && config('m365.client_id', '') !== ''
+            && config('m365.client_secret', '') !== '';
     }
 
     /**

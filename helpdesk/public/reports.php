@@ -215,7 +215,7 @@ function report_group_table(string $title, array $groups, string $label): void
                             </td>
                             <td class="num"><?= (int) $g['count'] ?></td>
                             <td class="num"><?= (int) $g['done'] ?></td>
-                            <td class="num nowrap"><?= h(Reports::duration($g['avg_hours'])) ?></td>
+                            <td class="num nowrap" data-sort="<?= h((string) ($g['avg_hours'] ?? '')) ?>"><?= h(Reports::duration($g['avg_hours'])) ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
