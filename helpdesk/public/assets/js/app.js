@@ -305,6 +305,118 @@
     });
 
     // ---------------------------------------------------------
+    // Valbara förslag i textfält (ersätter webbläsarens datalist,
+    // som inte går att styla). Visas vid fokus och filtreras när man skriver.
+    // ---------------------------------------------------------
+
+    $('input.combo').each(function () {
+        var $input  = $(this);
+        var options = [];
+        var $list   = $('<ul class="autocomplete-list combo-list"></ul>').hide().appendTo('body');
+        var active  = -1;
+
+        try {
+            options = JSON.parse($input.attr('data-options') || '[]');
+        } catch (e) {
+            options = [];
+        }
+
+        function position() {
+            var offset = $input.offset();
+
+            $list.css({
+                top: offset.top + $input.outerHeight() + 2,
+                left: offset.left,
+                width: $input.outerWidth()
+            });
+        }
+
+        // showAll: vid klick visas alla alternativ, när man skriver filtreras de
+        function render(showAll) {
+            var term    = showAll === true ? '' : $input.val().trim();
+            var lower   = term.toLowerCase();
+            var matches = options.filter(function (option) {
+                return lower === '' || option.toLowerCase().indexOf(lower) !== -1;
+            });
+
+            $list.empty();
+            active = -1;
+
+            var current = $input.val().trim().toLowerCase();
+
+            $.each(matches, function (_, option) {
+                $('<li></li>')
+                    .html(highlight(option, term))
+                    .data('value', option)
+                    .toggleClass('selected', option.toLowerCase() === current)
+                    .appendTo($list);
+            });
+
+            var exact = options.some(function (option) {
+                return option.toLowerCase() === lower;
+            });
+
+            if (term !== '' && !exact) {
+                $('<li class="ac-create"></li>')
+                    .html('+ Ny: <strong>' + escapeHtml(term) + '</strong>')
+                    .data('value', term)
+                    .appendTo($list);
+            }
+
+            if (!$list.children().length) {
+                $list.hide();
+                return;
+            }
+
+            position();
+            $list.show();
+        }
+
+        function choose($item) {
+            $input.val($item.data('value'));
+            $list.hide();
+        }
+
+        $input.on('focus click', function () {
+            render(true);
+        });
+
+        $input.on('input', function () {
+            render(false);
+        });
+
+        $input.on('keydown', function (e) {
+            var $items = $list.children('li');
+
+            if (!$list.is(':visible') || !$items.length) {
+                return;
+            }
+
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                active = (active + (e.key === 'ArrowDown' ? 1 : -1) + $items.length) % $items.length;
+                $items.removeClass('active').eq(active).addClass('active');
+            } else if (e.key === 'Enter' && active >= 0) {
+                e.preventDefault();
+                choose($items.eq(active));
+            } else if (e.key === 'Escape') {
+                $list.hide();
+            }
+        });
+
+        $list.on('mousedown', 'li', function (e) {
+            e.preventDefault();
+            choose($(this));
+        });
+
+        $input.on('blur', function () {
+            setTimeout(function () {
+                $list.hide();
+            }, 150);
+        });
+    });
+
+    // ---------------------------------------------------------
     // Användarlista för e-postfält (operatörer)
     // Visas när fältet får fokus och filtreras för varje tecken.
     // Finns inte adressen erbjuds "Skapa ny användare".

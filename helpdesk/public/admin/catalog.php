@@ -97,12 +97,9 @@ admin_nav('catalog');
         <h3><?= $item['id'] ? 'Redigera artikel' : 'Ny artikel' ?></h3>
 
         <label for="group_name">Grupp</label>
-        <input type="text" id="group_name" name="group_name" value="<?= h($item['group_name']) ?>" list="group-list" required>
-        <datalist id="group-list">
-            <?php foreach ($groups as $group): ?>
-                <option value="<?= h($group) ?>">
-            <?php endforeach; ?>
-        </datalist>
+        <input type="text" id="group_name" name="group_name" value="<?= h($item['group_name']) ?>" required
+               class="combo" autocomplete="off" data-options="<?= h(json_encode(array_values($groups), JSON_UNESCAPED_UNICODE)) ?>"
+               placeholder="Välj eller skriv en ny grupp">
 
         <label for="name">Namn</label>
         <input type="text" id="name" name="name" value="<?= h($item['name']) ?>" required>

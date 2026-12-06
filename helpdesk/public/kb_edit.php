@@ -82,12 +82,8 @@ layout_header($article ? 'Redigera instruktion' : 'Ny instruktion', 'kb');
         <div>
             <label for="category">Kategori</label>
             <input type="text" id="category" name="category" value="<?= h($form['category']) ?>" maxlength="100"
-                   list="kb-categories" placeholder="t.ex. Nätverk">
-            <datalist id="kb-categories">
-                <?php foreach ($categories as $cat): ?>
-                    <option value="<?= h($cat) ?>">
-                <?php endforeach; ?>
-            </datalist>
+                   class="combo" autocomplete="off" data-options="<?= h(json_encode(array_values($categories), JSON_UNESCAPED_UNICODE)) ?>"
+                   placeholder="Välj eller skriv en ny, t.ex. Nätverk">
         </div>
     </div>
 

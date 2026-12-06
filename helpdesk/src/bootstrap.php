@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '0.14');
+define('APP_VERSION', '0.15');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -22,6 +22,7 @@ require APP_ROOT . '/src/Database.php';
 require APP_ROOT . '/src/Secrets.php';
 require APP_ROOT . '/src/AppSettings.php';
 require APP_ROOT . '/src/Auth.php';
+require APP_ROOT . '/src/LoginThrottle.php';
 require APP_ROOT . '/src/Http.php';
 require APP_ROOT . '/src/Graph.php';
 require APP_ROOT . '/src/SmtpClient.php';
@@ -95,6 +96,21 @@ if (PHP_SAPI !== 'cli' && is_file($maintenanceFlag)) {
 
 if (PHP_SAPI !== 'cli') {
     $secure = str_starts_with(base_url(), 'https://');
+
+    // Säkerhetshuvuden. CSP tillåter bara skript från den egna servern, och sidan får inte ramas in.
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header(
+        "Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        . "img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; "
+        . "base-uri 'self'; frame-ancestors 'self'"
+    );
+
+    if ($secure) {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
 
     // Egen sessionsmapp: PHP:s standard slänger sessioner efter 24 minuter utan aktivitet,
     // och på Debian/Ubuntu städar systemet sin sessionsmapp oberoende av våra inställningar.

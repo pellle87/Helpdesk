@@ -34,6 +34,10 @@ if (is_post()) {
         $errors[] = 'Beskriv ärendet.';
     }
 
+    if ($form['category_id'] !== '' && !DB::value('SELECT 1 FROM categories WHERE id = ? AND is_active = 1', [(int) $form['category_id']])) {
+        $form['category_id'] = '';
+    }
+
     if (!array_key_exists($form['priority'], priority_labels())) {
         $form['priority'] = 'normal';
     }

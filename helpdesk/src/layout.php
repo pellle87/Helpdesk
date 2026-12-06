@@ -6,6 +6,10 @@
 function layout_header(string $title, string $active = ''): void
 {
     $user    = Auth::user();
+
+    if ($user && Auth::isAdmin($user)) {
+        remember_trusted_base_url();
+    }
     $appName = config('app.name', 'Helpdesk');
     $base    = base_url();
     $theme   = $user['theme'] ?? 'auto';

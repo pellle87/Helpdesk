@@ -9,12 +9,8 @@ if (!Saml::enabled()) {
 }
 
 // Vart användaren ska efter inloggning (bara relativa sökvägar)
-$relayState = $_SESSION['after_login'] ?? '/';
+$relayState = safe_local_path($_SESSION['after_login'] ?? '/');
 unset($_SESSION['after_login']);
-
-if (!is_string($relayState) || !str_starts_with($relayState, '/') || str_starts_with($relayState, '//')) {
-    $relayState = '/';
-}
 
 $login = Saml::buildLoginRedirect($relayState);
 

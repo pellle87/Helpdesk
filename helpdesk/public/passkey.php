@@ -28,12 +28,8 @@ try {
             $user = Passkeys::login($input);
             Auth::login($user);
 
-            $target = $_SESSION['after_login'] ?? '';
+            $target = safe_local_path($_SESSION['after_login'] ?? '', url('index.php'));
             unset($_SESSION['after_login']);
-
-            if (!is_string($target) || !str_starts_with($target, '/') || str_starts_with($target, '//')) {
-                $target = url('index.php');
-            }
 
             json_response(['ok' => true, 'redirect' => $target]);
 

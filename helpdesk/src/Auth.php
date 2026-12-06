@@ -179,11 +179,10 @@ class Auth
      */
     public static function redirectAfterLogin(): never
     {
-        $target = $_SESSION['after_login'] ?? '';
+        $target = safe_local_path($_SESSION['after_login'] ?? '', '');
         unset($_SESSION['after_login']);
 
-        // Tillåt bara relativa sökvägar på samma sajt
-        if (is_string($target) && str_starts_with($target, '/') && !str_starts_with($target, '//')) {
+        if ($target !== '') {
             header('Location: ' . $target);
             exit;
         }

@@ -16,25 +16,23 @@ $email = '';
 if (is_post() && config('auth.local_enabled', true)) {
     csrf_check();
 
-    $email    = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
+    $email    = mb_strtolower(trim((string) ($_POST['email'] ?? '')));
+    $password = (string) ($_POST['password'] ?? '');
 
-    // Enkel broms mot lösenordsgissning: max 5 försök per 10 minuter och session
-    $attempts = array_filter($_SESSION['login_attempts'] ?? [], fn ($t) => $t > time() - 600);
-
-    if (count($attempts) >= 5) {
-        $error = 'För många försök. Vänta några minuter och försök igen.';
+    // Broms mot lösenordsgissning, sparad i databasen så att den inte går att kringgå
+    // genom att slänga cookien: max 5 misslyckade försök per konto och 15 minuter.
+    if (LoginThrottle::isBlocked($email)) {
+        $error = 'För många misslyckade försök. Vänta 15 minuter, eller logga in med passkey eller Microsoft 365.';
     } else {
         $user = Auth::attemptLocal($email, $password);
 
         if ($user) {
-            unset($_SESSION['login_attempts']);
+            LoginThrottle::clear($email);
             Auth::login($user);
             Auth::redirectAfterLogin();
         }
 
-        $attempts[] = time();
-        $_SESSION['login_attempts'] = $attempts;
+        LoginThrottle::fail($email);
         $error = 'Fel e-post eller lösenord.';
     }
 }

@@ -2008,3 +2008,115 @@ details.card summary {
 .smtp-card.inactive select {
     opacity: 0.6;
 }
+
+/* ------------------------------------------------------------
+   Kommentarer: egna i en färg, övriga med fast färg per person
+   ------------------------------------------------------------ */
+:root,
+[data-theme="light"] {
+    --own-bg:   #eff6ff;
+    --own-line: #2563eb;
+    --p0: #0891b2;
+    --p1: #7c3aed;
+    --p2: #db2777;
+    --p3: #059669;
+    --p4: #d97706;
+    --p5: #4f46e5;
+    --p6: #dc2626;
+    --p7: #0d9488;
+}
+
+[data-theme="dark"] {
+    --own-bg:   rgba(59, 130, 246, 0.12);
+    --own-line: #3b82f6;
+    --p0: #22d3ee;
+    --p1: #a78bfa;
+    --p2: #f472b6;
+    --p3: #34d399;
+    --p4: #fbbf24;
+    --p5: #818cf8;
+    --p6: #f87171;
+    --p7: #2dd4bf;
+}
+
+@media (prefers-color-scheme: dark) {
+    [data-theme="auto"] {
+        --own-bg:   rgba(59, 130, 246, 0.12);
+        --own-line: #3b82f6;
+        --p0: #22d3ee;
+        --p1: #a78bfa;
+        --p2: #f472b6;
+        --p3: #34d399;
+        --p4: #fbbf24;
+        --p5: #818cf8;
+        --p6: #f87171;
+        --p7: #2dd4bf;
+    }
+}
+
+.comment.person-0 { --person: var(--p0); }
+.comment.person-1 { --person: var(--p1); }
+.comment.person-2 { --person: var(--p2); }
+.comment.person-3 { --person: var(--p3); }
+.comment.person-4 { --person: var(--p4); }
+.comment.person-5 { --person: var(--p5); }
+.comment.person-6 { --person: var(--p6); }
+.comment.person-7 { --person: var(--p7); }
+
+/* Andras kommentarer: personens färg på kant och avatar */
+.comment-other {
+    border-left-color: var(--person);
+}
+
+.comment-other .avatar {
+    background: var(--person);
+}
+
+/* Egna kommentarer: alltid blåtonade och lite indragna, som i en chatt */
+.comment-own {
+    background: var(--own-bg);
+    border-left-color: var(--own-line);
+    margin-left: 48px;
+}
+
+.comment-own .avatar {
+    background: var(--own-line);
+}
+
+.comment-internal .avatar {
+    background: var(--internal-line);
+}
+
+/* Förslagslistor: följer temat */
+.autocomplete-list {
+    border-radius: 8px;
+    padding: 4px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+.autocomplete-list li {
+    border-radius: 6px;
+    padding: 7px 10px;
+}
+
+.autocomplete-list li.active,
+.autocomplete-list li:hover {
+    background: var(--surface-2);
+}
+
+@media (max-width: 700px) {
+    .comment-own {
+        margin-left: 20px;
+    }
+}
+
+.autocomplete-list li.ac-create {
+    flex-direction: row;
+    gap: 4px;
+    align-items: baseline;
+}
+
+.combo-list li.selected {
+    font-weight: 600;
+    color: var(--primary);
+}

@@ -79,11 +79,7 @@ try {
 
     Auth::login($user);
 
-    $relay = (string) ($_POST['RelayState'] ?? '/');
-
-    if (!str_starts_with($relay, '/') || str_starts_with($relay, '//')) {
-        $relay = '/';
-    }
+    $relay = safe_local_path($_POST['RelayState'] ?? '/');
 
     header('Location: ' . ($relay === '/' ? url('index.php') : $relay));
     exit;

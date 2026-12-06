@@ -36,6 +36,7 @@ class PasswordTokens
             'token_hash' => hash('sha256', $token),
             'purpose'    => $purpose,
             'expires_at' => date('Y-m-d H:i:s', $expires),
+            'created_at' => date('Y-m-d H:i:s'),
         ]);
 
         return $token;
@@ -69,6 +70,16 @@ class PasswordTokens
      */
     public static function sendReset(array $user): void
     {
+        // Skydd mot att någon fyller en inkorg med återställningsmail
+        $recent = DB::value(
+            "SELECT 1 FROM password_tokens WHERE user_id = ? AND purpose = 'reset' AND created_at > ?",
+            [$user['id'], date('Y-m-d H:i:s', time() - 300)]
+        );
+
+        if ($recent) {
+            return;
+        }
+
         $token = self::create((int) $user['id'], 'reset');
         $link  = url('reset_password.php', ['token' => $token]);
         $hours = (int) config('auth.reset_link_hours', 2);

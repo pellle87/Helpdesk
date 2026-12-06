@@ -1,6 +1,6 @@
 -- ============================================================
 -- Helpdesk - databasschema
--- Version 0.14
+-- Version 0.15
 -- MariaDB 10.4+ / MySQL 8+
 -- ============================================================
 
@@ -347,6 +347,19 @@ CREATE TABLE IF NOT EXISTS kb_images (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+-- Misslyckade inloggningar (skydd mot lösenordsgissning)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    email       VARCHAR(255) NOT NULL,
+    ip          VARCHAR(45) NOT NULL,
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_login_attempts_email (email, created_at),
+    KEY idx_login_attempts_ip (ip, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 -- Startdata
 -- ------------------------------------------------------------
 INSERT INTO categories (name, sort_order) VALUES
@@ -372,4 +385,4 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
     ('Behörighet',  'Distributionslista / grupp', 'Medlemskap i mail- eller säkerhetsgrupp', 1, 'Gruppens namn',              1, 110),
     ('Programvara', 'Programvara / licens',   'Ange vilken programvara',                   1, 'Programvara',                 1, 120);
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.14');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.15');

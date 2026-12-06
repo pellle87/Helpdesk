@@ -137,13 +137,19 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                         <?php
                             $comment   = $item['data'];
                             $isStaff   = in_array($comment['author_role'], ['operator', 'admin'], true);
-                            $classes   = ['comment'];
-                            $classes[] = $comment['is_internal'] ? 'comment-internal' : ($isStaff ? 'comment-staff' : 'comment-user');
+                            $isOwn     = (int) $comment['user_id'] === (int) $user['id'];
+
+                            // Egna kommentarer har alltid samma färg. Övriga får en fast färg per person.
+                            $classes   = ['comment', 'person-' . ((int) $comment['user_id'] % 8)];
+                            $classes[] = $comment['is_internal'] ? 'comment-internal' : ($isOwn ? 'comment-own' : 'comment-other');
                         ?>
                         <article class="<?= h(implode(' ', $classes)) ?>" id="comment-<?= (int) $comment['id'] ?>">
                             <header class="comment-head">
                                 <span class="avatar"><?= h(mb_strtoupper(mb_substr($comment['author_name'] ?? '?', 0, 1))) ?></span>
                                 <strong><?= h($comment['author_name'] ?? 'Okänd') ?></strong>
+                                <?php if ($isOwn): ?>
+                                    <span class="muted small">(du)</span>
+                                <?php endif; ?>
                                 <?php if ($isStaff): ?>
                                     <span class="role-tag">Support</span>
                                 <?php endif; ?>

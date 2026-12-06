@@ -55,6 +55,7 @@ if (is_post()) {
             ]);
         }
 
+        remember_trusted_base_url();
         Auth::login(Users::find($userId));
 
         flash('success', 'Välkommen! Ditt administratörskonto är skapat. Fortsätt gärna i Administration.');

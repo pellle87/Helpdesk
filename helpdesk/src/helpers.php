@@ -86,7 +86,52 @@ function base_url(): string
         return rtrim($configured, '/');
     }
 
-    return rtrim((string) detect_base_url(), '/');
+    // Utan base_url används adressen från anropet, men bara om värdnamnet är det betrodda.
+    // Annars kan en falsk Host-header styra länkar i mail (t.ex. återställning av lösenord).
+    $detected = detect_base_url();
+    $trusted  = trusted_base_url();
+
+    if ($trusted !== null && ($detected === null || parse_url($detected, PHP_URL_HOST) !== parse_url($trusted, PHP_URL_HOST))) {
+        return rtrim($trusted, '/');
+    }
+
+    return rtrim((string) ($detected ?? $trusted ?? ''), '/');
+}
+
+/**
+ * Adressen som senast användes av en administratör (sparas när base_url är tom).
+ */
+function trusted_base_url(): ?string
+{
+    static $value = false;
+
+    if ($value !== false) {
+        return $value;
+    }
+
+    try {
+        $value = class_exists('DB', false) ? DB::getSetting('trusted_base_url') : null;
+    } catch (Throwable $e) {
+        $value = null;
+    }
+
+    return $value = ($value !== null && $value !== '') ? $value : null;
+}
+
+/**
+ * Spara den aktuella adressen som betrodd (anropas när en administratör är inloggad).
+ */
+function remember_trusted_base_url(): void
+{
+    if (trim((string) config('app.base_url', '')) !== '') {
+        return;
+    }
+
+    $detected = detect_base_url();
+
+    if ($detected !== null && DB::getSetting('trusted_base_url') !== $detected) {
+        DB::setSetting('trusted_base_url', $detected);
+    }
 }
 
 /**
@@ -120,6 +165,28 @@ function url(string $path = '', array $query = []): string
     }
 
     return $url;
+}
+
+/**
+ * Returnera $path om den är en säker lokal sökväg, annars $fallback.
+ * Stoppar öppna omdirigeringar som "//evil.se", "/\\evil.se" och "https://evil.se".
+ */
+function safe_local_path(mixed $path, string $fallback = '/'): string
+{
+    if (!is_string($path) || $path === '' || strlen($path) > 2000) {
+        return $fallback;
+    }
+
+    // Måste börja med exakt ett snedstreck, och inga styrtecken eller bakåtsnedstreck
+    if (
+        $path[0] !== '/'
+        || (isset($path[1]) && ($path[1] === '/' || $path[1] === '\\'))
+        || preg_match('/[\x00-\x1F\x7F\\\\]/', $path)
+    ) {
+        return $fallback;
+    }
+
+    return $path;
 }
 
 function redirect(string $path, array $query = []): never

@@ -1,5 +1,32 @@
 # Ändringslogg
 
+## 0.15 - 2026-12-06
+
+Säkerhetsgranskning av koden. Rättat:
+
+- **Öppen omdirigering**: en adress som `/\evil.se` efter inloggning kunde skicka vidare till en annan webbplats.
+  Alla omdirigeringar (inloggning, passkey, SAML) går nu genom en gemensam kontroll
+- **Falsk Host-header**: om `app.base_url` var tom kunde länkar i mail (t.ex. återställning av lösenord)
+  få en annan adress. Nu används bara den adress som en administratör senast använde
+- **Lösenordsgissning**: spärren låg i sessionen och gick att kringgå genom att slänga cookien.
+  Nu sparas misslyckade försök i databasen: max 5 per konto och 30 per IP-adress på 15 minuter.
+  Passkey, Microsoft 365 och SAML påverkas inte
+- **Glömt lösenord**: högst ett mail per konto och 5 minuter
+- **Microsoft 365**: konton matchas på UPN, som styrs av organisationen, i stället för e-postanspråket
+- **Säkerhetshuvuden** skickas från PHP oavsett webbserver: Content-Security-Policy (bara egna skript),
+  X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy och HSTS på HTTPS
+- Nytt ärende: ogiltig kategori ger inte längre fel 500
+
+Kontrollerat utan anmärkning: escaping av all utskrift (XSS), parametriserade SQL-frågor, CSRF-skydd på alla formulär,
+behörighet till ärenden, bilagor, interna anteckningar och instruktioner, uppladdningar,
+zip-uppackning vid uppdatering, SAML-signaturer och kryptering av hemligheter.
+
+Utseende:
+
+- Kommentarer: dina egna har alltid samma blå färg och är lite indragna. Övriga personer får en egen fast färg
+- Förslagslistor (grupp, kategori) följer sidans tema i stället för webbläsarens standardlista
+- Databas: `install/upgrade_0.15.sql`
+
 ## 0.14 - 2026-12-06
 
 Säkrare långa inloggningar:

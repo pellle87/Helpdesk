@@ -110,7 +110,10 @@ class M365Login
     private static function resolveUser(array $claims): array
     {
         $oid   = (string) ($claims['oid'] ?? '');
-        $email = mb_strtolower((string) ($claims['email'] ?? $claims['preferred_username'] ?? ''));
+        // UPN (preferred_username) styrs av organisationen och är unik i katalogen.
+        // E-postanspråket används bara om UPN inte är en e-postadress.
+        $upn   = (string) ($claims['preferred_username'] ?? '');
+        $email = mb_strtolower(filter_var($upn, FILTER_VALIDATE_EMAIL) ? $upn : (string) ($claims['email'] ?? ''));
         $name  = (string) ($claims['name'] ?? $email);
 
         if ($oid === '' || $email === '') {
