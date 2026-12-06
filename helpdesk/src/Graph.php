@@ -13,7 +13,7 @@ class Graph
      */
     public static function token(): string
     {
-        $cached = DB::getSetting('graph_token');
+        $cached = Secrets::getSetting('graph_token');
 
         if ($cached) {
             $data = json_decode($cached, true);
@@ -42,9 +42,26 @@ class Graph
         $token   = $response['json']['access_token'];
         $expires = time() + (int) ($response['json']['expires_in'] ?? 3600);
 
-        DB::setSetting('graph_token', json_encode(['token' => $token, 'expires' => $expires]));
+        Secrets::setSetting('graph_token', json_encode(['token' => $token, 'expires' => $expires]));
 
         return $token;
+    }
+
+    /**
+     * Glöm cachad token (när tenant, client id eller hemlighet ändras).
+     */
+    public static function forgetToken(): void
+    {
+        DB::setSetting('graph_token', null);
+    }
+
+    /**
+     * Testa att app-registreringen fungerar genom att hämta en token.
+     */
+    public static function testConnection(): void
+    {
+        self::forgetToken();
+        self::token();
     }
 
     /**

@@ -49,8 +49,8 @@ return [
 
     // ---------------------------------------------------------
     // Microsoft 365 / Entra ID
-    // Samma app-registrering kan användas för inloggning, mailhämtning
-    // och mailutskick. Se README.md för behörigheter.
+    // Ställs helst in under Administration -> Microsoft 365, där klienthemligheten
+    // lagras krypterad. Värden här används bara om inget är sparat där.
     // ---------------------------------------------------------
     'm365' => [
         'tenant_id'     => '00000000-0000-0000-0000-000000000000',
@@ -102,6 +102,7 @@ return [
 
     // ---------------------------------------------------------
     // Hämtning av mail från en M365-brevlåda (Microsoft Graph)
+    // Ställs helst in under Administration -> E-post.
     // ---------------------------------------------------------
     'mail_fetch' => [
         'enabled' => false,
@@ -118,6 +119,7 @@ return [
     // ---------------------------------------------------------
     // Utgående mail
     // driver: 'graph' (rekommenderas med M365), 'smtp' eller 'none'
+    // Ställs helst in under Administration -> E-post, där SMTP-lösenordet lagras krypterat.
     // ---------------------------------------------------------
     'mail' => [
         'driver'     => 'graph',

@@ -816,6 +816,39 @@
     }
 
     // ---------------------------------------------------------
+    // Kopieringsknappar och e-postinställningar
+    // ---------------------------------------------------------
+
+    $(document).on('click', '.copy-btn', function () {
+        var $btn   = $(this);
+        var $input = $($btn.data('copy'));
+        var text   = $input.val();
+
+        var done = function () {
+            var label = $btn.text();
+            $btn.text('Kopierat!');
+            setTimeout(function () {
+                $btn.text(label);
+            }, 1500);
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done);
+        } else {
+            $input.trigger('select');
+            document.execCommand('copy');
+            done();
+        }
+    });
+
+    $('#driver').on('change', function () {
+        var driver = $(this).val();
+
+        $('.smtp-fields').prop('hidden', driver !== 'smtp');
+        $('.driver-hint').prop('hidden', driver !== 'graph');
+    }).trigger('change');
+
+    // ---------------------------------------------------------
     // Passkeys (WebAuthn)
     // ---------------------------------------------------------
 

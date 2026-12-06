@@ -1,5 +1,17 @@
 # Ändringslogg
 
+## 0.12 - 2026-12-06
+
+- **Entra ID ställs in i webbgränssnittet** (Administration → Microsoft 365): katalog-id, program-id,
+  klienthemlighet och om inloggning med Microsoft 365 visas. Omdirigerings-URI:n visas med kopieringsknapp,
+  och "Testa anslutningen" kontrollerar uppgifterna mot Microsoft
+- Ny sida **Administration → E-post**: mailhämtning (brevlåda, mapp, okända avsändare) och utskick
+  (Graph eller SMTP, avsändare), med testmail och "Hämta mail nu"
+- **Hemligheter krypteras**: klienthemligheten, SMTP-lösenordet och den cachade Graph-token lagras krypterade
+  (XChaCha20-Poly1305). Nyckeln skapas automatiskt i `storage/secret.key` (bara läsbar för webbservern)
+  eller anges med miljövariabeln `HELPDESK_SECRET_KEY`
+- Värden i webbgränssnittet går före config.php. Ligger en hemlighet kvar i klartext i config.php visas en varning
+
 ## 0.11 - 2026-12-05
 
 - Ljust och mörkt tema är enhetliga:

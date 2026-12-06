@@ -8,6 +8,11 @@
  */
 function config(string $key, mixed $default = null): mixed
 {
+    // Inställningar som gjorts i webbgränssnittet går före config.php
+    if (class_exists('AppSettings', false) && isset(AppSettings::FIELDS[$key]) && AppSettings::has($key)) {
+        return AppSettings::get($key);
+    }
+
     $value = $GLOBALS['APP_CONFIG'];
 
     foreach (explode('.', $key) as $part) {

@@ -18,6 +18,7 @@ Användare ser bara sina egna ärenden och får mail när något händer.
 - **Att göra för operatörer:** en personlig lista och gemensamma listor med valfria operatörer, med datum, ansvarig och koppling till ärenden
 - **Beställningssida** för tangentbord och mus, skärmar, datorer, behörigheter med mera. Blir ett ärende till operatörerna
 - **Inloggning** med lokala konton, Microsoft 365 (Entra ID), SAML 2.0 (SSO) och passkeys
+- **Allt ställs in i webbgränssnittet**, även Entra ID och e-post. Hemligheter lagras krypterade
 - **Roller via grupper i Entra ID**, inställt på administrationssidan (t.ex. IT-support blir operatörer)
 - **Glömt lösenord** och inbjudningar via mail
 - **Ljust och mörkt tema** som varje användare väljer själv
@@ -40,8 +41,8 @@ Användare ser bara sina egna ärenden och får mail när något händer.
 | Uppdatering i ett klick, med backup | Administration av användare |
 | ![Inloggning](screenshots/login.png) | ![Användarens ärenden](screenshots/user-dark.png) |
 | Inloggning med M365, passkey eller lösenord | Användarens egna ärenden, mörkt tema |
-| ![Microsoft 365](screenshots/admin-m365.png) | |
-| Roller via grupper i Entra ID | |
+| ![Microsoft 365](screenshots/admin-m365.png) | ![E-post](screenshots/admin-mail.png) |
+| Entra ID och roller ställs in i webbgränssnittet | Mailhämtning och utskick |
 
 ### Mobil
 
@@ -215,7 +216,12 @@ Gå till **Administration → Uppdatering**. Systemet söker själv efter nya ve
 och mailar administratörerna. Vid installation tas först en backup av filer och databas, sedan ersätts filerna
 (`config.php` och `storage/` rörs inte) och databasen migreras. Backuper kan laddas ner och återställas på samma sida.
 
-## Microsoft 365, SAML och mail
+## Microsoft 365 och e-post
+
+Entra ID, mailhämtning och utskick ställs in i webbgränssnittet under **Administration → Microsoft 365**
+och **Administration → E-post**. Klienthemligheten och SMTP-lösenordet lagras krypterade.
+I Docker ligger krypteringsnyckeln i volymen (`/data/storage/secret.key`). Du kan också ange en egen med
+miljövariabeln `HELPDESK_SECRET_KEY` (skapa med `openssl rand -base64 32`).
 
 Se [helpdesk/README.md](helpdesk/README.md) för:
 

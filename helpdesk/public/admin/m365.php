@@ -15,6 +15,61 @@ if (is_post()) {
 
     $action = $_POST['action'] ?? '';
 
+    // App-registrering och inloggning
+    if ($action === 'save_app') {
+        $tenant = trim((string) ($_POST['tenant_id'] ?? ''));
+        $client = trim((string) ($_POST['client_id'] ?? ''));
+        $secret = (string) ($_POST['client_secret'] ?? '');
+        $errors = [];
+
+        if ($tenant !== '' && !M365Roles::isGuid($tenant)) {
+            $errors[] = 'Katalog-id (tenant) ska vara ett GUID.';
+        }
+
+        if ($client !== '' && !M365Roles::isGuid($client)) {
+            $errors[] = 'Program-id (client) ska vara ett GUID.';
+        }
+
+        if (!empty($_POST['login_enabled']) && ($tenant === '' || $client === '' || (!AppSettings::secretIsSet('m365.client_secret') && $secret === ''))) {
+            $errors[] = 'Fyll i katalog-id, program-id och klienthemlighet innan inloggningen slås på.';
+        }
+
+        if ($errors) {
+            foreach ($errors as $error) {
+                flash('error', $error);
+            }
+            redirect('admin/m365.php');
+        }
+
+        $changed = $tenant !== (string) config('m365.tenant_id')
+            || $client !== (string) config('m365.client_id')
+            || $secret !== '';
+
+        AppSettings::save([
+            'm365.tenant_id'     => $tenant,
+            'm365.client_id'     => $client,
+            'm365.client_secret' => $secret,
+            'm365.login_enabled' => !empty($_POST['login_enabled']),
+        ]);
+
+        if ($changed) {
+            Graph::forgetToken();
+        }
+
+        flash('success', 'App-registreringen är sparad. Klienthemligheten lagras krypterad.');
+        redirect('admin/m365.php');
+    }
+
+    if ($action === 'test_connection') {
+        try {
+            Graph::testConnection();
+            flash('success', 'Anslutningen fungerar. Helpdesk fick en token från Microsoft.');
+        } catch (Throwable $e) {
+            flash('error', 'Anslutningen misslyckades: ' . mb_substr($e->getMessage(), 0, 400));
+        }
+        redirect('admin/m365.php');
+    }
+
     if ($action === 'save') {
         $rows = is_array($_POST['map'] ?? null) ? $_POST['map'] : [];
 
@@ -51,22 +106,82 @@ admin_nav('m365');
 <div class="page-head">
     <div>
         <h1>Microsoft 365</h1>
-        <p class="muted">Vilken roll får de som loggar in med sitt Microsoft-konto?</p>
+        <p class="muted">App-registrering, inloggning och roller för Microsoft-konton.</p>
     </div>
 </div>
 
-<?php if (!$loginOn): ?>
-    <div class="alert alert-info">
-        Inloggning med Microsoft 365 är avstängd. Slå på den med <code>m365.login_enabled</code> i config.php.
-        Inställningarna nedan kan ändå förberedas.
+<?php if (AppSettings::fromConfigFile('m365.client_secret')): ?>
+    <div class="alert alert-error">
+        Klienthemligheten ligger i klartext i config.php. Klistra in den nedan och spara,
+        så lagras den krypterad. Ta sedan bort värdet ur config.php.
     </div>
 <?php endif; ?>
+
+<form method="post" class="card form">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="save_app">
+
+    <h3>App-registrering i Entra ID</h3>
+    <p class="muted small">
+        Skapa en app-registrering i Entra admin center och kopiera värdena hit. Samma app används för
+        inloggning, mailhämtning och utskick via Graph.
+    </p>
+
+    <div class="row">
+        <div>
+            <label for="tenant_id">Katalog-id (tenant)</label>
+            <input type="text" id="tenant_id" name="tenant_id" class="mono" autocomplete="off"
+                   value="<?= h((string) config('m365.tenant_id')) ?>" placeholder="00000000-0000-0000-0000-000000000000">
+        </div>
+        <div>
+            <label for="client_id">Program-id (client)</label>
+            <input type="text" id="client_id" name="client_id" class="mono" autocomplete="off"
+                   value="<?= h((string) config('m365.client_id')) ?>" placeholder="00000000-0000-0000-0000-000000000000">
+        </div>
+    </div>
+
+    <label for="client_secret">Klienthemlighet (value)</label>
+    <input type="password" id="client_secret" name="client_secret" autocomplete="new-password"
+           placeholder="<?= AppSettings::secretIsSet('m365.client_secret') ? '•••••••• sparad, lämna tomt för att behålla' : 'Klistra in hemlighetens Value' ?>">
+    <p class="hint">Lagras krypterad och visas aldrig igen. Kom ihåg att förnya den innan den går ut i Entra.</p>
+
+    <label>Omdirigerings-URI (lägg in under Authentication → Web i app-registreringen)</label>
+    <div class="inline-form" style="margin-top: 0;">
+        <input type="text" value="<?= h(M365Login::redirectUri()) ?>" readonly class="mono copy-source" id="redirect-uri">
+        <button type="button" class="btn copy-btn" data-copy="#redirect-uri">Kopiera</button>
+    </div>
+
+    <label class="checkbox">
+        <input type="checkbox" name="login_enabled" value="1" <?= $loginOn ? 'checked' : '' ?>>
+        Visa "Logga in med Microsoft 365" på inloggningssidan
+    </label>
+
+    <?php foreach (['m365.tenant_id', 'm365.client_id', 'm365.client_secret', 'm365.login_enabled'] as $cfgKey): ?>
+        <?php if (AppSettings::fromConfigFile($cfgKey)): ?>
+            <p class="hint">Vissa värden kommer från config.php. När du sparar här gäller värdena i webbgränssnittet.</p>
+            <?php break; ?>
+        <?php endif; ?>
+    <?php endforeach; ?>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Spara</button>
+    </div>
+</form>
+
+<form method="post" class="card test-connection">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="test_connection">
+    <span class="muted">Kontrollera att katalog-id, program-id och hemlighet stämmer.</span>
+    <button type="submit" class="btn">Testa anslutningen</button>
+</form>
 
 <form method="post" class="card form" id="m365-form">
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="save">
 
-    <h3>Nya konton</h3>
+    <h3>Roller för Microsoft 365-konton</h3>
+
+    <h4 class="sub-h">Nya konton</h4>
 
     <div class="row">
         <div>
@@ -88,7 +203,7 @@ admin_nav('m365');
         </div>
     </div>
 
-    <h3 style="margin-top: 24px;">Roller via grupper i Entra ID</h3>
+    <h4 class="sub-h" style="margin-top: 24px;">Roller via grupper i Entra ID</h4>
     <p class="muted small">
         Är någon grupp tillagd sätts rollen vid varje inloggning: den högsta rollen bland användarens grupper,
         annars standardrollen. Lämna listan tom för att sätta rollerna för hand under Användare.

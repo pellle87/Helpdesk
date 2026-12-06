@@ -113,20 +113,37 @@ Från 0.03 och framåt: **Administration → Uppdatering**. Äldre versioner upp
 
 4. Lägg till de nya blocken från `config.sample.php` i din `config.php`: `saml` samt `password_reset_enabled`, `reset_link_hours` och `invite_link_days` under `auth`.
 
+## Säkerhet: lösenord och hemligheter
+
+| Vad | Hur det lagras |
+|---|---|
+| Användarnas lösenord | Hashas med bcrypt (`password_hash`). Kan inte läsas tillbaka |
+| Länkar för glömt lösenord och inbjudan | Bara en SHA-256-hash sparas |
+| Passkeys | Bara den publika nyckeln sparas |
+| Entra-klienthemlighet, SMTP-lösenord, Graph-token | Krypteras med XChaCha20-Poly1305 i databasen |
+| Krypteringsnyckeln | `storage/secret.key` (rättigheter 0600), eller miljövariabeln `HELPDESK_SECRET_KEY` |
+| Databaslösenordet | I config.php eller miljövariabel, eftersom det behövs för att nå databasen |
+
+Nyckeln ligger i `storage/`, som aldrig nås från webben och aldrig skrivs över vid uppdatering.
+Backuper innehåller nyckeln, så att de kan återställas. Förvara dem säkert.
+Försvinner nyckeln måste klienthemligheten och SMTP-lösenordet fyllas i igen.
+
 ## Microsoft 365 / Entra ID
 
 En app-registrering räcker för inloggning, mailhämtning och mailutskick.
+Allt ställs in under **Administration → Microsoft 365** och **Administration → E-post**,
+där hemligheterna lagras krypterade. Värden i config.php används bara om inget är sparat där.
 
 1. Gå till **Entra admin center → Applikationer → Appregistreringar → Ny registrering**.
 2. Namn: `Helpdesk`. Kontotyper: *Endast den här organisationen*.
 3. Omdirigerings-URI (Webb): `https://helpdesk.example.se/oauth_m365.php`
-4. Under **Certifikat och hemligheter**: skapa en klienthemlighet och kopiera värdet till `m365.client_secret`.
+4. Under **Certifikat och hemligheter**: skapa en klienthemlighet och klistra in värdet under Administration → Microsoft 365.
 5. Under **API-behörigheter**, lägg till Microsoft Graph:
    - Delegerade: `openid`, `profile`, `email`, `User.Read` (för inloggning)
    - Program: `Mail.ReadWrite` (läsa och flytta mail i brevlådan)
    - Program: `Mail.Send` (skicka notiser)
 6. Klicka på **Bevilja administratörsmedgivande**.
-7. Fyll i `tenant_id` (katalog-id, GUID) och `client_id` (program-id) i `config.php`.
+7. Fyll i katalog-id och program-id under Administration → Microsoft 365 och klicka **Testa anslutningen**.
 
 ### Roller via grupper i Entra ID
 

@@ -1965,3 +1965,34 @@ details.card summary {
         color: var(--topbar-text);
     }
 }
+
+/* Administration: Microsoft 365 och e-post */
+.sub-h {
+    font-size: 0.95rem;
+    margin: 12px 0 4px;
+}
+
+.test-connection,
+.button-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.button-card {
+    justify-content: flex-start;
+}
+
+.button-card .muted {
+    margin-right: auto;
+}
+
+#mail-settings .card {
+    margin-bottom: 0;
+}
+
+#mail-settings .form-actions {
+    margin-bottom: 16px;
+}

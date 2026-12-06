@@ -74,6 +74,16 @@ admin_nav('system');
                     <?= h(config('app.base_url')) ?>
                 <?php endif; ?>
             </dd>
+            <dt>Krypteringsnyckel</dt>
+            <dd>
+                <?php if (getenv('HELPDESK_SECRET_KEY')): ?>
+                    Miljövariabeln HELPDESK_SECRET_KEY
+                <?php elseif (is_file(Secrets::keyFile())): ?>
+                    storage/secret.key
+                <?php else: ?>
+                    <span class="muted">Skapas när första hemligheten sparas</span>
+                <?php endif; ?>
+            </dd>
             <dt>Version</dt>
             <dd><?= APP_VERSION ?></dd>
             <dt>PHP</dt>

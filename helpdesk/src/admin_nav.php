@@ -10,6 +10,7 @@ function admin_nav(string $active): void
         'categories' => ['admin/categories.php', 'Kategorier'],
         'catalog'    => ['admin/catalog.php', 'Beställningskatalog'],
         'm365'       => ['admin/m365.php', 'Microsoft 365'],
+        'mail'       => ['admin/mail.php', 'E-post'],
         'system'     => ['admin/system.php', 'System'],
         'update'     => ['admin/update.php', 'Uppdatering'],
     ];
