@@ -9,6 +9,8 @@ Användare ser bara sina egna ärenden och får mail när något händer.
 ## Funktioner
 
 - **Ärenden** med status, prioritet, kategori, handläggare och flera deltagare
+- **Orsak och lösning** krävs när ett ärende löses eller stängs. Lösta ärenden stängs automatiskt efter valfritt antal dagar
+- **Rapporter** för valfri period med statistik per kategori, handläggare, prioritet och orsak, export till **Excel och PDF**
 - **Mail till ärende:** mail till en M365-brevlåda blir ärenden, och svar via mail hamnar i rätt ärende
 - **Kommentarer, interna anteckningar och bilagor.** Skärmdumpar kan klistras in direkt i textfältet
 - **Mailnotiser** vid nytt ärende, ny kommentar, statusändring och tilldelning
@@ -30,7 +32,9 @@ Användare ser bara sina egna ärenden och får mail när något händer.
 | | |
 |---|---|
 | ![Ärende](screenshots/ticket.png) | ![Avklarade ärenden](screenshots/tickets-done.png) |
-| Ärende med tidslinje, intern anteckning och deltagare | Avklarade ärenden med datum för inskickat och klarmarkerat |
+| Ärende med tidslinje, intern anteckning och deltagare | Avklarade ärenden med orsak och datum |
+| ![Rapporter](screenshots/reports.png) | ![Användarens ärenden](screenshots/user-dark.png) |
+| Rapporter med export till Excel och PDF | Användarens egna ärenden, mörkt tema |
 | ![Instruktioner](screenshots/kb.png) | ![Instruktion](screenshots/kb-article.png) |
 | Instruktioner, sorterade per kategori | En instruktion med bild, mörkt tema |
 | ![Beställning](screenshots/order.png) | ![Beställning sedd av användaren](screenshots/user-order-dark.png) |
@@ -39,8 +43,8 @@ Användare ser bara sina egna ärenden och får mail när något händer.
 | Gemensam att göra-lista för operatörer | Nytt ärende |
 | ![Uppdatering](screenshots/admin-update.png) | ![Användare](screenshots/admin-users.png) |
 | Uppdatering i ett klick, med backup | Administration av användare |
-| ![Inloggning](screenshots/login.png) | ![Användarens ärenden](screenshots/user-dark.png) |
-| Inloggning med M365, passkey eller lösenord | Användarens egna ärenden, mörkt tema |
+| ![Inloggning](screenshots/login.png) | |
+| Inloggning med M365, passkey eller lösenord | |
 | ![Microsoft 365](screenshots/admin-m365.png) | ![E-post](screenshots/admin-mail.png) |
 | Entra ID och roller ställs in i webbgränssnittet | Mailhämtning och utskick |
 

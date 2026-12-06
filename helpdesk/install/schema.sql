@@ -1,6 +1,6 @@
 -- ============================================================
 -- Helpdesk - databasschema
--- Version 0.15
+-- Version 0.16
 -- MariaDB 10.4+ / MySQL 8+
 -- ============================================================
 
@@ -100,6 +100,8 @@ CREATE TABLE IF NOT EXISTS tickets (
     id                INT UNSIGNED NOT NULL AUTO_INCREMENT,
     subject           VARCHAR(255) NOT NULL,
     status            ENUM('new', 'open', 'pending', 'resolved', 'closed') NOT NULL DEFAULT 'new',
+    resolution_code   VARCHAR(30) NULL,
+    resolution_text   TEXT NULL,
     priority          ENUM('low', 'normal', 'high', 'urgent') NOT NULL DEFAULT 'normal',
     category_id       INT UNSIGNED NULL,
     requester_id      INT UNSIGNED NOT NULL,
@@ -385,4 +387,4 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
     ('Behörighet',  'Distributionslista / grupp', 'Medlemskap i mail- eller säkerhetsgrupp', 1, 'Gruppens namn',              1, 110),
     ('Programvara', 'Programvara / licens',   'Ange vilken programvara',                   1, 'Programvara',                 1, 120);
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.15');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.16');

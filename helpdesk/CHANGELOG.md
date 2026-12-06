@@ -1,5 +1,28 @@
 # Ändringslogg
 
+## 0.16 - 2026-12-06
+
+- **Löst och Stängt kräver orsak och lösning.** Orsak väljs i en lista (t.ex. Åtgärdat, Dubblett, Åtgärdas inte,
+  Inget svar från användaren). Lösningen läggs in som kommentar, visas överst i ärendet och mailas till användaren.
+  Svarar man och sätter Löst/Stängd samtidigt blir svaret lösningen. Användare som markerar sitt ärende som löst
+  skriver vad som löste problemet
+- **Löst** väntar på bekräftelse: svarar användaren öppnas ärendet igen. Lösta ärenden **stängs automatiskt**
+  efter ett antal dagar (Administration → Ärenden, standard 7)
+- **Stängt** är slutgiltigt: användare kan inte kommentera, och ett mailsvar blir ett nytt ärende med hänvisning
+  till det gamla. Operatörer kan öppna det igen genom att byta status
+- Avklarade ärenden visar orsak och kan filtreras på orsak
+- **Rapporter** (meny Rapporter, för operatörer): välj period (eller förval som förra månaden, kvartal, år),
+  typ, kategori, handläggare, prioritet och status. Visar inskickade, klara, öppna vid periodens slut,
+  snittid och median till klart, tid till första svar, andel klara inom 24 timmar, utveckling över tid,
+  fördelning per kategori, handläggare, prioritet, orsak och källa, de som skickat in flest ärenden
+  samt beställda artiklar
+- **Export till Excel** (ett blad per sammanställning plus alla ärenden med tider, orsak och lösning)
+  och **PDF** (nyckeltal, diagram och ärendelista)
+- **Backup**: välj själv hur många backuper som sparas och om bilagor ska ingå.
+  Återställning tar nu även med bilagor, bilder i instruktioner och krypteringsnyckeln
+- Favicon i alla format (ICO, PNG och app-ikon för iPhone/Android) med samma ikon som i menyn
+- Databas: `install/upgrade_0.16.sql`
+
 ## 0.15 - 2026-12-06
 
 Säkerhetsgranskning av koden. Rättat:

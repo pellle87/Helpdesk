@@ -96,7 +96,16 @@ class MailFetcher
         $ticketId = $this->findTicketId($subject);
         $ticket   = $ticketId ? Tickets::find($ticketId) : null;
 
-        if ($ticket && Tickets::canView($ticket, $sender)) {
+        if ($ticket && $ticket['status'] === 'closed') {
+            // Stängda ärenden öppnas inte igen: svaret blir ett nytt ärende med hänvisning
+            $cleanSubject = trim(preg_replace('/\[(?:Ärende|Arende|Ticket)\s*#\d+\]/iu', '', $subject));
+            $cleanSubject = preg_replace('/^((sv|re|vb|fw|fwd)\s*:\s*)+/iu', '', $cleanSubject);
+
+            $message['body']['content'] = 'Uppföljning av stängt ärende #' . $ticket['id'] . "\n\n"
+                . self::stripReply((string) ($message['uniqueBody']['content'] ?? $message['body']['content'] ?? ''));
+
+            $this->createTicket($sender, 'Uppföljning: ' . ($cleanSubject !== '' ? $cleanSubject : $ticket['subject']), $message);
+        } elseif ($ticket && Tickets::canView($ticket, $sender)) {
             $this->addReply($ticket, $sender, $message);
         } else {
             $this->createTicket($sender, $subject, $message);

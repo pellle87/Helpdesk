@@ -321,16 +321,28 @@ class Updater
     /**
      * Filer som aldrig ersätts: lokal konfiguration och allt i storage/.
      */
-    private static function skip(string $relative): bool
+    private static function skip(string $relative, bool $includeStorage = false): bool
     {
-        return $relative === 'config.php'
-            || str_starts_with($relative, 'storage/');
+        if ($relative === 'config.php') {
+            return true;
+        }
+
+        if (!str_starts_with($relative, 'storage/')) {
+            return false;
+        }
+
+        // Vid återställning av backup: storage/ ska med, utom det som hör till den här körningen
+        return !$includeStorage
+            || str_starts_with($relative, 'storage/backups/')
+            || str_starts_with($relative, 'storage/update_tmp/')
+            || str_starts_with($relative, 'storage/sessions/')
+            || $relative === 'storage/maintenance.flag';
     }
 
     /**
      * Packa upp filerna under $prefix till $target. Returnerar antal filer.
      */
-    public static function extract(string $file, string $prefix, string $target): int
+    public static function extract(string $file, string $prefix, string $target, bool $includeStorage = false): int
     {
         $zip = new ZipArchive();
 
@@ -356,7 +368,7 @@ class Updater
                 || str_contains($relative, '..')
                 || str_starts_with($relative, '/')
                 || str_contains($relative, "\0")
-                || self::skip($relative)
+                || self::skip($relative, $includeStorage)
             ) {
                 continue;
             }

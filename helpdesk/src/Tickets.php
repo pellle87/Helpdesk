@@ -86,6 +86,13 @@ class Tickets
             $params[] = $status;
         }
 
+        $resolution = $filters['resolution'] ?? '';
+
+        if (array_key_exists($resolution, resolution_labels())) {
+            $where[]  = 't.resolution_code = ?';
+            $params[] = $resolution;
+        }
+
         $type = $filters['type'] ?? '';
 
         if (array_key_exists($type, type_labels())) {
@@ -217,7 +224,7 @@ class Tickets
         if (!$internal && $ticket) {
             $isOperator = $author && Auth::isOperator($author);
 
-            if (!$isOperator && in_array($ticket['status'], ['pending', 'resolved', 'closed'], true)) {
+            if (!$isOperator && in_array($ticket['status'], ['pending', 'resolved'], true)) {
                 self::setField($ticketId, 'status', 'open', $userId);
             } elseif ($isOperator && $ticket['status'] === 'new') {
                 self::setField($ticketId, 'status', 'open', $userId);
@@ -260,8 +267,10 @@ class Tickets
                 $update['closed_at'] = date('Y-m-d H:i:s');
             }
             if (in_array($value, ['new', 'open', 'pending'], true)) {
-                $update['resolved_at'] = null;
-                $update['closed_at']   = null;
+                $update['resolved_at']     = null;
+                $update['closed_at']       = null;
+                $update['resolution_code'] = null;
+                $update['resolution_text'] = null;
             }
         }
 
@@ -305,6 +314,93 @@ class Tickets
             'old_value'  => $old !== null ? mb_substr($old, 0, 255) : null,
             'new_value'  => $new !== null ? mb_substr($new, 0, 255) : null,
         ]);
+    }
+
+    // ---------------------------------------------------------
+    // Lösning och stängning
+    // ---------------------------------------------------------
+
+    /**
+     * Markera ett ärende som löst eller stängt med orsak och lösning.
+     * Lösningen läggs in som publik kommentar om $addComment är sant
+     * (inte när svaret i kommentarsfältet redan är lösningen).
+     */
+    public static function resolve(int $ticketId, string $status, string $code, string $text, ?int $userId, bool $addComment = true): void
+    {
+        if (!in_array($status, ['resolved', 'closed'], true)) {
+            throw new InvalidArgumentException('Ogiltig status.');
+        }
+
+        if (!array_key_exists($code, resolution_labels())) {
+            throw new InvalidArgumentException('Välj en orsak.');
+        }
+
+        $text = trim($text);
+
+        if ($text === '') {
+            throw new InvalidArgumentException('Beskriv lösningen.');
+        }
+
+        DB::transaction(function () use ($ticketId, $status, $code, $text, $userId, $addComment) {
+            if ($addComment) {
+                DB::insert('comments', [
+                    'ticket_id' => $ticketId,
+                    'user_id'   => $userId,
+                    'body'      => 'Lösning (' . resolution_label($code) . "):\n" . $text,
+                ]);
+            }
+
+            self::setField($ticketId, 'status', $status, $userId);
+
+            DB::update('tickets', [
+                'resolution_code'  => $code,
+                'resolution_text'  => mb_substr($text, 0, 10000),
+                'last_activity_at' => date('Y-m-d H:i:s'),
+            ], 'id = :id', ['id' => $ticketId]);
+
+            self::logEvent($ticketId, $userId, 'resolution', null, resolution_label($code));
+        });
+    }
+
+    /**
+     * Stäng lösta ärenden som inte fått svar på X dagar. Körs av cron.
+     * Returnerar antal stängda ärenden.
+     */
+    public static function autoClose(): int
+    {
+        $days = self::autoCloseDays();
+
+        if ($days <= 0) {
+            return 0;
+        }
+
+        $ids = DB::all(
+            "SELECT id FROM tickets WHERE status = 'resolved' AND resolved_at IS NOT NULL AND resolved_at < ?",
+            [date('Y-m-d H:i:s', time() - $days * 86400)]
+        );
+
+        foreach ($ids as $row) {
+            // Lösningen ligger kvar, bara statusen ändras
+            $ticket = DB::one('SELECT resolution_code, resolution_text FROM tickets WHERE id = ?', [$row['id']]);
+
+            self::setField((int) $row['id'], 'status', 'closed', null);
+
+            DB::update('tickets', [
+                'resolution_code' => $ticket['resolution_code'],
+                'resolution_text' => $ticket['resolution_text'],
+            ], 'id = :id', ['id' => $row['id']]);
+
+            self::logEvent((int) $row['id'], null, 'auto_closed', null, (string) $days);
+        }
+
+        return count($ids);
+    }
+
+    public static function autoCloseDays(): int
+    {
+        $value = DB::getSetting('tickets_auto_close_days');
+
+        return $value === null ? 7 : max(0, (int) $value);
     }
 
     // ---------------------------------------------------------
@@ -431,6 +527,8 @@ class Tickets
             'subject'             => "{$who} ändrade ämnet till \"{$new}\"",
             'participant_added'   => "{$who} lade till {$new} i ärendet",
             'participant_removed' => "{$who} tog bort {$old} från ärendet",
+            'resolution'          => "{$who} angav orsak: {$new}",
+            'auto_closed'         => "Ärendet stängdes automatiskt efter {$new} dagar utan svar",
             default               => "{$who}: {$event['event_type']}",
         };
     }

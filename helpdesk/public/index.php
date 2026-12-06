@@ -12,6 +12,7 @@ $filters = [
     'view'   => $_GET['view'] ?? ($isOperator ? 'all' : ''),
     'type'   => $_GET['type'] ?? '',
     'q'      => $_GET['q'] ?? '',
+    'resolution' => $_GET['resolution'] ?? '',
     'page'   => (int) ($_GET['page'] ?? 1),
 ];
 
@@ -88,6 +89,15 @@ layout_header('Ärenden', 'tickets');
         <?php endforeach; ?>
     </select>
 
+    <?php if ($isDone): ?>
+        <select name="resolution">
+            <option value="">Alla orsaker</option>
+            <?php foreach (resolution_labels() as $key => $label): ?>
+                <option value="<?= h($key) ?>" <?= $filters['resolution'] === $key ? 'selected' : '' ?>><?= h($label) ?></option>
+            <?php endforeach; ?>
+        </select>
+    <?php endif; ?>
+
     <input type="search" name="q" value="<?= h($filters['q']) ?>"
            placeholder="<?= $isDone ? 'Sök bland avklarade: ämne, text, namn eller #nummer' : 'Sök ämne, text, namn eller #nummer' ?>">
 
@@ -131,7 +141,12 @@ layout_header('Ärenden', 'tickets');
                                 &middot; <?= (int) $row['comment_count'] ?> inlägg
                             </div>
                         </td>
-                        <td class="col-badge"><?= status_badge($row['status']) ?></td>
+                        <td class="col-badge">
+                            <?= status_badge($row['status']) ?>
+                            <?php if ($row['resolution_code'] && in_array($row['status'], ['resolved', 'closed'], true)): ?>
+                                <div class="small muted resolution-label"><?= h(resolution_label($row['resolution_code'])) ?></div>
+                            <?php endif; ?>
+                        </td>
                         <td class="col-badge"><?= priority_badge($row['priority']) ?></td>
                         <?php if ($isOperator): ?>
                             <td class="col-meta" data-label="Rapportör"><?= h($row['requester_name']) ?></td>

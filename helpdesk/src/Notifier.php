@@ -115,7 +115,7 @@ class Notifier
         $texts = [
             'pending'  => 'Ärendet väntar på svar från dig. Svara på detta mail eller logga in.',
             'resolved' => 'Ärendet har markerats som löst. Svara på detta mail om problemet kvarstår så öppnas ärendet igen.',
-            'closed'   => 'Ärendet har stängts.',
+            'closed'   => 'Ärendet har stängts. Svar på detta mail skapar ett nytt ärende.',
         ];
 
         foreach (Tickets::participants($ticketId) as $participant) {
@@ -127,6 +127,45 @@ class Notifier
 
             if ($user && $user['notify_email'] && $user['is_active']) {
                 self::send($user, $ticket, $texts[$newStatus], null);
+            }
+        }
+    }
+
+    /**
+     * Ärendet markerades som löst eller stängdes. Ett mail med orsak och lösning
+     * till alla deltagare och handläggaren, utom den som gjorde det.
+     */
+    public static function resolved(int $ticketId, ?int $changedBy): void
+    {
+        $ticket = Tickets::find($ticketId);
+
+        if (!$ticket || !in_array($ticket['status'], ['resolved', 'closed'], true)) {
+            return;
+        }
+
+        $reason = resolution_label($ticket['resolution_code']);
+
+        $intro = $ticket['status'] === 'resolved'
+            ? "Ärendet har markerats som löst ({$reason}). Svara på detta mail om problemet kvarstår så öppnas ärendet igen."
+            : "Ärendet har stängts ({$reason}). Behöver du mer hjälp skapar ett svar på detta mail ett nytt ärende.";
+
+        $recipients = [];
+
+        foreach (Tickets::participants($ticketId) as $participant) {
+            $recipients[(int) $participant['id']] = true;
+        }
+
+        if ($ticket['assigned_to']) {
+            $recipients[(int) $ticket['assigned_to']] = true;
+        }
+
+        unset($recipients[(int) $changedBy]);
+
+        foreach (array_keys($recipients) as $userId) {
+            $user = Users::find($userId);
+
+            if ($user && $user['notify_email'] && $user['is_active']) {
+                self::send($user, $ticket, $intro, $ticket['resolution_text']);
             }
         }
     }

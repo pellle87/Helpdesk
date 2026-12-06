@@ -22,7 +22,12 @@ function layout_header(string $title, string $active = ''): void
     <meta name="csrf-token" content="<?= h(csrf_token()) ?>">
     <meta name="base-url" content="<?= h($base) ?>">
     <title><?= h($title) ?> - <?= h($appName) ?></title>
+    <!-- Samma ikon som i menyn: ICO för äldre webbläsare, SVG för moderna, PNG för iPhone/Android -->
+    <link rel="icon" href="<?= h($base) ?>/favicon.ico" sizes="32x32">
     <link rel="icon" href="<?= h($base) ?>/assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="<?= h($base) ?>/assets/apple-touch-icon.png">
+    <link rel="manifest" href="<?= h($base) ?>/assets/site.webmanifest">
+    <meta name="theme-color" content="#2563eb">
     <link rel="stylesheet" href="<?= h($base) ?>/assets/css/app.css?v=<?= APP_VERSION ?>">
 </head>
 <body>
@@ -42,6 +47,10 @@ function layout_header(string $title, string $active = ''): void
             <a href="<?= h(url('order.php')) ?>" class="<?= $active === 'order' ? 'active' : '' ?>">Beställ</a>
 
             <a href="<?= h(url('kb.php')) ?>" class="<?= $active === 'kb' ? 'active' : '' ?>">Instruktioner</a>
+
+            <?php if (Auth::isOperator()): ?>
+                <a href="<?= h(url('reports.php')) ?>" class="<?= $active === 'reports' ? 'active' : '' ?>">Rapporter</a>
+            <?php endif; ?>
 
             <?php if (Auth::isOperator()): ?>
                 <?php $todoCount = Todos::openCount((int) $user['id']); ?>

@@ -9,7 +9,23 @@
 
 class Backup
 {
-    private const KEEP = 5;
+    /**
+     * Antal backuper att spara (Administration -> Uppdatering).
+     */
+    public static function keep(): int
+    {
+        $value = DB::getSetting('backup_keep');
+
+        return $value === null ? 5 : max(1, min(50, (int) $value));
+    }
+
+    /**
+     * Ska bilagor (storage/attachments) ingå i backupen?
+     */
+    public static function includeAttachments(): bool
+    {
+        return DB::getSetting('backup_attachments') === '1';
+    }
 
     public static function dir(): string
     {
@@ -90,7 +106,7 @@ class Backup
     {
         $files    = [];
         $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator(APP_ROOT, FilesystemIterator::SKIP_DOTS)
+            new RecursiveDirectoryIterator(APP_ROOT, FilesystemIterator::SKIP_DOTS | FilesystemIterator::FOLLOW_SYMLINKS)
         );
 
         foreach ($iterator as $item) {
@@ -103,7 +119,7 @@ class Backup
             if (
                 str_starts_with($relative, 'storage/backups/')
                 || str_starts_with($relative, 'storage/update_tmp/')
-                || str_starts_with($relative, 'storage/attachments/')
+                || (str_starts_with($relative, 'storage/attachments/') && !self::includeAttachments())
                 || str_starts_with($relative, 'storage/sessions/')
                 || $relative === 'storage/maintenance.flag'
             ) {
@@ -178,7 +194,8 @@ class Backup
 
         $zip->close();
 
-        $count = Updater::extract($file, 'helpdesk/', APP_ROOT);
+        // Vid återställning tas även storage/ med (bilagor, bilder, krypteringsnyckel)
+        $count = Updater::extract($file, 'helpdesk/', APP_ROOT, true);
         $log[] = "Återställde {$count} filer.";
 
         $pdo        = DB::pdo();
@@ -249,7 +266,7 @@ class Backup
      */
     private static function prune(): void
     {
-        foreach (array_slice(self::all(), self::KEEP) as $old) {
+        foreach (array_slice(self::all(), self::keep()) as $old) {
             @unlink(self::dir() . '/' . $old['name']);
         }
     }

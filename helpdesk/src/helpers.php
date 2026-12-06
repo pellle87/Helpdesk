@@ -366,6 +366,27 @@ function type_labels(): array
     ];
 }
 
+/**
+ * Orsaker när ett ärende markeras som löst eller stängs.
+ */
+function resolution_labels(): array
+{
+    return [
+        'solved'      => 'Åtgärdat',
+        'workaround'  => 'Tillfällig lösning',
+        'user_solved' => 'Användaren löste själv',
+        'duplicate'   => 'Dubblett',
+        'wont_fix'    => 'Åtgärdas inte',
+        'no_response' => 'Inget svar från användaren',
+        'not_it'      => 'Inte ett IT-ärende',
+    ];
+}
+
+function resolution_label(?string $code): string
+{
+    return $code === null ? '' : (resolution_labels()[$code] ?? $code);
+}
+
 function status_label(string $status): string
 {
     return status_labels()[$status] ?? $status;

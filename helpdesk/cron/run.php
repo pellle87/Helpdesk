@@ -34,6 +34,17 @@ if (config('mail_fetch.enabled', false)) {
     }
 }
 
+// Stäng lösta ärenden som inte fått svar
+try {
+    $closed = Tickets::autoClose();
+
+    if ($closed > 0) {
+        echo "[{$stamp}] Stängde {$closed} lösta ärenden automatiskt.\n";
+    }
+} catch (Throwable $e) {
+    echo "[{$stamp}] FEL vid automatisk stängning: " . $e->getMessage() . "\n";
+}
+
 // Sök efter ny version på GitHub (högst två gånger per dygn)
 try {
     $release = Updater::autoCheck();

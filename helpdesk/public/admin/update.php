@@ -103,6 +103,12 @@ if (is_post()) {
                 update_run($target);
                 break;
 
+            case 'backup_settings':
+                DB::setSetting('backup_keep', (string) max(1, min(50, (int) ($_POST['keep'] ?? 5))));
+                DB::setSetting('backup_attachments', !empty($_POST['attachments']) ? '1' : '0');
+                flash('success', 'Backupinställningarna är sparade.');
+                break;
+
             case 'backup':
                 $file = Backup::create('manuell');
                 flash('success', 'Backup skapad: ' . basename($file));
@@ -278,7 +284,6 @@ sudo chmod -R u+rwX <?= h(APP_ROOT) ?></pre>
         </details>
     <?php endif; ?>
 
-    <p class="hint">Systemet söker själv efter nya versioner två gånger per dygn och mailar administratörerna.</p>
 </div>
 
 <div class="card table-wrap">
@@ -334,8 +339,23 @@ sudo chmod -R u+rwX <?= h(APP_ROOT) ?></pre>
                 <?php endforeach; ?>
             </tbody>
         </table>
-        <p class="hint" style="padding: 0 16px 16px;">De fem senaste backuperna sparas. Bilagor ingår inte, säkerhetskopiera storage/attachments separat.</p>
     <?php endif; ?>
+
+    <form method="post" class="backup-settings">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="backup_settings">
+
+        <label for="keep">Spara de senaste</label>
+        <input type="number" id="keep" name="keep" min="1" max="50" value="<?= Backup::keep() ?>" class="input-small">
+        <span>backuperna</span>
+
+        <label class="checkbox">
+            <input type="checkbox" name="attachments" value="1" <?= Backup::includeAttachments() ? 'checked' : '' ?>>
+            Ta med bilagor
+        </label>
+
+        <button type="submit" class="btn btn-small">Spara</button>
+    </form>
 </div>
 
 <?php layout_footer(); ?>

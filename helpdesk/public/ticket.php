@@ -125,6 +125,16 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                 </div>
             <?php endif; ?>
 
+            <?php if ($isClosed && $ticket['resolution_code']): ?>
+                <div class="card resolution-box status-box-<?= h($ticket['status']) ?>">
+                    <div class="resolution-head">
+                        <strong><?= $ticket['status'] === 'closed' ? 'Stängt' : 'Löst' ?>: <?= h(resolution_label($ticket['resolution_code'])) ?></strong>
+                        <span class="muted small"><?= h(format_datetime($doneAt)) ?></span>
+                    </div>
+                    <div class="resolution-text"><?= format_body((string) $ticket['resolution_text']) ?></div>
+                </div>
+            <?php endif; ?>
+
             <div id="timeline" class="timeline">
                 <?php foreach ($timeline as $item): ?>
                     <?php if ($item['kind'] === 'event'): ?>
@@ -171,11 +181,20 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
             </div>
 
             <!-- Svarsformulär -->
+            <?php if ($ticket['status'] === 'closed' && !$isOperator): ?>
+                <div class="card closed-box">
+                    <span>Ärendet är stängt och kan inte längre kommenteras.</span>
+                    <a class="btn btn-primary" href="<?= h(url('ticket_new.php', ['followup' => $ticketId])) ?>">Skapa nytt ärende</a>
+                </div>
+            <?php else: ?>
             <form id="comment-form" class="card form reply-form" enctype="multipart/form-data">
                 <input type="hidden" name="ticket_id" value="<?= $ticketId ?>">
 
-                <?php if ($isClosed && !$isOperator): ?>
-                    <p class="hint">Ärendet är <?= h(mb_strtolower(status_label($ticket['status']))) ?>. Skriver du en kommentar öppnas det igen.</p>
+                <?php if ($ticket['status'] === 'resolved' && !$isOperator): ?>
+                    <p class="hint">Ärendet är löst. Skriver du en kommentar öppnas det igen.</p>
+                <?php endif; ?>
+                <?php if ($ticket['status'] === 'closed' && $isOperator): ?>
+                    <p class="hint">Ärendet är stängt. Användaren kan inte svara. Byt status för att öppna det igen.</p>
                 <?php endif; ?>
 
                 <textarea name="body" rows="5" class="paste-target" placeholder="Skriv ett svar... (klistra in bilder direkt)"></textarea>
@@ -192,7 +211,7 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                             <input type="checkbox" name="internal" value="1"> Intern anteckning (syns inte för användaren)
                         </label>
 
-                        <select name="set_status" title="Ändra status samtidigt">
+                        <select name="set_status" title="Ändra status samtidigt" id="reply-status">
                             <option value="">Behåll status</option>
                             <?php foreach (status_labels() as $key => $label): ?>
                                 <option value="<?= h($key) ?>">Sätt till: <?= h($label) ?></option>
@@ -202,7 +221,21 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
 
                     <button type="submit" class="btn btn-primary">Skicka</button>
                 </div>
+
+                <?php if ($isOperator): ?>
+                    <div class="reply-resolution" hidden>
+                        <label for="reply-resolution-code">Orsak</label>
+                        <select name="resolution_code" id="reply-resolution-code">
+                            <option value="">Välj orsak</option>
+                            <?php foreach (resolution_labels() as $key => $label): ?>
+                                <option value="<?= h($key) ?>"><?= h($label) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <p class="hint">Svaret ovan sparas som lösning och mailas till användaren.</p>
+                    </div>
+                <?php endif; ?>
             </form>
+            <?php endif; ?>
         </section>
 
         <!-- Höger: egenskaper och deltagare -->
@@ -263,7 +296,7 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                     </dl>
 
                     <?php if (!$isClosed): ?>
-                        <button type="button" class="btn btn-block close-own" data-status="resolved">Markera som löst</button>
+                        <button type="button" class="btn btn-block close-own">Markera som löst</button>
                     <?php endif; ?>
                 <?php endif; ?>
             </div>
@@ -311,5 +344,32 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
         </aside>
     </div>
 </div>
+
+<dialog id="resolve-dialog" class="dialog">
+    <form method="dialog" class="form" id="resolve-form">
+        <h3 id="resolve-title">Lös ärendet</h3>
+
+        <input type="hidden" name="status" value="resolved">
+
+        <?php if ($isOperator): ?>
+            <label for="resolve-code">Orsak</label>
+            <select id="resolve-code" name="resolution_code" required>
+                <option value="">Välj orsak</option>
+                <?php foreach (resolution_labels() as $key => $label): ?>
+                    <option value="<?= h($key) ?>"><?= h($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        <?php endif; ?>
+
+        <label for="resolve-text"><?= $isOperator ? 'Lösning' : 'Vad löste problemet?' ?></label>
+        <textarea id="resolve-text" name="resolution_text" rows="5" required
+                  placeholder="<?= $isOperator ? 'Beskriv vad som gjordes. Texten mailas till användaren.' : 't.ex. Det fungerade efter omstart.' ?>"><?= h((string) ($ticket['resolution_text'] ?? '')) ?></textarea>
+
+        <div class="form-actions">
+            <button type="button" class="btn" id="resolve-cancel">Avbryt</button>
+            <button type="submit" class="btn btn-primary" id="resolve-submit">Spara</button>
+        </div>
+    </form>
+</dialog>
 
 <?php layout_footer(); ?>

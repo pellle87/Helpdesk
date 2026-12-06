@@ -55,6 +55,29 @@ try {
             $ticketId = (int) $ticket['id'];
             $body     = trim((string) ($_POST['body'] ?? ''));
             $internal = $isOperator && !empty($_POST['internal']);
+
+            // Stängda ärenden är låsta för användare
+            if ($ticket['status'] === 'closed' && !$isOperator) {
+                json_response(['ok' => false, 'error' => 'Ärendet är stängt. Skapa ett nytt ärende om du behöver mer hjälp.'], 403);
+            }
+
+            // Svar som samtidigt löser eller stänger ärendet: texten är lösningen
+            $newStatus = (string) ($_POST['set_status'] ?? '');
+            $resolving = $isOperator && in_array($newStatus, ['resolved', 'closed'], true);
+
+            if ($resolving) {
+                if ($internal) {
+                    json_response(['ok' => false, 'error' => 'Lösningen ska synas för användaren. Avmarkera intern anteckning.'], 422);
+                }
+
+                if (!array_key_exists((string) ($_POST['resolution_code'] ?? ''), resolution_labels())) {
+                    json_response(['ok' => false, 'error' => 'Välj en orsak.'], 422);
+                }
+
+                if ($body === '') {
+                    json_response(['ok' => false, 'error' => 'Beskriv lösningen i svaret.'], 422);
+                }
+            }
             $files    = Attachments::normalizeFiles($_FILES['files'] ?? null);
             $hasFiles = (bool) array_filter($files, fn ($f) => $f['error'] !== UPLOAD_ERR_NO_FILE);
 
@@ -75,9 +98,14 @@ try {
             $commentId = Tickets::addComment($ticketId, (int) $user['id'], $body, $internal, 'web');
             Attachments::saveUploads($files, $ticketId, $commentId, (int) $user['id']);
 
-            Notifier::commentAdded($ticketId, $commentId);
+            if ($resolving) {
+                Tickets::resolve($ticketId, $newStatus, (string) $_POST['resolution_code'], $body, (int) $user['id'], false);
+                Notifier::resolved($ticketId, (int) $user['id']);
 
-            $newStatus = (string) ($_POST['set_status'] ?? '');
+                json_response(['ok' => true, 'comment_id' => $commentId]);
+            }
+
+            Notifier::commentAdded($ticketId, $commentId);
 
             if ($isOperator && array_key_exists($newStatus, status_labels())) {
                 $changed = Tickets::setField($ticketId, 'status', $newStatus, (int) $user['id']);
@@ -116,6 +144,10 @@ try {
                 json_response(['ok' => false, 'error' => 'Ogiltigt värde.'], 422);
             }
 
+            if ($field === 'status' && in_array($value, ['resolved', 'closed'], true)) {
+                json_response(['ok' => false, 'error' => 'Ange orsak och lösning.', 'needs_resolution' => true], 422);
+            }
+
             $changed = Tickets::setField($ticketId, $field, $value === '' ? null : $value, (int) $user['id']);
 
             if ($changed && $field === 'status') {
@@ -131,18 +163,41 @@ try {
         // -------------------------------------------------
         // Användaren markerar sitt eget ärende som löst
         // -------------------------------------------------
+        case 'resolve':
+            api_require_operator($isOperator);
+
+            $ticket = api_ticket($user);
+
+            try {
+                Tickets::resolve(
+                    (int) $ticket['id'],
+                    (string) ($_POST['status'] ?? ''),
+                    (string) ($_POST['resolution_code'] ?? ''),
+                    (string) ($_POST['resolution_text'] ?? ''),
+                    (int) $user['id']
+                );
+            } catch (InvalidArgumentException $e) {
+                json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+            }
+
+            Notifier::resolved((int) $ticket['id'], (int) $user['id']);
+            json_response(['ok' => true]);
+
         case 'resolve_own':
             $ticket   = api_ticket($user);
             $ticketId = (int) $ticket['id'];
 
-            if (Tickets::setField($ticketId, 'status', 'resolved', (int) $user['id'])) {
-                Notifier::notifyAssignee(
-                    $ticketId,
-                    $user['name'] . ' har markerat ärendet som löst.',
-                    (int) $user['id']
-                );
+            if (in_array($ticket['status'], ['resolved', 'closed'], true)) {
+                json_response(['ok' => true]);
             }
 
+            try {
+                Tickets::resolve($ticketId, 'resolved', 'user_solved', (string) ($_POST['resolution_text'] ?? ''), (int) $user['id']);
+            } catch (InvalidArgumentException $e) {
+                json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+            }
+
+            Notifier::resolved($ticketId, (int) $user['id']);
             json_response(['ok' => true]);
 
         // -------------------------------------------------

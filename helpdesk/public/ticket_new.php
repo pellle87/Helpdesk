@@ -9,9 +9,21 @@ $isOperator = Auth::isOperator($user);
 $categories = DB::all('SELECT * FROM categories WHERE is_active = 1 ORDER BY sort_order, name');
 
 $errors = [];
+
+// Uppföljning av ett stängt ärende: förifyll ämne och text
+$followup = null;
+
+if (!empty($_GET['followup'])) {
+    $followup = Tickets::find((int) $_GET['followup']);
+
+    if ($followup && !Tickets::canView($followup, $user)) {
+        $followup = null;
+    }
+}
+
 $form   = [
-    'subject'         => '',
-    'body'            => '',
+    'subject'         => $followup ? 'Uppföljning: ' . $followup['subject'] : '',
+    'body'            => $followup ? 'Uppföljning av ärende #' . $followup['id'] . "\n\n" : '',
     'category_id'     => '',
     'priority'        => 'normal',
     'requester_email' => '',

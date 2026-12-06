@@ -246,8 +246,88 @@
         }
     });
 
+    // ---------------------------------------------------------
+    // Lösa och stänga: orsak och lösning krävs
+    // ---------------------------------------------------------
+
+    var resolveDialog  = document.getElementById('resolve-dialog');
+    var $statusSelect  = $('.ticket-field[data-field="status"]');
+    var previousStatus = $statusSelect.val();
+
+    function openResolveDialog(status) {
+        if (!resolveDialog) {
+            return;
+        }
+
+        var $form = $('#resolve-form');
+
+        $form.find('input[name="status"]').val(status);
+        $('#resolve-title').text(status === 'closed' ? 'Stäng ärendet' : 'Lös ärendet');
+        $('#resolve-submit').text(status === 'closed' ? 'Stäng ärendet' : 'Markera som löst');
+
+        resolveDialog.showModal();
+        $form.find('select, textarea').first().trigger('focus');
+    }
+
+    $('#resolve-cancel').on('click', function () {
+        $statusSelect.val(previousStatus);
+        resolveDialog.close();
+    });
+
+    // Stängs dialogen utan att sparas återställs statuslistan
+    $(resolveDialog).on('close', function () {
+        if (!resolveDialog.dataset.saved) {
+            $statusSelect.val(previousStatus);
+        }
+        delete resolveDialog.dataset.saved;
+    });
+
+    $('#resolve-form').on('submit', function (e) {
+        e.preventDefault();
+
+        var $form  = $(this);
+        var isUser = $form.find('select[name="resolution_code"]').length === 0;
+        var action = isUser ? 'resolve_own' : 'resolve';
+
+        api(action, {
+            ticket_id: ticketId,
+            status: $form.find('input[name="status"]').val(),
+            resolution_code: $form.find('select[name="resolution_code"]').val() || '',
+            resolution_text: $form.find('textarea[name="resolution_text"]').val()
+        }).done(function () {
+            resolveDialog.dataset.saved = '1';
+            resolveDialog.close();
+            window.location.reload();
+        });
+    });
+
+    // Användaren markerar sitt ärende som löst
+    $('.close-own').on('click', function () {
+        openResolveDialog('resolved');
+    });
+
+    // Svar som samtidigt löser/stänger: visa val av orsak
+    $('#reply-status').on('change', function () {
+        var resolving = ['resolved', 'closed'].indexOf($(this).val()) !== -1;
+
+        $('.reply-resolution').prop('hidden', !resolving);
+        $('#reply-resolution-code').prop('required', resolving);
+
+        if (resolving) {
+            $('#comment-form input[name="internal"]').prop('checked', false);
+        }
+    });
+
     // Ändra status, prioritet, handläggare eller kategori
     $('.ticket-field').on('change', function () {
+        var field = $(this).data('field');
+        var value = $(this).val();
+
+        if (field === 'status' && (value === 'resolved' || value === 'closed')) {
+            openResolveDialog(value);
+            return;
+        }
+
         api('update_field', {
             ticket_id: ticketId,
             field: $(this).data('field'),
@@ -268,16 +348,6 @@
         });
     });
 
-    // Användaren markerar sitt ärende som löst
-    $('.close-own').on('click', function () {
-        if (!window.confirm('Markera ärendet som löst?')) {
-            return;
-        }
-
-        api('resolve_own', { ticket_id: ticketId }).done(function () {
-            window.location.reload();
-        });
-    });
 
     // Deltagare
     $('#participant-form').on('submit', function (e) {
