@@ -40,6 +40,8 @@ return [
         'min_password_length' => 10,
         // Tillåt inloggning med passkeys (kräver HTTPS)
         'passkeys_enabled' => true,
+        // Hur länge man förblir inloggad utan aktivitet (dagar). Cookien gäller tills webbläsaren stängs.
+        'session_idle_days' => 7,
         // "Glömt lösenord" på inloggningssidan (bara lokala konton)
         'password_reset_enabled' => true,
         // Giltighetstid för länkar

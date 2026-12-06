@@ -1996,3 +1996,15 @@ details.card summary {
 #mail-settings .form-actions {
     margin-bottom: 16px;
 }
+
+/* SMTP-rutan syns alltid men tonas ner när den inte används */
+.smtp-card {
+    margin-top: 16px;
+}
+
+.smtp-card.inactive h3,
+.smtp-card.inactive label,
+.smtp-card.inactive input,
+.smtp-card.inactive select {
+    opacity: 0.6;
+}

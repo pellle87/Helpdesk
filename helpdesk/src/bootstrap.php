@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '0.12');
+define('APP_VERSION', '0.13');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -95,6 +95,25 @@ if (PHP_SAPI !== 'cli' && is_file($maintenanceFlag)) {
 
 if (PHP_SAPI !== 'cli') {
     $secure = str_starts_with(base_url(), 'https://');
+
+    // Egen sessionsmapp: PHP:s standard slänger sessioner efter 24 minuter utan aktivitet,
+    // och på Debian/Ubuntu städar systemet sin sessionsmapp oberoende av våra inställningar.
+    // Cookien gäller tills webbläsaren stängs, sessionen på servern i X dagar utan aktivitet.
+    $sessionDir  = APP_ROOT . '/storage/sessions';
+    $sessionDays = max(1, (int) config('auth.session_idle_days', 7));
+
+    if (!is_dir($sessionDir)) {
+        @mkdir($sessionDir, 0700, true);
+    }
+
+    if (is_dir($sessionDir) && is_writable($sessionDir)) {
+        session_save_path($sessionDir);
+        ini_set('session.gc_probability', '1');
+        ini_set('session.gc_divisor', '100');
+    }
+
+    ini_set('session.gc_maxlifetime', (string) ($sessionDays * 86400));
+    ini_set('session.use_strict_mode', '1');
 
     session_name('helpdesk_sid');
     session_set_cookie_params([

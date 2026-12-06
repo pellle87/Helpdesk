@@ -104,6 +104,7 @@ class Backup
                 str_starts_with($relative, 'storage/backups/')
                 || str_starts_with($relative, 'storage/update_tmp/')
                 || str_starts_with($relative, 'storage/attachments/')
+                || str_starts_with($relative, 'storage/sessions/')
                 || $relative === 'storage/maintenance.flag'
             ) {
                 continue;

@@ -844,7 +844,7 @@
     $('#driver').on('change', function () {
         var driver = $(this).val();
 
-        $('.smtp-fields').prop('hidden', driver !== 'smtp');
+        $('.smtp-card').toggleClass('inactive', driver !== 'smtp');
         $('.driver-hint').prop('hidden', driver !== 'graph');
     }).trigger('change');
 

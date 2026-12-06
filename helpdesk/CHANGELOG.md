@@ -1,5 +1,13 @@
 # Ändringslogg
 
+## 0.13 - 2026-12-06
+
+- E-post: SMTP-inställningarna (server, port, kryptering, användare, lösenord) har en egen ruta som alltid syns.
+  Välj "SMTP" under "Skicka via" för att använda dem
+- Inloggningen varar mycket längre: man förblir inloggad tills webbläsaren stängs, eller i 7 dagar utan aktivitet.
+  Tidigare kastade PHP ut sessionen efter 24 minuter. Sessioner sparas nu i `storage/sessions`
+  (överlever omstart av Docker-containern). Antalet dagar ställs in med `auth.session_idle_days`
+
 ## 0.12 - 2026-12-06
 
 - **Entra ID ställs in i webbgränssnittet** (Administration → Microsoft 365): katalog-id, program-id,

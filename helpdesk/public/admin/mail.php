@@ -175,48 +175,53 @@ admin_nav('mail');
 
             <p class="hint driver-hint" data-driver="graph">Kräver programbehörigheten <code>Mail.Send</code>.</p>
 
-            <div class="smtp-fields" <?= $driver === 'smtp' ? '' : 'hidden' ?>>
-                <div class="row">
-                    <div>
-                        <label for="smtp_host">SMTP-server</label>
-                        <input type="text" id="smtp_host" name="smtp_host" value="<?= h((string) config('mail.smtp.host')) ?>" placeholder="smtp.office365.com">
-                    </div>
-                    <div class="row" style="gap: 8px;">
-                        <div>
-                            <label for="smtp_port">Port</label>
-                            <input type="number" id="smtp_port" name="smtp_port" value="<?= (int) config('mail.smtp.port', 587) ?>">
-                        </div>
-                        <div>
-                            <label for="smtp_encryption">Kryptering</label>
-                            <select id="smtp_encryption" name="smtp_encryption">
-                                <option value="tls" <?= $smtpEnc === 'tls' ? 'selected' : '' ?>>STARTTLS</option>
-                                <option value="ssl" <?= $smtpEnc === 'ssl' ? 'selected' : '' ?>>SSL</option>
-                                <option value=""    <?= $smtpEnc === '' ? 'selected' : '' ?>>Ingen</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div>
-                        <label for="smtp_username">Användarnamn</label>
-                        <input type="text" id="smtp_username" name="smtp_username" value="<?= h((string) config('mail.smtp.username')) ?>" autocomplete="off">
-                    </div>
-                    <div>
-                        <label for="smtp_password">Lösenord</label>
-                        <input type="password" id="smtp_password" name="smtp_password" autocomplete="new-password"
-                               placeholder="<?= AppSettings::secretIsSet('mail.smtp.password') ? '•••••••• sparat' : '' ?>">
-                    </div>
-                </div>
-                <p class="hint">Lösenordet lagras krypterat. Lämna tomt för att behålla det sparade.</p>
-            </div>
-
             <label class="checkbox">
                 <input type="checkbox" name="send_on_request" value="1" <?= config('mail.send_on_request', true) ? 'checked' : '' ?>>
                 Skicka direkt (annars skickas mailen av cron/worker inom en minut)
             </label>
         </div>
     </div>
+
+        <div class="card smtp-card">
+            <h3>SMTP-server</h3>
+            <p class="muted small smtp-note">
+                Används när "Skicka via" är <strong>SMTP</strong>, t.ex. för en egen mailserver eller smtp.office365.com.
+            </p>
+
+            <div class="row">
+                <div>
+                    <label for="smtp_host">Server</label>
+                    <input type="text" id="smtp_host" name="smtp_host" value="<?= h((string) config('mail.smtp.host')) ?>" placeholder="smtp.example.se">
+                </div>
+                <div class="row" style="gap: 8px;">
+                    <div>
+                        <label for="smtp_port">Port</label>
+                        <input type="number" id="smtp_port" name="smtp_port" value="<?= (int) config('mail.smtp.port', 587) ?>">
+                    </div>
+                    <div>
+                        <label for="smtp_encryption">Kryptering</label>
+                        <select id="smtp_encryption" name="smtp_encryption">
+                            <option value="tls" <?= $smtpEnc === 'tls' ? 'selected' : '' ?>>STARTTLS (587)</option>
+                            <option value="ssl" <?= $smtpEnc === 'ssl' ? 'selected' : '' ?>>SSL (465)</option>
+                            <option value=""    <?= $smtpEnc === '' ? 'selected' : '' ?>>Ingen (25)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div>
+                    <label for="smtp_username">Användarnamn</label>
+                    <input type="text" id="smtp_username" name="smtp_username" value="<?= h((string) config('mail.smtp.username')) ?>" autocomplete="off" placeholder="Lämna tomt om servern inte kräver inloggning">
+                </div>
+                <div>
+                    <label for="smtp_password">Lösenord</label>
+                    <input type="password" id="smtp_password" name="smtp_password" autocomplete="new-password"
+                           placeholder="<?= AppSettings::secretIsSet('mail.smtp.password') ? '•••••••• sparat, lämna tomt för att behålla' : '' ?>">
+                </div>
+            </div>
+            <p class="hint">Lösenordet lagras krypterat och visas aldrig igen.</p>
+        </div>
 
     <div class="form-actions">
         <button type="submit" class="btn btn-primary">Spara</button>
