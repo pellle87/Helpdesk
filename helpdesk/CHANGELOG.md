@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 0.23 - 2026-12-07
+
+- Rapporter (sidan och export till Excel/PDF) är bara tillgängliga för administratörer.
+  Menyvalet Rapporter visas inte längre för operatörer
+
 ## 0.22 - 2026-12-07
 
 - **Svenska och engelska.** Standardspråket väljs under Administration → System och gäller alla som inte

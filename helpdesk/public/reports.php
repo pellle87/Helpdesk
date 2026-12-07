@@ -1,10 +1,10 @@
 <?php
 /**
- * Rapporter för operatörer: statistik för en period med export till Excel och PDF.
+ * Rapporter för administratörer: statistik för en period med export till Excel och PDF.
  */
 require __DIR__ . '/../src/bootstrap.php';
 
-$user    = Auth::requireOperator();
+$user    = Auth::requireAdmin();
 $filters = Reports::filters($_GET);
 $export  = (string) ($_GET['export'] ?? '');
 $report  = Reports::build($filters);
