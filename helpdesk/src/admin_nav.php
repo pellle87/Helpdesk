@@ -14,6 +14,7 @@ function admin_nav(string $active): void
         'm365'       => ['admin/m365.php', t('Microsoft 365')],
         'mail'       => ['admin/mail.php', t('E-post')],
         'api'        => ['admin/api.php', 'API'],
+        'branding'   => ['admin/branding.php', t('Utseende')],
         'system'     => ['admin/system.php', t('System')],
         'update'     => ['admin/update.php', t('Uppdatering')],
     ];

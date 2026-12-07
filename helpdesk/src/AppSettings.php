@@ -14,6 +14,8 @@ class AppSettings
      * Typer: string, secret, bool, int
      */
     public const FIELDS = [
+        'app.name'                      => 'string',
+
         'm365.tenant_id'                => 'string',
         'm365.client_id'                => 'string',
         'm365.client_secret'            => 'secret',

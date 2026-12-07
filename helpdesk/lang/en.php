@@ -232,6 +232,8 @@ return [
         => 'The user has been saved.',
     'Användarnamn'
         => 'Username',
+    'Används för knappar, länkar och markeringar.'
+        => 'Used for buttons, links and highlights.',
     'Används i den här texten'
         => 'Used in this text',
     'Används i: '
@@ -290,6 +292,10 @@ return [
         => 'Backups',
     'Backupinställningarna är sparade.'
         => 'The backup settings have been saved.',
+    'Bakgrund för inloggningen'
+        => 'Sign-in background',
+    'Bakgrund för sidorna'
+        => 'Page background',
     'Bara avklarade'
         => 'Completed only',
     'Bara du ser den här listan.'
@@ -360,8 +366,12 @@ return [
         => 'The image could not be uploaded.',
     'Bilden kunde inte sparas.'
         => 'The image could not be saved.',
+    'Bilden är borttagen.'
+        => 'The image has been removed.',
     'Bilden är för stor (max 10 MB).'
         => 'The image is too large (max 10 MB).',
+    'Bilden är för stor (max 8 MB).'
+        => 'The image is too large (max 8 MB).',
     'Bilder'
         => 'Images',
     'Bilder i instruktioner'
@@ -620,6 +630,8 @@ return [
         => 'Not found',
     'Hur lösta och stängda ärenden hanteras.'
         => 'How resolved and closed tickets are handled.',
+    'Huvudfärg'
+        => 'Main colour',
     'Hämta mail nu'
         => 'Fetch email now',
     'Hämta mail till ärenden'
@@ -686,6 +698,8 @@ return [
         => 'None (25)',
     'Ingen ansvarig'
         => 'No owner',
+    'Ingen bild'
+        => 'No image',
     'Ingen färg'
         => 'No colour',
     'Ingen kategori'
@@ -772,6 +786,8 @@ return [
         => 'Cannot create the backup file.',
     'Kan inte skapa backupmappen: '
         => 'Cannot create the backup folder: ',
+    'Kan inte skapa mappen'
+        => 'Cannot create the folder',
     'Kan inte skapa mappen '
         => 'Cannot create the folder ',
     'Kan inte skapa mappen för bilder.'
@@ -929,6 +945,8 @@ return [
         => 'Light',
     'Logg'
         => 'Log',
+    'Logga'
+        => 'Logo',
     'Logga in'
         => 'Sign in',
     'Logga in för att se och skapa ärenden.'
@@ -965,6 +983,8 @@ return [
         => 'Add by email',
     'Lägg till... (skriv #123 för att koppla till ett ärende)'
         => 'Add... (type #123 to link to a ticket)',
+    'Lägger temats bakgrundsfärg ovanpå bilden så att texten går att läsa. 0 = bilden syns fullt ut.'
+        => 'Puts the theme\'s background colour over the image so the text is readable. 0 = the image is fully visible.',
     'Lämna tomt för att bara markera som lästa'
         => 'Leave empty to only mark as read',
     'Lämna tomt för att behålla'
@@ -1083,6 +1103,10 @@ return [
         => 'Name cannot be empty.',
     'Namn och e-post hämtas från'
         => 'Name and email are taken from',
+    'Namn och färg'
+        => 'Name and colour',
+    'Namn, logga, färg och bakgrundsbilder. Ändringarna syns direkt för alla.'
+        => 'Name, logo, colour and background images. Changes are visible to everyone immediately.',
     'Namn, t.ex. Jobbdatorn'
         => 'Name, e.g. Work laptop',
     'Nedladdningen från GitHub misslyckades: '
@@ -1173,6 +1197,8 @@ return [
         => 'Invalid value.',
     'Okänd'
         => 'Unknown',
+    'Okänd bild.'
+        => 'Unknown image.',
     'Okänd maildriver: '
         => 'Unknown mail driver: ',
     'Okänd passkey. Har den tagits bort?'
@@ -1197,6 +1223,8 @@ return [
         => 'The PHP extension zip (ZipArchive) is missing.',
     'PHP-tillägget zip saknas. Installera php-zip för att kunna uppdatera härifrån.'
         => 'The PHP extension zip is missing. Install php-zip to be able to update from here.',
+    'PNG, JPG, WebP eller GIF, högst 8 MB.'
+        => 'PNG, JPG, WebP or GIF, at most 8 MB.',
     'Passkey-åtgärden misslyckades.'
         => 'The passkey action failed.',
     'Passkeyn hör inte till denna webbplats.'
@@ -1456,6 +1484,8 @@ return [
         => 'Language',
     'Standard ({language})'
         => 'Default ({language})',
+    'Standardfärg'
+        => 'Default colour',
     'Standardprioritet'
         => 'Default priority',
     'Standardroll'
@@ -1522,6 +1552,8 @@ return [
         => 'Remove all passkeys for the user?',
     'Ta bort backupen?'
         => 'Delete the backup?',
+    'Ta bort bilden?'
+        => 'Remove the image?',
     'Ta bort bilden? Det går inte att ångra.'
         => 'Delete the image? This cannot be undone.',
     'Ta bort deltagaren från ärendet?'
@@ -1614,6 +1646,8 @@ return [
         => 'The token has expired.',
     'Token är inte utfärdad för denna applikation.'
         => 'The token was not issued for this application.',
+    'Tona ner bakgrundsbilden'
+        => 'Dim the background image',
     'Typ'
         => 'Type',
     'Underlaget är ärenden som skickades in under perioden. "Klara under perioden" räknar alla ärenden som blev
@@ -1656,6 +1690,10 @@ return [
         => 'No reason',
     'Utmaningen stämmer inte. Försök igen.'
         => 'The challenge does not match. Please try again.',
+    'Utseende'
+        => 'Appearance',
+    'Utseendet är sparat.'
+        => 'The appearance has been saved.',
     'Utskick'
         => 'Sending',
     'Vad löste problemet?'
@@ -1676,8 +1714,18 @@ return [
         => 'View',
     'Visa "Logga in med Microsoft 365" på inloggningssidan'
         => 'Show "Sign in with Microsoft 365" on the sign-in page',
+    'Visa loggan i menyn i stället för ikonen och namnet'
+        => 'Show the logo in the menu instead of the icon and name',
     'Visa ärendet'
         => 'View ticket',
+    'Visas bakom inloggningsrutan. Saknas den används bakgrunden för sidorna.'
+        => 'Shown behind the sign-in box. If missing, the page background is used.',
+    'Visas bakom ärendelistan och övriga sidor när man är inloggad.'
+        => 'Shown behind the ticket list and other pages when signed in.',
+    'Visas i inloggningsrutan och, om du vill, i menyn. PNG med genomskinlig bakgrund blir snyggast.'
+        => 'Shown in the sign-in box and, if you like, in the menu. A PNG with a transparent background looks best.',
+    'Visas i menyn, i fliken i webbläsaren och i mailen.'
+        => 'Shown in the menu, in the browser tab and in emails.',
     'Visas på beställningssidan'
         => 'Shown on the order page',
     'Vissa värden kommer från config.php. När du sparar här gäller värdena i webbgränssnittet.'

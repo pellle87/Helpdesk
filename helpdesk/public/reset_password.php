@@ -53,6 +53,7 @@ layout_header(t('Välj lösenord'));
 ?>
 
 <div class="login-box card">
+    <?= Branding::loginLogo() ?>
     <?php if (!$valid): ?>
         <h1><?= t('Länken fungerar inte') ?></h1>
         <p class="muted"><?= t('Länken har gått ut eller redan använts. Be om en ny.') ?></p>

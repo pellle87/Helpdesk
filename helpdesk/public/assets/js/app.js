@@ -2771,4 +2771,9 @@
         }
     });
 
+    // Utseende: visa värdet för nedtoning medan man drar
+    $('.branding-form #dim').on('input', function () {
+        $('.branding-form .dim-value').text(this.value);
+    });
+
 })(jQuery);

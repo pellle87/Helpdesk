@@ -43,6 +43,7 @@ layout_header(t('Glömt lösenord'));
 ?>
 
 <div class="login-box card">
+    <?= Branding::loginLogo() ?>
     <h1><?= t('Glömt lösenord') ?></h1>
 
     <?php if ($sent): ?>

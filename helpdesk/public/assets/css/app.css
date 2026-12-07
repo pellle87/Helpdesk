@@ -3312,3 +3312,125 @@ th.sortable:focus-visible {
 .mention-list {
     position: fixed;
 }
+
+/* ------------------------------------------------------------
+   Varumärke: bakgrundsbild, logga
+   ------------------------------------------------------------ */
+
+body.has-bg {
+    background-position: center;
+    background-size: cover;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+}
+
+/* Temats bakgrundsfärg ovanpå bilden, så att texten går att läsa.
+   Opaciteten sätts av Branding::style() */
+body.has-bg::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--bg);
+    pointer-events: none;
+}
+
+body.has-bg .card,
+body.has-bg .topbar {
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+}
+
+/* Rubriker och text direkt på bakgrunden får en skugga för läsbarhetens skull */
+body.has-bg .page-head h1,
+body.has-bg .page-head > div > .muted,
+body.has-bg .tabs a,
+body.has-bg .footer {
+    text-shadow: 0 1px 3px color-mix(in srgb, var(--bg) 80%, transparent);
+}
+
+.login-logo {
+    display: block;
+    max-width: 220px;
+    max-height: 90px;
+    margin: 0 auto 16px;
+    object-fit: contain;
+}
+
+body.guest .login-box {
+    margin-top: 10vh;
+}
+
+.brand-logo {
+    display: block;
+    max-height: 32px;
+    max-width: 180px;
+    object-fit: contain;
+}
+
+/* Administration: Utseende */
+.branding-form .form-actions {
+    margin-top: 16px;
+}
+
+.brand-image {
+    margin-bottom: 14px;
+}
+
+.brand-image-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.brand-preview {
+    flex: 0 0 160px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    overflow: hidden;
+}
+
+.brand-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.brand-preview.is-logo img {
+    object-fit: contain;
+    padding: 6px;
+}
+
+.brand-image-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.branding-form input[type=color] {
+    width: 56px;
+    height: 36px;
+    padding: 2px;
+}
+
+.branding-form input[type=range] {
+    width: 100%;
+}
+
+/* Flikar och sidfot direkt på bakgrundsbilden får en egen bakgrund */
+body.has-bg .tabs {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+body.has-bg .footer {
+    color: var(--text);
+}

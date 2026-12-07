@@ -41,6 +41,7 @@ layout_header(t('Logga in'));
 ?>
 
 <div class="login-box card">
+    <?= Branding::loginLogo() ?>
     <h1><?= h(config('app.name', 'Helpdesk')) ?></h1>
     <p class="muted"><?= t('Logga in för att se och skapa ärenden.') ?></p>
 

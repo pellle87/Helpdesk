@@ -27,16 +27,21 @@ function layout_header(string $title, string $active = ''): void
     <link rel="icon" href="<?= h($base) ?>/assets/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="<?= h($base) ?>/assets/apple-touch-icon.png">
     <link rel="manifest" href="<?= h($base) ?>/assets/site.webmanifest">
-    <meta name="theme-color" content="#2563eb">
+    <meta name="theme-color" content="<?= h(Branding::color() ?? '#2563eb') ?>">
     <link rel="stylesheet" href="<?= h($base) ?>/assets/css/app.css?v=<?= APP_VERSION ?>">
+    <?= Branding::style($user !== null) ?>
 </head>
-<body>
+<body class="<?= Branding::hasBackground($user !== null) ? 'has-bg' : '' ?><?= $user ? '' : ' guest' ?>">
 
 <?php if ($user): ?>
     <header class="topbar">
         <a class="brand" href="<?= h(url('index.php')) ?>">
-            <img src="<?= h($base) ?>/assets/favicon.svg" alt="" width="26" height="26">
-            <?= h($appName) ?>
+            <?php if (Branding::logoInMenu() && ($logoUrl = Branding::imageUrl('logo'))): ?>
+                <img class="brand-logo" src="<?= h($logoUrl) ?>" alt="<?= h($appName) ?>">
+            <?php else: ?>
+                <img src="<?= h($base) ?>/assets/favicon.svg" alt="" width="26" height="26">
+                <?= h($appName) ?>
+            <?php endif; ?>
         </a>
 
         <button class="menu-toggle" type="button" aria-label="<?= t('Meny') ?>">&#9776;</button>

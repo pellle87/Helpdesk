@@ -50,6 +50,7 @@ layout_header(t('Skapa konto'));
 ?>
 
 <div class="login-box card">
+    <?= Branding::loginLogo() ?>
     <h1><?= t('Skapa konto') ?></h1>
 
     <?php if ($sent): ?>

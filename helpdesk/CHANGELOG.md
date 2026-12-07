@@ -1,5 +1,15 @@
 # Ändringslogg
 
+## 0.34 - 2026-12-07
+
+- **Utseende** (Administration → Utseende): namn, huvudfärg, logga och bakgrundsbilder
+- Loggan visas överst i inloggningsrutan (även registrering och lösenordssidorna), och kan visas i
+  menyn i stället för ikonen och namnet
+- Bakgrundsbild bakom inloggningen och en egen bakom ärendelistan och övriga sidor. Bilden kan tonas
+  ner med temats färg så att texten går att läsa, i både ljust och mörkt tema
+- Huvudfärgen används för knappar, länkar och markeringar
+- Bilderna sparas i storage/branding och följer med i backuper och uppdateringar
+
 ## 0.33 - 2026-12-07
 
 - **Formaterad text** i nya ärenden och kommentarer. Verktygsraden har fetstil, kursiv, understruken,
