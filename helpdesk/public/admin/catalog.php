@@ -11,6 +11,32 @@ $editId = (int) ($_GET['edit'] ?? 0);
 $item   = $editId ? Catalog::find($editId) : null;
 $errors = [];
 
+if (is_post() && ($_POST['action'] ?? '') === 'groups') {
+    csrf_check();
+
+    // Redigera katalog: ta bort en oanvänd kategori
+    if (!empty($_POST['delete_group'])) {
+        Catalog::deleteGroup((int) $_POST['delete_group'])
+            ? flash('success', t('Kategorin är borttagen.'))
+            : flash('error', t('Kategorin har artiklar och kan inte tas bort.'));
+
+        redirect('admin/catalog.php');
+    }
+
+    // Ordning och namn
+    Catalog::saveGroups((array) ($_POST['order'] ?? []), (array) ($_POST['names'] ?? []));
+
+    // Ny kategori
+    $newGroup = trim((string) ($_POST['new_group'] ?? ''));
+
+    if ($newGroup !== '') {
+        Catalog::ensureGroup($newGroup);
+    }
+
+    flash('success', t('Katalogen är sparad.'));
+    redirect('admin/catalog.php');
+}
+
 if (is_post()) {
     csrf_check();
 
@@ -30,6 +56,8 @@ if (is_post()) {
         $errors[] = t('Grupp och namn måste fyllas i.');
         $item     = array_merge($item ?? [], $data, ['id' => $id]);
     } else {
+        Catalog::ensureGroup($data['group_name']);
+
         if ($id > 0) {
             DB::update('catalog_items', $data, 'id = :id', ['id' => $id]);
             flash('success', t('Artikeln är sparad.'));
@@ -42,7 +70,8 @@ if (is_post()) {
     }
 }
 
-$items  = Catalog::all();
+$items       = Catalog::all();
+$groupsInfo  = Catalog::groups();
 $groups = array_column(Catalog::groupNames(), 'group_name');
 $item   = $item ?? [
     'id' => 0, 'group_name' => '', 'name' => '', 'description' => '', 'needs_note' => 0,
@@ -90,6 +119,7 @@ admin_nav('catalog');
         </table>
     </div>
 
+    <div class="stack">
     <form method="post" class="card form" action="<?= h(url('admin/catalog.php', $item['id'] ? ['edit' => $item['id']] : [])) ?>">
         <?= csrf_field() ?>
         <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
@@ -138,6 +168,51 @@ admin_nav('catalog');
             <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
         </div>
     </form>
+
+    <form method="post" class="card form catalog-groups">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="groups">
+        <!-- Enter i ett fält ska spara, inte ta bort -->
+        <button type="submit" class="default-submit" tabindex="-1" aria-hidden="true"><?= t('Spara') ?></button>
+
+        <h3><?= t('Redigera katalog') ?></h3>
+        <p class="hint"><?= t('Ordningen på kategorierna på beställningssidan. Dra eller använd pilarna, och ändra namn direkt i listan. Kategorier utan artiklar kan tas bort.') ?></p>
+
+        <?php if ($groupsInfo): ?>
+            <ul class="sortable-list">
+                <?php foreach ($groupsInfo as $group): ?>
+                    <li draggable="true">
+                        <span class="drag-handle" aria-hidden="true">&#8942;&#8942;</span>
+                        <input type="hidden" name="order[]" value="<?= (int) $group['id'] ?>">
+                        <input type="text" name="names[<?= (int) $group['id'] ?>]" value="<?= h($group['name']) ?>"
+                               maxlength="100" required aria-label="<?= t('Namn') ?>">
+                        <span class="muted small nowrap" title="<?= t('Antal artiklar') ?>">
+                            <?= (int) $group['item_count'] === 1 ? t('1 artikel') : t('{count} artiklar', ['count' => (int) $group['item_count']]) ?>
+                        </span>
+                        <span class="column-move">
+                            <button type="button" class="icon-btn move-up" title="<?= t('Flytta upp') ?>">&#8593;</button>
+                            <button type="button" class="icon-btn move-down" title="<?= t('Flytta ner') ?>">&#8595;</button>
+                        </span>
+                        <?php if ((int) $group['item_count'] === 0): ?>
+                            <button type="submit" name="delete_group" value="<?= (int) $group['id'] ?>" formnovalidate
+                                    class="icon-btn danger" title="<?= t('Ta bort oanvänd kategori') ?>"
+                                    data-confirm="<?= t('Ta bort kategorin?') ?>">&#128465;</button>
+                        <?php else: ?>
+                            <span class="icon-btn placeholder" aria-hidden="true"></span>
+                        <?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+
+        <label for="new_group"><?= t('Ny kategori') ?></label>
+        <input type="text" id="new_group" name="new_group" maxlength="100" placeholder="<?= t('t.ex. Mobiltelefoni') ?>">
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><?= t('Spara katalog') ?></button>
+        </div>
+    </form>
+    </div>
 </div>
 
 <?php layout_footer(); ?>

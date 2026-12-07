@@ -8,28 +8,131 @@
 class Catalog
 {
     /**
-     * Aktiva artiklar grupperade per grupp.
+     * Aktiva artiklar grupperade per grupp, i gruppernas ordning.
      */
     public static function grouped(bool $onlyActive = true): array
     {
-        $sql = 'SELECT * FROM catalog_items';
-
-        if ($onlyActive) {
-            $sql .= ' WHERE is_active = 1';
-        }
-
         $groups = [];
 
-        foreach (DB::all($sql . ' ORDER BY sort_order, name') as $item) {
+        foreach (self::all($onlyActive) as $item) {
             $groups[$item['group_name']][] = $item;
         }
 
         return $groups;
     }
 
-    public static function all(): array
+    /**
+     * Alla artiklar sorterade på gruppens ordning och sedan artikelns.
+     */
+    public static function all(bool $onlyActive = false): array
     {
-        return DB::all('SELECT * FROM catalog_items ORDER BY sort_order, name');
+        self::syncGroups();
+
+        return DB::all(
+            'SELECT i.*
+             FROM catalog_items i
+             LEFT JOIN catalog_groups g ON g.name = i.group_name
+             ' . ($onlyActive ? 'WHERE i.is_active = 1' : '') . '
+             ORDER BY COALESCE(g.sort_order, 999999), i.group_name, i.sort_order, i.name'
+        );
+    }
+
+    // -------------------------------------------------------------
+    // Grupper (katalogens kategorier)
+    // -------------------------------------------------------------
+
+    /**
+     * Alla grupper i ordning, med antal artiklar.
+     */
+    public static function groups(): array
+    {
+        self::syncGroups();
+
+        return DB::all(
+            'SELECT g.id, g.name, g.sort_order,
+                    (SELECT COUNT(*) FROM catalog_items i WHERE i.group_name = g.name) AS item_count
+             FROM catalog_groups g
+             ORDER BY g.sort_order, g.name'
+        );
+    }
+
+    /**
+     * Skapa gruppen om den inte finns. Nya grupper hamnar sist.
+     */
+    public static function ensureGroup(string $name): void
+    {
+        $name = mb_substr(trim($name), 0, 100);
+
+        if ($name === '' || DB::value('SELECT COUNT(*) FROM catalog_groups WHERE name = ?', [$name])) {
+            return;
+        }
+
+        $last = (int) DB::value('SELECT COALESCE(MAX(sort_order), 0) FROM catalog_groups');
+        DB::insert('catalog_groups', ['name' => $name, 'sort_order' => $last + 10]);
+    }
+
+    /**
+     * Spara ordning (lista med grupp-id) och nya namn ([id => namn]).
+     * Byter en grupp namn till ett namn som redan finns slås de ihop.
+     */
+    public static function saveGroups(array $order, array $names): void
+    {
+        DB::transaction(function () use ($order, $names) {
+            foreach (array_values(array_map('intval', $order)) as $position => $groupId) {
+                DB::update('catalog_groups', ['sort_order' => ($position + 1) * 10], 'id = :id', ['id' => $groupId]);
+            }
+
+            foreach ($names as $groupId => $name) {
+                $group = DB::one('SELECT * FROM catalog_groups WHERE id = ?', [(int) $groupId]);
+                $name  = mb_substr(trim((string) $name), 0, 100);
+
+                if (!$group || $name === '' || $name === $group['name']) {
+                    continue;
+                }
+
+                DB::query('UPDATE catalog_items SET group_name = ? WHERE group_name = ?', [$name, $group['name']]);
+
+                if (DB::value('SELECT COUNT(*) FROM catalog_groups WHERE name = ? AND id <> ?', [$name, $group['id']])) {
+                    // Namnet finns redan: artiklarna har flyttats dit, ta bort den gamla gruppen
+                    DB::query('DELETE FROM catalog_groups WHERE id = ?', [$group['id']]);
+                } else {
+                    DB::update('catalog_groups', ['name' => $name], 'id = :id', ['id' => $group['id']]);
+                }
+            }
+        });
+    }
+
+    /**
+     * Ta bort en grupp som inte har några artiklar.
+     */
+    public static function deleteGroup(int $groupId): bool
+    {
+        $group = DB::one('SELECT * FROM catalog_groups WHERE id = ?', [$groupId]);
+
+        if (!$group || DB::value('SELECT COUNT(*) FROM catalog_items WHERE group_name = ?', [$group['name']])) {
+            return false;
+        }
+
+        DB::query('DELETE FROM catalog_groups WHERE id = ?', [$groupId]);
+
+        return true;
+    }
+
+    /**
+     * Grupper som bara finns på artiklar (t.ex. från äldre versioner) läggs in i tabellen.
+     */
+    private static function syncGroups(): void
+    {
+        $missing = DB::all(
+            'SELECT DISTINCT i.group_name
+             FROM catalog_items i
+             LEFT JOIN catalog_groups g ON g.name = i.group_name
+             WHERE g.id IS NULL'
+        );
+
+        foreach ($missing as $row) {
+            self::ensureGroup($row['group_name']);
+        }
     }
 
     public static function find(int $id): ?array
@@ -39,7 +142,9 @@ class Catalog
 
     public static function groupNames(): array
     {
-        return DB::all('SELECT DISTINCT group_name FROM catalog_items ORDER BY group_name');
+        self::syncGroups();
+
+        return DB::all('SELECT name AS group_name FROM catalog_groups ORDER BY sort_order, name');
     }
 
     public static function orderLines(int $ticketId): array

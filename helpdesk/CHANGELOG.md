@@ -1,5 +1,14 @@
 # Ändringslogg
 
+## 0.31 - 2026-12-07
+
+- **Redigera katalog** (Administration → Beställningskatalog, under Redigera artikel): ändra ordningen på
+  katalogens kategorier genom att dra eller med pilarna, byt namn direkt i listan och lägg till nya.
+  Kategorier utan artiklar kan tas bort. Beställningssidan visar kategorierna i den ordningen
+- Byter en kategori namn följer alla dess artiklar med. Får den samma namn som en befintlig slås de ihop
+- Databasen uppgraderas (install/upgrade_0.31.sql): tabellen catalog_groups. Befintliga kategorier
+  flyttas dit i den ordning de visas i dag
+
 ## 0.30 - 2026-12-07
 
 - Ärendelistan filtreras direkt när man ändrar ett val (t.ex. Tilldelade mig, Ej tilldelade, Aktiva),

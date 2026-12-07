@@ -123,6 +123,8 @@ return [
     '0 = stäng aldrig automatiskt. Svarar användaren innan dess öppnas ärendet igen.
             Just nu finns'
         => '0 = never close automatically. If the user replies before then, the ticket is reopened. Right now there are',
+    '1 artikel'
+        => '1 item',
     '1 inlägg'
         => '1 post',
     '1. Steg'
@@ -200,6 +202,8 @@ return [
         => 'Responsible',
     'Antal'
         => 'Quantity',
+    'Antal artiklar'
+        => 'Number of items',
     'Använd din adress på'
         => 'Use your address at',
     'Använd en Helpdesk_x.xx.zip från GitHub. En backup tas innan filerna ersätts.'
@@ -758,6 +762,8 @@ return [
         => 'Tenant ID',
     'Katalog-id (tenant) ska vara ett GUID.'
         => 'The tenant ID must be a GUID.',
+    'Katalogen är sparad.'
+        => 'The catalog has been saved.',
     'Kategori'
         => 'Category',
     'Kategori för nya ärenden'
@@ -768,6 +774,10 @@ return [
         => 'Categories',
     'Kategorierna är sparade.'
         => 'The categories have been saved.',
+    'Kategorin har artiklar och kan inte tas bort.'
+        => 'The category has items and cannot be deleted.',
+    'Kategorin är borttagen.'
+        => 'The category has been deleted.',
     'Kategorin är skapad.'
         => 'The category has been created.',
     'Klar'
@@ -1143,6 +1153,8 @@ return [
         => 'Operator',
     'Operatörer'
         => 'Operators',
+    'Ordningen på kategorierna på beställningssidan. Dra eller använd pilarna, och ändra namn direkt i listan. Kategorier utan artiklar kan tas bort.'
+        => 'The order of the categories on the order page. Drag or use the arrows, and rename directly in the list. Categories without items can be deleted.',
     'Orsak'
         => 'Reason',
     'PHP-tillägget zip (ZipArchive) saknas på servern.'
@@ -1211,6 +1223,8 @@ return [
         => 'Edit item',
     'Redigera instruktion'
         => 'Edit guide',
+    'Redigera katalog'
+        => 'Edit catalog',
     'Redigera lista'
         => 'Edit list',
     'Registrering'
@@ -1386,6 +1400,8 @@ return [
         => 'Save',
     'Spara de senaste'
         => 'Keep the latest',
+    'Spara katalog'
+        => 'Save catalog',
     'Spara lösenord'
         => 'Save password',
     'Spara och hämta mail nu'
@@ -1474,10 +1490,14 @@ return [
         => 'Delete guide',
     'Ta bort instruktionen och dess bilder?'
         => 'Delete the guide and its images?',
+    'Ta bort kategorin?'
+        => 'Delete the category?',
     'Ta bort listan'
         => 'Delete list',
     'Ta bort listan och alla punkter i den?'
         => 'Delete the list and all its items?',
+    'Ta bort oanvänd kategori'
+        => 'Delete unused category',
     'Ta bort passkeyn?'
         => 'Remove the passkey?',
     'Ta bort token? Systemet som använder den slutar fungera.'
@@ -1705,6 +1725,8 @@ return [
         => 'e.g. It worked after a restart.',
     't.ex. Flytt av kontoret'
         => 'e.g. Office move',
+    't.ex. Mobiltelefoni'
+        => 'e.g. Mobile phones',
     't.ex. System och roll'
         => 'e.g. System and role',
     't.ex. Så ansluter du till VPN hemifrån'
@@ -1723,6 +1745,8 @@ return [
         => 'under API permissions, with admin consent. It is also used for the search and the test on this page, and when someone is a member of more than 200 groups.',
     'via mail'
         => 'via email',
+    '{count} artiklar'
+        => '{count} items',
     '{count} bilder, {unused} oanvända'
         => '{count} images, {unused} unused',
     '{count} filer ersatta (config.php och storage/ rördes inte).'

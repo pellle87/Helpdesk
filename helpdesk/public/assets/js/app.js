@@ -2033,4 +2033,67 @@
         }
     }
 
+    // ------------------------------------------------------------------
+    // Sorterbara listor i formulär (t.ex. katalogens kategorier).
+    // Ordningen följer med när formuläret skickas, eftersom fälten
+    // ligger i listans ordning.
+    // ------------------------------------------------------------------
+
+    $('.sortable-list').each(function () {
+        var $sortList = $(this);
+        var dragging  = null;
+
+        $sortList.on('click', '.move-up, .move-down', function (e) {
+            e.preventDefault();
+
+            var $item = $(this).closest('li');
+
+            if ($(this).hasClass('move-up')) {
+                $item.prev().before($item);
+            } else {
+                $item.next().after($item);
+            }
+        });
+
+        // Dra bara från handtaget, så att textfälten går att markera som vanligt
+        $sortList.on('mousedown', 'li', function (e) {
+            this.draggable = $(e.target).closest('.drag-handle').length > 0;
+        });
+
+        $sortList.on('dragstart', 'li', function (e) {
+            dragging = this;
+            $(this).addClass('dragging');
+            e.originalEvent.dataTransfer.effectAllowed = 'move';
+            e.originalEvent.dataTransfer.setData('text/plain', '');
+        });
+
+        $sortList.on('dragover', 'li', function (e) {
+            if (!dragging || dragging === this) {
+                return;
+            }
+
+            e.preventDefault();
+
+            var rect = this.getBoundingClientRect();
+
+            if (e.originalEvent.clientY > rect.top + rect.height / 2) {
+                $(this).after(dragging);
+            } else {
+                $(this).before(dragging);
+            }
+        });
+
+        $sortList.on('dragend', 'li', function () {
+            $(this).removeClass('dragging');
+            dragging = null;
+        });
+    });
+
+    // Knappar med data-confirm frågar innan formuläret skickas
+    $(document).on('click', 'button[data-confirm]', function (e) {
+        if (!window.confirm($(this).data('confirm'))) {
+            e.preventDefault();
+        }
+    });
+
 })(jQuery);

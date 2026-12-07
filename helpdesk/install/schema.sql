@@ -1,6 +1,6 @@
 -- ============================================================
 -- Helpdesk - databasschema
--- Version 0.29
+-- Version 0.31
 -- MariaDB 10.4+ / MySQL 8+
 -- ============================================================
 
@@ -307,6 +307,14 @@ CREATE TABLE IF NOT EXISTS settings (
 -- needs_note = 1 betyder att beställaren måste fylla i en text,
 -- t.ex. vilket system en behörighet gäller.
 -- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS catalog_groups (
+    id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name        VARCHAR(100) NOT NULL,
+    sort_order  INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_catalog_groups_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS catalog_items (
     id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
     group_name   VARCHAR(100) NOT NULL,
@@ -459,4 +467,7 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
     ('Behörighet',  'Distributionslista / grupp', 'Medlemskap i mail- eller säkerhetsgrupp', 1, 'Gruppens namn',              1, 110),
     ('Programvara', 'Programvara / licens',   'Ange vilken programvara',                   1, 'Programvara',                 1, 120);
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.29');
+INSERT INTO catalog_groups (name, sort_order)
+    SELECT group_name, MIN(sort_order) FROM catalog_items GROUP BY group_name;
+
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.31');
