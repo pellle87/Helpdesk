@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '0.34');
+define('APP_VERSION', '0.35');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -50,6 +50,7 @@ require APP_ROOT . '/src/Notifications.php';
 require APP_ROOT . '/src/TicketColumns.php';
 require APP_ROOT . '/src/RichText.php';
 require APP_ROOT . '/src/Branding.php';
+require APP_ROOT . '/src/Schedules.php';
 require APP_ROOT . '/src/ApiTokens.php';
 require APP_ROOT . '/src/Backup.php';
 require APP_ROOT . '/src/Updater.php';

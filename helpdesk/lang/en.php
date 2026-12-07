@@ -85,6 +85,8 @@ return [
         => '+ New guide',
     '+ Nytt ärende'
         => '+ New ticket',
+    '+ Planera'
+        => '+ Schedule',
     '+ Skapa ny användare:'
         => '+ Create new user:',
     '+ kolumn'
@@ -129,10 +131,16 @@ return [
         => '0 = never close automatically. If the user replies before then, the ticket is reopened. Right now there are',
     '1 artikel'
         => '1 item',
+    '1 dag före'
+        => '1 day before',
     '1 inlägg'
         => '1 post',
+    '1 timme före'
+        => '1 hour before',
     '1. Steg'
         => '1. Step',
+    '15 minuter före'
+        => '15 minutes before',
     'API-konton kan bara skapa ärenden via API:t.'
         => 'API accounts can only create tickets through the API.',
     'API-konton kan inte läggas till som deltagare.'
@@ -173,6 +181,8 @@ return [
         => 'All reasons',
     'Alla passkeys för användaren är borttagna.'
         => 'All passkeys for the user have been removed.',
+    'Alla planerade tider.'
+        => 'All scheduled times.',
     'Alla roller'
         => 'All roles',
     'Alla statusar'
@@ -196,6 +206,8 @@ return [
         => 'Enter at least one domain to enable registration.',
     'Ange namn.'
         => 'Enter a name.',
+    'Ange när det börjar.'
+        => 'Enter when it starts.',
     'Ange orsak och lösning.'
         => 'Enter a reason and a resolution.',
     'Ange vilken brevlåda som ska läsas.'
@@ -210,6 +222,8 @@ return [
         => 'Quantity',
     'Antal artiklar'
         => 'Number of items',
+    'Anteckning'
+        => 'Note',
     'Använd din adress på'
         => 'Use your address at',
     'Använd en Helpdesk_x.xx.zip från GitHub. En backup tas innan filerna ersätts.'
@@ -392,6 +406,8 @@ return [
         => 'Both Resolved and Closed require a reason and a resolution. The resolution is emailed to the user.',
     'Börja skriva namn eller e-post (tomt = du själv)'
         => 'Start typing a name or email (empty = yourself)',
+    'Börjar'
+        => 'Starts',
     'Börjar med'
         => 'Starts with',
     'Credential-id stämmer inte.'
@@ -409,6 +425,8 @@ return [
         => 'Participants can see the ticket and get an email when something is written.',
     'Den adressen kan inte registrera sig här. Använd din adress på '
         => 'That address cannot register here. Use your address at ',
+    'Den planerade tiden hittades inte.'
+        => 'The scheduled time was not found.',
     'Denna månad'
         => 'This month',
     'Det finns inga artiklar att beställa just nu.'
@@ -455,6 +473,8 @@ return [
         => 'You do not have access to this page.',
     'Du är alltid med i listor du skapar.'
         => 'You are always included in lists you create.',
+    'Du är alltid med. Deltagarna får påminnelser och ser tiden i sin kalender.'
+        => 'You are always included. Participants get reminders and see the time in their calendar.',
     'Du är inte inloggad.'
         => 'You are not signed in.',
     'Du är utloggad på alla andra enheter.'
@@ -580,6 +600,8 @@ return [
         => 'Request too large.',
     'För- och efternamn'
         => 'First and last name',
+    'Föregående månad'
+        => 'Previous month',
     'Förhandsgranska'
         => 'Preview',
     'Förra kvartalet'
@@ -714,6 +736,10 @@ return [
         => 'Nothing to show.',
     'Inget konto?'
         => 'No account?',
+    'Inget planerat.'
+        => 'Nothing scheduled.',
+    'Inget planerat. Planera en tid för att få påminnelser och se den i kalendern.'
+        => 'Nothing scheduled. Schedule a time to get reminders and see it in the calendar.',
     'Inget svar från användaren'
         => 'No response from the user',
     'Inget valt ännu.'
@@ -780,6 +806,8 @@ return [
         => 'Yes',
     'Jag'
         => 'Me',
+    'Kalender'
+        => 'Calendar',
     'Kan inte läsa '
         => 'Cannot read ',
     'Kan inte skapa backupfilen.'
@@ -859,6 +887,8 @@ return [
         => 'Columns',
     'Kom igång'
         => 'Getting started',
+    'Kommande två veckor'
+        => 'Next two weeks',
     'Kommentar'
         => 'Comment',
     'Konto från M365/SSO: namn skrivs över vid nästa inloggning.'
@@ -1157,6 +1187,10 @@ return [
         => 'New password (at least',
     'Nytt ärende'
         => 'New ticket',
+    'När det börjar'
+        => 'When it starts',
+    'Nästa månad'
+        => 'Next month',
     'Någon'
         => 'Someone',
     'Någon (förhoppningsvis du) har bett om att få återställa lösenordet till ditt konto.'
@@ -1251,6 +1285,14 @@ return [
         => 'By priority',
     'Per prioritet och per orsak'
         => 'By priority and by reason',
+    'Planera'
+        => 'Schedule',
+    'Planera en tid från ett ärende med knappen "+ Planera".'
+        => 'Schedule a time from a ticket with the "+ Schedule" button.',
+    'Planerade tider där du är med.'
+        => 'Scheduled times you are part of.',
+    'Planerat'
+        => 'Scheduled',
     'Prioritet'
         => 'Priority',
     'Prioritet: '
@@ -1273,6 +1315,14 @@ return [
         => 'On (',
     'Pågående'
         => 'In progress',
+    'Påminnelse'
+        => 'Reminder',
+    'Påminnelse: börjar {when}'
+        => 'Reminder: starts {when}',
+    'Påminnelse: {title} börjar {when}.'
+        => 'Reminder: {title} starts {when}.',
+    'Påminnelsen kommer som notis här och som mail.'
+        => 'The reminder comes as a notification here and by email.',
     'Rapporter'
         => 'Reports',
     'Rapportör'
@@ -1449,6 +1499,10 @@ return [
         => 'Write step by step. Paste or drag screenshots here and they are inserted automatically.',
     'Skriv vad som ska göras.'
         => 'Write what needs to be done.',
+    'Slutar'
+        => 'Ends',
+    'Slutet måste vara efter starten.'
+        => 'The end must be after the start.',
     'Slutgiltigt. Användaren kan inte kommentera, och ett mailsvar blir ett nytt ärende
                 med hänvisning till det gamla. Operatörer kan öppna det igen genom att byta status.'
         => 'Final. The user cannot comment, and an email reply becomes a new ticket referring to the old one. Operators can reopen it by changing the status.',
@@ -1528,6 +1582,8 @@ return [
         => 'Check for updates',
     'Sök namn eller e-post'
         => 'Search name or email',
+    'Sök och lägg till personer'
+        => 'Search and add people',
     'Sök på gruppens namn eller klistra in grupp-id'
         => 'Search by group name or paste a group ID',
     'Sök ämne, text, namn eller #nummer'
@@ -1558,6 +1614,8 @@ return [
         => 'Delete the image? This cannot be undone.',
     'Ta bort deltagaren från ärendet?'
         => 'Remove the participant from the ticket?',
+    'Ta bort den planerade tiden?'
+        => 'Remove the scheduled time?',
     'Ta bort instruktionen'
         => 'Delete guide',
     'Ta bort instruktionen och dess bilder?'
@@ -1638,6 +1696,8 @@ return [
         => 'Hours to done',
     'Tips: kolla'
         => 'Tip: check',
+    'Titel'
+        => 'Title',
     'Token borttagen. Systemet som använde den kan inte längre skapa ärenden.'
         => 'Token deleted. The system that used it can no longer create tickets.',
     'Token för'
@@ -1772,6 +1832,10 @@ return [
         => 'Web',
     'Webbservern saknar skrivrätt'
         => 'The web server lacks write permission',
+    'april'
+        => 'April',
+    'augusti'
+        => 'August',
     'av'
         => 'by',
     'backuperna'
@@ -1783,12 +1847,18 @@ return [
     'dagar utan aktivitet.
             Har du loggat in på en dator du inte kontrollerar? Logga ut överallt.'
         => 'days without activity. Have you signed in on a computer you don\'t control? Sign out everywhere.',
+    'december'
+        => 'December',
     'ditt Microsoft 365-konto'
         => 'your Microsoft 365 account',
     'eller'
         => 'or',
     'en underdomän till '
         => 'a subdomain of ',
+    'februari'
+        => 'February',
+    'fre'
+        => 'Fri',
     'för 1 dag sedan'
         => '1 day ago',
     'för kodblock &middot;
@@ -1804,21 +1874,45 @@ return [
         => 'in config.php), so registration does not work.',
     'ingen'
         => 'none',
+    'januari'
+        => 'January',
+    'juli'
+        => 'July',
+    'juni'
+        => 'June',
     'konton loggar in med Microsoft 365.'
         => 'accounts sign in with Microsoft 365.',
+    'lör'
+        => 'Sat',
     'lösta ärenden som väntar.'
         => 'resolved tickets waiting.',
+    'maj'
+        => 'May',
+    'mars'
+        => 'March',
     'med en länk där du väljer lösenord.
             Kolla även skräpposten. Har du redan ett konto får du en länk för att välja nytt lösenord.'
         => 'with a link where you choose a password. Check your spam folder too. If you already have an account, you will get a link to choose a new password.',
+    'mån'
+        => 'Mon',
+    'november'
+        => 'November',
     'nyss'
         => 'just now',
+    'oktober'
+        => 'October',
+    'ons'
+        => 'Wed',
     'organisationens inloggning (SSO)'
         => 'your organization\'s sign-in (SSO)',
     'programbehörigheten'
         => 'the application permission',
     'rapportör'
         => 'reporter',
+    'september'
+        => 'September',
+    'sön'
+        => 'Sun',
     't.ex. Det fungerade efter omstart.'
         => 'e.g. It worked after a restart.',
     't.ex. Flytt av kontoret'
@@ -1837,10 +1931,16 @@ return [
         => 'only allows addresses ending in @example.se.',
     'tillåter även underdomäner, t.ex. @kontor.example.se.'
         => 'also allows subdomains, e.g. @office.example.se.',
+    'tis'
+        => 'Tue',
+    'tor'
+        => 'Thu',
     'under API permissions,
                 med administratörsmedgivande. Den används också för sökningen och testet på den här sidan,
                 och när någon är med i fler än 200 grupper.'
         => 'under API permissions, with admin consent. It is also used for the search and the test on this page, and when someone is a member of more than 200 groups.',
+    'valfri'
+        => 'optional',
     'via mail'
         => 'via email',
     '{count} artiklar'
@@ -1861,6 +1961,8 @@ return [
         => '{done} of {total} ordered',
     '{name} har lagt till dig i ärendet.'
         => '{name} has added you to the ticket.',
+    '{name} har planerat in dig: {title}, {when}.'
+        => '{name} has scheduled you: {title}, {when}.',
     '{name} har skrivit i ärendet.'
         => '{name} has written in the ticket.',
     '{name} har tilldelat dig ärendet. Beskrivning:'
@@ -1869,6 +1971,8 @@ return [
         => '{name} mentioned you in ticket #{id}',
     '{name} nämnde dig i ärendet och skrev:'
         => '{name} mentioned you in the ticket and wrote:',
+    '{name} planerade in dig {when}'
+        => '{name} scheduled you {when}',
     '{name} skrev en intern anteckning.'
         => '{name} wrote an internal note.',
     '{name} tilldelade dig ärende #{id}'
@@ -1879,8 +1983,12 @@ return [
         => '{who} added {new} to the ticket',
     '{who} markerade {new} som beställd'
         => '{who} marked {new} as ordered',
+    '{who} planerade {new}'
+        => '{who} scheduled {new}',
     '{who} tilldelade ärendet till {new}'
         => '{who} assigned the ticket to {new}',
+    '{who} tog bort planerad tid {old}'
+        => '{who} removed the scheduled time {old}',
     '{who} tog bort tilldelningen'
         => '{who} removed the assignment',
     '{who} tog bort {old} från ärendet'
@@ -1901,8 +2009,12 @@ return [
         => '{who} unmarked {new} as ordered',
     'Ämne'
         => 'Subject',
+    'Ändra'
+        => 'Edit',
     'Ändra kategorier'
         => 'Change categories',
+    'Ändra planerad tid'
+        => 'Edit scheduled time',
     'Ändra status samtidigt'
         => 'Change status at the same time',
     'Är du säker?'

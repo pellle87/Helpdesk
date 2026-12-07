@@ -705,6 +705,8 @@ class Tickets
             'category_id'         => t('{who} ändrade kategori till {new}', ['new' => $new ?? t('ingen')] + $vars),
             'categories'          => t('{who} ändrade kategorier till {new}', ['new' => $new ?? t('ingen')] + $vars),
             'item_ordered'        => t('{who} markerade {new} som beställd', $vars),
+            'scheduled'           => t('{who} planerade {new}', $vars),
+            'unscheduled'         => t('{who} tog bort planerad tid {old}', $vars),
             'item_unordered'      => t('{who} ångrade beställd för {new}', $vars),
             'assigned_to'         => match (true) {
                 $new === null => t('{who} tog bort tilldelningen', $vars),

@@ -1,5 +1,18 @@
 # Ändringslogg
 
+## 0.35 - 2026-12-07
+
+- **Planera tider på ärenden** (rutan Planerat på ärendet, "+ Planera"): start, valfritt slut, titel,
+  anteckning, deltagare och påminnelser. Ett ärende kan ha flera planerade tider
+- **Tagga deltagare:** sök och lägg till personer. Du och handläggaren är med från början. Nya deltagare
+  får en notis och ett mail, och användare blir deltagare i ärendet så att de kan se det
+- **Påminnelser** när det börjar, 15 minuter, 1 timme (förvalt) eller 1 dag före, som notis i webben
+  och som mail till alla deltagare. Flyttas tiden skickas påminnelserna på nytt
+- **Kalender** i menyn: månadsvy med de planerade tider där du är med, och en lista över de kommande
+  två veckorna. Operatörer kan även se allas. Klicka på en tid för att gå till ärendet
+- Planering och borttagning syns i ärendets tidslinje
+- Databasen uppgraderas (install/upgrade_0.35.sql): ticket_schedules, schedule_users, schedule_reminders
+
 ## 0.34 - 2026-12-07
 
 - **Utseende** (Administration → Utseende): namn, huvudfärg, logga och bakgrundsbilder

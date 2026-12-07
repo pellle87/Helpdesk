@@ -52,6 +52,7 @@ function layout_header(string $title, string $active = ''): void
             <a href="<?= h(url('order.php')) ?>" class="<?= $active === 'order' ? 'active' : '' ?>"><?= t('Beställ') ?></a>
 
             <a href="<?= h(url('kb.php')) ?>" class="<?= $active === 'kb' ? 'active' : '' ?>"><?= t('Instruktioner') ?></a>
+            <a href="<?= h(url('calendar.php')) ?>" class="<?= $active === 'calendar' ? 'active' : '' ?>"><?= t('Kalender') ?></a>
 
             <?php if (Auth::isAdmin()): ?>
                 <a href="<?= h(url('reports.php')) ?>" class="<?= $active === 'reports' ? 'active' : '' ?>"><?= t('Rapporter') ?></a>

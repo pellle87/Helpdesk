@@ -354,6 +354,60 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                 <?php endif; ?>
             </div>
 
+            <?php $schedules = Schedules::forTicket($ticketId); ?>
+            <?php if ($schedules || $isOperator): ?>
+                <div class="card schedule-card">
+                    <div class="card-head">
+                        <h3><?= t('Planerat') ?></h3>
+                        <?php if ($isOperator): ?>
+                            <button type="button" class="btn btn-small schedule-new"><?= t('+ Planera') ?></button>
+                        <?php endif; ?>
+                    </div>
+
+                    <?php if (!$schedules): ?>
+                        <p class="muted small"><?= t('Inget planerat. Planera en tid för att få påminnelser och se den i kalendern.') ?></p>
+                    <?php endif; ?>
+
+                    <ul class="schedule-list">
+                        <?php foreach ($schedules as $schedule): ?>
+                            <?php $isPast = strtotime($schedule['ends_at'] ?? $schedule['starts_at']) < time(); ?>
+                            <li class="schedule-item<?= $isPast ? ' is-past' : '' ?>">
+                                <div class="schedule-when">&#128197; <?= h(Schedules::formatRange($schedule['starts_at'], $schedule['ends_at'])) ?></div>
+                                <?php if ($schedule['title']): ?>
+                                    <div class="schedule-title"><?= h($schedule['title']) ?></div>
+                                <?php endif; ?>
+                                <?php if ($schedule['note']): ?>
+                                    <div class="small muted schedule-note"><?= nl2br(h($schedule['note'])) ?></div>
+                                <?php endif; ?>
+                                <div class="schedule-users">
+                                    <?php foreach ($schedule['users'] as $scheduledUser): ?>
+                                        <span class="tag"><?= (int) $scheduledUser['id'] === (int) $user['id'] ? t('Jag') : h($scheduledUser['name']) ?></span>
+                                    <?php endforeach; ?>
+                                </div>
+                                <?php if ($schedule['reminders']): ?>
+                                    <div class="small muted">&#128276; <?= h(implode(', ', array_map(fn ($m) => Schedules::reminderLabels()[$m] ?? '', $schedule['reminders']))) ?></div>
+                                <?php endif; ?>
+                                <?php if ($isOperator): ?>
+                                    <div class="schedule-actions">
+                                        <button type="button" class="btn btn-small btn-link schedule-edit"
+                                                data-schedule="<?= h(json_encode([
+                                                    'id'        => (int) $schedule['id'],
+                                                    'title'     => $schedule['title'] ?? '',
+                                                    'starts_at' => date('Y-m-d\TH:i', strtotime($schedule['starts_at'])),
+                                                    'ends_at'   => $schedule['ends_at'] ? date('Y-m-d\TH:i', strtotime($schedule['ends_at'])) : '',
+                                                    'note'      => $schedule['note'] ?? '',
+                                                    'users'     => array_map(fn ($u) => ['id' => (int) $u['id'], 'name' => $u['name']], $schedule['users']),
+                                                    'reminders' => $schedule['reminders'],
+                                                ], JSON_UNESCAPED_UNICODE)) ?>"><?= t('Ändra') ?></button>
+                                        <button type="button" class="btn btn-small btn-link schedule-delete" data-id="<?= (int) $schedule['id'] ?>"><?= t('Ta bort') ?></button>
+                                    </div>
+                                <?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
+
             <div class="card">
                 <h3><?= t('Tider') ?></h3>
                 <dl class="details">
@@ -424,5 +478,66 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
         </div>
     </form>
 </dialog>
+
+<?php if ($isOperator): ?>
+    <?php
+    // Förvalda deltagare när man planerar: handläggaren (utöver en själv)
+    $defaultScheduleUsers = [];
+
+    if ($ticket['assigned_to'] && (int) $ticket['assigned_to'] !== (int) $user['id']) {
+        $defaultScheduleUsers[] = ['id' => (int) $ticket['assigned_to'], 'name' => $ticket['assignee_name']];
+    }
+    ?>
+    <dialog id="schedule-dialog" class="dialog" aria-labelledby="schedule-dialog-title"
+            data-default-users="<?= h(json_encode($defaultScheduleUsers, JSON_UNESCAPED_UNICODE)) ?>"
+            data-default-reminders="<?= h(json_encode(Schedules::DEFAULT_REMINDERS)) ?>">
+        <form id="schedule-form" class="form">
+            <input type="hidden" name="schedule_id" value="">
+            <h3 id="schedule-dialog-title"><?= t('Planera') ?></h3>
+
+            <label for="schedule-title"><?= t('Titel') ?> <span class="muted small">(<?= t('valfri') ?>)</span></label>
+            <input type="text" id="schedule-title" name="title" maxlength="200" placeholder="<?= h($ticket['subject']) ?>">
+
+            <div class="row">
+                <div>
+                    <label for="schedule-start"><?= t('Börjar') ?></label>
+                    <input type="datetime-local" id="schedule-start" name="starts_at" required>
+                </div>
+                <div>
+                    <label for="schedule-end"><?= t('Slutar') ?> <span class="muted small">(<?= t('valfri') ?>)</span></label>
+                    <input type="datetime-local" id="schedule-end" name="ends_at">
+                </div>
+            </div>
+
+            <label for="schedule-user-search"><?= t('Deltagare') ?></label>
+            <div class="user-picker">
+                <div class="user-picker-chips"></div>
+                <input type="text" id="schedule-user-search" class="user-picker-input" autocomplete="off"
+                       placeholder="<?= t('Sök och lägg till personer') ?>">
+                <ul class="user-picker-results" hidden></ul>
+            </div>
+            <p class="hint"><?= t('Du är alltid med. Deltagarna får påminnelser och ser tiden i sin kalender.') ?></p>
+
+            <label><?= t('Påminnelse') ?></label>
+            <div class="reminder-options">
+                <?php foreach (Schedules::REMINDERS as $minutes => $label): ?>
+                    <label class="checkbox">
+                        <input type="checkbox" name="reminders[]" value="<?= (int) $minutes ?>">
+                        <?= h(Schedules::reminderLabels()[$minutes]) ?>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+            <p class="hint"><?= t('Påminnelsen kommer som notis här och som mail.') ?></p>
+
+            <label for="schedule-note"><?= t('Anteckning') ?> <span class="muted small">(<?= t('valfri') ?>)</span></label>
+            <textarea id="schedule-note" name="note" rows="3" maxlength="1000"></textarea>
+
+            <div class="form-actions">
+                <button type="button" class="btn schedule-cancel"><?= t('Avbryt') ?></button>
+                <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
+            </div>
+        </form>
+    </dialog>
+<?php endif; ?>
 
 <?php layout_footer(); ?>

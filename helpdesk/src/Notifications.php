@@ -8,24 +8,25 @@
 
 class Notifications
 {
-    public const TYPES = ['assigned', 'mentioned'];
+    public const TYPES = ['assigned', 'mentioned', 'scheduled', 'reminder'];
 
     /**
      * Skapa en notis. Ingen notis för det man gör själv.
      */
-    public static function add(int $userId, string $type, int $ticketId, ?int $commentId, ?int $actorId): void
+    public static function add(int $userId, string $type, int $ticketId, ?int $commentId, ?int $actorId, ?int $scheduleId = null): void
     {
         if (!in_array($type, self::TYPES, true) || ($actorId !== null && $userId === $actorId)) {
             return;
         }
 
         DB::insert('notifications', [
-            'user_id'    => $userId,
-            'type'       => $type,
-            'ticket_id'  => $ticketId,
-            'comment_id' => $commentId,
-            'actor_id'   => $actorId,
-            'created_at' => date('Y-m-d H:i:s'),
+            'user_id'     => $userId,
+            'type'        => $type,
+            'ticket_id'   => $ticketId,
+            'comment_id'  => $commentId,
+            'schedule_id' => $scheduleId,
+            'actor_id'    => $actorId,
+            'created_at'  => date('Y-m-d H:i:s'),
         ]);
     }
 
@@ -40,11 +41,13 @@ class Notifications
     public static function latest(int $userId, int $limit = 20): array
     {
         $rows = DB::all(
-            'SELECT n.*, t.subject, a.name AS actor_name, c.body AS comment_body
+            'SELECT n.*, t.subject, a.name AS actor_name, c.body AS comment_body,
+                    s.title AS schedule_title, s.starts_at, s.ends_at
              FROM notifications n
              JOIN tickets t       ON t.id = n.ticket_id
              LEFT JOIN users a    ON a.id = n.actor_id
              LEFT JOIN comments c ON c.id = n.comment_id
+             LEFT JOIN ticket_schedules s ON s.id = n.schedule_id
              WHERE n.user_id = ?
              ORDER BY n.created_at DESC, n.id DESC
              LIMIT ' . (int) $limit,
@@ -110,15 +113,21 @@ class Notifications
             'subject' => $row['subject'],
         ];
 
+        $when = $row['starts_at'] ? Schedules::formatRange($row['starts_at'], $row['ends_at']) : '';
+
         $text = match ($row['type']) {
             'assigned'  => t('{name} tilldelade dig ärende #{id}', $vars),
             'mentioned' => t('{name} nämnde dig i ärende #{id}', $vars),
+            'scheduled' => t('{name} planerade in dig {when}', $vars + ['when' => $when]),
+            'reminder'  => t('Påminnelse: börjar {when}', ['when' => $when]),
             default     => '#' . $vars['id'],
         };
 
-        $snippet = $row['type'] === 'mentioned' && $row['comment_body'] !== null
-            ? $row['comment_body']
-            : $row['subject'];
+        $snippet = match (true) {
+            $row['type'] === 'mentioned' && $row['comment_body'] !== null => $row['comment_body'],
+            in_array($row['type'], ['scheduled', 'reminder'], true) && $row['schedule_title'] => $row['schedule_title'],
+            default => $row['subject'],
+        };
 
         $snippet = preg_replace('/\s+/u', ' ', trim((string) $snippet));
 

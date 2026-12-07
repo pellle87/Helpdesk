@@ -106,6 +106,80 @@ class Notifier
     }
 
     /**
+     * Någon har planerats in på ett ärende: notis i webben och mail.
+     *
+     * @param int[] $userIds
+     */
+    public static function scheduled(int $scheduleId, array $userIds, int $byUserId): void
+    {
+        $schedule = Schedules::find($scheduleId);
+        $ticket   = $schedule ? Tickets::find((int) $schedule['ticket_id']) : null;
+        $by       = Users::find($byUserId);
+
+        if (!$schedule || !$ticket) {
+            return;
+        }
+
+        foreach ($userIds as $userId) {
+            $user = Users::find((int) $userId);
+
+            if (!$user || !$user['is_active']) {
+                continue;
+            }
+
+            Notifications::add((int) $userId, 'scheduled', (int) $ticket['id'], null, $byUserId, $scheduleId);
+
+            if ($user['notify_email']) {
+                self::send(
+                    $user,
+                    $ticket,
+                    fn () => t('{name} har planerat in dig: {title}, {when}.', [
+                        'name'  => $by['name'] ?? t('Någon'),
+                        'title' => Schedules::title($schedule),
+                        'when'  => Schedules::formatRange($schedule['starts_at'], $schedule['ends_at']),
+                    ]),
+                    $schedule['note']
+                );
+            }
+        }
+    }
+
+    /**
+     * Påminnelse om en planerad tid till alla deltagare: notis och mail.
+     */
+    public static function reminder(int $scheduleId, int $minutesBefore): void
+    {
+        $schedule = Schedules::find($scheduleId);
+        $ticket   = $schedule ? Tickets::find((int) $schedule['ticket_id']) : null;
+
+        if (!$schedule || !$ticket) {
+            return;
+        }
+
+        foreach (Schedules::users($scheduleId) as $participant) {
+            $user = Users::find((int) $participant['id']);
+
+            if (!$user || !$user['is_active']) {
+                continue;
+            }
+
+            Notifications::add((int) $user['id'], 'reminder', (int) $ticket['id'], null, null, $scheduleId);
+
+            if ($user['notify_email']) {
+                self::send(
+                    $user,
+                    $ticket,
+                    fn () => t('Påminnelse: {title} börjar {when}.', [
+                        'title' => Schedules::title($schedule),
+                        'when'  => Schedules::formatRange($schedule['starts_at'], $schedule['ends_at']),
+                    ]),
+                    $schedule['note']
+                );
+            }
+        }
+    }
+
+    /**
      * Någon @-taggades i en kommentar eller ett nytt ärende.
      *
      * @param int[] $userIds

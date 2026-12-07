@@ -45,6 +45,17 @@ try {
     echo "[{$stamp}] FEL vid namnuppdatering: " . $e->getMessage() . "\n";
 }
 
+// Påminnelser om planerade tider
+try {
+    $reminded = Schedules::sendDueReminders();
+
+    if ($reminded > 0) {
+        echo "[{$stamp}] Skickade {$reminded} påminnelser.\n";
+    }
+} catch (Throwable $e) {
+    echo "[{$stamp}] FEL vid påminnelser: " . $e->getMessage() . "\n";
+}
+
 // Stäng lösta ärenden som inte fått svar
 try {
     $closed = Tickets::autoClose();

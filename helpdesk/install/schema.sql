@@ -1,6 +1,6 @@
 -- ============================================================
 -- Helpdesk - databasschema
--- Version 0.33
+-- Version 0.35
 -- MariaDB 10.4+ / MySQL 8+
 -- ============================================================
 
@@ -206,6 +206,44 @@ CREATE TABLE IF NOT EXISTS comment_mentions (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+-- Planerade tider på ärenden, med deltagare och påminnelser
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS ticket_schedules (
+    id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    ticket_id   INT UNSIGNED NOT NULL,
+    title       VARCHAR(200) NULL,
+    starts_at   DATETIME NOT NULL,
+    ends_at     DATETIME NULL,
+    note        VARCHAR(1000) NULL,
+    created_by  INT UNSIGNED NULL,
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_schedules_ticket (ticket_id),
+    KEY idx_schedules_start (starts_at),
+    CONSTRAINT fk_sched_ticket  FOREIGN KEY (ticket_id)  REFERENCES tickets (id) ON DELETE CASCADE,
+    CONSTRAINT fk_sched_creator FOREIGN KEY (created_by) REFERENCES users (id)   ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Vilka som är med (får påminnelser och ser tiden i sin kalender)
+CREATE TABLE IF NOT EXISTS schedule_users (
+    schedule_id  INT UNSIGNED NOT NULL,
+    user_id      INT UNSIGNED NOT NULL,
+    PRIMARY KEY (schedule_id, user_id),
+    KEY idx_schedule_users_user (user_id),
+    CONSTRAINT fk_su_schedule FOREIGN KEY (schedule_id) REFERENCES ticket_schedules (id) ON DELETE CASCADE,
+    CONSTRAINT fk_su_user     FOREIGN KEY (user_id)     REFERENCES users (id)            ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Påminnelser: minuter före start, och när den skickades
+CREATE TABLE IF NOT EXISTS schedule_reminders (
+    schedule_id     INT UNSIGNED NOT NULL,
+    minutes_before  INT UNSIGNED NOT NULL,
+    sent_at         DATETIME NULL,
+    PRIMARY KEY (schedule_id, minutes_before),
+    CONSTRAINT fk_sr_schedule FOREIGN KEY (schedule_id) REFERENCES ticket_schedules (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 -- Notiser i webben (klockan i menyn)
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS notifications (
@@ -214,6 +252,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     type        VARCHAR(20) NOT NULL,
     ticket_id   INT UNSIGNED NOT NULL,
     comment_id  INT UNSIGNED NULL,
+    schedule_id INT UNSIGNED NULL,
     actor_id    INT UNSIGNED NULL,
     created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     read_at     DATETIME NULL,
@@ -472,4 +511,4 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
 INSERT INTO catalog_groups (name, sort_order)
     SELECT group_name, MIN(sort_order) FROM catalog_items GROUP BY group_name;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.33');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.35');

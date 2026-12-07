@@ -167,6 +167,42 @@ try {
             json_response(['ok' => true, 'changed' => $changed]);
 
         // -------------------------------------------------
+        // Planerade tider på ett ärende (operatörer)
+        // -------------------------------------------------
+        case 'save_schedule':
+            api_require_operator($isOperator);
+
+            $ticket = api_ticket($user);
+
+            try {
+                $scheduleId = Schedules::save(
+                    (int) $ticket['id'],
+                    (int) ($_POST['schedule_id'] ?? 0) ?: null,
+                    [
+                        'starts_at' => $_POST['starts_at'] ?? '',
+                        'ends_at'   => $_POST['ends_at'] ?? '',
+                        'title'     => $_POST['title'] ?? '',
+                        'note'      => $_POST['note'] ?? '',
+                        'user_ids'  => (array) ($_POST['user_ids'] ?? []),
+                        'reminders' => (array) ($_POST['reminders'] ?? []),
+                    ],
+                    (int) $user['id']
+                );
+            } catch (InvalidArgumentException $e) {
+                json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+            }
+
+            json_response(['ok' => true, 'id' => $scheduleId]);
+
+        case 'delete_schedule':
+            api_require_operator($isOperator);
+
+            $ticket = api_ticket($user);
+            Schedules::delete((int) $ticket['id'], (int) ($_POST['schedule_id'] ?? 0), (int) $user['id']);
+
+            json_response(['ok' => true]);
+
+        // -------------------------------------------------
         // Bocka av en beställd artikel
         // -------------------------------------------------
         case 'set_ordered':

@@ -2776,4 +2776,170 @@
         $('.branding-form .dim-value').text(this.value);
     });
 
+    // ------------------------------------------------------------------
+    // Planera en tid på ärendet (dialog med deltagare och påminnelser)
+    // ------------------------------------------------------------------
+
+    var scheduleDialog = document.getElementById('schedule-dialog');
+
+    if (scheduleDialog) {
+        var $scheduleForm = $('#schedule-form');
+        var $chips        = $scheduleForm.find('.user-picker-chips');
+        var $search       = $scheduleForm.find('.user-picker-input');
+        var $results      = $scheduleForm.find('.user-picker-results');
+        var searchTimer   = null;
+
+        var addChip = function (user) {
+            if ($chips.find('input[value="' + user.id + '"]').length) {
+                return;
+            }
+
+            var $chip = $('<span class="tag user-chip">').text(user.name);
+
+            $chip.append($('<input type="hidden" name="user_ids[]">').val(user.id));
+            $chip.append($('<button type="button" class="chip-remove" aria-label="' + t('Ta bort') + '">&times;</button>'));
+            $chips.append($chip);
+        };
+
+        // Förifyllda datum: närmaste hela timme
+        var localValue = function (date) {
+            var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+
+            return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
+                + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes());
+        };
+
+        var openSchedule = function (data) {
+            $scheduleForm.get(0).reset();
+            $chips.empty();
+            $results.prop('hidden', true).empty();
+
+            var next = new Date();
+            next.setMinutes(0, 0, 0);
+            next.setHours(next.getHours() + 1);
+
+            data = data || {
+                id: '',
+                title: '',
+                starts_at: localValue(next),
+                ends_at: '',
+                note: '',
+                users: $(scheduleDialog).data('default-users') || [],
+                reminders: $(scheduleDialog).data('default-reminders') || []
+            };
+
+            $scheduleForm.find('[name=schedule_id]').val(data.id);
+            $scheduleForm.find('[name=title]').val(data.title);
+            $scheduleForm.find('[name=starts_at]').val(data.starts_at);
+            $scheduleForm.find('[name=ends_at]').val(data.ends_at);
+            $scheduleForm.find('[name=note]').val(data.note);
+            $scheduleForm.find('[name="reminders[]"]').each(function () {
+                this.checked = data.reminders.indexOf(Number(this.value)) !== -1;
+            });
+
+            (data.users || []).forEach(addChip);
+
+            $('#schedule-dialog-title').text(data.id ? t('Ändra planerad tid') : t('Planera'));
+            scheduleDialog.showModal();
+        };
+
+        $('.schedule-new').on('click', function () {
+            openSchedule(null);
+        });
+
+        $('.schedule-edit').on('click', function () {
+            openSchedule($(this).data('schedule'));
+        });
+
+        $scheduleForm.on('click', '.schedule-cancel', function () {
+            scheduleDialog.close();
+        });
+
+        $chips.on('click', '.chip-remove', function () {
+            $(this).closest('.user-chip').remove();
+        });
+
+        // Sök personer att lägga till
+        $search.on('input', function () {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(function () {
+                var q = $search.val().trim();
+
+                $.getJSON(baseUrl + '/api.php', { action: 'mention_users', q: q }).done(function (res) {
+                    $results.empty();
+
+                    (res.users || []).forEach(function (user) {
+                        var $item = $('<li class="mention-item">').data('user', user);
+
+                        $item.append($('<strong>').text(user.name));
+                        $item.append($('<span class="muted small">').text(user.email));
+                        $results.append($item);
+                    });
+
+                    $results.prop('hidden', !(res.users || []).length);
+                });
+            }, 150);
+        });
+
+        $search.on('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+
+                var first = $results.children().first();
+
+                if (first.length) {
+                    addChip(first.data('user'));
+                    $search.val('');
+                    $results.prop('hidden', true).empty();
+                }
+            }
+        });
+
+        $results.on('mousedown', '.mention-item', function (e) {
+            e.preventDefault();
+            addChip($(this).data('user'));
+            $search.val('').trigger('focus');
+            $results.prop('hidden', true).empty();
+        });
+
+        $search.on('blur', function () {
+            setTimeout(function () {
+                $results.prop('hidden', true);
+            }, 150);
+        });
+
+        $scheduleForm.on('submit', function (e) {
+            e.preventDefault();
+
+            var data = new FormData(this);
+            data.append('ticket_id', ticketId);
+
+            var $button = $scheduleForm.find('button[type=submit]').prop('disabled', true);
+
+            $.ajax({
+                url: baseUrl + '/api.php?action=save_schedule',
+                method: 'POST',
+                data: data,
+                processData: false,
+                contentType: false,
+                dataType: 'json'
+            }).done(function () {
+                window.location.reload();
+            }).fail(function (xhr) {
+                alert((xhr.responseJSON && xhr.responseJSON.error) || t('Något gick fel. Försök igen.'));
+                $button.prop('disabled', false);
+            });
+        });
+
+        $('.schedule-delete').on('click', function () {
+            if (!window.confirm(t('Ta bort den planerade tiden?'))) {
+                return;
+            }
+
+            api('delete_schedule', { ticket_id: ticketId, schedule_id: $(this).data('id') }).done(function () {
+                window.location.reload();
+            });
+        });
+    }
+
 })(jQuery);
