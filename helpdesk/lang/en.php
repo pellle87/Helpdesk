@@ -465,6 +465,8 @@ return [
         => 'You have the latest version (',
     'Du kan inte ta bort din egen administratörsbehörighet eller inaktivera dig själv.'
         => 'You cannot remove your own administrator rights or deactivate yourself.',
+    'Du kan redigera ärendet tills någon har svarat eller kommenterat.'
+        => 'You can edit the ticket until someone has replied or commented.',
     'Du kan svara direkt på detta mail. Behåll ärendenumret i ämnesraden.'
         => 'You can reply directly to this email. Keep the ticket number in the subject line.',
     'Du loggar in med'
@@ -1339,6 +1341,8 @@ return [
         => 'Edit catalog',
     'Redigera lista'
         => 'Edit list',
+    'Redigera ärende'
+        => 'Edit ticket',
     'Registrering'
         => 'Registration',
     'Releasen saknar en zip-fil.'
@@ -1985,6 +1989,8 @@ return [
         => '{who} marked {new} as ordered',
     '{who} planerade {new}'
         => '{who} scheduled {new}',
+    '{who} redigerade beskrivningen'
+        => '{who} edited the description',
     '{who} tilldelade ärendet till {new}'
         => '{who} assigned the ticket to {new}',
     '{who} tog bort planerad tid {old}'
@@ -2055,6 +2061,8 @@ return [
         => 'The ticket has been assigned to you. Description:',
     'Ärendet hittades inte.'
         => 'The ticket was not found.',
+    'Ärendet kan inte redigeras längre eftersom någon har svarat eller kommenterat.'
+        => 'The ticket can no longer be edited because someone has replied or commented.',
     'Ärendet stängdes automatiskt efter {new} dagar utan svar'
         => 'The ticket was closed automatically after {new} days without a reply',
     'Ärendet väntar på svar från dig. Svara på detta mail eller logga in.'
@@ -2067,6 +2075,8 @@ return [
         => 'The ticket is closed. The user cannot reply. Change the status to reopen it.',
     'Ärendet är stängt. Skapa ett nytt ärende om du behöver mer hjälp.'
         => 'The ticket is closed. Create a new ticket if you need more help.',
+    'Ärendet är uppdaterat.'
+        => 'The ticket has been updated.',
     'Återställ'
         => 'Restore',
     'Återställ ditt lösenord - {app}'

@@ -64,6 +64,8 @@ class RichText
             foreach (iterator_to_array($body->childNodes) as $child) {
                 self::copyNode($child, $root, $target, $allowed);
             }
+
+            self::wrapLooseText($root, $target);
         }
 
         $out = '';
@@ -84,6 +86,55 @@ class RichText
         $out = preg_replace('~(<p>(\s|&nbsp;|<br>)*</p>\s*)+$~u', '', $out);
 
         return trim((string) $out);
+    }
+
+    /**
+     * Chrome lägger första raden som lös text och resten i stycken
+     * ("Rad 1<div>Rad 2</div>"). Lös text bredvid stycken läggs i egna
+     * stycken, så att varje rad blir en egen rad även som ren text.
+     */
+    private static function wrapLooseText(DOMElement $root, DOMDocument $doc): void
+    {
+        $blocks   = ['p', 'h2', 'h3', 'h4', 'ul', 'ol', 'table', 'blockquote', 'pre', 'hr'];
+        $hasBlock = false;
+
+        foreach ($root->childNodes as $child) {
+            if ($child instanceof DOMElement && in_array($child->tagName, $blocks, true)) {
+                $hasBlock = true;
+                break;
+            }
+        }
+
+        if (!$hasBlock) {
+            return;
+        }
+
+        $paragraph = null;
+
+        foreach (iterator_to_array($root->childNodes) as $child) {
+            if ($child instanceof DOMElement && in_array($child->tagName, $blocks, true)) {
+                $paragraph = null;
+                continue;
+            }
+
+            // En <br> direkt före ett stycke avslutar bara raden
+            if ($child instanceof DOMElement && $child->tagName === 'br' && $paragraph !== null) {
+                $root->removeChild($child);
+                $paragraph = null;
+                continue;
+            }
+
+            if ($paragraph === null) {
+                if ($child instanceof DOMText && trim($child->data) === '') {
+                    continue;
+                }
+
+                $paragraph = $doc->createElement('p');
+                $root->insertBefore($paragraph, $child);
+            }
+
+            $paragraph->appendChild($child);
+        }
     }
 
     private static function copyNode(DOMNode $node, DOMNode $parent, DOMDocument $doc, ?array $allowedImages): void
@@ -318,6 +369,22 @@ class RichText
     private static function isPlain(string $html): bool
     {
         return !preg_match('~<(?!/?(p|br)\b)[a-z]~i', $html);
+    }
+
+    /**
+     * Sparad HTML till redigeraren: bilderna behöver en adress för att synas.
+     */
+    public static function forEditor(?string $html): string
+    {
+        if ($html === null || $html === '') {
+            return '';
+        }
+
+        return (string) preg_replace_callback('~<img data-attachment="(\d+)">~', function ($m) {
+            $src = url('attachment.php', ['id' => (int) $m[1], 'inline' => 1]);
+
+            return '<img data-attachment="' . (int) $m[1] . '" src="' . h($src) . '">';
+        }, $html);
     }
 
     /**

@@ -295,6 +295,63 @@ class Tickets
     }
 
     /**
+     * Ärendets beskrivning (den första kommentaren).
+     */
+    public static function description(int $ticketId): ?array
+    {
+        return DB::one('SELECT * FROM comments WHERE ticket_id = ? ORDER BY id LIMIT 1', [$ticketId]);
+    }
+
+    /**
+     * Den som skapade ärendet får redigera det tills någon har svarat eller kommenterat.
+     */
+    public static function canEdit(array $ticket, array $user): bool
+    {
+        $description = self::description((int) $ticket['id']);
+
+        if (!$description || (int) $description['user_id'] !== (int) $user['id']) {
+            return false;
+        }
+
+        $comments = (int) DB::value('SELECT COUNT(*) FROM comments WHERE ticket_id = ?', [(int) $ticket['id']]);
+
+        return $comments === 1;
+    }
+
+    /**
+     * Spara ändrat ämne och beskrivning.
+     */
+    public static function editDescription(int $ticketId, int $userId, string $subject, string $body, ?string $bodyHtml): void
+    {
+        $description = self::description($ticketId);
+
+        if (!$description) {
+            return;
+        }
+
+        DB::transaction(function () use ($ticketId, $userId, $subject, $body, $bodyHtml, $description) {
+            self::setField($ticketId, 'subject', mb_substr(trim($subject), 0, 255), $userId);
+
+            $changed = $body !== (string) $description['body']
+                || (string) $bodyHtml !== (string) $description['body_html'];
+
+            if (!$changed) {
+                return;
+            }
+
+            DB::update('comments', [
+                'body'      => $body,
+                'body_html' => $bodyHtml,
+            ], 'id = :id', ['id' => (int) $description['id']]);
+
+            self::attachInlineImages($ticketId, (int) $description['id'], $userId, $bodyHtml);
+            self::logEvent($ticketId, $userId, 'edited', null, null);
+
+            DB::update('tickets', ['last_activity_at' => date('Y-m-d H:i:s')], 'id = :id', ['id' => $ticketId]);
+        });
+    }
+
+    /**
      * Koppla inklistrade bilder till kommentaren och ta bort bilder ur texten
      * som inte hör dit (t.ex. ett id från ett annat ärende).
      */
@@ -714,6 +771,7 @@ class Tickets
                 default       => t('{who} tilldelade ärendet till {new}', $vars),
             },
             'subject'             => t('{who} ändrade ämnet till "{new}"', $vars),
+            'edited'              => t('{who} redigerade beskrivningen', $vars),
             'participant_added'   => t('{who} lade till {new} i ärendet', $vars),
             'participant_removed' => t('{who} tog bort {old} från ärendet', $vars),
             'resolution'          => t('{who} angav orsak: {new}', ['new' => $label($new)] + $vars),

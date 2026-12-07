@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 0.37
+
+- Radbrytningar i nya ärenden fungerar. Tidigare hamnade första och andra raden ihop.
+- Den som skapat ett ärende kan redigera ämne och beskrivning via knappen Redigera, tills någon har svarat eller kommenterat. Ändringen syns i ärendets historik.
+
 ## 0.36
 
 - Fetstil, kursiv, understruken och genomstruken text försvann när ärenden och kommentarer sparades. Det är rättat.

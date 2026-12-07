@@ -100,6 +100,11 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                 </span>
             </div>
         </div>
+        <?php if (Tickets::canEdit($ticket, $user)): ?>
+            <div class="actions">
+                <a href="<?= h(url('ticket_edit.php', ['id' => $ticketId])) ?>" class="btn"><?= t('Redigera') ?></a>
+            </div>
+        <?php endif; ?>
     </div>
 
     <div class="ticket-layout">
