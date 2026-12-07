@@ -56,6 +56,15 @@ try {
     echo "[{$stamp}] FEL vid automatisk stängning: " . $e->getMessage() . "\n";
 }
 
+// Rensa lästa notiser äldre än 90 dagar, en gång per natt
+if (date('H:i') === '03:20') {
+    try {
+        Notifications::cleanup(90);
+    } catch (Throwable $e) {
+        echo "[{$stamp}] FEL vid rensning av notiser: " . $e->getMessage() . "\n";
+    }
+}
+
 // Sök efter ny version på GitHub (högst två gånger per dygn)
 try {
     $release = Updater::autoCheck();

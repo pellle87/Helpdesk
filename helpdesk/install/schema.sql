@@ -1,6 +1,6 @@
 -- ============================================================
 -- Helpdesk - databasschema
--- Version 0.25
+-- Version 0.26
 -- MariaDB 10.4+ / MySQL 8+
 -- ============================================================
 
@@ -201,6 +201,27 @@ CREATE TABLE IF NOT EXISTS comment_mentions (
     KEY idx_comment_mentions_user (user_id),
     CONSTRAINT fk_cm_comment FOREIGN KEY (comment_id) REFERENCES comments (id) ON DELETE CASCADE,
     CONSTRAINT fk_cm_user    FOREIGN KEY (user_id)    REFERENCES users (id)    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Notiser i webben (klockan i menyn)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS notifications (
+    id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id     INT UNSIGNED NOT NULL,
+    type        VARCHAR(20) NOT NULL,
+    ticket_id   INT UNSIGNED NOT NULL,
+    comment_id  INT UNSIGNED NULL,
+    actor_id    INT UNSIGNED NULL,
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    read_at     DATETIME NULL,
+    PRIMARY KEY (id),
+    KEY idx_notifications_user (user_id, read_at),
+    KEY idx_notifications_ticket (ticket_id),
+    CONSTRAINT fk_notif_user    FOREIGN KEY (user_id)    REFERENCES users (id)    ON DELETE CASCADE,
+    CONSTRAINT fk_notif_ticket  FOREIGN KEY (ticket_id)  REFERENCES tickets (id)  ON DELETE CASCADE,
+    CONSTRAINT fk_notif_comment FOREIGN KEY (comment_id) REFERENCES comments (id) ON DELETE CASCADE,
+    CONSTRAINT fk_notif_actor   FOREIGN KEY (actor_id)   REFERENCES users (id)    ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
@@ -435,4 +456,4 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
     ('Behörighet',  'Distributionslista / grupp', 'Medlemskap i mail- eller säkerhetsgrupp', 1, 'Gruppens namn',              1, 110),
     ('Programvara', 'Programvara / licens',   'Ange vilken programvara',                   1, 'Programvara',                 1, 120);
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.25');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.26');

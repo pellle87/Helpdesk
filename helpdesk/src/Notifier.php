@@ -14,7 +14,8 @@ class Notifier
     public const REPLY_MARKER = '##- Skriv ditt svar ovanför denna rad / Reply above this line -##';
 
     /**
-     * Nytt ärende: bekräftelse till beställaren och notis till operatörer.
+     * Nytt ärende: bara rapportören får ett bekräftelsemail.
+     * Operatörer får inget mail om nya ärenden, bara när de tilldelas eller taggas.
      */
     public static function ticketCreated(int $ticketId, int $commentId, array $skipUserIds = []): void
     {
@@ -36,20 +37,6 @@ class Notifier
                     : fn () => t('Tack! Vi har tagit emot ditt ärende och återkommer så snart vi kan.');
 
                 self::send($requester, $ticket, $intro, $comment['body']);
-            }
-        }
-
-        if (config('notify.operators_on_new_ticket', true)) {
-            foreach (Users::operators() as $operator) {
-                if (!$operator['notify_email'] || (int) $operator['id'] === (int) $comment['user_id']
-                    || in_array((int) $operator['id'], $skipUserIds, true)) {
-                    continue;
-                }
-
-                $intro = $isOrder
-                    ? fn () => t('Ny beställning från {name}.', ['name' => $ticket['requester_name']])
-                    : fn () => t('Nytt ärende från {name}.', ['name' => $ticket['requester_name']]);
-                self::send($operator, $ticket, $intro, $comment['body']);
             }
         }
     }
@@ -136,16 +123,22 @@ class Notifier
         foreach ($userIds as $userId) {
             $user = Users::find((int) $userId);
 
-            if (!$user || !$user['notify_email'] || !$user['is_active']) {
+            if (!$user || !$user['is_active']) {
                 continue;
             }
 
-            self::send(
-                $user,
-                $ticket,
-                fn () => t('{name} nämnde dig i ärendet.', ['name' => $by['name'] ?? t('Någon')]),
-                $comment['body']
-            );
+            // Notis i webben oavsett mailinställning
+            Notifications::add((int) $userId, 'mentioned', $ticketId, $commentId, $byUserId);
+
+            if ($user['notify_email']) {
+                // Kommentaren där personen taggades följer med i mailet
+                self::send(
+                    $user,
+                    $ticket,
+                    fn () => t('{name} nämnde dig i ärendet och skrev:', ['name' => $by['name'] ?? t('Någon')]),
+                    $comment['body']
+                );
+            }
         }
     }
 
@@ -236,8 +229,26 @@ class Notifier
         $ticket = Tickets::find($ticketId);
         $user   = Users::find($assigneeId);
 
-        if ($ticket && $user && $user['notify_email'] && $user['is_active']) {
-            self::send($user, $ticket, fn () => t('Ärendet har tilldelats dig.'), null);
+        if (!$ticket || !$user || !$user['is_active']) {
+            return;
+        }
+
+        // Notis i webben oavsett mailinställning
+        Notifications::add($assigneeId, 'assigned', $ticketId, null, $assignedBy);
+
+        if ($user['notify_email']) {
+            // Ärendets beskrivning (första inlägget) följer med i mailet
+            $description = DB::value('SELECT body FROM comments WHERE ticket_id = ? ORDER BY id LIMIT 1', [$ticketId]);
+            $by          = $assignedBy ? (Users::find($assignedBy)['name'] ?? null) : null;
+
+            self::send(
+                $user,
+                $ticket,
+                fn () => $by !== null
+                    ? t('{name} har tilldelat dig ärendet. Beskrivning:', ['name' => $by])
+                    : t('Ärendet har tilldelats dig. Beskrivning:'),
+                $description
+            );
         }
     }
 

@@ -148,9 +148,8 @@ return [
     // Notiser
     // ---------------------------------------------------------
     'notify' => [
-        // Mail till alla operatörer när ett nytt ärende kommer in
-        'operators_on_new_ticket' => true,
-        // Mail till beställaren som bekräftelse på nytt ärende
+        // Mail till rapportören som bekräftelse på nytt ärende.
+        // Operatörer får mail när de tilldelas eller @-taggas, inte vid varje nytt ärende.
         'requester_on_new_ticket' => true,
     ],
 

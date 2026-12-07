@@ -1715,4 +1715,117 @@
         });
     });
 
+    // ------------------------------------------------------------------
+    // Notiser i menyn: klockan visar olästa, listan hämtas när den öppnas.
+    // Antalet uppdateras varje minut medan sidan är öppen.
+    // ------------------------------------------------------------------
+
+    var $notif = $('.notif');
+
+    if ($notif.length) {
+        var $bell  = $notif.find('.notif-bell');
+        var $panel = $notif.find('.notif-panel');
+        var $count = $notif.find('.notif-count');
+        var $list  = $notif.find('.notif-list');
+
+        var setCount = function (unread) {
+            $count.text(unread > 99 ? '99+' : unread).prop('hidden', !unread);
+        };
+
+        var renderNotifications = function (items) {
+            $list.empty();
+
+            if (!items.length) {
+                $list.append($('<li class="notif-empty muted">').text($notif.data('empty')));
+                return;
+            }
+
+            items.forEach(function (item) {
+                var $link = $('<a class="notif-item">')
+                    .attr('href', item.url)
+                    .attr('data-id', item.id)
+                    .toggleClass('unread', item.unread);
+
+                $link.append($('<span class="notif-text">').text(item.text));
+                $link.append($('<span class="notif-subject">').text(item.subject));
+
+                if (item.snippet && item.snippet !== item.subject) {
+                    $link.append($('<span class="notif-snippet">').text(item.snippet));
+                }
+
+                $link.append($('<span class="notif-time muted">').text(item.ago));
+                $list.append($('<li>').append($link));
+            });
+        };
+
+        var closePanel = function () {
+            $panel.prop('hidden', true);
+            $bell.attr('aria-expanded', 'false');
+        };
+
+        $bell.on('click', function (e) {
+            e.stopPropagation();
+
+            if (!$panel.prop('hidden')) {
+                closePanel();
+                return;
+            }
+
+            $panel.prop('hidden', false);
+            $bell.attr('aria-expanded', 'true');
+            $list.html($('<li class="notif-empty muted">').text('...'));
+
+            $.getJSON(baseUrl + '/api.php', { action: 'notifications' }).done(function (res) {
+                setCount(res.unread);
+                renderNotifications(res.notifications || []);
+            });
+        });
+
+        // Klick på en notis: markera som läst och gå till ärendet
+        $list.on('click', '.notif-item', function (e) {
+            var href = this.href;
+            var id   = $(this).data('id');
+
+            if (!$(this).hasClass('unread')) {
+                return;
+            }
+
+            e.preventDefault();
+            api('notifications_read', { ids: [id] }).always(function () {
+                window.location.href = href;
+            });
+        });
+
+        $notif.on('click', '.notif-read-all', function (e) {
+            e.stopPropagation();
+
+            api('notifications_read', {}).done(function (res) {
+                setCount(res.unread);
+                $list.find('.notif-item').removeClass('unread');
+            });
+        });
+
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest($notif).length) {
+                closePanel();
+            }
+        });
+
+        $(document).on('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closePanel();
+            }
+        });
+
+        setInterval(function () {
+            if (document.hidden) {
+                return;
+            }
+
+            $.getJSON(baseUrl + '/api.php', { action: 'notification_count' }).done(function (res) {
+                setCount(res.unread);
+            });
+        }, 60000);
+    }
+
 })(jQuery);

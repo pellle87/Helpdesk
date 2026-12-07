@@ -13,7 +13,7 @@ if (!$user) {
 $action = $_GET['action'] ?? '';
 
 // Sökningar är GET (läser bara), allt annat kräver POST + CSRF
-if (!in_array($action, ['search_users', 'mention_users'], true)) {
+if (!in_array($action, ['search_users', 'mention_users', 'notifications', 'notification_count'], true)) {
     if (!is_post()) {
         json_response(['ok' => false, 'error' => t('Fel metod.')], 405);
     }
@@ -359,6 +359,25 @@ try {
 
             DB::update('users', ['theme' => $theme], 'id = :id', ['id' => $user['id']]);
             json_response(['ok' => true, 'theme' => $theme]);
+
+        // -------------------------------------------------
+        // Notiser i webben
+        // -------------------------------------------------
+        case 'notifications':
+            json_response([
+                'ok'            => true,
+                'unread'        => Notifications::unreadCount((int) $user['id']),
+                'notifications' => Notifications::latest((int) $user['id']),
+            ]);
+
+        case 'notification_count':
+            json_response(['ok' => true, 'unread' => Notifications::unreadCount((int) $user['id'])]);
+
+        case 'notifications_read':
+            $ids = isset($_POST['ids']) ? (array) $_POST['ids'] : null;
+            Notifications::markRead((int) $user['id'], $ids);
+
+            json_response(['ok' => true, 'unread' => Notifications::unreadCount((int) $user['id'])]);
 
         // -------------------------------------------------
         // Förslag när man @-taggar (alla inloggade)

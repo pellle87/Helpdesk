@@ -68,9 +68,25 @@ function layout_header(string $title, string $active = ''): void
         </nav>
 
         <div class="usermenu">
+            <?php $unreadNotifications = Notifications::unreadCount((int) $user['id']); ?>
+            <div class="notif" data-empty="<?= t('Inga notiser än.') ?>">
+                <button type="button" class="notif-bell" aria-haspopup="true" aria-expanded="false" title="<?= t('Notiser') ?>">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                        <path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/>
+                    </svg>
+                    <span class="notif-count"<?= $unreadNotifications ? '' : ' hidden' ?>><?= $unreadNotifications > 99 ? '99+' : $unreadNotifications ?></span>
+                </button>
+                <div class="notif-panel" hidden>
+                    <div class="notif-head">
+                        <strong><?= t('Notiser') ?></strong>
+                        <button type="button" class="btn btn-small btn-link notif-read-all"><?= t('Markera alla som lästa') ?></button>
+                    </div>
+                    <ul class="notif-list"></ul>
+                </div>
+            </div>
             <button type="button" class="theme-toggle" title="<?= t('Byt tema (följ systemet / ljust / mörkt)') ?>" data-theme="<?= h($theme) ?>">
                 <span class="theme-icon"></span>
-                <span class="theme-label"><?= h(['auto' => t('Tema: följ systemet'), 'light' => 'Tema: ljust', 'dark' => t('Tema: mörkt')][$theme] ?? '') ?></span>
+                <span class="theme-label"><?= h(['auto' => t('Tema: följ systemet'), 'light' => t('Tema: ljust'), 'dark' => t('Tema: mörkt')][$theme] ?? '') ?></span>
             </button>
             <a href="<?= h(url('profile.php')) ?>" class="<?= $active === 'profile' ? 'active' : '' ?>">
                 <?= h($user['name']) ?>

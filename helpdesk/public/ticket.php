@@ -12,13 +12,16 @@ $ticket     = Tickets::find($ticketId);
 if (!$ticket || !Tickets::canView($ticket, $user)) {
     http_response_code(404);
     layout_header(t('Hittades inte'));
-    echo '<div class="card empty"><p>Ärendet finns inte eller så saknar du behörighet.</p></div>';
+    echo '<div class="card empty"><p>' . h(t('Ärendet finns inte eller så saknar du behörighet.')) . '</p></div>';
     layout_footer();
     exit;
 }
 
 $timeline     = Tickets::timeline($ticketId, $isOperator);
 $attachments  = Attachments::forTicketGrouped($ticketId);
+
+// Notiser om det här ärendet är lästa nu
+Notifications::markTicketRead((int) $user['id'], $ticketId);
 $mentionNames = Mentions::namesForComments(array_map(
     fn ($item) => (int) $item['data']['id'],
     array_filter($timeline, fn ($item) => $item['kind'] === 'comment')

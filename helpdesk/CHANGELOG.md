@@ -1,5 +1,17 @@
 # Ändringslogg
 
+## 0.26 - 2026-12-07
+
+- **Notiser i webben.** En klocka i menyn visar antalet olästa notiser. Klicka för att se de senaste,
+  och klicka på en notis för att gå till ärendet. Notiser markeras som lästa när man öppnar ärendet,
+  eller med "Markera alla som lästa". Antalet uppdateras varje minut
+- Notis när man **tilldelas** ett ärende eller **@-taggas**, även om mailnotiser är avstängda på profilen
+- **Mail vid tilldelning** innehåller ärendets beskrivning. **Mail vid @-taggning** innehåller det som skrevs
+- **Nya ärenden:** bara rapportören får ett bekräftelsemail. Operatörer får inte längre mail om varje
+  nytt ärende (inställningen `notify.operators_on_new_ticket` är borttagen)
+- Lästa notiser äldre än 90 dagar rensas automatiskt
+- Databasen uppgraderas (install/upgrade_0.26.sql): tabellen notifications
+
 ## 0.25 - 2026-12-07
 
 - **@-taggning** när man skapar ärenden och skriver kommentarer. Skriv @ och början av ett namn,

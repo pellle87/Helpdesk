@@ -626,6 +626,8 @@ return [
         => 'No guides yet.',
     'Inga instruktioner ännu. Skapa den första med knappen ovan.'
         => 'No guides yet. Create the first one with the button above.',
+    'Inga notiser än.'
+        => 'No notifications yet.',
     'Inga nya mail.'
         => 'No new emails.',
     'Inga oanvända bilder.'
@@ -971,6 +973,8 @@ return [
         => 'Email fetching and sending via Graph use the app registration under',
     'Mailkö'
         => 'Mail queue',
+    'Markera alla som lästa'
+        => 'Mark all as read',
     'Markera som löst'
         => 'Mark as resolved',
     'Markera ärendet som löst när larmet är åtgärdat'
@@ -1027,6 +1031,8 @@ return [
         => 'The download from GitHub failed: ',
     'Nej'
         => 'No',
+    'Notiser'
+        => 'Notifications',
     'Numrerad lista'
         => 'Numbered list',
     'Nuvarande lösenord'
@@ -1039,8 +1045,6 @@ return [
         => 'New item',
     'Ny beställning'
         => 'New order',
-    'Ny beställning från {name}.'
-        => 'New order from {name}.',
     'Ny instruktion'
         => 'New guide',
     'Ny kategori'
@@ -1071,8 +1075,6 @@ return [
         => 'New password (at least',
     'Nytt ärende'
         => 'New ticket',
-    'Nytt ärende från {name}.'
-        => 'New ticket from {name}.',
     'Någon'
         => 'Someone',
     'Någon (förhoppningsvis du) har bett om att få återställa lösenordet till ditt konto.'
@@ -1721,10 +1723,16 @@ return [
         => '{name} has added you to the ticket.',
     '{name} har skrivit i ärendet.'
         => '{name} has written in the ticket.',
-    '{name} nämnde dig i ärendet.'
-        => '{name} mentioned you in the ticket.',
+    '{name} har tilldelat dig ärendet. Beskrivning:'
+        => '{name} has assigned the ticket to you. Description:',
+    '{name} nämnde dig i ärende #{id}'
+        => '{name} mentioned you in ticket #{id}',
+    '{name} nämnde dig i ärendet och skrev:'
+        => '{name} mentioned you in the ticket and wrote:',
     '{name} skrev en intern anteckning.'
         => '{name} wrote an internal note.',
+    '{name} tilldelade dig ärende #{id}'
+        => '{name} assigned ticket #{id} to you',
     '{who} angav orsak: {new}'
         => '{who} set the reason: {new}',
     '{who} lade till {new} i ärendet'
@@ -1775,6 +1783,8 @@ return [
         => 'Tickets and orders',
     'Ärendena skapas av ett eget konto med tokens namn. Kontot har inget lösenord och får inga mail.'
         => 'The tickets are created by a dedicated account with the token\'s name. The account has no password and gets no emails.',
+    'Ärendet finns inte eller så saknar du behörighet.'
+        => 'The ticket does not exist or you don\'t have access to it.',
     'Ärendet har markerats som löst ({reason}). Svara på detta mail om problemet kvarstår så öppnas ärendet igen.'
         => 'The ticket has been marked as resolved ({reason}). Reply to this email if the problem persists and the ticket will be reopened.',
     'Ärendet har markerats som löst. Svara på detta mail om problemet kvarstår så öppnas ärendet igen.'
@@ -1783,8 +1793,8 @@ return [
         => 'The ticket has been closed ({reason}). If you need more help, replying to this email creates a new ticket.',
     'Ärendet har stängts. Svar på detta mail skapar ett nytt ärende.'
         => 'The ticket has been closed. Replying to this email creates a new ticket.',
-    'Ärendet har tilldelats dig.'
-        => 'The ticket has been assigned to you.',
+    'Ärendet har tilldelats dig. Beskrivning:'
+        => 'The ticket has been assigned to you. Description:',
     'Ärendet hittades inte.'
         => 'The ticket was not found.',
     'Ärendet stängdes automatiskt efter {new} dagar utan svar'

@@ -2758,3 +2758,130 @@ th.sortable:focus-visible {
     color: var(--primary);
     font-weight: 600;
 }
+
+/* ------------------------------------------------------------
+   Notiser (klockan i menyn)
+   ------------------------------------------------------------ */
+
+.notif {
+    position: relative;
+}
+
+.notif-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 30px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--topbar-text);
+    cursor: pointer;
+}
+
+.notif-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+.notif-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 50;
+    width: min(380px, calc(100vw - 24px));
+    max-height: 70vh;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+.notif-head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.notif-list {
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+}
+
+.notif-empty {
+    padding: 16px;
+    text-align: center;
+}
+
+.notif .notif-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px 10px 22px;
+    border-radius: 8px;
+    color: var(--text);
+    text-decoration: none;
+    position: relative;
+}
+
+.notif .notif-item:hover {
+    background: var(--surface-2);
+    text-decoration: none;
+}
+
+.notif-item.unread::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 16px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--primary);
+}
+
+.notif-text {
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+
+.notif-item:not(.unread) .notif-text {
+    font-weight: 500;
+}
+
+.notif-subject {
+    font-size: 0.85rem;
+}
+
+.notif-snippet {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    border-left: 2px solid var(--border);
+    padding-left: 8px;
+    margin-top: 2px;
+}
+
+.notif-time {
+    font-size: 0.75rem;
+}
