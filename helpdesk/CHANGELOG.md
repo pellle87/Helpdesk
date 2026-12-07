@@ -1,5 +1,14 @@
 # Ändringslogg
 
+## 0.21 - 2026-12-07
+
+- **API för ärenden från andra system** (Administration → API): skapa tokens, och system som VM Monitor kan
+  skapa ärenden via `integration.php`. Ett larm-id ger ett ärende; fler händelser blir kommentarer,
+  och när larmet är åtgärdat löses ärendet (valbart per token). Prioritet höjs men sänks aldrig
+- Varje token har ett eget tjänstekonto utan lösenord och utan mail. Bara en hash av token sparas
+- Källan visas som "via API" på ärendet och som "API/larm" i rapporterna
+- Databasen uppgraderas (install/upgrade_0.21.sql): tabellen api_tokens och kolumnen external_ref på ärenden
+
 ## 0.20 - 2026-12-07
 
 - E-post: "Spara och skicka testmail" och "Spara och hämta mail nu" visar bara testets resultat,

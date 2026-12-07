@@ -235,6 +235,22 @@ Se [helpdesk/README.md](helpdesk/README.md) för:
 - SAML-inställningar för ADFS, Okta, Google Workspace och andra
 - hur inkommande mail hanteras
 
+## Ärenden från andra system (API)
+
+Andra system, t.ex. larm från [VM Monitor](https://github.com/pellle87/vmmon), kan skapa ärenden under
+**Administration → API**. Skapa en token (visas en gång, bara en hash sparas) och välj kategori och prioritet.
+
+```
+POST /integration.php
+Authorization: Bearer <token>
+{"ref": "vmmon-12-3", "state": "problem", "subject": "Server A: disk full", "body": "C: är 96 % full"}
+```
+
+- Samma `ref` ger samma ärende: så länge det är öppet läggs nya händelser till som kommentarer
+- `"state": "ok"` löser ärendet (om det är valt på token) eller lägger en kommentar
+- `GET /integration.php` med token svarar `{"ok":true,...}` och kan användas för att testa anslutningen
+- Ärendena skapas av ett eget konto med tokens namn, utan lösenord och utan mail
+
 ## Släppa en ny version
 
 1. Höj `APP_VERSION` i `helpdesk/src/bootstrap.php` och lägg till ett avsnitt i `helpdesk/CHANGELOG.md`.

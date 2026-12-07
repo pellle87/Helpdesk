@@ -107,7 +107,8 @@ CREATE TABLE IF NOT EXISTS tickets (
     requester_id      INT UNSIGNED NOT NULL,
     assigned_to       INT UNSIGNED NULL,
     ticket_type       ENUM('incident', 'order') NOT NULL DEFAULT 'incident',
-    source            ENUM('web', 'email', 'operator') NOT NULL DEFAULT 'web',
+    source            ENUM('web', 'email', 'operator', 'api') NOT NULL DEFAULT 'web',
+    external_ref      VARCHAR(190) NULL,
     created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     last_activity_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -118,9 +119,30 @@ CREATE TABLE IF NOT EXISTS tickets (
     KEY idx_tickets_assigned (assigned_to),
     KEY idx_tickets_requester (requester_id),
     KEY idx_tickets_activity (last_activity_at),
+    KEY idx_tickets_ref (external_ref),
     CONSTRAINT fk_tickets_category  FOREIGN KEY (category_id)  REFERENCES categories (id) ON DELETE SET NULL,
     CONSTRAINT fk_tickets_requester FOREIGN KEY (requester_id) REFERENCES users (id),
     CONSTRAINT fk_tickets_assigned  FOREIGN KEY (assigned_to)  REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- API-tokens för system som skapar ärenden (t.ex. larm från VM Monitor).
+-- Bara en hash av token sparas.
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS api_tokens (
+    id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name          VARCHAR(100) NOT NULL,
+    token_hash    CHAR(64) NOT NULL,
+    token_prefix  VARCHAR(16) NOT NULL,
+    user_id       INT UNSIGNED NOT NULL,
+    category_id   INT UNSIGNED NULL,
+    priority      ENUM('low', 'normal', 'high', 'urgent') NOT NULL DEFAULT 'normal',
+    auto_resolve  TINYINT(1) NOT NULL DEFAULT 1,
+    created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_used_at  DATETIME NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_api_tokens_hash (token_hash),
+    KEY idx_api_tokens_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
@@ -387,4 +409,4 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
     ('Behörighet',  'Distributionslista / grupp', 'Medlemskap i mail- eller säkerhetsgrupp', 1, 'Gruppens namn',              1, 110),
     ('Programvara', 'Programvara / licens',   'Ange vilken programvara',                   1, 'Programvara',                 1, 120);
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.16');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.21');

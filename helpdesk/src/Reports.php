@@ -242,7 +242,7 @@ class Reports
             'by_priority'   => self::group($tickets, fn ($t) => priority_label($t['priority']), array_values(priority_labels())),
             'by_status'     => self::group($tickets, fn ($t) => status_label($t['status']), array_values(status_labels())),
             'by_resolution' => self::group($done, fn ($t) => resolution_label($t['resolution_code']) ?: 'Utan orsak'),
-            'by_source'     => self::group($tickets, fn ($t) => ['web' => 'Webben', 'email' => 'Mail', 'operator' => 'Operatör'][$t['source']] ?? $t['source']),
+            'by_source'     => self::group($tickets, fn ($t) => ['web' => 'Webben', 'email' => 'Mail', 'operator' => 'Operatör', 'api' => 'API/larm'][$t['source']] ?? $t['source']),
             'by_requester'  => array_slice(self::group($tickets, fn ($t) => $t['requester_name']), 0, 10),
             'per_day'       => self::perDay($tickets, $f),
             'order_items'   => self::orderItems($f),

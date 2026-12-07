@@ -9,3 +9,9 @@ Require all granted
 </IfModule>
 
 Options -Indexes
+
+# PHP via CGI/FPM: skicka vidare Authorization-rubriken (API-tokens)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>

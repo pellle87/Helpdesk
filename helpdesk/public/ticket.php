@@ -86,6 +86,7 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                     Inskickat <?= h(format_datetime($ticket['created_at'])) ?>
                     av <?= h($ticket['requester_name']) ?>
                     <?php if ($ticket['source'] === 'email'): ?>(via mail)<?php endif; ?>
+                    <?php if ($ticket['source'] === 'api'): ?>(via API)<?php endif; ?>
                     <?php if ($doneAt): ?>
                         &middot; Klarmarkerat <?= h(format_datetime($doneAt)) ?>
                     <?php endif; ?>

@@ -13,6 +13,7 @@ function admin_nav(string $active): void
         'catalog'    => ['admin/catalog.php', 'Beställningskatalog'],
         'm365'       => ['admin/m365.php', 'Microsoft 365'],
         'mail'       => ['admin/mail.php', 'E-post'],
+        'api'        => ['admin/api.php', 'API'],
         'system'     => ['admin/system.php', 'System'],
         'update'     => ['admin/update.php', 'Uppdatering'],
     ];

@@ -58,7 +58,7 @@ if ($export === 'xlsx') {
             $t['requester_name'],
             $t['requester_email'],
             $t['assignee_name'] ?? '',
-            ['web' => 'Webben', 'email' => 'Mail', 'operator' => 'Operatör'][$t['source']] ?? $t['source'],
+            ['web' => 'Webben', 'email' => 'Mail', 'operator' => 'Operatör', 'api' => 'API/larm'][$t['source']] ?? $t['source'],
             format_datetime($t['created_at']),
             format_datetime($t['first_response_at']),
             format_datetime($t['done_at']),
