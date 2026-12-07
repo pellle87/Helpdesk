@@ -1585,6 +1585,51 @@
     // Valda personer läggs i dolda fält mentions[] i formuläret.
     // ------------------------------------------------------------------
 
+    /**
+     * Markörens position i ett textfält, i pixlar från fältets övre vänstra hörn.
+     * Bygger en osynlig kopia av fältet med samma typsnitt och bredd och mäter
+     * var en markering hamnar efter texten fram till markören.
+     */
+    function caretCoordinates(textarea, position) {
+        var style  = window.getComputedStyle(textarea);
+        var mirror = document.createElement('div');
+        var marker = document.createElement('span');
+        var props  = [
+            'boxSizing', 'width', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
+            'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'fontStyle', 'fontVariant', 'fontWeight',
+            'fontStretch', 'fontSize', 'lineHeight', 'fontFamily', 'textAlign', 'textTransform', 'textIndent',
+            'letterSpacing', 'wordSpacing', 'tabSize'
+        ];
+
+        props.forEach(function (prop) {
+            mirror.style[prop] = style[prop];
+        });
+
+        mirror.style.position   = 'absolute';
+        mirror.style.visibility = 'hidden';
+        mirror.style.top        = '0';
+        mirror.style.left       = '-9999px';
+        mirror.style.whiteSpace = 'pre-wrap';
+        mirror.style.wordWrap   = 'break-word';
+        mirror.style.overflow   = 'hidden';
+
+        mirror.textContent = textarea.value.slice(0, position);
+        marker.textContent = textarea.value.slice(position) || '.';
+        mirror.appendChild(marker);
+        document.body.appendChild(mirror);
+
+        var lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.4;
+        var result     = {
+            top: marker.offsetTop - textarea.scrollTop,
+            left: marker.offsetLeft - textarea.scrollLeft,
+            height: lineHeight
+        };
+
+        document.body.removeChild(mirror);
+
+        return result;
+    }
+
     $('textarea.mention-input').each(function () {
         var textarea = this;
         var $form    = $(textarea).closest('form');
@@ -1636,6 +1681,26 @@
             });
 
             $list.prop('hidden', false);
+            placeList();
+        }
+
+        // Lägg listan på raden under markören, och ovanför om den inte får plats nedanför
+        function placeList() {
+            var caret     = caretCoordinates(textarea, textarea.selectionStart);
+            var top       = textarea.offsetTop + caret.top + caret.height + 4;
+            var left      = textarea.offsetLeft + caret.left;
+            var maxLeft   = textarea.offsetLeft + textarea.offsetWidth - $list.outerWidth();
+            var rect      = textarea.getBoundingClientRect();
+            var below     = rect.top + caret.top + caret.height + $list.outerHeight() + 8;
+
+            if (below > window.innerHeight && rect.top + caret.top - $list.outerHeight() > 0) {
+                top = textarea.offsetTop + caret.top - $list.outerHeight() - 4;
+            }
+
+            $list.css({
+                top: Math.max(0, top),
+                left: Math.max(textarea.offsetLeft, Math.min(left, maxLeft))
+            });
         }
 
         function search() {

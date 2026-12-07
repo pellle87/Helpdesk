@@ -339,6 +339,11 @@ class Tickets
             self::displayValue($field, $value)
         );
 
+        // Ett nytt ärende som får en handläggare är påbörjat
+        if ($field === 'assigned_to' && $value !== null && $ticket['status'] === 'new') {
+            self::setField($ticketId, 'status', 'open', $userId);
+        }
+
         return true;
     }
 

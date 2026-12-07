@@ -1,5 +1,12 @@
 # Ändringslogg
 
+## 0.28 - 2026-12-07
+
+- @-taggning: förslagslistan visas raden under markören i stället för under hela textfältet,
+  och ovanför raden om den inte får plats nedanför
+- När ett nytt ärende tilldelas en handläggare får det status Pågående. Ärenden som väntar på svar
+  eller redan är lösta behåller sin status
+
 ## 0.27 - 2026-12-07
 
 - **Bocka av beställda artiklar.** Tabellen "Beställda artiklar" har en kolumn Beställd. Operatörer kryssar
