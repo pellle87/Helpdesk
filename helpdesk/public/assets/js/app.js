@@ -1948,8 +1948,25 @@
                 element.setAttribute('src', node.getAttribute('src'));
             }
 
+            // Fetstil, kursiv o.s.v. som stil (t.ex. från Google Docs) blir riktiga taggar
+            var inner = element;
+            var style = node.style || {};
+
+            [
+                ['strong', /^(bold|bolder|[6-9]00)$/.test(style.fontWeight || '') && tag !== 'strong'],
+                ['em', /italic|oblique/.test(style.fontStyle || '') && tag !== 'em'],
+                ['u', /underline/.test(style.textDecoration || style.textDecorationLine || '') && tag !== 'u'],
+                ['s', /line-through/.test(style.textDecoration || style.textDecorationLine || '') && tag !== 's']
+            ].forEach(function (format) {
+                if (format[1]) {
+                    var wrapper = document.createElement(format[0]);
+                    inner.appendChild(wrapper);
+                    inner = wrapper;
+                }
+            });
+
             Array.prototype.forEach.call(node.childNodes, function (child) {
-                copy(child, element);
+                copy(child, inner);
             });
 
             parent.appendChild(element);
@@ -2053,7 +2070,7 @@
 
         // Synka dolda fält: ren text och HTML
         function sync() {
-            textarea.value = content.innerText.replace(/ /g, ' ').trim();
+            textarea.value = content.innerText.replace(/ /g, ' ').replace(/\u200b/g, '').trim();
             $html.val(content.innerHTML);
             $editor.toggleClass('is-empty', textarea.value === '' && !content.querySelector('img'));
         }
@@ -2110,13 +2127,25 @@
         function exec(command, value) {
             restoreSelection();
 
+            // Färger kräver CSS-läget. Allt annat ska bli vanliga taggar (<strong>, <em> ...),
+            // annars skriver Chrome fetstil som <span style="font-weight: bold">.
+            var cssMode = command === 'foreColor' || command === 'hiliteColor';
+
             try {
-                document.execCommand('styleWithCSS', false, true);
+                document.execCommand('styleWithCSS', false, cssMode);
             } catch (e) {
                 // Äldre webbläsare
             }
 
             document.execCommand(command, false, value);
+
+            if (cssMode) {
+                try {
+                    document.execCommand('styleWithCSS', false, false);
+                } catch (e) {
+                    // Äldre webbläsare
+                }
+            }
             saveSelection();
             sync();
             updateToolbar();
@@ -2124,6 +2153,89 @@
 
         // Infoga HTML där markören står. Görs direkt i dokumentet i stället för med
         // execCommand('insertHTML'), som lägger till temats textfärg på allt som infogas.
+        /**
+         * Ta bort text- eller bakgrundsfärg.
+         * Utan markering: flytta markören ut ur den färgade texten, så att det
+         * man skriver härnäst blir ofärgat. Med markering: färga med en
+         * markörfärg och plocka sedan bort den, så att bara det markerade ändras.
+         */
+        var CLEAR_MARK = 'rgb(1, 2, 3)';
+
+        function coloredAncestor(node, property) {
+            while (node && node !== content) {
+                if (node.nodeType === 1) {
+                    if (property === 'color' && node.tagName === 'FONT' && node.getAttribute('color')) {
+                        return node;
+                    }
+
+                    if (node.style && node.style[property] && node.style[property] !== 'transparent') {
+                        return node;
+                    }
+                }
+
+                node = node.parentNode;
+            }
+
+            return null;
+        }
+
+        function unwrapElement(el) {
+            while (el.firstChild) {
+                el.parentNode.insertBefore(el.firstChild, el);
+            }
+
+            el.parentNode.removeChild(el);
+        }
+
+        function clearColor(property) {
+            restoreSelection();
+
+            var selection = window.getSelection();
+
+            if (!selection.rangeCount) {
+                return;
+            }
+
+            if (selection.isCollapsed) {
+                var colored = coloredAncestor(selection.anchorNode, property);
+
+                if (colored) {
+                    // Ett osynligt tecken efter den färgade texten att skriva vidare från
+                    var spacer = document.createTextNode('\u200b');
+                    colored.parentNode.insertBefore(spacer, colored.nextSibling);
+
+                    var range = document.createRange();
+                    range.setStart(spacer, 1);
+                    range.collapse(true);
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                    saveSelection();
+                }
+
+                sync();
+                return;
+            }
+
+            exec(property === 'color' ? 'foreColor' : 'hiliteColor', CLEAR_MARK);
+
+            Array.prototype.forEach.call(content.querySelectorAll('font[color], [style]'), function (el) {
+                if (el.tagName === 'FONT' && /^#?0?10203$|rgb\(1, 2, 3\)/i.test(el.getAttribute('color') || '')) {
+                    unwrapElement(el);
+                    return;
+                }
+
+                if (el.style && el.style[property] === CLEAR_MARK) {
+                    el.style[property] = '';
+
+                    if (!el.getAttribute('style') && el.tagName === 'SPAN') {
+                        unwrapElement(el);
+                    }
+                }
+            });
+
+            sync();
+        }
+
         function insertHtml(html) {
             restoreSelection();
 
@@ -2319,7 +2431,7 @@
                 var isHeading = document.queryCommandValue('formatBlock').toLowerCase() === value;
                 exec('formatBlock', isHeading ? 'p' : value);
             } else if ((command === 'foreColor' || command === 'hiliteColor') && value === '') {
-                exec(command, command === 'foreColor' ? 'inherit' : 'transparent');
+                clearColor(command === 'foreColor' ? 'color' : 'backgroundColor');
             } else {
                 exec(command, value || null);
             }
@@ -2342,6 +2454,15 @@
 
         // Tab i en tabell flyttar till nästa cell
         $content.on('keydown', function (e) {
+            // Ctrl+B/I/U ska ge <strong>/<em>/<u>, inte stilattribut
+            if ((e.ctrlKey || e.metaKey) && /^[biu]$/i.test(e.key)) {
+                try {
+                    document.execCommand('styleWithCSS', false, false);
+                } catch (err) {
+                    // Äldre webbläsare
+                }
+            }
+
             if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
                 e.preventDefault();
                 sync();

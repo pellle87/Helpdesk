@@ -89,7 +89,13 @@ class RichText
     private static function copyNode(DOMNode $node, DOMNode $parent, DOMDocument $doc, ?array $allowedImages): void
     {
         if ($node instanceof DOMText) {
-            $parent->appendChild($doc->createTextNode($node->data));
+            // Osynliga tecken som redigeraren använder för att lämna en färg
+            $text = str_replace("\u{200B}", '', $node->data);
+
+            if ($text !== '') {
+                $parent->appendChild($doc->createTextNode($text));
+            }
+
             return;
         }
 
@@ -163,20 +169,72 @@ class RichText
             $element->setAttribute('style', $style);
         }
 
-        // <span> utan stil tillför inget
+        // Fetstil, kursiv o.s.v. som webbläsaren skrivit som stil blir riktiga taggar
+        $wrappers = self::formatTags($node->getAttribute('style'), $tag);
+
+        // <span> utan stil tillför inget utöver eventuell formatering
         if ($tag === 'span' && $style === '') {
+            $container = self::wrap($parent, $wrappers, $doc);
+
             foreach (iterator_to_array($node->childNodes) as $child) {
-                self::copyNode($child, $parent, $doc, $allowedImages);
+                self::copyNode($child, $container, $doc, $allowedImages);
             }
 
             return;
         }
 
+        $container = self::wrap($element, $wrappers, $doc);
+
         foreach (iterator_to_array($node->childNodes) as $child) {
-            self::copyNode($child, $element, $doc, $allowedImages);
+            self::copyNode($child, $container, $doc, $allowedImages);
         }
 
         $parent->appendChild($element);
+    }
+
+    /**
+     * Formateringstaggar som motsvarar stilen, t.ex. font-weight: bold => strong.
+     * Taggar som elementet redan är räknas inte två gånger.
+     */
+    private static function formatTags(string $style, string $tag): array
+    {
+        $style = strtolower($style);
+        $tags  = [];
+
+        if (preg_match('/font-weight\s*:\s*(bold|bolder|[6-9]00)\b/', $style)) {
+            $tags[] = 'strong';
+        }
+
+        if (preg_match('/font-style\s*:\s*(italic|oblique)\b/', $style)) {
+            $tags[] = 'em';
+        }
+
+        if (preg_match('/text-decoration(-line)?\s*:[^;]*underline/', $style)) {
+            $tags[] = 'u';
+        }
+
+        if (preg_match('/text-decoration(-line)?\s*:[^;]*line-through/', $style)) {
+            $tags[] = 's';
+        }
+
+        // Rubriker och tabellrubriker är redan feta
+        $skip = in_array($tag, ['h2', 'h3', 'h4', 'th'], true) ? [$tag, 'strong'] : [$tag];
+
+        return array_values(array_diff($tags, $skip));
+    }
+
+    /**
+     * Lägg formateringstaggarna i varandra och returnera den innersta.
+     */
+    private static function wrap(DOMNode $parent, array $tags, DOMDocument $doc): DOMNode
+    {
+        foreach ($tags as $tag) {
+            $wrapper = $doc->createElement($tag);
+            $parent->appendChild($wrapper);
+            $parent = $wrapper;
+        }
+
+        return $parent;
     }
 
     /**

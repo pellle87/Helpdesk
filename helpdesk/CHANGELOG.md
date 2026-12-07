@@ -1,5 +1,11 @@
 # Ändringslogg
 
+## 0.36
+
+- Fetstil, kursiv, understruken och genomstruken text försvann när ärenden och kommentarer sparades. Det är rättat.
+- Formatering som webbläsaren eller inklistrad text anger som stil sparas nu som riktiga taggar.
+- "Ingen färg" avslutar nu färgen, så att texten man skriver efteråt inte får färg.
+
 ## 0.35 - 2026-12-07
 
 - **Planera tider på ärenden** (rutan Planerat på ärendet, "+ Planera"): start, valfritt slut, titel,
