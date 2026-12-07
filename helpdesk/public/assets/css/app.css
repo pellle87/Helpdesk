@@ -2885,3 +2885,37 @@ th.sortable:focus-visible {
 .notif-time {
     font-size: 0.75rem;
 }
+
+/* Beställda artiklar: bock för beställd */
+.order-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.order-lines .col-ordered {
+    width: 1%;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.order-lines .order-check {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.order-mark {
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+.order-mark.done {
+    color: #16a34a;
+    font-size: 1.1rem;
+}
+
+.order-lines tr.is-ordered td:not(.col-ordered) {
+    color: var(--text-muted);
+}

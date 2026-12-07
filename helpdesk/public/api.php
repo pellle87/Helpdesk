@@ -165,6 +165,30 @@ try {
             json_response(['ok' => true, 'changed' => $changed]);
 
         // -------------------------------------------------
+        // Bocka av en beställd artikel
+        // -------------------------------------------------
+        case 'set_ordered':
+            api_require_operator($isOperator);
+
+            $ticket = api_ticket($user);
+            $line   = Catalog::setOrdered(
+                (int) $ticket['id'],
+                (int) ($_POST['line_id'] ?? 0),
+                !empty($_POST['ordered']),
+                (int) $user['id']
+            );
+
+            if (!$line) {
+                json_response(['ok' => false, 'error' => t('Artikeln hittades inte.')], 404);
+            }
+
+            json_response([
+                'ok'      => true,
+                'ordered' => $line['ordered_at'] !== null,
+                'when'    => $line['ordered_at'] ? format_datetime($line['ordered_at']) : '',
+            ]);
+
+        // -------------------------------------------------
         // Kategorier på ett ärende (flera)
         // -------------------------------------------------
         case 'set_categories':

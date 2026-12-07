@@ -669,6 +669,8 @@ class Tickets
             'priority'            => t('{who} ändrade prioritet från {old} till {new}', ['old' => $label($old), 'new' => $label($new)] + $vars),
             'category_id'         => t('{who} ändrade kategori till {new}', ['new' => $new ?? t('ingen')] + $vars),
             'categories'          => t('{who} ändrade kategorier till {new}', ['new' => $new ?? t('ingen')] + $vars),
+            'item_ordered'        => t('{who} markerade {new} som beställd', $vars),
+            'item_unordered'      => t('{who} ångrade beställd för {new}', $vars),
             'assigned_to'         => match (true) {
                 $new === null => t('{who} tog bort tilldelningen', $vars),
                 $new === $who => t('{who} tog ärendet', $vars),

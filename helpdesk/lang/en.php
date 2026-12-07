@@ -238,6 +238,8 @@ return [
         => 'The app registration has been saved. The client secret is stored encrypted.',
     'Artikel'
         => 'Item',
+    'Artikeln hittades inte.'
+        => 'The item was not found.',
     'Artikeln är skapad.'
         => 'The item has been created.',
     'Artikeln är sparad.'
@@ -314,6 +316,10 @@ return [
         => 'Requester: ',
     'Beställaren måste fylla i en text'
         => 'The requester must enter a text',
+    'Beställd'
+        => 'Ordered',
+    'Beställd {date} av {name}'
+        => 'Ordered {date} by {name}',
     'Beställda artiklar'
         => 'Ordered items',
     'Beställning'
@@ -704,6 +710,8 @@ return [
         => 'The settings have been saved.',
     'Inställningarna är sparade. De gäller från nästa inloggning.'
         => 'The settings have been saved. They apply from the next sign-in.',
+    'Inte beställd ännu'
+        => 'Not ordered yet',
     'Inte ett IT-ärende'
         => 'Not an IT issue',
     'Inte inloggad.'
@@ -1719,6 +1727,8 @@ return [
         => '{count} views',
     '{created} inskickade, {done} klara'
         => '{created} submitted, {done} done',
+    '{done} av {total} beställda'
+        => '{done} of {total} ordered',
     '{name} har lagt till dig i ärendet.'
         => '{name} has added you to the ticket.',
     '{name} har skrivit i ärendet.'
@@ -1737,6 +1747,8 @@ return [
         => '{who} set the reason: {new}',
     '{who} lade till {new} i ärendet'
         => '{who} added {new} to the ticket',
+    '{who} markerade {new} som beställd'
+        => '{who} marked {new} as ordered',
     '{who} tilldelade ärendet till {new}'
         => '{who} assigned the ticket to {new}',
     '{who} tog bort tilldelningen'
@@ -1755,6 +1767,8 @@ return [
         => '{who} changed the status from {old} to {new}',
     '{who} ändrade ämnet till "{new}"'
         => '{who} changed the subject to "{new}"',
+    '{who} ångrade beställd för {new}'
+        => '{who} unmarked {new} as ordered',
     'Ämne'
         => 'Subject',
     'Ändra kategorier'

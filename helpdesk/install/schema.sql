@@ -1,6 +1,6 @@
 -- ============================================================
 -- Helpdesk - databasschema
--- Version 0.26
+-- Version 0.27
 -- MariaDB 10.4+ / MySQL 8+
 -- ============================================================
 
@@ -331,6 +331,8 @@ CREATE TABLE IF NOT EXISTS order_lines (
     group_name  VARCHAR(100) NOT NULL,
     quantity    INT UNSIGNED NOT NULL DEFAULT 1,
     note        VARCHAR(500) NULL,
+    ordered_at  DATETIME NULL,
+    ordered_by  INT UNSIGNED NULL,
     PRIMARY KEY (id),
     KEY idx_order_lines_ticket (ticket_id),
     CONSTRAINT fk_ol_ticket FOREIGN KEY (ticket_id) REFERENCES tickets (id) ON DELETE CASCADE,
@@ -456,4 +458,4 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
     ('Behörighet',  'Distributionslista / grupp', 'Medlemskap i mail- eller säkerhetsgrupp', 1, 'Gruppens namn',              1, 110),
     ('Programvara', 'Programvara / licens',   'Ange vilken programvara',                   1, 'Programvara',                 1, 120);
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.26');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.27');

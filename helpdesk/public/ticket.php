@@ -109,10 +109,17 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
 
             <?php if ($orderLines): ?>
                 <div class="card order-summary">
-                    <h3><?= t('Beställda artiklar') ?></h3>
-                    <table class="table">
+                    <?php $orderedCount = count(array_filter($orderLines, fn ($line) => $line['ordered_at'] !== null)); ?>
+                    <div class="order-head">
+                        <h3><?= t('Beställda artiklar') ?></h3>
+                        <span class="order-progress muted small" data-total="<?= count($orderLines) ?>">
+                            <?= t('{done} av {total} beställda', ['done' => '<span class="order-done">' . $orderedCount . '</span>', 'total' => count($orderLines)]) ?>
+                        </span>
+                    </div>
+                    <table class="table order-lines no-sort" data-ticket="<?= (int) $ticket['id'] ?>">
                         <thead>
                             <tr>
+                                <th class="col-ordered"><?= t('Beställd') ?></th>
                                 <th><?= t('Artikel') ?></th>
                                 <th><?= t('Grupp') ?></th>
                                 <th class="num"><?= t('Antal') ?></th>
@@ -121,7 +128,23 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                         </thead>
                         <tbody>
                             <?php foreach ($orderLines as $line): ?>
-                                <tr>
+                                <?php
+                                $isOrdered = $line['ordered_at'] !== null;
+                                $orderedTitle = $isOrdered
+                                    ? t('Beställd {date} av {name}', ['date' => format_datetime($line['ordered_at']), 'name' => $line['ordered_by_name'] ?? '-'])
+                                    : t('Inte beställd ännu');
+                                ?>
+                                <tr class="<?= $isOrdered ? 'is-ordered' : '' ?>">
+                                    <td class="col-ordered" title="<?= h($orderedTitle) ?>">
+                                        <?php if ($isOperator): ?>
+                                            <input type="checkbox" class="order-check" value="<?= (int) $line['id'] ?>"
+                                                   aria-label="<?= h(t('Beställd')) ?>" <?= $isOrdered ? 'checked' : '' ?>>
+                                        <?php elseif ($isOrdered): ?>
+                                            <span class="order-mark done" aria-label="<?= h(t('Beställd')) ?>">&#10003;</span>
+                                        <?php else: ?>
+                                            <span class="order-mark" aria-label="<?= h(t('Inte beställd ännu')) ?>">&ndash;</span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td><?= h($line['item_name']) ?></td>
                                     <td class="muted"><?= h($line['group_name']) ?></td>
                                     <td class="num"><?= (int) $line['quantity'] ?></td>

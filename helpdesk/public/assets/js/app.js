@@ -1828,4 +1828,30 @@
         }, 60000);
     }
 
+    // ------------------------------------------------------------------
+    // Bocka av beställda artiklar (operatörer)
+    // ------------------------------------------------------------------
+
+    $('table.order-lines').on('change', '.order-check', function () {
+        var box    = this;
+        var $table = $(box).closest('table');
+        var $row   = $(box).closest('tr');
+
+        box.disabled = true;
+
+        api('set_ordered', {
+            ticket_id: $table.data('ticket'),
+            line_id: box.value,
+            ordered: box.checked ? 1 : 0
+        }).done(function (res) {
+            box.checked = res.ordered;
+            $row.toggleClass('is-ordered', res.ordered);
+            $('.order-done').text($table.find('.order-check:checked').length);
+        }).fail(function () {
+            box.checked = !box.checked;
+        }).always(function () {
+            box.disabled = false;
+        });
+    });
+
 })(jQuery);

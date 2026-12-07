@@ -44,7 +44,43 @@ class Catalog
 
     public static function orderLines(int $ticketId): array
     {
-        return DB::all('SELECT * FROM order_lines WHERE ticket_id = ? ORDER BY id', [$ticketId]);
+        return DB::all(
+            'SELECT ol.*, u.name AS ordered_by_name
+             FROM order_lines ol
+             LEFT JOIN users u ON u.id = ol.ordered_by
+             WHERE ol.ticket_id = ?
+             ORDER BY ol.id',
+            [$ticketId]
+        );
+    }
+
+    /**
+     * Markera en artikelrad som beställd (eller ångra). Loggas i tidslinjen.
+     * Returnerar den uppdaterade raden, eller null om raden inte finns på ärendet.
+     */
+    public static function setOrdered(int $ticketId, int $lineId, bool $ordered, int $userId): ?array
+    {
+        $line = DB::one('SELECT * FROM order_lines WHERE id = ? AND ticket_id = ?', [$lineId, $ticketId]);
+
+        if (!$line) {
+            return null;
+        }
+
+        if ($ordered === ($line['ordered_at'] !== null)) {
+            return $line;
+        }
+
+        DB::update('order_lines', [
+            'ordered_at' => $ordered ? date('Y-m-d H:i:s') : null,
+            'ordered_by' => $ordered ? $userId : null,
+        ], 'id = :id', ['id' => $lineId]);
+
+        DB::update('tickets', ['last_activity_at' => date('Y-m-d H:i:s')], 'id = :id', ['id' => $ticketId]);
+
+        $item = (int) $line['quantity'] . ' × ' . $line['item_name'];
+        Tickets::logEvent($ticketId, $userId, $ordered ? 'item_ordered' : 'item_unordered', null, mb_substr($item, 0, 255));
+
+        return DB::one('SELECT * FROM order_lines WHERE id = ?', [$lineId]);
     }
 
     /**

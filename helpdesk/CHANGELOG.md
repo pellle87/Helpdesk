@@ -1,5 +1,12 @@
 # Ändringslogg
 
+## 0.27 - 2026-12-07
+
+- **Bocka av beställda artiklar.** Tabellen "Beställda artiklar" har en kolumn Beställd. Operatörer kryssar
+  i när en artikel är beställd, och användaren ser en grön bock. Överst står hur många som är beställda,
+  och när och av vem syns när man håller muspekaren över bocken. Varje ändring loggas i tidslinjen
+- Databasen uppgraderas (install/upgrade_0.27.sql): kolumnerna ordered_at och ordered_by på order_lines
+
 ## 0.26 - 2026-12-07
 
 - **Notiser i webben.** En klocka i menyn visar antalet olästa notiser. Klicka för att se de senaste,
