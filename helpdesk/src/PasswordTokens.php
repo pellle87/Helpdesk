@@ -116,6 +116,27 @@ class PasswordTokens
         Mailer::queue($user['email'], $user['name'], 'Inbjudan till ' . config('app.name'), $html);
     }
 
+    /**
+     * Skicka länk till den som registrerat sig själv.
+     */
+    public static function sendRegistration(array $user): void
+    {
+        $token = self::create((int) $user['id'], 'invite');
+        $link  = url('reset_password.php', ['token' => $token]);
+        $days  = (int) config('auth.invite_link_days', 7);
+
+        $html = self::mailTemplate(
+            $user['name'],
+            'Välkommen till ' . config('app.name') . '! Välj ett lösenord för att aktivera ditt konto. '
+                . 'Därefter kan du skapa och följa dina ärenden och beställningar.',
+            'Välj lösenord och aktivera kontot',
+            $link,
+            "Länken gäller i {$days} dagar och kan bara användas en gång. Har du inte registrerat dig kan du ignorera mailet."
+        );
+
+        Mailer::queue($user['email'], $user['name'], 'Aktivera ditt konto - ' . config('app.name'), $html);
+    }
+
     private static function mailTemplate(string $name, string $text, string $button, string $link, string $footer): string
     {
         $name    = h($name);

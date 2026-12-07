@@ -2356,3 +2356,194 @@ th.sortable:focus-visible {
     font-size: 0.75em;
     color: var(--primary);
 }
+
+.container-hint {
+    margin: 16px 0 0;
+}
+
+.container-hint .log {
+    margin: 8px 0;
+}
+
+/* Knapprader: alla knappar på samma linje, radbryts snyggt */
+.button-row,
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+/* Starkare än ".card form + form" som annars ger varannan knapp marginal ovanför */
+.button-row > form,
+.card-actions > form,
+.card .button-row > form,
+.card .card-actions > form {
+    display: flex;
+    margin: 0;
+    padding: 0;
+}
+
+.button-row .btn,
+.card-actions .btn {
+    margin: 0;
+}
+
+.card-actions {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.card-subhead {
+    margin: 18px 0 0;
+    font-size: 0.95rem;
+}
+
+/* Osynlig standardknapp så att Enter sparar formuläret */
+.default-submit {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+/* Instruktionskort: miniatyr och förhandsvisning med radbrytningar */
+.kb-card {
+    overflow: hidden;
+}
+
+.kb-card-thumb {
+    width: 100%;
+    height: 120px;
+    margin-bottom: 4px;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-2);
+}
+
+.kb-card-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.kb-preview-line {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kb-preview-marker {
+    display: inline-block;
+    min-width: 1.4em;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* Bildbibliotek */
+.kb-library-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.kb-library-toolbar .spacer {
+    flex: 1;
+}
+
+.kb-library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 2px;
+}
+
+.kb-library-page .kb-library-grid {
+    max-height: none;
+}
+
+.kb-lib-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    overflow: hidden;
+}
+
+.kb-lib-item.selectable {
+    cursor: pointer;
+}
+
+.kb-lib-item.selectable:hover,
+.kb-lib-item.selectable:focus-visible {
+    border-color: var(--primary);
+    outline: none;
+}
+
+.kb-lib-item img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    background: var(--surface-2);
+}
+
+.kb-lib-info {
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    min-width: 0;
+}
+
+.kb-lib-info .name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kb-lib-used {
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kb-lib-unused {
+    color: #d97706;
+}
+
+.kb-lib-delete {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: #dc2626;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.kb-lib-delete:hover {
+    background: #dc2626;
+    color: #fff;
+}
+
+.kb-library-dialog {
+    width: min(900px, calc(100vw - 24px));
+}

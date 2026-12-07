@@ -29,6 +29,7 @@ layout_header('Instruktioner', 'kb');
 
     <?php if ($isOperator): ?>
         <div class="actions">
+            <a class="btn" href="<?= h(url('kb_images.php')) ?>">Bilder</a>
             <a class="btn btn-primary" href="<?= h(url('kb_edit.php')) ?>">+ Ny instruktion</a>
         </div>
     <?php endif; ?>
@@ -70,9 +71,13 @@ layout_header('Instruktioner', 'kb');
 
         <div class="kb-grid">
             <?php foreach ($items as $article): ?>
-                <a class="card kb-card" href="<?= h(url('kb_article.php', ['id' => $article['id']])) ?>">
+                <?php $thumb = Kb::firstImage($article['body']); ?>
+                <a class="card kb-card<?= $thumb ? ' has-thumb' : '' ?>" href="<?= h(url('kb_article.php', ['id' => $article['id']])) ?>">
+                    <?php if ($thumb): ?>
+                        <img class="kb-card-thumb" src="<?= h(url('kb_image.php', ['id' => $thumb])) ?>" alt="" loading="lazy">
+                    <?php endif; ?>
                     <strong><?= h($article['title']) ?></strong>
-                    <span class="muted small"><?= h(Kb::excerpt($article['body'])) ?></span>
+                    <span class="kb-card-preview small"><?= Kb::preview($article['body']) ?></span>
                     <span class="kb-card-meta small muted">
                         <?php if (!$article['is_public']): ?>
                             <span class="badge badge-internal">Bara operatörer</span>

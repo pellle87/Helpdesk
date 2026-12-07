@@ -286,6 +286,24 @@ try {
 
             json_response(['ok' => true, 'id' => $imageId, 'tag' => '[bild:' . $imageId . ']']);
 
+        case 'kb_images':
+            api_require_operator($isOperator);
+
+            json_response(['ok' => true, 'images' => Kb::library()]);
+
+        case 'kb_image_delete':
+            api_require_operator($isOperator);
+
+            try {
+                foreach ((array) ($_POST['ids'] ?? [$_POST['id'] ?? 0]) as $imageId) {
+                    Kb::deleteImage((int) $imageId);
+                }
+            } catch (InvalidArgumentException $e) {
+                json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+            }
+
+            json_response(['ok' => true]);
+
         case 'kb_preview':
             api_require_operator($isOperator);
 

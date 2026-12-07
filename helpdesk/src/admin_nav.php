@@ -6,7 +6,8 @@
 function admin_nav(string $active): void
 {
     $links = [
-        'users'      => ['admin/users.php', 'Användare'],
+        'users'        => ['admin/users.php', 'Användare'],
+        'registration' => ['admin/registration.php', 'Registrering'],
         'tickets'    => ['admin/tickets.php', 'Ärenden'],
         'categories' => ['admin/categories.php', 'Kategorier'],
         'catalog'    => ['admin/catalog.php', 'Beställningskatalog'],

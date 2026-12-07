@@ -138,19 +138,36 @@ class Kb
     {
         preg_match_all('/\[bild:(\d+)\]/', $body, $m);
 
+        // Bilder som ännu inte hör till någon instruktion kopplas hit.
+        // Bilder från andra instruktioner får behålla sin koppling.
         foreach (array_unique(array_map('intval', $m[1])) as $imageId) {
             DB::query(
-                'UPDATE kb_images SET article_id = ?
-                 WHERE id = ? AND (article_id = ? OR (article_id IS NULL AND uploaded_by = ?))',
-                [$articleId, $imageId, $articleId, $userId]
+                'UPDATE kb_images SET article_id = ? WHERE id = ? AND article_id IS NULL',
+                [$articleId, $imageId]
             );
         }
     }
 
+    /**
+     * Ta bort en instruktion. Dess bilder tas bort om ingen annan
+     * instruktion använder dem, annars flyttas de dit.
+     */
     public static function delete(int $id): void
     {
+        $usage = self::imageUsage();
+
         foreach (DB::all('SELECT * FROM kb_images WHERE article_id = ?', [$id]) as $image) {
-            @unlink(self::imagePath($image));
+            $others = array_values(array_filter(
+                $usage[(int) $image['id']] ?? [],
+                fn ($article) => (int) $article['id'] !== $id
+            ));
+
+            if ($others) {
+                DB::query('UPDATE kb_images SET article_id = ? WHERE id = ?', [$others[0]['id'], $image['id']]);
+            } else {
+                @unlink(self::imagePath($image));
+                DB::query('DELETE FROM kb_images WHERE id = ?', [$image['id']]);
+            }
         }
 
         DB::query('DELETE FROM kb_articles WHERE id = ?', [$id]);
@@ -221,6 +238,96 @@ class Kb
     public static function imagePath(array $image): string
     {
         return APP_ROOT . '/storage/' . $image['stored_name'];
+    }
+
+    /**
+     * Vilka instruktioner använder respektive bild?
+     *
+     * @return array<int, list<array{id:int, title:string, is_public:int}>>
+     */
+    public static function imageUsage(): array
+    {
+        $usage = [];
+
+        foreach (DB::all('SELECT id, title, body, is_public FROM kb_articles') as $article) {
+            preg_match_all('/\[bild:(\d+)\]/', $article['body'], $m);
+
+            foreach (array_unique(array_map('intval', $m[1])) as $imageId) {
+                $usage[$imageId][] = [
+                    'id'        => (int) $article['id'],
+                    'title'     => $article['title'],
+                    'is_public' => (int) $article['is_public'],
+                ];
+            }
+        }
+
+        return $usage;
+    }
+
+    /**
+     * Alla uppladdade bilder med uppgift om var de används, nyast först.
+     */
+    public static function library(): array
+    {
+        $usage  = self::imageUsage();
+        $images = DB::all(
+            'SELECT i.id, i.original_name, i.size_bytes, i.created_at, u.name AS uploaded_by_name
+             FROM kb_images i
+             LEFT JOIN users u ON u.id = i.uploaded_by
+             ORDER BY i.created_at DESC, i.id DESC'
+        );
+
+        foreach ($images as &$image) {
+            $image['used_in'] = array_map(
+                fn ($article) => ['id' => $article['id'], 'title' => $article['title']],
+                $usage[(int) $image['id']] ?? []
+            );
+            $image['url'] = url('kb_image.php', ['id' => $image['id']]);
+        }
+
+        return $images;
+    }
+
+    /**
+     * Får användaren se bilden? Bilder i synliga instruktioner är öppna
+     * för alla inloggade, övriga bara för operatörer.
+     */
+    public static function canViewImage(array $image, array $user): bool
+    {
+        if (Auth::isOperator($user) || $image['is_public']) {
+            return true;
+        }
+
+        foreach (self::imageUsage()[(int) $image['id']] ?? [] as $article) {
+            if ($article['is_public']) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Ta bort en bild som inte används i någon instruktion.
+     */
+    public static function deleteImage(int $id): void
+    {
+        $image = DB::one('SELECT * FROM kb_images WHERE id = ?', [$id]);
+
+        if (!$image) {
+            throw new InvalidArgumentException('Bilden finns inte.');
+        }
+
+        $usedIn = self::imageUsage()[$id] ?? [];
+
+        if ($usedIn) {
+            throw new InvalidArgumentException(
+                'Bilden används i ' . implode(', ', array_column($usedIn, 'title')) . '. Ta bort den ur texten först.'
+            );
+        }
+
+        @unlink(self::imagePath($image));
+        DB::query('DELETE FROM kb_images WHERE id = ?', [$id]);
     }
 
     // ---------------------------------------------------------
@@ -357,6 +464,60 @@ class Kb
         $src = h(url('kb_image.php', ['id' => $id]));
 
         return '<a href="' . $src . '" class="lightbox"><img src="' . $src . '" alt="Bild ' . $id . '" loading="lazy" class="kb-image"></a>';
+    }
+
+    /**
+     * Förhandsvisning till listan: de första raderna med radbrytningar,
+     * listpunkter och numrering kvar, men utan övrig formatering.
+     * Rubriker hoppas över eftersom kortet redan har en rubrik.
+     */
+    public static function preview(string $text, int $maxLines = 4): string
+    {
+        $lines  = [];
+        $inCode = false;
+
+        foreach (preg_split('/\R/', $text) as $line) {
+            $trimmed = trim($line);
+
+            if (preg_match('/^```/', $trimmed)) {
+                $inCode = !$inCode;
+                continue;
+            }
+
+            if ($inCode || $trimmed === '' || preg_match('/^#{1,3}\s/', $trimmed)) {
+                continue;
+            }
+
+            $trimmed = trim(preg_replace(['/\[bild:\d+\]/', '/\*\*(.+?)\*\*/', '/`([^`]+)`/'], ['', '$1', '$1'], $trimmed));
+
+            if ($trimmed === '') {
+                continue;
+            }
+
+            if (preg_match('/^[-*]\s+(.+)$/', $trimmed, $m)) {
+                $html = '<span class="kb-preview-marker">•</span>' . h($m[1]);
+            } elseif (preg_match('/^(\d+)\.\s+(.+)$/', $trimmed, $m)) {
+                $html = '<span class="kb-preview-marker">' . (int) $m[1] . '.</span>' . h($m[2]);
+            } else {
+                $html = h($trimmed);
+            }
+
+            $lines[] = '<span class="kb-preview-line">' . $html . '</span>';
+
+            if (count($lines) >= $maxLines) {
+                break;
+            }
+        }
+
+        return implode('', $lines);
+    }
+
+    /**
+     * Första bilden i texten, till miniatyren i listan.
+     */
+    public static function firstImage(string $text): ?int
+    {
+        return preg_match('/\[bild:(\d+)\]/', $text, $m) ? (int) $m[1] : null;
     }
 
     /**

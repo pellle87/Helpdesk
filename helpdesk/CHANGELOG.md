@@ -1,5 +1,23 @@
 # Ändringslogg
 
+## 0.18 - 2026-12-07
+
+- **Självregistrering** (Administration → Registrering): välj vilka domäner som får skapa konto själva,
+  t.ex. `example.se` eller `*.example.se` för underdomäner. Användaren anger namn och e-post och får en
+  länk där lösenordet väljs, så bara den som äger adressen kan aktivera kontot. Länk på inloggningssidan
+- **Bildbibliotek för instruktioner:** knappen Bild visar alla uppladdade bilder. Klicka på en för att
+  infoga den, eller ladda upp nya. Varje bild visar var den används, och oanvända bilder kan tas bort
+  en och en eller alla på en gång. Sidan Instruktioner → Bilder visar samma sak
+- Bilder kan återanvändas i flera instruktioner. En bild tas bara bort med instruktionen om ingen annan
+  instruktion använder den, och den syns för användare om någon synlig instruktion använder den
+- **Instruktionslistan** visar de första raderna med radbrytningar, listpunkter och numrering kvar,
+  och en miniatyr av första bilden
+- **Uppdatering i containrar** är avstängd även när containern inte är Helpdesk-imagen (Docker, Podman,
+  Kubernetes känns igen). Uppdateringssidan visar alltid hur man uppdaterar med en ny image.
+  `HELPDESK_CONTAINER=0` slår på uppdatering inifrån igen
+- E-post: testknapparna ligger i korten de hör till och sparar inställningarna innan testet körs.
+  System: kö- och testknappar i egna rader
+
 ## 0.17 - 2026-12-06
 
 - **Rapportör visas med för- och efternamn.** När en användare skapas från en e-postadress hämtas namnet från

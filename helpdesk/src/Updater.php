@@ -23,9 +23,40 @@ class Updater
         return (string) config('update.repo', 'pellle87/Helpdesk');
     }
 
+    /**
+     * Körs Helpdesk i en container? Då uppdateras den genom att byta image,
+     * inte genom att skriva över filerna inifrån.
+     * HELPDESK_CONTAINER=0 stänger av kontrollen, t.ex. om koden ligger i en
+     * monterad volym och man ändå vill uppdatera härifrån.
+     */
     public static function isContainer(): bool
     {
-        return getenv('HELPDESK_CONTAINER') === '1';
+        static $result = null;
+
+        if ($result !== null) {
+            return $result;
+        }
+
+        $env = getenv('HELPDESK_CONTAINER');
+
+        if ($env === '1' || $env === '0') {
+            return $result = $env === '1';
+        }
+
+        // Docker och Podman lägger en markeringsfil i roten
+        if (@is_file('/.dockerenv') || @is_file('/run/.containerenv')) {
+            return $result = true;
+        }
+
+        if (getenv('KUBERNETES_SERVICE_HOST') !== false) {
+            return $result = true;
+        }
+
+        // Linux: kontrollgruppen för process 1 avslöjar de flesta containermotorer
+        $cgroup = @file_get_contents('/proc/1/cgroup');
+
+        return $result = is_string($cgroup)
+            && preg_match('/docker|containerd|kubepods|libpod|lxc/i', $cgroup) === 1;
     }
 
     /**

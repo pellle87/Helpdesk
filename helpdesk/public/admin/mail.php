@@ -13,7 +13,14 @@ if (is_post()) {
 
     $action = $_POST['action'] ?? '';
 
-    if ($action === 'save') {
+    // "Spara och skicka testmail" / "Spara och hämta mail" sparar först och
+    // kör testet efter omladdningen, så att de nya inställningarna gäller.
+    $followUp = [
+        'save_test_mail'  => 'test_mail',
+        'save_fetch_mail' => 'fetch_mail',
+    ][$action] ?? null;
+
+    if ($action === 'save' || $followUp !== null) {
         $mailbox = mb_strtolower(trim((string) ($_POST['mailbox'] ?? '')));
         $from    = mb_strtolower(trim((string) ($_POST['from_email'] ?? '')));
         $driver  = (string) ($_POST['driver'] ?? 'graph');
@@ -65,8 +72,25 @@ if (is_post()) {
         ]);
 
         flash('success', 'E-postinställningarna är sparade. Lösenord lagras krypterade.');
+
+        if ($followUp !== null) {
+            $_SESSION['mail_follow_up'] = $followUp;
+        }
+
         redirect('admin/mail.php');
     }
+}
+
+// Test som ska köras efter att inställningarna sparats
+$runTest = null;
+
+if (!is_post() && isset($_SESSION['mail_follow_up'])) {
+    $runTest = $_SESSION['mail_follow_up'];
+    unset($_SESSION['mail_follow_up']);
+}
+
+if ($runTest !== null) {
+    $action = $runTest;
 
     try {
         if ($action === 'test_mail') {
@@ -125,6 +149,8 @@ admin_nav('mail');
 <form method="post" class="form" id="mail-settings">
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="save">
+    <!-- Enter i ett fält ska spara, inte köra ett test -->
+    <button type="submit" name="action" value="save" class="default-submit" tabindex="-1" aria-hidden="true">Spara</button>
 
     <div class="grid-2">
         <div class="card">
@@ -150,6 +176,10 @@ admin_nav('mail');
             <input type="number" id="batch_size" name="batch_size" min="1" max="100" value="<?= (int) config('mail_fetch.batch_size', 25) ?>" class="input-small">
 
             <p class="hint">Kräver programbehörigheten <code>Mail.ReadWrite</code>. Hämtningen sker varje minut via cron eller worker-containern.</p>
+
+            <div class="card-actions">
+                <button type="submit" name="action" value="save_fetch_mail" class="btn btn-small">Spara och hämta mail nu</button>
+            </div>
         </div>
 
         <div class="card">
@@ -179,6 +209,12 @@ admin_nav('mail');
                 <input type="checkbox" name="send_on_request" value="1" <?= config('mail.send_on_request', true) ? 'checked' : '' ?>>
                 Skicka direkt (annars skickas mailen av cron/worker inom en minut)
             </label>
+
+            <div class="card-actions">
+                <button type="submit" name="action" value="save_test_mail" class="btn btn-small">
+                    Spara och skicka testmail till <?= h($admin['email']) ?>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -227,19 +263,5 @@ admin_nav('mail');
         <button type="submit" class="btn btn-primary">Spara</button>
     </div>
 </form>
-
-<div class="card button-card">
-    <span class="muted">Spara först, testa sedan:</span>
-    <form method="post">
-        <?= csrf_field() ?>
-        <input type="hidden" name="action" value="test_mail">
-        <button type="submit" class="btn">Skicka testmail till mig</button>
-    </form>
-    <form method="post">
-        <?= csrf_field() ?>
-        <input type="hidden" name="action" value="fetch_mail">
-        <button type="submit" class="btn">Hämta mail nu</button>
-    </form>
-</div>
 
 <?php layout_footer(); ?>

@@ -245,10 +245,14 @@ sudo chmod -R u+rwX <?= h(APP_ROOT) ?></pre>
         </div>
     </div>
 
-    <?php if ($hasNew && $isContainer): ?>
-        <div class="alert alert-info" style="margin: 16px 0 0;">
-            Helpdesk körs i Docker. Uppdatera med <code>docker compose pull &amp;&amp; docker compose up -d</code>.
-            Databasen migreras automatiskt när containern startar.
+    <?php if ($isContainer): ?>
+        <div class="alert alert-info container-hint">
+            <strong>Helpdesk körs i en container</strong>, så uppdatering inifrån programmet är avstängd.
+            Uppdatera genom att hämta en ny image:
+            <pre class="log">docker compose pull
+docker compose up -d</pre>
+            Databasen migreras automatiskt när containern startar. Här kan du fortfarande se om det finns en ny version
+            och ta backuper.
         </div>
     <?php endif; ?>
 

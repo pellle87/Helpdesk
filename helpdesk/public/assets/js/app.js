@@ -811,6 +811,206 @@
         });
     }
 
+    // ---------------------------------------------------------
+    // Instruktioner: bildbibliotek
+    // Används i dialogen i editorn (med onSelect) och på sidan Bilder.
+    // ---------------------------------------------------------
+
+    function formatBytes(bytes) {
+        if (bytes >= 1048576) {
+            return (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB';
+        }
+
+        return Math.max(1, Math.round(bytes / 1024)) + ' kB';
+    }
+
+    function kbLibrary($root, options) {
+        options = options || {};
+
+        var images = [];
+        var $grid  = $root.find('.kb-library-grid');
+        var filter = $root.find('.kb-library-filter').val() || 'all';
+
+        // Bilder som står i texten som redigeras räknas som använda, även osparade
+        function usedHere() {
+            var used = {};
+            var text = $kbBody.length ? $kbBody.val() : '';
+            var re   = /\[bild:(\d+)\]/g;
+            var m;
+
+            while ((m = re.exec(text)) !== null) {
+                used[m[1]] = true;
+            }
+
+            return used;
+        }
+
+        function render() {
+            var here    = usedHere();
+            var visible = images.filter(function (image) {
+                var unused = !image.used_in.length && !here[image.id];
+
+                return filter === 'all' || (filter === 'unused' && unused);
+            });
+            var unusedCount = images.filter(function (image) {
+                return !image.used_in.length && !here[image.id];
+            }).length;
+
+            $root.find('.kb-library-count').text(
+                images.length + ' bilder, ' + unusedCount + ' oanvända'
+            );
+            $root.find('.kb-library-delete-unused').prop('disabled', unusedCount === 0);
+
+            $grid.empty();
+
+            if (!visible.length) {
+                $grid.append($('<p class="muted">').text(
+                    images.length ? 'Inga oanvända bilder.' : 'Inga bilder uppladdade ännu.'
+                ));
+                return;
+            }
+
+            visible.forEach(function (image) {
+                var unused = !image.used_in.length && !here[image.id];
+                var $item  = $('<div class="kb-lib-item">').attr('data-id', image.id);
+                var $info  = $('<div class="kb-lib-info">');
+                var usedText;
+
+                if (here[image.id] && !image.used_in.length) {
+                    usedText = 'Används i den här texten';
+                } else if (image.used_in.length) {
+                    usedText = 'Används i: ' + image.used_in.map(function (a) { return a.title; }).join(', ');
+                } else {
+                    usedText = 'Används inte';
+                }
+
+                $item.append($('<img alt="" loading="lazy">').attr('src', image.url));
+                $info.append($('<span class="name">').text(image.original_name).attr('title', image.original_name));
+                $info.append($('<span class="muted">').text(formatBytes(image.size_bytes) + ' · ' + image.created_at.slice(0, 10)));
+                $info.append($('<div>').addClass(unused ? 'kb-lib-unused' : 'kb-lib-used').text(usedText).attr('title', usedText));
+                $item.append($info);
+
+                if (options.onSelect) {
+                    $item.addClass('selectable').attr({ tabindex: 0, role: 'button', title: 'Infoga bilden' });
+                }
+
+                if (unused) {
+                    $item.append(
+                        $('<button type="button" class="kb-lib-delete" title="Ta bort bilden">&#128465;</button>')
+                    );
+                }
+
+                $grid.append($item);
+            });
+        }
+
+        function load() {
+            $grid.html('<p class="muted">Hämtar bilder...</p>');
+
+            api('kb_images', {}).done(function (res) {
+                images = res.images || [];
+                render();
+            });
+        }
+
+        function remove(ids, question) {
+            if (!ids.length || !window.confirm(question)) {
+                return;
+            }
+
+            api('kb_image_delete', { ids: ids }).done(function () {
+                images = images.filter(function (image) {
+                    return ids.indexOf(image.id) === -1;
+                });
+                render();
+            });
+        }
+
+        // Händelser kopplas en gång per bibliotek
+        if (!$root.data('ready')) {
+            $root.data('ready', true);
+
+            $root.on('change', '.kb-library-filter', function () {
+                filter = $(this).val();
+                render();
+            });
+
+            $root.on('click', '.kb-library-upload', function () {
+                $('#kb-image-input').trigger('click');
+            });
+
+            $root.on('click', '.kb-library-delete-unused', function () {
+                var here = usedHere();
+                var ids  = images.filter(function (image) {
+                    return !image.used_in.length && !here[image.id];
+                }).map(function (image) {
+                    return image.id;
+                });
+
+                remove(ids, 'Ta bort ' + ids.length + ' oanvända bilder? Det går inte att ångra.');
+            });
+
+            $root.on('click', '.kb-lib-delete', function (e) {
+                e.stopPropagation();
+                remove([Number($(this).closest('.kb-lib-item').data('id'))], 'Ta bort bilden? Det går inte att ångra.');
+            });
+
+            $root.on('click keydown', '.kb-lib-item.selectable', function (e) {
+                if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') {
+                    return;
+                }
+
+                e.preventDefault();
+
+                var id = Number($(this).data('id'));
+                var image = images.filter(function (item) { return item.id === id; })[0];
+
+                if (image && $root.data('onSelect')) {
+                    $root.data('onSelect')(image);
+                }
+            });
+        }
+
+        $root.data('onSelect', options.onSelect || null);
+        load();
+    }
+
+    // Sidan Bilder (utan editor): uppladdning direkt till biblioteket
+    var $libraryPage = $('.kb-library-page .kb-library');
+
+    if ($libraryPage.length) {
+        kbLibrary($libraryPage, {});
+
+        $('#kb-image-input').on('change', function () {
+            var files = this.files;
+            var left  = files.length;
+
+            $.each(files, function (_, file) {
+                var data = new FormData();
+                data.append('image', file);
+
+                $.ajax({
+                    url: baseUrl + '/api.php?action=kb_upload',
+                    method: 'POST',
+                    data: data,
+                    processData: false,
+                    contentType: false,
+                    dataType: 'json'
+                }).fail(function (xhr) {
+                    alert((xhr.responseJSON && xhr.responseJSON.error) || 'Bilden kunde inte laddas upp.');
+                }).always(function () {
+                    left--;
+
+                    if (left === 0) {
+                        kbLibrary($libraryPage, {});
+                    }
+                });
+            });
+
+            this.value = '';
+        });
+    }
+
     if ($kbBody.length) {
         $('.kb-toolbar [data-wrap]').on('click', function () {
             var wrap = $(this).data('wrap');
@@ -819,11 +1019,33 @@
             kbInsert(wrap, line ? '' : wrap, line);
         });
 
+        // "Bild" öppnar biblioteket: välj en befintlig bild eller ladda upp nya
+        var kbDialog = document.getElementById('kb-library-dialog');
+
         $('#kb-image-button').on('click', function () {
-            $('#kb-image-input').trigger('click');
+            if (!kbDialog) {
+                $('#kb-image-input').trigger('click');
+                return;
+            }
+
+            kbDialog.showModal();
+            kbLibrary($('#kb-library-dialog .kb-library'), {
+                onSelect: function (image) {
+                    kbDialog.close();
+                    kbInsert('\n[bild:' + image.id + ']\n', '', false);
+                }
+            });
+        });
+
+        $('#kb-library-close').on('click', function () {
+            kbDialog.close();
         });
 
         $('#kb-image-input').on('change', function () {
+            if (kbDialog && kbDialog.open) {
+                kbDialog.close();
+            }
+
             kbUploadImages(this.files);
             this.value = '';
         });

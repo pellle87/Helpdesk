@@ -125,6 +125,31 @@ layout_header($article ? 'Redigera instruktion' : 'Ny instruktion', 'kb');
     </div>
 </form>
 
+<dialog id="kb-library-dialog" class="dialog kb-library-dialog">
+    <div class="kb-library">
+        <div class="kb-library-toolbar">
+            <h3 style="margin: 0;">Infoga bild</h3>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-small btn-primary kb-library-upload">&#8682; Ladda upp nya</button>
+            <button type="button" class="btn btn-small" id="kb-library-close">Stäng</button>
+        </div>
+
+        <div class="kb-library-toolbar">
+            <select class="kb-library-filter">
+                <option value="all">Alla bilder</option>
+                <option value="unused">Oanvända</option>
+            </select>
+            <span class="muted small kb-library-count"></span>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-small btn-danger kb-library-delete-unused">Ta bort alla oanvända</button>
+        </div>
+
+        <p class="hint" style="margin-top: 0;">Klicka på en bild för att infoga den där markören står. Du kan också klistra in eller dra bilder direkt till texten.</p>
+
+        <div class="kb-library-grid"></div>
+    </div>
+</dialog>
+
 <?php if ($article): ?>
     <form method="post" class="confirm" data-confirm="Ta bort instruktionen och dess bilder?">
         <?= csrf_field() ?>

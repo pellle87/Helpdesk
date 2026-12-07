@@ -123,7 +123,7 @@ admin_nav('system');
         </dl>
 
         <div class="button-row">
-            <?php foreach (['test_mail' => 'Skicka testmail till mig', 'process_queue' => 'Skicka kön nu', 'retry_failed' => 'Försök igen med misslyckade', 'fetch_mail' => 'Hämta mail nu'] as $action => $label): ?>
+            <?php foreach (['process_queue' => 'Skicka kön nu', 'retry_failed' => 'Försök igen med misslyckade'] as $action => $label): ?>
                 <form method="post">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="<?= h($action) ?>">
@@ -131,6 +131,18 @@ admin_nav('system');
                 </form>
             <?php endforeach; ?>
         </div>
+
+        <h3 class="card-subhead">Testa</h3>
+        <div class="button-row">
+            <?php foreach (['test_mail' => 'Skicka testmail till mig', 'fetch_mail' => 'Hämta mail nu'] as $action => $label): ?>
+                <form method="post">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="<?= h($action) ?>">
+                    <button type="submit" class="btn btn-small"><?= h($label) ?></button>
+                </form>
+            <?php endforeach; ?>
+        </div>
+        <p class="hint">Inställningarna för utskick och hämtning finns under <a href="<?= h(url('admin/mail.php')) ?>">E-post</a>.</p>
     </div>
 </div>
 

@@ -8,7 +8,7 @@ $user  = Auth::requireLogin();
 $image = Kb::findImage((int) ($_GET['id'] ?? 0));
 
 // Bilder i interna instruktioner och ännu ej sparade bilder visas bara för operatörer
-$allowed = $image && ($image['is_public'] || Auth::isOperator($user));
+$allowed = $image && Kb::canViewImage($image, $user);
 
 if (!$allowed || !is_file(Kb::imagePath($image))) {
     http_response_code(404);

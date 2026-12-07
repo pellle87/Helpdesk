@@ -89,6 +89,12 @@ layout_header('Logga in');
                 <a href="<?= h(url('forgot_password.php')) ?>">Glömt lösenordet eller har inget?</a>
             </p>
         <?php endif; ?>
+
+        <?php if (Registration::enabled()): ?>
+            <p class="small center">
+                Inget konto? <a href="<?= h(url('register.php')) ?>">Skapa ett konto</a>
+            </p>
+        <?php endif; ?>
     <?php endif; ?>
 </div>
 
