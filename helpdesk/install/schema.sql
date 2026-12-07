@@ -1,6 +1,6 @@
 -- ============================================================
 -- Helpdesk - databasschema
--- Version 0.31
+-- Version 0.33
 -- MariaDB 10.4+ / MySQL 8+
 -- ============================================================
 
@@ -183,6 +183,7 @@ CREATE TABLE IF NOT EXISTS comments (
     ticket_id    INT UNSIGNED NOT NULL,
     user_id      INT UNSIGNED NULL,
     body         MEDIUMTEXT NOT NULL,
+    body_html    MEDIUMTEXT NULL,
     is_internal  TINYINT(1) NOT NULL DEFAULT 0,
     source       ENUM('web', 'email') NOT NULL DEFAULT 'web',
     created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -230,13 +231,14 @@ CREATE TABLE IF NOT EXISTS notifications (
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS attachments (
     id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    ticket_id      INT UNSIGNED NOT NULL,
+    ticket_id      INT UNSIGNED NULL,
     comment_id     INT UNSIGNED NULL,
     original_name  VARCHAR(255) NOT NULL,
     stored_name    VARCHAR(255) NOT NULL,
     mime_type      VARCHAR(150) NOT NULL,
     size_bytes     INT UNSIGNED NOT NULL,
     uploaded_by    INT UNSIGNED NULL,
+    is_inline      TINYINT(1) NOT NULL DEFAULT 0,
     created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY idx_attachments_ticket (ticket_id),
@@ -470,4 +472,4 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
 INSERT INTO catalog_groups (name, sort_order)
     SELECT group_name, MIN(sort_order) FROM catalog_items GROUP BY group_name;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.31');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.33');

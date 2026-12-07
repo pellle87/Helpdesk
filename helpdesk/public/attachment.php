@@ -12,9 +12,19 @@ if (!$attachment) {
     exit(t('Bilagan hittades inte.'));
 }
 
-$ticket = Tickets::find((int) $attachment['ticket_id']);
+// Inklistrad bild som ännu inte sparats i ett ärende: bara den som laddade upp den
+if ($attachment['ticket_id'] === null) {
+    if ((int) $attachment['uploaded_by'] !== (int) $user['id']) {
+        http_response_code(404);
+        exit(t('Bilagan hittades inte.'));
+    }
 
-if (!$ticket || !Tickets::canView($ticket, $user)) {
+    $ticket = null;
+} else {
+    $ticket = Tickets::find((int) $attachment['ticket_id']);
+}
+
+if ($attachment['ticket_id'] !== null && (!$ticket || !Tickets::canView($ticket, $user))) {
     http_response_code(404);
     exit(t('Bilagan hittades inte.'));
 }

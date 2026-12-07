@@ -56,10 +56,11 @@ try {
     echo "[{$stamp}] FEL vid automatisk stängning: " . $e->getMessage() . "\n";
 }
 
-// Rensa lästa notiser äldre än 90 dagar, en gång per natt
+// Rensa lästa notiser äldre än 90 dagar och inklistrade bilder som aldrig sparades, en gång per natt
 if (date('H:i') === '03:20') {
     try {
         Notifications::cleanup(90);
+        Attachments::cleanupPending(24);
     } catch (Throwable $e) {
         echo "[{$stamp}] FEL vid rensning av notiser: " . $e->getMessage() . "\n";
     }

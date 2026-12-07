@@ -53,7 +53,9 @@ try {
         case 'add_comment':
             $ticket   = api_ticket($user);
             $ticketId = (int) $ticket['id'];
-            $body     = trim((string) ($_POST['body'] ?? ''));
+            // Formaterad text från redigeraren (rensas på servern) och ren text
+            $rich     = RichText::fromRequest('body');
+            $body     = $rich['text'];
             $internal = $isOperator && !empty($_POST['internal']);
 
             // Stängda ärenden är låsta för användare
@@ -95,7 +97,7 @@ try {
                 $body = t('(bifogade filer)');
             }
 
-            $commentId = Tickets::addComment($ticketId, (int) $user['id'], $body, $internal, 'web');
+            $commentId = Tickets::addComment($ticketId, (int) $user['id'], $body, $internal, 'web', $rich['html']);
             Attachments::saveUploads($files, $ticketId, $commentId, (int) $user['id']);
 
             // @-taggade personer blir deltagare och får ett eget mail
@@ -383,6 +385,24 @@ try {
 
             DB::update('users', ['theme' => $theme], 'id = :id', ['id' => $user['id']]);
             json_response(['ok' => true, 'theme' => $theme]);
+
+        // -------------------------------------------------
+        // Bild som klistras in i texten (nytt ärende eller kommentar)
+        // -------------------------------------------------
+        case 'upload_inline':
+            $file = $_FILES['image'] ?? null;
+
+            if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                json_response(['ok' => false, 'error' => t('Bilden kunde inte laddas upp.')], 422);
+            }
+
+            try {
+                $imageId = Attachments::storeInline($file, (int) $user['id']);
+            } catch (InvalidArgumentException $e) {
+                json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+            }
+
+            json_response(['ok' => true, 'id' => $imageId, 'url' => url('attachment.php', ['id' => $imageId, 'inline' => 1])]);
 
         // -------------------------------------------------
         // Kolumner i ärendelistan (ordning och synlighet per användare)

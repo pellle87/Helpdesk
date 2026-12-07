@@ -87,6 +87,10 @@ return [
         => '+ New ticket',
     '+ Skapa ny användare:'
         => '+ Create new user:',
+    '+ kolumn'
+        => '+ column',
+    '+ rad'
+        => '+ row',
     ',
             men sidan nås på'
         => ', but the site is reached at',
@@ -139,6 +143,8 @@ return [
         => 'Address',
     'Adress (base_url)'
         => 'Address (base_url)',
+    'Adress (https://...)'
+        => 'Address (https://...)',
     'Aktiv'
         => 'Active',
     'Aktiva'
@@ -352,12 +358,16 @@ return [
         => 'The image was not found.',
     'Bilden kunde inte laddas upp.'
         => 'The image could not be uploaded.',
+    'Bilden kunde inte sparas.'
+        => 'The image could not be saved.',
     'Bilden är för stor (max 10 MB).'
         => 'The image is too large (max 10 MB).',
     'Bilder'
         => 'Images',
     'Bilder i instruktioner'
         => 'Images in guides',
+    'Blå'
+        => 'Blue',
     'Brevlåda'
         => 'Mailbox',
     'Brevlådan ska vara en e-postadress.'
@@ -504,6 +514,8 @@ return [
         => 'Wrong origin.',
     'Fet text'
         => 'Bold text',
+    'Fetstil (Ctrl+B)'
+        => 'Bold (Ctrl+B)',
     'Fil'
         => 'File',
     'Filen '
@@ -514,6 +526,8 @@ return [
         => 'The file is not an image (PNG, JPG, GIF or WebP).',
     'Filen är ingen giltig zip-fil.'
         => 'The file is not a valid zip file.',
+    'Filen är inte en bild (PNG, JPG, GIF eller WebP).'
+        => 'The file is not an image (PNG, JPG, GIF or WebP).',
     'Filerna återställdes från backupen.'
         => 'The files were restored from the backup.',
     'Filtrera'
@@ -568,6 +582,8 @@ return [
         => 'First response',
     'Försök igen med misslyckade'
         => 'Retry failed',
+    'Genomstruken'
+        => 'Strikethrough',
     'Glömt lösenord'
         => 'Forgot password',
     'Glömt lösenordet eller har inget?'
@@ -580,6 +596,12 @@ return [
         => 'Group ID (Object ID)',
     'Gruppanspråk i token'
         => 'Groups claim in token',
+    'Grå'
+        => 'Grey',
+    'Grön'
+        => 'Green',
+    'Gul'
+        => 'Yellow',
     'Gäller både webben och mailen du får.'
         => 'Applies to both the web and the emails you receive.',
     'Gäller webben och mailen för alla som inte valt eget språk på sin profil.'
@@ -622,6 +644,8 @@ return [
         => 'Insert image',
     'Infoga bilden'
         => 'Insert the image',
+    'Infoga tabell'
+        => 'Insert table',
     'Inga SQL-migreringar behövdes.'
         => 'No SQL migrations were needed.',
     'Inga avklarade ärenden hittades.'
@@ -662,6 +686,8 @@ return [
         => 'None (25)',
     'Ingen ansvarig'
         => 'No owner',
+    'Ingen färg'
+        => 'No colour',
     'Ingen kategori'
         => 'No category',
     'Ingen kod mottogs från Microsoft.'
@@ -869,6 +895,8 @@ return [
         => 'Could not search Entra ID. Is the GroupMember.Read.All permission missing?',
     'Kunde inte ta bort deltagaren.'
         => 'Could not remove the participant.',
+    'Kursiv (Ctrl+I)'
+        => 'Italic (Ctrl+I)',
     'Källa'
         => 'Source',
     'Kör {file}'
@@ -885,6 +913,8 @@ return [
         => 'The alert has an id (',
     'Larmet är åtgärdat.'
         => 'The alert has been resolved.',
+    'Lila'
+        => 'Purple',
     'Listan hittades inte.'
         => 'The list was not found.',
     'Listan är borttagen.'
@@ -925,8 +955,12 @@ return [
         => 'Add group',
     'Lägg till id'
         => 'Add id',
+    'Lägg till kolumn'
+        => 'Add column',
     'Lägg till passkey'
         => 'Add passkey',
+    'Lägg till rad'
+        => 'Add row',
     'Lägg till via e-post'
         => 'Add by email',
     'Lägg till... (skriv #123 för att koppla till ett ärende)'
@@ -1235,6 +1269,8 @@ return [
         => 'The release tag is not a version number: ',
     'Releaser på GitHub'
         => 'Releases on GitHub',
+    'Rensa formatering'
+        => 'Clear formatting',
     'Rensa klara'
         => 'Clear completed',
     'Resultat'
@@ -1249,12 +1285,16 @@ return [
         => 'Roles for Microsoft 365 accounts',
     'Roller via grupper i Entra ID'
         => 'Roles via groups in Entra ID',
+    'Rosa'
+        => 'Pink',
     'Rubrik'
         => 'Heading',
     'Rubrik för texten'
         => 'Heading for the text',
     'Rubriken'
         => 'Heading',
+    'Röd'
+        => 'Red',
     'SMTP-lösenordet ligger i klartext i config.php. Fyll i det nedan och spara, så lagras det krypterat.
         Ta sedan bort värdet ur config.php.'
         => 'The SMTP password is stored in plain text in config.php. Enter it below and save, and it will be stored encrypted. Then remove the value from config.php.',
@@ -1492,6 +1532,8 @@ return [
         => 'Delete the guide and its images?',
     'Ta bort kategorin?'
         => 'Delete the category?',
+    'Ta bort kolumn'
+        => 'Delete column',
     'Ta bort listan'
         => 'Delete list',
     'Ta bort listan och alla punkter i den?'
@@ -1500,6 +1542,8 @@ return [
         => 'Delete unused category',
     'Ta bort passkeyn?'
         => 'Remove the passkey?',
+    'Ta bort rad'
+        => 'Delete row',
     'Ta bort token? Systemet som använder den slutar fungera.'
         => 'Delete the token? The system using it will stop working.',
     'Ta bort {count} oanvända bilder? Det går inte att ångra.'
@@ -1534,6 +1578,8 @@ return [
         => 'Test email from ',
     'Testmail skickat till '
         => 'Test email sent to ',
+    'Textfärg'
+        => 'Text colour',
     'Tid'
         => 'Time',
     'Tider'
@@ -1574,6 +1620,8 @@ return [
     lösta eller stängda under perioden, oavsett när de skickades in. Excel-filen innehåller alla ärenden med tider,
     orsak och lösning, och ett blad per gruppering.'
         => 'The basis is tickets submitted during the period. "Done during the period" counts all tickets that were resolved or closed during the period, regardless of when they were submitted. The Excel file contains all tickets with times, reason and resolution, and one sheet per grouping.',
+    'Understruken (Ctrl+U)'
+        => 'Underline (Ctrl+U)',
     'Uppdatera till'
         => 'Update to',
     'Uppdaterad'
@@ -1682,6 +1730,8 @@ return [
         => 'backups',
     'beställare'
         => 'requester',
+    'bild'
+        => 'image',
     'dagar utan aktivitet.
             Har du loggat in på en dator du inte kontrollerar? Logga ut överallt.'
         => 'days without activity. Have you signed in on a computer you don\'t control? Sign out everywhere.',
@@ -1877,6 +1927,8 @@ return [
         => 'Open at end of period',
     'Över tid'
         => 'Over time',
+    'Överstrykning'
+        => 'Highlight',
     'Övrigt'
         => 'Other',
     'är'
@@ -1887,4 +1939,8 @@ return [
         => '•••••••• saved, leave empty to keep',
     '•••••••• sparat, lämna tomt för att behålla'
         => '•••••••• saved, leave empty to keep',
+    '− kolumn'
+        => '− column',
+    '− rad'
+        => '− row',
 ];

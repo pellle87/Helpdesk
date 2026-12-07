@@ -204,7 +204,13 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                                     <?= h(time_ago($comment['created_at'])) ?>
                                 </span>
                             </header>
-                            <div class="comment-body"><?= format_body($comment['body'], $mentionNames[(int) $comment['id']] ?? []) ?></div>
+                            <div class="comment-body">
+                            <?php if (!empty($comment['body_html'])): ?>
+                                <?= RichText::render($comment['body_html'], (int) $ticket['id'], $mentionNames[(int) $comment['id']] ?? []) ?>
+                            <?php else: ?>
+                                <?= format_body($comment['body'], $mentionNames[(int) $comment['id']] ?? []) ?>
+                            <?php endif; ?>
+                        </div>
                             <?php render_attachments($attachments[(int) $comment['id']] ?? []); ?>
                         </article>
                     <?php endif; ?>
@@ -228,7 +234,7 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                     <p class="hint"><?= t('Ärendet är stängt. Användaren kan inte svara. Byt status för att öppna det igen.') ?></p>
                 <?php endif; ?>
 
-                <textarea name="body" rows="5" class="paste-target mention-input" placeholder="<?= t('Skriv ett svar... (klistra in bilder direkt)') ?>"></textarea>
+                <textarea name="body" rows="5" class="rich-input mention-input" placeholder="<?= t('Skriv ett svar... (klistra in bilder direkt)') ?>"></textarea>
 
                 <div class="dropzone small-dropzone" data-input="comment-files">
                     <input type="file" name="files[]" id="comment-files" multiple>

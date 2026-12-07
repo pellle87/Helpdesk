@@ -99,7 +99,7 @@ class Attachments
     /**
      * Spara en fil från rått innehåll (används även för bilagor i inkommande mail).
      */
-    public static function store(string $originalName, string $content, int $ticketId, ?int $commentId, ?int $userId): ?int
+    public static function store(string $originalName, string $content, ?int $ticketId, ?int $commentId, ?int $userId, bool $inline = false): ?int
     {
         $originalName = self::cleanFilename($originalName);
 
@@ -132,7 +132,81 @@ class Attachments
             'mime_type'     => $mime,
             'size_bytes'    => strlen($content),
             'uploaded_by'   => $userId,
+            'is_inline'     => $inline ? 1 : 0,
         ]);
+    }
+
+    /**
+     * Bild som klistras in i texten innan ärendet eller kommentaren finns.
+     * Sparas utan ärende och kopplas med claimInline() när texten sparas.
+     */
+    public static function storeInline(array $file, int $userId): int
+    {
+        $errors = self::validateUploads([$file]);
+
+        if ($errors) {
+            throw new InvalidArgumentException(implode(' ', $errors));
+        }
+
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime  = $finfo->file($file['tmp_name']) ?: '';
+
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
+            throw new InvalidArgumentException(t('Filen är inte en bild (PNG, JPG, GIF eller WebP).'));
+        }
+
+        $name = $file['name'] ?: 'bild.' . explode('/', $mime)[1];
+
+        if (!pathinfo($name, PATHINFO_EXTENSION)) {
+            $name .= '.' . explode('/', $mime)[1];
+        }
+
+        $id = self::store($name, (string) file_get_contents($file['tmp_name']), null, null, $userId, true);
+
+        if (!$id) {
+            throw new InvalidArgumentException(t('Bilden kunde inte sparas.'));
+        }
+
+        return $id;
+    }
+
+    /**
+     * Koppla inklistrade bilder till ärendet och kommentaren.
+     * Bara egna, ännu inte kopplade bilder tas med.
+     *
+     * @param int[] $imageIds
+     */
+    public static function claimInline(array $imageIds, int $userId, int $ticketId, int $commentId): void
+    {
+        $imageIds = array_values(array_filter(array_map('intval', $imageIds)));
+
+        if (!$imageIds) {
+            return;
+        }
+
+        $placeholders = implode(',', array_fill(0, count($imageIds), '?'));
+
+        DB::query(
+            "UPDATE attachments SET ticket_id = ?, comment_id = ?
+             WHERE id IN ({$placeholders}) AND ticket_id IS NULL AND uploaded_by = ? AND is_inline = 1",
+            array_merge([$ticketId, $commentId], $imageIds, [$userId])
+        );
+    }
+
+    /**
+     * Inklistrade bilder som aldrig sparades i något ärende (körs av cron).
+     */
+    public static function cleanupPending(int $hours = 24): int
+    {
+        $cutoff = date('Y-m-d H:i:s', time() - $hours * 3600);
+        $rows   = DB::all('SELECT * FROM attachments WHERE ticket_id IS NULL AND created_at < ?', [$cutoff]);
+
+        foreach ($rows as $row) {
+            @unlink(self::fullPath($row));
+            DB::query('DELETE FROM attachments WHERE id = ?', [$row['id']]);
+        }
+
+        return count($rows);
     }
 
     public static function cleanFilename(string $name): string
@@ -166,7 +240,8 @@ class Attachments
     {
         $grouped = [];
 
-        foreach (DB::all('SELECT * FROM attachments WHERE ticket_id = ? ORDER BY id', [$ticketId]) as $row) {
+        // Inklistrade bilder visas i texten, inte i bilagelistan
+        foreach (DB::all('SELECT * FROM attachments WHERE ticket_id = ? AND is_inline = 0 ORDER BY id', [$ticketId]) as $row) {
             $grouped[(int) $row['comment_id']][] = $row;
         }
 

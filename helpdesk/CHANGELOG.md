@@ -1,5 +1,20 @@
 # Ändringslogg
 
+## 0.33 - 2026-12-07
+
+- **Formaterad text** i nya ärenden och kommentarer. Verktygsraden har fetstil, kursiv, understruken,
+  genomstruken, textfärg, överstrykning, rubrik, punktlista, numrerad lista, tabell, länk, bild och
+  rensa formatering. Ctrl+B, Ctrl+I och Ctrl+U fungerar som vanligt
+- **Bilder i texten:** klistra in en skärmdump eller dra in en bild så hamnar den där markören står.
+  Bilderna visas i kommentaren och öppnas i full storlek med ett klick
+- **Tabeller:** infoga en tabell och lägg till eller ta bort rader och kolumner med knapparna som visas
+  när markören står i tabellen. Tab flyttar till nästa cell
+- Inklistrad text från t.ex. Word eller webbsidor rensas, och allt rensas igen på servern mot en strikt
+  vitlista så att det inte går att smyga in skript eller externa bilder
+- @-taggning fungerar i redigeraren. Mailnotiser visar formateringen, bilder blir länkar
+- Kommentarer från mail och äldre kommentarer visas som förut
+- Databasen uppgraderas (install/upgrade_0.33.sql): body_html på kommentarer, inklistrade bilder på bilagor
+
 ## 0.32 - 2026-12-07
 
 - Ärendelistan visar 20 ärenden per sida som standard. Välj 50, 100, 150 eller 200 i filterraden.

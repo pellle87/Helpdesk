@@ -36,7 +36,7 @@ class Notifier
                     ? fn () => t('Tack! Vi har tagit emot din beställning och återkommer så snart vi kan.')
                     : fn () => t('Tack! Vi har tagit emot ditt ärende och återkommer så snart vi kan.');
 
-                self::send($requester, $ticket, $intro, $comment['body']);
+                self::send($requester, $ticket, $intro, $comment);
             }
         }
     }
@@ -100,7 +100,7 @@ class Notifier
             $user = Users::find($userId);
 
             if ($user && $user['notify_email'] && $user['is_active']) {
-                self::send($user, $ticket, $intro, $comment['body']);
+                self::send($user, $ticket, $intro, $comment);
             }
         }
     }
@@ -136,7 +136,7 @@ class Notifier
                     $user,
                     $ticket,
                     fn () => t('{name} nämnde dig i ärendet och skrev:', ['name' => $by['name'] ?? t('Någon')]),
-                    $comment['body']
+                    $comment
                 );
             }
         }
@@ -238,7 +238,7 @@ class Notifier
 
         if ($user['notify_email']) {
             // Ärendets beskrivning (första inlägget) följer med i mailet
-            $description = DB::value('SELECT body FROM comments WHERE ticket_id = ? ORDER BY id LIMIT 1', [$ticketId]);
+            $description = DB::one('SELECT body, body_html FROM comments WHERE ticket_id = ? ORDER BY id LIMIT 1', [$ticketId]);
             $by          = $assignedBy ? (Users::find($assignedBy)['name'] ?? null) : null;
 
             self::send(
@@ -283,7 +283,7 @@ class Notifier
         }
 
         $by    = $addedBy ? (Users::find($addedBy)['name'] ?? null) : null;
-        $first = DB::value('SELECT body FROM comments WHERE ticket_id = ? ORDER BY id LIMIT 1', [$ticketId]);
+        $first = DB::one('SELECT body, body_html FROM comments WHERE ticket_id = ? ORDER BY id LIMIT 1', [$ticketId]);
 
         self::send(
             $user,
@@ -301,7 +301,7 @@ class Notifier
      * Bygg och köa ett mail på mottagarens språk.
      * $intro är en text (svensk nyckel) eller en funktion som returnerar översatt text.
      */
-    private static function send(array $user, array $ticket, string|Closure $intro, ?string $body): void
+    private static function send(array $user, array $ticket, string|Closure $intro, string|array|null $body): void
     {
         $subject = ticket_tag((int) $ticket['id']) . ' ' . $ticket['subject'];
 
@@ -314,16 +314,21 @@ class Notifier
         Mailer::queue($user['email'], $user['name'], $subject, $html);
     }
 
-    private static function render(array $user, array $ticket, string $intro, ?string $body): string
+    private static function render(array $user, array $ticket, string $intro, string|array|null $body): string
     {
         $link    = url('ticket.php', ['id' => $ticket['id']]);
         $appName = h(config('app.name', 'Helpdesk'));
 
         $bodyHtml = '';
 
-        if ($body !== null && trim($body) !== '') {
+        // $body är en text eller en kommentar (med formaterad text i body_html)
+        $text    = is_array($body) ? (string) ($body['body'] ?? '') : (string) $body;
+        $rich    = is_array($body) ? ($body['body_html'] ?? null) : null;
+        $content = $rich ? RichText::forMail($rich) : ($text !== '' ? format_body($text) : '');
+
+        if (trim($content) !== '') {
             $bodyHtml = '<div style="border-left:3px solid #2563eb;padding:8px 14px;margin:16px 0;background:#f8fafc;color:#1f2937;">'
-                . format_body($body)
+                . $content
                 . '</div>';
         }
 

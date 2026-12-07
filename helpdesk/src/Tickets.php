@@ -232,8 +232,11 @@ class Tickets
                 'ticket_id' => $ticketId,
                 'user_id'   => $data['created_by'] ?? $data['requester_id'],
                 'body'      => $data['body'],
+                'body_html' => $data['body_html'] ?? null,
                 'source'    => ($data['source'] ?? 'web') === 'email' ? 'email' : 'web',
             ]);
+
+            self::attachInlineImages($ticketId, $commentId, (int) ($data['created_by'] ?? $data['requester_id']), $data['body_html'] ?? null);
 
             self::logEvent($ticketId, $data['created_by'] ?? $data['requester_id'], 'created', null, $data['source'] ?? 'web');
 
@@ -258,7 +261,7 @@ class Tickets
      *  - användare svarar på väntande/löst ärende  => Pågående
      *  - operatör svarar publikt på nytt ärende     => Pågående
      */
-    public static function addComment(int $ticketId, ?int $userId, string $body, bool $internal = false, string $source = 'web'): int
+    public static function addComment(int $ticketId, ?int $userId, string $body, bool $internal = false, string $source = 'web', ?string $bodyHtml = null): int
     {
         $ticket = self::find($ticketId);
         $author = $userId ? Users::find($userId) : null;
@@ -267,9 +270,14 @@ class Tickets
             'ticket_id'   => $ticketId,
             'user_id'     => $userId,
             'body'        => $body,
+            'body_html'   => $bodyHtml,
             'is_internal' => $internal ? 1 : 0,
             'source'      => $source,
         ]);
+
+        if ($userId) {
+            self::attachInlineImages($ticketId, $commentId, $userId, $bodyHtml);
+        }
 
         DB::update('tickets', ['last_activity_at' => date('Y-m-d H:i:s')], 'id = :id', ['id' => $ticketId]);
 
@@ -284,6 +292,26 @@ class Tickets
         }
 
         return $commentId;
+    }
+
+    /**
+     * Koppla inklistrade bilder till kommentaren och ta bort bilder ur texten
+     * som inte hör dit (t.ex. ett id från ett annat ärende).
+     */
+    private static function attachInlineImages(int $ticketId, int $commentId, int $userId, ?string $bodyHtml): void
+    {
+        if ($bodyHtml === null || !str_contains($bodyHtml, 'data-attachment')) {
+            return;
+        }
+
+        Attachments::claimInline(RichText::imageIds($bodyHtml), $userId, $ticketId, $commentId);
+
+        $own = array_map('intval', array_column(
+            DB::all('SELECT id FROM attachments WHERE comment_id = ?', [$commentId]),
+            'id'
+        ));
+
+        DB::update('comments', ['body_html' => RichText::sanitize($bodyHtml, $own)], 'id = :id', ['id' => $commentId]);
     }
 
     /**

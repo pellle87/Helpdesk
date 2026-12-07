@@ -259,6 +259,7 @@
             dataType: 'json'
         }).done(function () {
             // Ladda om sidan så att status, tidslinje och bilagor uppdateras
+            $form.trigger('reset');
             window.location.reload();
         }).fail(function (xhr) {
             alert((xhr.responseJSON && xhr.responseJSON.error) || t('Kunde inte spara kommentaren.'));
@@ -1636,8 +1637,9 @@
     }
 
     // ------------------------------------------------------------------
-    // @-taggning i textfält (nytt ärende och kommentarer).
-    // Skriv @ och början av ett namn, välj med pil/Enter eller klick.
+    // @-taggning (nytt ärende och kommentarer).
+    // Fungerar både i vanliga textfält och i redigeraren för formaterad text.
+    // Skriv @ och början av ett namn, välj med pil/Enter/Tab eller klick.
     // Valda personer läggs i dolda fält mentions[] i formuläret.
     // ------------------------------------------------------------------
 
@@ -1686,31 +1688,42 @@
         return result;
     }
 
-    $('textarea.mention-input').each(function () {
-        var textarea = this;
-        var $form    = $(textarea).closest('form');
-        var $list    = $('<ul class="mention-list" role="listbox" hidden></ul>');
-        var users    = [];
-        var active   = 0;
-        var query    = null;
-        var request  = null;
-        var timer    = null;
+    var MENTION_PATTERN = /(^|[\s( ])@([^\s@ ]{0,30}(?: [^\s@ ]{0,30})?)$/;
 
-        $(textarea).after($list);
-        $(textarea).parent().addClass('mention-wrap');
-
-        // Texten mellan @ och markören, eller null om man inte håller på att tagga
-        function currentQuery() {
-            var before = textarea.value.slice(0, textarea.selectionStart);
-            var match  = before.match(/(^|[\s(])@([^\s@]{0,30}(?: [^\s@]{0,30})?)$/);
-
-            return match ? match[2] : null;
-        }
+    /**
+     * Gemensam förslagslista. adapter beskriver fältet:
+     *   element    elementet som tar emot tangenter
+     *   form       formuläret som mentions[] läggs i
+     *   query()    texten efter @ fram till markören, eller null
+     *   replace(s) ersätt @texten med s
+     *   caret()    markörens rad i fönstret: {left, top, bottom}
+     */
+    function attachMentions(adapter) {
+        var $list   = $('<ul class="mention-list" role="listbox" hidden></ul>').appendTo(document.body);
+        var users   = [];
+        var active  = 0;
+        var request = null;
+        var timer   = null;
 
         function close() {
             $list.prop('hidden', true).empty();
             users = [];
-            query = null;
+        }
+
+        function place() {
+            var caret  = adapter.caret();
+            var height = $list.outerHeight();
+            var width  = $list.outerWidth();
+            var top    = caret.bottom + 4;
+
+            if (top + height > window.innerHeight - 8 && caret.top - height - 4 > 0) {
+                top = caret.top - height - 4;
+            }
+
+            $list.css({
+                top: top,
+                left: Math.max(8, Math.min(caret.left, window.innerWidth - width - 8))
+            });
         }
 
         function render() {
@@ -1737,43 +1750,22 @@
             });
 
             $list.prop('hidden', false);
-            placeList();
-        }
-
-        // Lägg listan på raden under markören, och ovanför om den inte får plats nedanför
-        function placeList() {
-            var caret     = caretCoordinates(textarea, textarea.selectionStart);
-            var top       = textarea.offsetTop + caret.top + caret.height + 4;
-            var left      = textarea.offsetLeft + caret.left;
-            var maxLeft   = textarea.offsetLeft + textarea.offsetWidth - $list.outerWidth();
-            var rect      = textarea.getBoundingClientRect();
-            var below     = rect.top + caret.top + caret.height + $list.outerHeight() + 8;
-
-            if (below > window.innerHeight && rect.top + caret.top - $list.outerHeight() > 0) {
-                top = textarea.offsetTop + caret.top - $list.outerHeight() - 4;
-            }
-
-            $list.css({
-                top: Math.max(0, top),
-                left: Math.max(textarea.offsetLeft, Math.min(left, maxLeft))
-            });
+            place();
         }
 
         function search() {
-            var q = currentQuery();
+            var q = adapter.query();
 
             if (q === null) {
                 close();
                 return;
             }
 
-            query = q;
-
             if (request) {
                 request.abort();
             }
 
-            var internal = $form.find('input[name=internal]').is(':checked') ? 1 : 0;
+            var internal = adapter.form.find('input[name=internal]').is(':checked') ? 1 : 0;
 
             request = $.getJSON(baseUrl + '/api.php', { action: 'mention_users', q: q, internal: internal })
                 .done(function (res) {
@@ -1784,29 +1776,26 @@
         }
 
         function choose(user) {
-            var caret  = textarea.selectionStart;
-            var before = textarea.value.slice(0, caret);
-            var after  = textarea.value.slice(caret);
-            var start  = before.lastIndexOf('@');
-            var insert = '@' + user.name + ' ';
+            adapter.replace('@' + user.name + ' ');
 
-            textarea.value = before.slice(0, start) + insert + after;
-            textarea.selectionStart = textarea.selectionEnd = start + insert.length;
-
-            if (!$form.find('input[name="mentions[]"][value="' + user.id + '"]').length) {
-                $form.append($('<input type="hidden" name="mentions[]">').val(user.id));
+            if (!adapter.form.find('input[name="mentions[]"][value="' + user.id + '"]').length) {
+                adapter.form.append($('<input type="hidden" name="mentions[]">').val(user.id));
             }
 
             close();
-            textarea.focus();
+            adapter.element.focus();
         }
 
-        $(textarea).on('input click', function () {
+        $(adapter.element).on('input click keyup', function (e) {
+            if (e.type === 'keyup' && ['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape'].indexOf(e.key) !== -1) {
+                return;
+            }
+
             clearTimeout(timer);
             timer = setTimeout(search, 150);
         });
 
-        $(textarea).on('keydown', function (e) {
+        $(adapter.element).on('keydown', function (e) {
             if ($list.prop('hidden') || !users.length) {
                 return;
             }
@@ -1825,15 +1814,701 @@
             }
         });
 
-        // mousedown i stället för click så att textfältet inte hinner tappa fokus
+        // mousedown i stället för click så att fältet inte hinner tappa fokus
         $list.on('mousedown', '.mention-item', function (e) {
             e.preventDefault();
             choose(users[Number($(this).data('index'))]);
         });
 
-        $(textarea).on('blur', function () {
+        $(adapter.element).on('blur', function () {
             setTimeout(close, 150);
         });
+
+        $(window).on('scroll resize', function () {
+            if (!$list.prop('hidden')) {
+                place();
+            }
+        });
+    }
+
+    // Vanliga textfält
+    $('textarea.mention-input').not('.rich-input').each(function () {
+        var textarea = this;
+
+        attachMentions({
+            element: textarea,
+            form: $(textarea).closest('form'),
+            query: function () {
+                var match = textarea.value.slice(0, textarea.selectionStart).match(MENTION_PATTERN);
+
+                return match ? match[2] : null;
+            },
+            replace: function (insert) {
+                var caret  = textarea.selectionStart;
+                var before = textarea.value.slice(0, caret);
+                var start  = before.lastIndexOf('@');
+
+                textarea.value = before.slice(0, start) + insert + textarea.value.slice(caret);
+                textarea.selectionStart = textarea.selectionEnd = start + insert.length;
+            },
+            caret: function () {
+                var rect  = textarea.getBoundingClientRect();
+                var caret = caretCoordinates(textarea, textarea.selectionStart);
+
+                return {
+                    left: rect.left + caret.left,
+                    top: rect.top + caret.top,
+                    bottom: rect.top + caret.top + caret.height
+                };
+            }
+        });
+    });
+
+    // ------------------------------------------------------------------
+    // Redigerare för formaterad text (nytt ärende och kommentarer).
+    //
+    // Ett textfält med klassen rich-input byts mot en redigerare med
+    // verktygsrad. Textfältet finns kvar (dolt) med ren text, och HTML:en
+    // skickas i fältet body_html. Servern rensar all HTML mot en vitlista.
+    // Bilder som klistras in laddas upp direkt och hamnar där markören står.
+    // ------------------------------------------------------------------
+
+    var RTE_TAGS = {
+        P: 'p', BR: 'br', SPAN: 'span', STRONG: 'strong', B: 'strong', EM: 'em', I: 'em', U: 'u',
+        S: 's', STRIKE: 's', DEL: 's', H1: 'h2', H2: 'h2', H3: 'h3', H4: 'h4', UL: 'ul', OL: 'ol',
+        LI: 'li', BLOCKQUOTE: 'blockquote', PRE: 'pre', CODE: 'code', HR: 'hr', A: 'a', IMG: 'img',
+        TABLE: 'table', THEAD: 'thead', TBODY: 'tbody', TR: 'tr', TH: 'th', TD: 'td', DIV: 'p', FONT: 'span'
+    };
+
+    var RTE_DROP = ['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'META', 'LINK', 'TITLE', 'HEAD', 'SVG', 'NOSCRIPT', 'TEMPLATE'];
+
+    // Färgnamnen översätts via t(color[1]). För ordlistan:
+    // t('Röd') t('Orange') t('Gul') t('Grön') t('Blå') t('Lila') t('Grå') t('Rosa')
+    var RTE_COLORS = [
+        ['#dc2626', 'Röd'], ['#ea580c', 'Orange'], ['#ca8a04', 'Gul'], ['#16a34a', 'Grön'],
+        ['#2563eb', 'Blå'], ['#9333ea', 'Lila'], ['#6b7280', 'Grå']
+    ];
+
+    var RTE_HIGHLIGHTS = [
+        ['#fef08a', 'Gul'], ['#bbf7d0', 'Grön'], ['#bfdbfe', 'Blå'], ['#fbcfe8', 'Rosa'], ['#fed7aa', 'Orange']
+    ];
+
+    /**
+     * Rensa inklistrad HTML (t.ex. från Word eller en webbsida) innan den
+     * hamnar i redigeraren. Servern rensar igen när texten sparas.
+     */
+    function rteClean(html) {
+        var doc  = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html');
+        var out  = document.createElement('div');
+
+        function copy(node, parent) {
+            if (node.nodeType === 3) {
+                parent.appendChild(document.createTextNode(node.nodeValue));
+                return;
+            }
+
+            if (node.nodeType !== 1 || RTE_DROP.indexOf(node.tagName) !== -1) {
+                return;
+            }
+
+            var tag = RTE_TAGS[node.tagName];
+
+            // Okända taggar: behåll innehållet. Bilder från andra sidor tas inte med.
+            if (!tag || (tag === 'img' && !node.getAttribute('data-attachment'))) {
+                Array.prototype.forEach.call(node.childNodes, function (child) {
+                    copy(child, parent);
+                });
+                return;
+            }
+
+            var element = document.createElement(tag);
+            var color   = node.style ? node.style.color : '';
+            var bg      = node.style ? node.style.backgroundColor : '';
+
+            if (node.tagName === 'FONT' && node.getAttribute('color')) {
+                color = node.getAttribute('color');
+            }
+
+            if (tag === 'span' || tag === 'p' || tag === 'td' || tag === 'th') {
+                if (color) {
+                    element.style.color = color;
+                }
+
+                if (bg && bg !== 'transparent') {
+                    element.style.backgroundColor = bg;
+                }
+            }
+
+            if (tag === 'a' && /^(https?:|mailto:)/i.test(node.getAttribute('href') || '')) {
+                element.setAttribute('href', node.getAttribute('href'));
+            }
+
+            if (tag === 'img') {
+                element.setAttribute('data-attachment', node.getAttribute('data-attachment'));
+                element.setAttribute('src', node.getAttribute('src'));
+            }
+
+            Array.prototype.forEach.call(node.childNodes, function (child) {
+                copy(child, element);
+            });
+
+            parent.appendChild(element);
+        }
+
+        Array.prototype.forEach.call(doc.body.childNodes, function (child) {
+            copy(child, out);
+        });
+
+        return out.innerHTML;
+    }
+
+    function rteEscape(text) {
+        return $('<div>').text(text).html();
+    }
+
+    $('textarea.rich-input').each(function () {
+        var textarea = this;
+        var $form    = $(textarea).closest('form');
+        var $html    = $('<input type="hidden" name="body_html">');
+        var $editor  = $('<div class="rte"></div>');
+        var $bar     = $('<div class="rte-toolbar" role="toolbar"></div>');
+        var $content = $('<div class="rte-content" contenteditable="true" role="textbox" aria-multiline="true"></div>');
+        var content  = $content.get(0);
+        var saved    = null;
+
+        $content.attr('data-placeholder', textarea.getAttribute('placeholder') || '');
+        $content.css('min-height', Math.max(120, (parseInt(textarea.getAttribute('rows'), 10) || 5) * 24) + 'px');
+
+        // Startinnehåll: sparad HTML (t.ex. efter ett valideringsfel) eller texten i fältet
+        var initial = textarea.getAttribute('data-html');
+
+        if (initial) {
+            content.innerHTML = rteClean(initial);
+        } else if (textarea.value) {
+            content.innerHTML = textarea.value.split('\n').map(function (line) {
+                return '<p>' + (rteEscape(line) || '<br>') + '</p>';
+            }).join('');
+        }
+
+        // Verktygsraden
+        function button(command, label, title, value) {
+            return $('<button type="button" class="rte-btn">')
+                .attr({ 'data-command': command, 'data-value': value || '', title: title, 'aria-label': title })
+                .html(label);
+        }
+
+        function colorMenu(command, label, title, colors) {
+            var $wrap = $('<span class="rte-menu">');
+            var $pop  = $('<span class="rte-pop" hidden>');
+
+            colors.forEach(function (color) {
+                $pop.append($('<button type="button" class="rte-swatch">')
+                    .attr({ 'data-command': command, 'data-value': color[0], title: t(color[1]) })
+                    .css('background', color[0]));
+            });
+
+            $pop.append($('<button type="button" class="rte-swatch rte-swatch-none">')
+                .attr({ 'data-command': command, 'data-value': '', title: t('Ingen färg') })
+                .text('×'));
+
+            $wrap.append($('<button type="button" class="rte-btn rte-toggle">').attr({ title: title, 'aria-label': title }).html(label), $pop);
+
+            return $wrap;
+        }
+
+        $bar.append(
+            button('bold', '<strong>B</strong>', t('Fetstil (Ctrl+B)')),
+            button('italic', '<em>I</em>', t('Kursiv (Ctrl+I)')),
+            button('underline', '<u>U</u>', t('Understruken (Ctrl+U)')),
+            button('strikeThrough', '<s>S</s>', t('Genomstruken')),
+            $('<span class="rte-sep">'),
+            colorMenu('foreColor', '<span class="rte-color-a">A</span>', t('Textfärg'), RTE_COLORS),
+            colorMenu('hiliteColor', '<span class="rte-hilite">A</span>', t('Överstrykning'), RTE_HIGHLIGHTS),
+            $('<span class="rte-sep">'),
+            button('formatBlock', 'H', t('Rubrik'), 'h3'),
+            button('insertUnorderedList', '&bull;&#8801;', t('Punktlista')),
+            button('insertOrderedList', '1.&#8801;', t('Numrerad lista')),
+            button('table', '&#9638;', t('Infoga tabell')),
+            button('link', '&#128279;', t('Länk')),
+            button('image', '&#128247;', t('Infoga bild')),
+            $('<span class="rte-sep">'),
+            button('removeFormat', '&#10005;<small>A</small>', t('Rensa formatering'))
+        );
+
+        // Knappar för tabellen, syns när markören står i en tabell
+        var $tableBar = $('<span class="rte-table-tools" hidden></span>').append(
+            button('rowAdd', t('+ rad'), t('Lägg till rad')),
+            button('colAdd', t('+ kolumn'), t('Lägg till kolumn')),
+            button('rowDel', t('− rad'), t('Ta bort rad')),
+            button('colDel', t('− kolumn'), t('Ta bort kolumn'))
+        );
+
+        $bar.append($tableBar);
+
+        var $fileInput = $('<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>');
+
+        $editor.append($bar, $content, $fileInput);
+        $(textarea).before($editor).hide().prop('required', false).removeClass('paste-target');
+        $(textarea).after($html);
+
+        // Synka dolda fält: ren text och HTML
+        function sync() {
+            textarea.value = content.innerText.replace(/ /g, ' ').trim();
+            $html.val(content.innerHTML);
+            $editor.toggleClass('is-empty', textarea.value === '' && !content.querySelector('img'));
+        }
+
+        function saveSelection() {
+            var selection = window.getSelection();
+
+            if (selection.rangeCount && content.contains(selection.anchorNode)) {
+                saved = selection.getRangeAt(0).cloneRange();
+            }
+        }
+
+        function restoreSelection() {
+            content.focus();
+
+            if (saved) {
+                var selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(saved);
+            }
+        }
+
+        function currentCell() {
+            var selection = window.getSelection();
+            var node      = selection.rangeCount ? selection.anchorNode : null;
+
+            while (node && node !== content) {
+                if (node.nodeType === 1 && (node.tagName === 'TD' || node.tagName === 'TH')) {
+                    return node;
+                }
+
+                node = node.parentNode;
+            }
+
+            return null;
+        }
+
+        function updateToolbar() {
+            $bar.find('[data-command="bold"], [data-command="italic"], [data-command="underline"], [data-command="strikeThrough"], [data-command="insertUnorderedList"], [data-command="insertOrderedList"]').each(function () {
+                var state = false;
+
+                try {
+                    state = document.queryCommandState($(this).data('command'));
+                } catch (e) {
+                    state = false;
+                }
+
+                $(this).toggleClass('active', state);
+            });
+
+            $tableBar.prop('hidden', !currentCell());
+        }
+
+        function exec(command, value) {
+            restoreSelection();
+
+            try {
+                document.execCommand('styleWithCSS', false, true);
+            } catch (e) {
+                // Äldre webbläsare
+            }
+
+            document.execCommand(command, false, value);
+            saveSelection();
+            sync();
+            updateToolbar();
+        }
+
+        // Infoga HTML där markören står. Görs direkt i dokumentet i stället för med
+        // execCommand('insertHTML'), som lägger till temats textfärg på allt som infogas.
+        function insertHtml(html) {
+            restoreSelection();
+
+            var selection = window.getSelection();
+
+            if (!selection.rangeCount || !content.contains(selection.anchorNode)) {
+                content.insertAdjacentHTML('beforeend', html);
+                sync();
+                return;
+            }
+
+            var range    = selection.getRangeAt(0);
+            var template = document.createElement('template');
+
+            template.innerHTML = html;
+
+            var fragment = template.content;
+            var last     = fragment.lastChild;
+
+            range.deleteContents();
+            range.insertNode(fragment);
+
+            if (last) {
+                var after = document.createRange();
+                after.setStartAfter(last);
+                after.collapse(true);
+                selection.removeAllRanges();
+                selection.addRange(after);
+            }
+
+            saveSelection();
+            sync();
+        }
+
+        function insertTable() {
+            var rows = '';
+
+            for (var r = 0; r < 3; r++) {
+                var cells = '';
+
+                for (var c = 0; c < 3; c++) {
+                    var first = r === 0 && c === 0 ? ' id="rte-first-cell"' : '';
+                    cells += r === 0 ? '<th' + first + '><br></th>' : '<td><br></td>';
+                }
+
+                rows += '<tr>' + cells + '</tr>';
+            }
+
+            insertHtml('<table><tbody>' + rows + '</tbody></table><p><br></p>');
+
+            // Ställ markören i första cellen
+            var firstCell = document.getElementById('rte-first-cell');
+
+            if (firstCell) {
+                firstCell.removeAttribute('id');
+
+                var range = document.createRange();
+                range.selectNodeContents(firstCell);
+                range.collapse(true);
+                window.getSelection().removeAllRanges();
+                window.getSelection().addRange(range);
+                saveSelection();
+                updateToolbar();
+            }
+        }
+
+        function tableAction(action) {
+            var cell = currentCell();
+
+            if (!cell) {
+                return;
+            }
+
+            var row   = cell.parentNode;
+            var table = row.closest('table');
+            var index = Array.prototype.indexOf.call(row.children, cell);
+
+            if (action === 'rowAdd') {
+                var newRow = row.cloneNode(true);
+
+                Array.prototype.forEach.call(newRow.children, function (c) {
+                    var td = document.createElement('td');
+                    td.innerHTML = '<br>';
+                    newRow.replaceChild(td, c);
+                });
+
+                row.parentNode.insertBefore(newRow, row.nextSibling);
+            } else if (action === 'colAdd') {
+                Array.prototype.forEach.call(table.querySelectorAll('tr'), function (tr) {
+                    var ref  = tr.children[index];
+                    var cell2 = document.createElement(ref && ref.tagName === 'TH' ? 'th' : 'td');
+                    cell2.innerHTML = '<br>';
+                    tr.insertBefore(cell2, ref ? ref.nextSibling : null);
+                });
+            } else if (action === 'rowDel') {
+                if (table.querySelectorAll('tr').length > 1) {
+                    row.parentNode.removeChild(row);
+                } else {
+                    table.parentNode.removeChild(table);
+                }
+            } else if (action === 'colDel') {
+                if (row.children.length > 1) {
+                    Array.prototype.forEach.call(table.querySelectorAll('tr'), function (tr) {
+                        if (tr.children[index]) {
+                            tr.removeChild(tr.children[index]);
+                        }
+                    });
+                } else {
+                    table.parentNode.removeChild(table);
+                }
+            }
+
+            sync();
+            updateToolbar();
+        }
+
+        // Ladda upp bilder och lägg dem där markören står
+        function uploadImages(files) {
+            Array.prototype.forEach.call(files, function (file) {
+                if (!/^image\//.test(file.type)) {
+                    return;
+                }
+
+                var marker = 'rte-upload-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+
+                insertHtml('<img class="rte-uploading" id="' + marker + '" alt="">');
+
+                var data = new FormData();
+                data.append('image', file, file.name || 'bild.png');
+
+                $.ajax({
+                    url: baseUrl + '/api.php?action=upload_inline',
+                    method: 'POST',
+                    data: data,
+                    processData: false,
+                    contentType: false,
+                    dataType: 'json'
+                }).done(function (res) {
+                    var img = document.getElementById(marker);
+
+                    if (img) {
+                        img.removeAttribute('id');
+                        img.removeAttribute('class');
+                        img.setAttribute('data-attachment', res.id);
+                        img.setAttribute('src', res.url);
+                    }
+
+                    sync();
+                }).fail(function (xhr) {
+                    var img = document.getElementById(marker);
+
+                    if (img) {
+                        img.parentNode.removeChild(img);
+                    }
+
+                    alert((xhr.responseJSON && xhr.responseJSON.error) || t('Bilden kunde inte laddas upp.'));
+                    sync();
+                });
+            });
+        }
+
+        // Verktygsraden: mousedown så att markeringen i texten inte försvinner
+        $bar.on('mousedown', 'button', function (e) {
+            e.preventDefault();
+        });
+
+        $bar.on('click', '.rte-toggle', function () {
+            var $pop = $(this).siblings('.rte-pop');
+
+            $bar.find('.rte-pop').not($pop).prop('hidden', true);
+            $pop.prop('hidden', !$pop.prop('hidden'));
+        });
+
+        $bar.on('click', '[data-command]', function () {
+            var command = $(this).data('command');
+            var value   = String($(this).attr('data-value') || '');
+
+            $bar.find('.rte-pop').prop('hidden', true);
+
+            if (command === 'table') {
+                insertTable();
+            } else if (command === 'image') {
+                $fileInput.trigger('click');
+            } else if (command === 'link') {
+                var url = window.prompt(t('Adress (https://...)'), 'https://');
+
+                if (url && /^(https?:\/\/|mailto:)/i.test(url)) {
+                    exec('createLink', url);
+                }
+            } else if (/^(rowAdd|colAdd|rowDel|colDel)$/.test(command)) {
+                tableAction(command);
+            } else if (command === 'formatBlock') {
+                var isHeading = document.queryCommandValue('formatBlock').toLowerCase() === value;
+                exec('formatBlock', isHeading ? 'p' : value);
+            } else if ((command === 'foreColor' || command === 'hiliteColor') && value === '') {
+                exec(command, command === 'foreColor' ? 'inherit' : 'transparent');
+            } else {
+                exec(command, value || null);
+            }
+        });
+
+        $fileInput.on('change', function () {
+            uploadImages(this.files);
+            this.value = '';
+        });
+
+        $content.on('input', function () {
+            saveSelection();
+            sync();
+        });
+
+        $content.on('keyup mouseup focus', function () {
+            saveSelection();
+            updateToolbar();
+        });
+
+        // Tab i en tabell flyttar till nästa cell
+        $content.on('keydown', function (e) {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                sync();
+                $form.trigger('submit');
+                return;
+            }
+
+            if (e.key === 'Tab' && currentCell() && !e.isDefaultPrevented()) {
+                var cells = Array.prototype.slice.call(currentCell().closest('table').querySelectorAll('th, td'));
+                var next  = cells[cells.indexOf(currentCell()) + (e.shiftKey ? -1 : 1)];
+
+                if (next) {
+                    e.preventDefault();
+
+                    var range = document.createRange();
+                    range.selectNodeContents(next);
+                    range.collapse(false);
+                    window.getSelection().removeAllRanges();
+                    window.getSelection().addRange(range);
+                }
+            }
+        });
+
+        // Klistra in: bilder laddas upp, annan HTML rensas, vanlig text behålls
+        $content.on('paste', function (e) {
+            var clipboard = e.originalEvent.clipboardData;
+
+            if (!clipboard) {
+                return;
+            }
+
+            var images = Array.prototype.filter.call(clipboard.files || [], function (file) {
+                return /^image\//.test(file.type);
+            });
+
+            e.preventDefault();
+            saveSelection();
+
+            if (images.length) {
+                uploadImages(images);
+                return;
+            }
+
+            var html = clipboard.getData('text/html');
+
+            if (html) {
+                insertHtml(rteClean(html));
+            } else {
+                var text = clipboard.getData('text/plain');
+                insertHtml(rteEscape(text).replace(/\r?\n/g, '<br>'));
+            }
+        });
+
+        // Dra in bilder
+        $content.on('dragover', function (e) {
+            if (e.originalEvent.dataTransfer && Array.prototype.indexOf.call(e.originalEvent.dataTransfer.types, 'Files') !== -1) {
+                e.preventDefault();
+            }
+        });
+
+        $content.on('drop', function (e) {
+            var files = e.originalEvent.dataTransfer ? e.originalEvent.dataTransfer.files : [];
+
+            if (files && files.length) {
+                e.preventDefault();
+
+                // Placera markören där bilden släpptes
+                if (document.caretRangeFromPoint) {
+                    var range = document.caretRangeFromPoint(e.originalEvent.clientX, e.originalEvent.clientY);
+
+                    if (range) {
+                        window.getSelection().removeAllRanges();
+                        window.getSelection().addRange(range);
+                    }
+                }
+
+                saveSelection();
+                uploadImages(files);
+            }
+        });
+
+        $(document).on('mousedown', function (e) {
+            if (!$(e.target).closest($bar).length) {
+                $bar.find('.rte-pop').prop('hidden', true);
+            }
+        });
+
+        // Kontroll innan formuläret skickas (textfältet är inte längre obligatoriskt i HTML)
+        $form.on('submit', function (e) {
+            sync();
+
+            if ($(textarea).is('[data-required]') && textarea.value === '' && !content.querySelector('img')) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                content.focus();
+                $editor.addClass('rte-invalid');
+            }
+        });
+
+        // Tomt efter skickad kommentar
+        $form.on('reset', function () {
+            content.innerHTML = '';
+            sync();
+        });
+
+        if (textarea.hasAttribute('required')) {
+            $(textarea).attr('data-required', '1');
+        }
+
+        // @-taggning i redigeraren
+        attachMentions({
+            element: content,
+            form: $form,
+            query: function () {
+                var selection = window.getSelection();
+
+                if (!selection.rangeCount || !selection.isCollapsed || !content.contains(selection.anchorNode)) {
+                    return null;
+                }
+
+                var node = selection.anchorNode;
+
+                if (node.nodeType !== 3) {
+                    return null;
+                }
+
+                var match = node.nodeValue.slice(0, selection.anchorOffset).match(MENTION_PATTERN);
+
+                return match ? match[2] : null;
+            },
+            replace: function (insert) {
+                var selection = window.getSelection();
+                var node      = selection.anchorNode;
+                var offset    = selection.anchorOffset;
+                var before    = node.nodeValue.slice(0, offset);
+                var start     = before.lastIndexOf('@');
+
+                node.nodeValue = before.slice(0, start) + insert + node.nodeValue.slice(offset);
+
+                var range = document.createRange();
+                range.setStart(node, start + insert.length);
+                range.collapse(true);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                saveSelection();
+                sync();
+            },
+            caret: function () {
+                var selection = window.getSelection();
+                var rect      = null;
+
+                if (selection.rangeCount) {
+                    var range = selection.getRangeAt(0).cloneRange();
+                    range.collapse(true);
+                    rect = range.getClientRects()[0] || null;
+                }
+
+                if (!rect) {
+                    rect = content.getBoundingClientRect();
+                    return { left: rect.left + 12, top: rect.top, bottom: rect.top + 24 };
+                }
+
+                return { left: rect.left, top: rect.top, bottom: rect.bottom };
+            }
+        });
+
+        sync();
     });
 
     // ------------------------------------------------------------------

@@ -29,12 +29,19 @@ $form   = [
     'requester_email' => '',
 ];
 
+$bodyHtml = null;
+
 if (is_post()) {
     csrf_check();
 
     foreach ($form as $key => $default) {
         $form[$key] = trim((string) ($_POST[$key] ?? $default));
     }
+
+    // Formaterad beskrivning från redigeraren (rensas på servern)
+    $rich         = RichText::fromRequest('body');
+    $form['body'] = $rich['text'];
+    $bodyHtml     = $rich['html'];
 
     $files = Attachments::normalizeFiles($_FILES['files'] ?? null);
 
@@ -75,6 +82,7 @@ if (is_post()) {
         $result = Tickets::create([
             'subject'      => $form['subject'],
             'body'         => $form['body'],
+            'body_html'    => $bodyHtml,
             'requester_id' => (int) $requester['id'],
             'created_by'   => (int) $user['id'],
             'category_id'  => (int) $form['category_id'] ?: null,
@@ -166,7 +174,7 @@ layout_header(t('Nytt ärende'), 'new');
     </div>
 
     <label for="body"><?= t('Beskrivning') ?></label>
-    <textarea id="body" name="body" rows="8" required class="paste-target mention-input"
+    <textarea id="body" name="body" rows="8" required class="rich-input mention-input" data-html="<?= h($bodyHtml ?? '') ?>"
               placeholder="<?= t('Beskriv vad som har hänt. Du kan klistra in skärmdumpar direkt här.') ?>"><?= h($form['body']) ?></textarea>
 
     <label><?= t('Bilagor') ?></label>
