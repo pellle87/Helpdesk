@@ -71,10 +71,11 @@ if (is_post()) {
             'mail.smtp.password'              => (string) ($_POST['smtp_password'] ?? ''),
         ]);
 
-        flash('success', 'E-postinställningarna är sparade. Lösenord lagras krypterade.');
-
+        // Vid test visas bara testets resultat, inte att inställningarna sparades
         if ($followUp !== null) {
             $_SESSION['mail_follow_up'] = $followUp;
+        } else {
+            flash('success', 'E-postinställningarna är sparade. Lösenord lagras krypterade.');
         }
 
         redirect('admin/mail.php');

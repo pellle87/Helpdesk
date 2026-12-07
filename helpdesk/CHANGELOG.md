@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 0.20 - 2026-12-07
+
+- E-post: "Spara och skicka testmail" och "Spara och hämta mail nu" visar bara testets resultat,
+  inte även meddelandet om att inställningarna sparades
+
 ## 0.19 - 2026-12-07
 
 - Nytt ärende: formuläret är centrerat på sidan tillsammans med rubriken
