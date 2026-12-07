@@ -8,7 +8,7 @@ require __DIR__ . '/../src/bootstrap.php';
 $user    = Auth::requireLogin();
 // M365- och SAML-konton hanteras av identitetsleverantören
 $isM365  = in_array($user['auth_source'], ['m365', 'saml'], true);
-$idpName = $user['auth_source'] === 'saml' ? 'organisationens inloggning (SSO)' : 'ditt Microsoft 365-konto';
+$idpName = $user['auth_source'] === 'saml' ? t('organisationens inloggning (SSO)') : t('ditt Microsoft 365-konto');
 $errors  = [];
 $minLen  = (int) config('auth.min_password_length', 10);
 
@@ -36,11 +36,19 @@ if (is_post()) {
             $theme = 'auto';
         }
 
+        // Tomt = standardspråket för hela systemet
+        $language = (string) ($_POST['language'] ?? '');
+
+        if (!isset(I18n::LANGUAGES[$language])) {
+            $language = '';
+        }
+
         if ($name === '') {
-            $errors[] = 'Namn får inte vara tomt.';
+            $errors[] = t('Namn får inte vara tomt.');
         } else {
             $data = [
                 'theme'        => $theme,
+                'language'     => $language !== '' ? $language : null,
                 'notify_email' => !empty($_POST['notify_email']) ? 1 : 0,
             ];
 
@@ -51,7 +59,9 @@ if (is_post()) {
 
             DB::update('users', $data, 'id = :id', ['id' => $user['id']]);
 
-            flash('success', 'Profilen är sparad.');
+            // Visa bekräftelsen på det nya språket
+            I18n::setLocale($language !== '' ? $language : I18n::defaultLanguage());
+            flash('success', t('Profilen är sparad.'));
             redirect('profile.php');
         }
     }
@@ -63,16 +73,16 @@ if (is_post()) {
         $email = mb_strtolower(trim((string) ($_POST['email'] ?? '')));
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Ogiltig e-postadress.';
+            $errors[] = t('Ogiltig e-postadress.');
         } elseif (!profile_check_password($user, (string) ($_POST['current_password'] ?? ''))) {
-            $errors[] = 'Lösenordet stämmer inte.';
+            $errors[] = t('Lösenordet stämmer inte.');
         } elseif (DB::value('SELECT 1 FROM users WHERE email = ? AND id <> ?', [$email, $user['id']])) {
-            $errors[] = 'E-postadressen används redan av ett annat konto.';
+            $errors[] = t('E-postadressen används redan av ett annat konto.');
         } else {
             DB::update('users', ['email' => $email], 'id = :id', ['id' => $user['id']]);
             Auth::endSessions((int) $user['id'], true);
 
-            flash('success', 'E-postadressen är ändrad. Använd den nya adressen när du loggar in.');
+            flash('success', t('E-postadressen är ändrad. Använd den nya adressen när du loggar in.'));
             redirect('profile.php');
         }
     }
@@ -85,11 +95,11 @@ if (is_post()) {
         $repeat = (string) ($_POST['repeat_password'] ?? '');
 
         if (!profile_check_password($user, (string) ($_POST['current_password'] ?? ''))) {
-            $errors[] = 'Nuvarande lösenord stämmer inte.';
+            $errors[] = t('Nuvarande lösenord stämmer inte.');
         } elseif (mb_strlen($new) < $minLen) {
-            $errors[] = "Lösenordet måste vara minst {$minLen} tecken.";
+            $errors[] = t('Lösenordet måste vara minst {count} tecken.', ['count' => $minLen]);
         } elseif ($new !== $repeat) {
-            $errors[] = 'Lösenorden matchar inte.';
+            $errors[] = t('Lösenorden matchar inte.');
         } else {
             DB::update('users', [
                 'password_hash' => password_hash($new, PASSWORD_DEFAULT),
@@ -98,7 +108,7 @@ if (is_post()) {
             // Logga ut alla andra enheter, den här fortsätter
             Auth::endSessions((int) $user['id'], true);
 
-            flash('success', 'Lösenordet är ändrat. Du är utloggad på alla andra enheter.');
+            flash('success', t('Lösenordet är ändrat. Du är utloggad på alla andra enheter.'));
             redirect('profile.php');
         }
     }
@@ -109,7 +119,7 @@ if (is_post()) {
     if ($action === 'end_sessions') {
         Auth::endSessions((int) $user['id'], true);
 
-        flash('success', 'Du är utloggad på alla andra enheter.');
+        flash('success', t('Du är utloggad på alla andra enheter.'));
         redirect('profile.php');
     }
 
@@ -119,18 +129,18 @@ if (is_post()) {
     if ($action === 'delete_passkey') {
         Passkeys::delete((int) $user['id'], (int) ($_POST['passkey_id'] ?? 0));
 
-        flash('success', 'Passkeyn är borttagen.');
+        flash('success', t('Passkeyn är borttagen.'));
         redirect('profile.php');
     }
 }
 
 $passkeys = config('auth.passkeys_enabled', true) ? Passkeys::forUser((int) $user['id']) : [];
 
-layout_header('Min profil', 'profile');
+layout_header(t('Min profil'), 'profile');
 ?>
 
 <div class="page-head">
-    <h1>Min profil</h1>
+    <h1><?= t('Min profil') ?></h1>
 </div>
 
 <?php foreach ($errors as $error): ?>
@@ -144,37 +154,46 @@ layout_header('Min profil', 'profile');
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="profile">
 
-        <h3>Uppgifter</h3>
+        <h3><?= t('Uppgifter') ?></h3>
 
-        <label for="name">Namn</label>
+        <label for="name"><?= t('Namn') ?></label>
         <input type="text" id="name" name="name" value="<?= h($user['name']) ?>" required <?= $isM365 ? 'readonly' : '' ?>>
         <?php if ($isM365): ?>
-            <p class="hint">Namn och e-post hämtas från <?= h($idpName) ?>.</p>
+            <p class="hint"><?= t('Namn och e-post hämtas från') ?> <?= h($idpName) ?>.</p>
         <?php endif; ?>
 
-        <label for="theme">Tema</label>
+        <label for="theme"><?= t('Tema') ?></label>
         <select id="theme" name="theme">
-            <option value="auto"  <?= $user['theme'] === 'auto' ? 'selected' : '' ?>>Följ systemet</option>
-            <option value="light" <?= $user['theme'] === 'light' ? 'selected' : '' ?>>Ljust</option>
-            <option value="dark"  <?= $user['theme'] === 'dark' ? 'selected' : '' ?>>Mörkt</option>
+            <option value="auto"  <?= $user['theme'] === 'auto' ? 'selected' : '' ?>><?= t('Följ systemet') ?></option>
+            <option value="light" <?= $user['theme'] === 'light' ? 'selected' : '' ?>><?= t('Ljust') ?></option>
+            <option value="dark"  <?= $user['theme'] === 'dark' ? 'selected' : '' ?>><?= t('Mörkt') ?></option>
         </select>
+
+        <label for="language"><?= t('Språk') ?></label>
+        <select id="language" name="language">
+            <option value=""><?= t('Standard ({language})', ['language' => I18n::LANGUAGES[I18n::defaultLanguage()]]) ?></option>
+            <?php foreach (I18n::LANGUAGES as $code => $languageName): ?>
+                <option value="<?= h($code) ?>" <?= ($user['language'] ?? '') === $code ? 'selected' : '' ?>><?= h($languageName) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <p class="hint"><?= t('Gäller både webben och mailen du får.') ?></p>
 
         <label class="checkbox">
             <input type="checkbox" name="notify_email" value="1" <?= $user['notify_email'] ? 'checked' : '' ?>>
-            Skicka mail när något händer i mina ärenden
+            <?= t('Skicka mail när något händer i mina ärenden') ?>
         </label>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Spara</button>
+            <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
         </div>
     </form>
 
     <?php if ($isM365): ?>
         <div class="card">
-            <h3>E-post och lösenord</h3>
+            <h3><?= t('E-post och lösenord') ?></h3>
             <p class="muted">
-                Du loggar in med <?= h($idpName) ?> (<?= h($user['email']) ?>).
-                E-post och lösenord hanteras där.
+                <?= t('Du loggar in med') ?> <?= h($idpName) ?> (<?= h($user['email']) ?><?= t(').
+                E-post och lösenord hanteras där.') ?>
             </p>
         </div>
     <?php else: ?>
@@ -184,18 +203,18 @@ layout_header('Min profil', 'profile');
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="email">
 
-                <h3>E-post</h3>
+                <h3><?= t('E-post') ?></h3>
 
-                <label for="email">E-postadress</label>
+                <label for="email"><?= t('E-postadress') ?></label>
                 <input type="email" id="email" name="email" value="<?= h($user['email']) ?>" required>
 
                 <?php if (!empty($user['password_hash'])): ?>
-                    <label for="email_password">Bekräfta med lösenord</label>
+                    <label for="email_password"><?= t('Bekräfta med lösenord') ?></label>
                     <input type="password" id="email_password" name="current_password" required autocomplete="current-password">
                 <?php endif; ?>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Byt e-post</button>
+                    <button type="submit" class="btn btn-primary"><?= t('Byt e-post') ?></button>
                 </div>
             </form>
 
@@ -204,21 +223,21 @@ layout_header('Min profil', 'profile');
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="password">
 
-                <h3><?= empty($user['password_hash']) ? 'Sätt lösenord' : 'Byt lösenord' ?></h3>
+                <h3><?= empty($user['password_hash']) ? t('Sätt lösenord') : t('Byt lösenord') ?></h3>
 
                 <?php if (!empty($user['password_hash'])): ?>
-                    <label for="current_password">Nuvarande lösenord</label>
+                    <label for="current_password"><?= t('Nuvarande lösenord') ?></label>
                     <input type="password" id="current_password" name="current_password" required autocomplete="current-password">
                 <?php endif; ?>
 
-                <label for="new_password">Nytt lösenord (minst <?= $minLen ?> tecken)</label>
+                <label for="new_password"><?= t('Nytt lösenord (minst') ?> <?= $minLen ?> <?= t('tecken)') ?></label>
                 <input type="password" id="new_password" name="new_password" required minlength="<?= $minLen ?>" autocomplete="new-password">
 
-                <label for="repeat_password">Upprepa nytt lösenord</label>
+                <label for="repeat_password"><?= t('Upprepa nytt lösenord') ?></label>
                 <input type="password" id="repeat_password" name="repeat_password" required autocomplete="new-password">
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Spara lösenord</button>
+                    <button type="submit" class="btn btn-primary"><?= t('Spara lösenord') ?></button>
                 </div>
             </form>
         </div>
@@ -227,9 +246,9 @@ layout_header('Min profil', 'profile');
 
 <?php if (config('auth.passkeys_enabled', true)): ?>
     <div class="card">
-        <h3>Passkeys</h3>
+        <h3><?= t('Passkeys') ?></h3>
         <p class="muted">
-            Logga in med fingeravtryck, ansiktsigenkänning, PIN eller säkerhetsnyckel i stället för lösenord.
+            <?= t('Logga in med fingeravtryck, ansiktsigenkänning, PIN eller säkerhetsnyckel i stället för lösenord.') ?>
         </p>
 
         <?php if ($passkeys): ?>
@@ -237,9 +256,9 @@ layout_header('Min profil', 'profile');
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Namn</th>
-                        <th>Skapad</th>
-                        <th>Senast använd</th>
+                        <th><?= t('Namn') ?></th>
+                        <th><?= t('Skapad') ?></th>
+                        <th><?= t('Senast använd') ?></th>
                         <th></th>
                     </tr>
                 </thead>
@@ -250,11 +269,11 @@ layout_header('Min profil', 'profile');
                             <td><?= h(format_datetime($passkey['created_at'])) ?></td>
                             <td><?= $passkey['last_used_at'] ? h(time_ago($passkey['last_used_at'])) : '<span class="muted">Aldrig</span>' ?></td>
                             <td class="right">
-                                <form method="post" class="confirm" data-confirm="Ta bort passkeyn?">
+                                <form method="post" class="confirm" data-confirm="<?= t('Ta bort passkeyn?') ?>">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="delete_passkey">
                                     <input type="hidden" name="passkey_id" value="<?= (int) $passkey['id'] ?>">
-                                    <button type="submit" class="btn btn-small btn-danger">Ta bort</button>
+                                    <button type="submit" class="btn btn-small btn-danger"><?= t('Ta bort') ?></button>
                                 </form>
                             </td>
                         </tr>
@@ -265,24 +284,24 @@ layout_header('Min profil', 'profile');
         <?php endif; ?>
 
         <div class="inline-form passkey-add">
-            <input type="text" id="passkey-name" placeholder="Namn, t.ex. Jobbdatorn" maxlength="100">
-            <button type="button" class="btn btn-primary" id="passkey-register">Lägg till passkey</button>
+            <input type="text" id="passkey-name" placeholder="<?= t('Namn, t.ex. Jobbdatorn') ?>" maxlength="100">
+            <button type="button" class="btn btn-primary" id="passkey-register"><?= t('Lägg till passkey') ?></button>
         </div>
     </div>
 <?php endif; ?>
 
 <div class="card test-connection">
     <div>
-        <h3 style="margin-bottom: 4px;">Inloggningar</h3>
+        <h3 style="margin-bottom: 4px;"><?= t('Inloggningar') ?></h3>
         <span class="muted small">
-            Du förblir inloggad tills webbläsaren stängs, eller i <?= (int) config('auth.session_idle_days', 7) ?> dagar utan aktivitet.
-            Har du loggat in på en dator du inte kontrollerar? Logga ut överallt.
+            <?= t('Du förblir inloggad tills webbläsaren stängs, eller i') ?> <?= (int) config('auth.session_idle_days', 7) ?> <?= t('dagar utan aktivitet.
+            Har du loggat in på en dator du inte kontrollerar? Logga ut överallt.') ?>
         </span>
     </div>
-    <form method="post" class="confirm" data-confirm="Logga ut från alla andra enheter?">
+    <form method="post" class="confirm" data-confirm="<?= t('Logga ut från alla andra enheter?') ?>">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="end_sessions">
-        <button type="submit" class="btn">Logga ut från alla andra enheter</button>
+        <button type="submit" class="btn"><?= t('Logga ut från alla andra enheter') ?></button>
     </form>
 </div>
 

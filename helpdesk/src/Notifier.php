@@ -1,11 +1,17 @@
 <?php
 /**
  * Mailnotiser. Bestämmer vem som ska få mail och bygger innehållet.
+ *
+ * Texterna skrivs som funktioner (fn () => t(...)) så att de översätts
+ * först när mailet byggs, på mottagarens språk.
  */
 
 class Notifier
 {
-    public const REPLY_MARKER = '##- Skriv ditt svar ovanför denna rad -##';
+    // Markeringen är densamma på alla språk så att svar alltid känns igen
+    // Markeringen är densamma på alla språk så att svar alltid känns igen.
+    // MailFetcher letar efter början, så även den äldre svenska varianten fungerar.
+    public const REPLY_MARKER = '##- Skriv ditt svar ovanför denna rad / Reply above this line -##';
 
     /**
      * Nytt ärende: bekräftelse till beställaren och notis till operatörer.
@@ -26,8 +32,8 @@ class Notifier
 
             if ($requester && $requester['notify_email'] && $requester['is_active']) {
                 $intro = $isOrder
-                    ? 'Tack! Vi har tagit emot din beställning och återkommer så snart vi kan.'
-                    : 'Tack! Vi har tagit emot ditt ärende och återkommer så snart vi kan.';
+                    ? fn () => t('Tack! Vi har tagit emot din beställning och återkommer så snart vi kan.')
+                    : fn () => t('Tack! Vi har tagit emot ditt ärende och återkommer så snart vi kan.');
 
                 self::send($requester, $ticket, $intro, $comment['body']);
             }
@@ -39,7 +45,9 @@ class Notifier
                     continue;
                 }
 
-                $intro = ($isOrder ? 'Ny beställning' : 'Nytt ärende') . ' från ' . $ticket['requester_name'] . '.';
+                $intro = $isOrder
+                    ? fn () => t('Ny beställning från {name}.', ['name' => $ticket['requester_name']])
+                    : fn () => t('Nytt ärende från {name}.', ['name' => $ticket['requester_name']]);
                 self::send($operator, $ticket, $intro, $comment['body']);
             }
         }
@@ -63,7 +71,7 @@ class Notifier
         }
 
         $authorId   = (int) $comment['user_id'];
-        $authorName = $comment['author_name'] ?: 'Någon';
+        $authorName = $comment['author_name'];
         $recipients = [];
 
         if (!$comment['is_internal']) {
@@ -80,13 +88,20 @@ class Notifier
 
         $attachmentCount = (int) DB::value('SELECT COUNT(*) FROM attachments WHERE comment_id = ?', [$commentId]);
 
-        $intro = $comment['is_internal']
-            ? $authorName . ' skrev en intern anteckning.'
-            : $authorName . ' har skrivit i ärendet.';
+        $intro = function () use ($comment, $authorName, $attachmentCount) {
+            $vars = ['name' => $authorName ?: t('Någon')];
+            $text = $comment['is_internal']
+                ? t('{name} skrev en intern anteckning.', $vars)
+                : t('{name} har skrivit i ärendet.', $vars);
 
-        if ($attachmentCount > 0) {
-            $intro .= ' (' . $attachmentCount . ' bilaga' . ($attachmentCount > 1 ? 'or' : '') . ')';
-        }
+            if ($attachmentCount === 1) {
+                $text .= ' ' . t('(1 bilaga)');
+            } elseif ($attachmentCount > 1) {
+                $text .= ' ' . t('({count} bilagor)', ['count' => $attachmentCount]);
+            }
+
+            return $text;
+        };
 
         foreach (array_keys($recipients) as $userId) {
             $user = Users::find($userId);
@@ -113,9 +128,9 @@ class Notifier
         }
 
         $texts = [
-            'pending'  => 'Ärendet väntar på svar från dig. Svara på detta mail eller logga in.',
-            'resolved' => 'Ärendet har markerats som löst. Svara på detta mail om problemet kvarstår så öppnas ärendet igen.',
-            'closed'   => 'Ärendet har stängts. Svar på detta mail skapar ett nytt ärende.',
+            'pending'  => fn () => t('Ärendet väntar på svar från dig. Svara på detta mail eller logga in.'),
+            'resolved' => fn () => t('Ärendet har markerats som löst. Svara på detta mail om problemet kvarstår så öppnas ärendet igen.'),
+            'closed'   => fn () => t('Ärendet har stängts. Svar på detta mail skapar ett nytt ärende.'),
         ];
 
         foreach (Tickets::participants($ticketId) as $participant) {
@@ -143,11 +158,13 @@ class Notifier
             return;
         }
 
-        $reason = resolution_label($ticket['resolution_code']);
+        $intro = function () use ($ticket) {
+            $vars = ['reason' => resolution_label($ticket['resolution_code'])];
 
-        $intro = $ticket['status'] === 'resolved'
-            ? "Ärendet har markerats som löst ({$reason}). Svara på detta mail om problemet kvarstår så öppnas ärendet igen."
-            : "Ärendet har stängts ({$reason}). Behöver du mer hjälp skapar ett svar på detta mail ett nytt ärende.";
+            return $ticket['status'] === 'resolved'
+                ? t('Ärendet har markerats som löst ({reason}). Svara på detta mail om problemet kvarstår så öppnas ärendet igen.', $vars)
+                : t('Ärendet har stängts ({reason}). Behöver du mer hjälp skapar ett svar på detta mail ett nytt ärende.', $vars);
+        };
 
         $recipients = [];
 
@@ -183,7 +200,7 @@ class Notifier
         $user   = Users::find($assigneeId);
 
         if ($ticket && $user && $user['notify_email'] && $user['is_active']) {
-            self::send($user, $ticket, 'Ärendet har tilldelats dig.', null);
+            self::send($user, $ticket, fn () => t('Ärendet har tilldelats dig.'), null);
         }
     }
 
@@ -217,20 +234,34 @@ class Notifier
             return;
         }
 
-        $by    = $addedBy ? (Users::find($addedBy)['name'] ?? 'En operatör') : 'En operatör';
+        $by    = $addedBy ? (Users::find($addedBy)['name'] ?? null) : null;
         $first = DB::value('SELECT body FROM comments WHERE ticket_id = ? ORDER BY id LIMIT 1', [$ticketId]);
 
-        self::send($user, $ticket, $by . ' har lagt till dig i ärendet.', $first);
+        self::send(
+            $user,
+            $ticket,
+            fn () => t('{name} har lagt till dig i ärendet.', ['name' => $by ?? t('En operatör')]),
+            $first
+        );
     }
 
     // ---------------------------------------------------------
     // Mallar
     // ---------------------------------------------------------
 
-    private static function send(array $user, array $ticket, string $intro, ?string $body): void
+    /**
+     * Bygg och köa ett mail på mottagarens språk.
+     * $intro är en text (svensk nyckel) eller en funktion som returnerar översatt text.
+     */
+    private static function send(array $user, array $ticket, string|Closure $intro, ?string $body): void
     {
         $subject = ticket_tag((int) $ticket['id']) . ' ' . $ticket['subject'];
-        $html    = self::render($user, $ticket, $intro, $body);
+
+        $html = I18n::with(I18n::forUser($user), function () use ($user, $ticket, $intro, $body) {
+            $text = $intro instanceof Closure ? $intro() : t($intro);
+
+            return self::render($user, $ticket, $text, $body);
+        });
 
         Mailer::queue($user['email'], $user['name'], $subject, $html);
     }
@@ -252,8 +283,8 @@ class Notifier
         $loginHint = '';
 
         if ($user['auth_source'] === 'email' && empty($user['password_hash']) && config('auth.password_reset_enabled', true)) {
-            $loginHint = '<p style="font-size:12px;color:#64748b;">Vill du följa ärendet på webben? '
-                . '<a href="' . h(url('forgot_password.php')) . '">Välj ett lösenord här</a>.</p>';
+            $loginHint = '<p style="font-size:12px;color:#64748b;">' . h(t('Vill du följa ärendet på webben?')) . ' '
+                . '<a href="' . h(url('forgot_password.php')) . '">' . h(t('Välj ett lösenord här')) . '</a>.</p>';
         }
 
         $marker   = h(self::REPLY_MARKER);
@@ -261,23 +292,28 @@ class Notifier
         $subject  = h($ticket['subject']);
         $name     = h($user['name']);
         $intro    = h($intro);
+        $lang     = h(I18n::locale());
+        $tTicket  = h(t('Ärende #{id}', ['id' => $ticketId]));
+        $tHello   = h(t('Hej {name},', ['name' => $user['name']]));
+        $tView    = h(t('Visa ärendet'));
+        $tReply   = h(t('Du kan svara direkt på detta mail. Behåll ärendenumret i ämnesraden.'));
 
         return <<<HTML
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="{$lang}">
 <body style="margin:0;padding:0;background:#f1f5f9;font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1f2937;">
     <div style="color:#94a3b8;font-size:12px;padding:8px 16px;">{$marker}</div>
     <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:8px;padding:24px;">
-        <div style="font-size:12px;color:#64748b;margin-bottom:4px;">{$appName} &middot; Ärende #{$ticketId}</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:4px;">{$appName} &middot; {$tTicket}</div>
         <h2 style="margin:0 0 12px 0;font-size:18px;">{$subject}</h2>
-        <p>Hej {$name},</p>
+        <p>{$tHello}</p>
         <p>{$intro}</p>
         {$bodyHtml}
         <p style="margin-top:24px;">
-            <a href="{$link}" style="background:#2563eb;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;display:inline-block;">Visa ärendet</a>
+            <a href="{$link}" style="background:#2563eb;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;display:inline-block;">{$tView}</a>
         </p>
         <p style="font-size:12px;color:#64748b;margin-top:24px;">
-            Du kan svara direkt på detta mail. Behåll ärendenumret i ämnesraden.
+            {$tReply}
         </p>
         {$loginHint}
     </div>

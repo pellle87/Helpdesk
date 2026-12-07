@@ -28,15 +28,15 @@ if (is_post()) {
         $errors  = [];
 
         if ($mailbox !== '' && !filter_var($mailbox, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Brevlådan ska vara en e-postadress.';
+            $errors[] = t('Brevlådan ska vara en e-postadress.');
         }
 
         if ($from !== '' && !filter_var($from, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Avsändaren ska vara en e-postadress.';
+            $errors[] = t('Avsändaren ska vara en e-postadress.');
         }
 
         if (!empty($_POST['fetch_enabled']) && $mailbox === '') {
-            $errors[] = 'Ange vilken brevlåda som ska läsas.';
+            $errors[] = t('Ange vilken brevlåda som ska läsas.');
         }
 
         if (!in_array($driver, ['graph', 'smtp', 'none'], true)) {
@@ -75,7 +75,7 @@ if (is_post()) {
         if ($followUp !== null) {
             $_SESSION['mail_follow_up'] = $followUp;
         } else {
-            flash('success', 'E-postinställningarna är sparade. Lösenord lagras krypterade.');
+            flash('success', t('E-postinställningarna är sparade. Lösenord lagras krypterade.'));
         }
 
         redirect('admin/mail.php');
@@ -98,10 +98,10 @@ if ($runTest !== null) {
             Mailer::send(
                 $admin['email'],
                 $admin['name'],
-                'Testmail från ' . config('app.name'),
+                t('Testmail från ') . config('app.name'),
                 '<p>Det här är ett testmail från helpdesken. Utskicket fungerar.</p>'
             );
-            $results[] = ['success', 'Testmail skickat till ' . $admin['email'] . '.'];
+            $results[] = ['success', t('Testmail skickat till ') . $admin['email'] . '.'];
         }
 
         if ($action === 'fetch_mail') {
@@ -118,14 +118,14 @@ $driver   = (string) config('mail.driver', 'graph');
 $smtpEnc  = (string) config('mail.smtp.encryption', 'tls');
 $m365Set  = (string) config('m365.tenant_id') !== '' && (string) config('m365.client_id') !== '';
 
-layout_header('E-post', 'admin');
+layout_header(t('E-post'), 'admin');
 admin_nav('mail');
 ?>
 
 <div class="page-head">
     <div>
-        <h1>E-post</h1>
-        <p class="muted">Ärenden från en Microsoft 365-brevlåda och mailnotiser till användarna.</p>
+        <h1><?= t('E-post') ?></h1>
+        <p class="muted"><?= t('Ärenden från en Microsoft 365-brevlåda och mailnotiser till användarna.') ?></p>
     </div>
 </div>
 
@@ -135,15 +135,15 @@ admin_nav('mail');
 
 <?php if (!$m365Set): ?>
     <div class="alert alert-info">
-        Mailhämtning och utskick via Graph använder app-registreringen under
-        <a href="<?= h(url('admin/m365.php')) ?>">Microsoft 365</a>. Fyll i den först.
+        <?= t('Mailhämtning och utskick via Graph använder app-registreringen under') ?>
+        <a href="<?= h(url('admin/m365.php')) ?>"><?= t('Microsoft 365') ?></a><?= t('. Fyll i den först.') ?>
     </div>
 <?php endif; ?>
 
 <?php if (AppSettings::fromConfigFile('mail.smtp.password')): ?>
     <div class="alert alert-error">
-        SMTP-lösenordet ligger i klartext i config.php. Fyll i det nedan och spara, så lagras det krypterat.
-        Ta sedan bort värdet ur config.php.
+        <?= t('SMTP-lösenordet ligger i klartext i config.php. Fyll i det nedan och spara, så lagras det krypterat.
+        Ta sedan bort värdet ur config.php.') ?>
     </div>
 <?php endif; ?>
 
@@ -151,96 +151,96 @@ admin_nav('mail');
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="save">
     <!-- Enter i ett fält ska spara, inte köra ett test -->
-    <button type="submit" name="action" value="save" class="default-submit" tabindex="-1" aria-hidden="true">Spara</button>
+    <button type="submit" name="action" value="save" class="default-submit" tabindex="-1" aria-hidden="true"><?= t('Spara') ?></button>
 
     <div class="grid-2">
         <div class="card">
-            <h3>Hämta mail till ärenden</h3>
+            <h3><?= t('Hämta mail till ärenden') ?></h3>
 
             <label class="checkbox">
                 <input type="checkbox" name="fetch_enabled" value="1" <?= config('mail_fetch.enabled') ? 'checked' : '' ?>>
-                Hämta nya mail och gör dem till ärenden
+                <?= t('Hämta nya mail och gör dem till ärenden') ?>
             </label>
 
-            <label for="mailbox">Brevlåda</label>
+            <label for="mailbox"><?= t('Brevlåda') ?></label>
             <input type="email" id="mailbox" name="mailbox" value="<?= h((string) config('mail_fetch.mailbox')) ?>" placeholder="support@example.se">
 
-            <label for="processed_folder">Flytta hanterade mail till mappen</label>
-            <input type="text" id="processed_folder" name="processed_folder" value="<?= h((string) config('mail_fetch.processed_folder')) ?>" placeholder="Lämna tomt för att bara markera som lästa">
+            <label for="processed_folder"><?= t('Flytta hanterade mail till mappen') ?></label>
+            <input type="text" id="processed_folder" name="processed_folder" value="<?= h((string) config('mail_fetch.processed_folder')) ?>" placeholder="<?= t('Lämna tomt för att bara markera som lästa') ?>">
 
             <label class="checkbox">
                 <input type="checkbox" name="create_unknown_users" value="1" <?= config('mail_fetch.create_unknown_users', true) ? 'checked' : '' ?>>
-                Skapa användare automatiskt för okända avsändare
+                <?= t('Skapa användare automatiskt för okända avsändare') ?>
             </label>
 
-            <label for="batch_size">Max antal mail per hämtning</label>
+            <label for="batch_size"><?= t('Max antal mail per hämtning') ?></label>
             <input type="number" id="batch_size" name="batch_size" min="1" max="100" value="<?= (int) config('mail_fetch.batch_size', 25) ?>" class="input-small">
 
-            <p class="hint">Kräver programbehörigheten <code>Mail.ReadWrite</code>. Hämtningen sker varje minut via cron eller worker-containern.</p>
+            <p class="hint"><?= t('Kräver programbehörigheten') ?> <code>Mail.ReadWrite</code><?= t('. Hämtningen sker varje minut via cron eller worker-containern.') ?></p>
 
             <div class="card-actions">
-                <button type="submit" name="action" value="save_fetch_mail" class="btn btn-small">Spara och hämta mail nu</button>
+                <button type="submit" name="action" value="save_fetch_mail" class="btn btn-small"><?= t('Spara och hämta mail nu') ?></button>
             </div>
         </div>
 
         <div class="card">
-            <h3>Skicka notiser</h3>
+            <h3><?= t('Skicka notiser') ?></h3>
 
-            <label for="driver">Skicka via</label>
+            <label for="driver"><?= t('Skicka via') ?></label>
             <select id="driver" name="driver">
-                <option value="graph" <?= $driver === 'graph' ? 'selected' : '' ?>>Microsoft Graph (rekommenderas)</option>
-                <option value="smtp"  <?= $driver === 'smtp' ? 'selected' : '' ?>>SMTP</option>
-                <option value="none"  <?= $driver === 'none' ? 'selected' : '' ?>>Skicka inga mail</option>
+                <option value="graph" <?= $driver === 'graph' ? 'selected' : '' ?>><?= t('Microsoft Graph (rekommenderas)') ?></option>
+                <option value="smtp"  <?= $driver === 'smtp' ? 'selected' : '' ?>><?= t('SMTP') ?></option>
+                <option value="none"  <?= $driver === 'none' ? 'selected' : '' ?>><?= t('Skicka inga mail') ?></option>
             </select>
 
             <div class="row">
                 <div>
-                    <label for="from_email">Avsändare</label>
+                    <label for="from_email"><?= t('Avsändare') ?></label>
                     <input type="email" id="from_email" name="from_email" value="<?= h((string) config('mail.from_email')) ?>" placeholder="support@example.se">
                 </div>
                 <div>
-                    <label for="from_name">Avsändarnamn</label>
+                    <label for="from_name"><?= t('Avsändarnamn') ?></label>
                     <input type="text" id="from_name" name="from_name" value="<?= h((string) config('mail.from_name', 'Helpdesk')) ?>">
                 </div>
             </div>
 
-            <p class="hint driver-hint" data-driver="graph">Kräver programbehörigheten <code>Mail.Send</code>.</p>
+            <p class="hint driver-hint" data-driver="graph"><?= t('Kräver programbehörigheten') ?> <code>Mail.Send</code>.</p>
 
             <label class="checkbox">
                 <input type="checkbox" name="send_on_request" value="1" <?= config('mail.send_on_request', true) ? 'checked' : '' ?>>
-                Skicka direkt (annars skickas mailen av cron/worker inom en minut)
+                <?= t('Skicka direkt (annars skickas mailen av cron/worker inom en minut)') ?>
             </label>
 
             <div class="card-actions">
                 <button type="submit" name="action" value="save_test_mail" class="btn btn-small">
-                    Spara och skicka testmail till <?= h($admin['email']) ?>
+                    <?= t('Spara och skicka testmail till') ?> <?= h($admin['email']) ?>
                 </button>
             </div>
         </div>
     </div>
 
         <div class="card smtp-card">
-            <h3>SMTP-server</h3>
+            <h3><?= t('SMTP-server') ?></h3>
             <p class="muted small smtp-note">
-                Används när "Skicka via" är <strong>SMTP</strong>, t.ex. för en egen mailserver eller smtp.office365.com.
+                <?= t('Används när "Skicka via" är') ?> <strong><?= t('SMTP') ?></strong><?= t(', t.ex. för en egen mailserver eller smtp.office365.com.') ?>
             </p>
 
             <div class="row">
                 <div>
-                    <label for="smtp_host">Server</label>
+                    <label for="smtp_host"><?= t('Server') ?></label>
                     <input type="text" id="smtp_host" name="smtp_host" value="<?= h((string) config('mail.smtp.host')) ?>" placeholder="smtp.example.se">
                 </div>
                 <div class="row" style="gap: 8px;">
                     <div>
-                        <label for="smtp_port">Port</label>
+                        <label for="smtp_port"><?= t('Port') ?></label>
                         <input type="number" id="smtp_port" name="smtp_port" value="<?= (int) config('mail.smtp.port', 587) ?>">
                     </div>
                     <div>
-                        <label for="smtp_encryption">Kryptering</label>
+                        <label for="smtp_encryption"><?= t('Kryptering') ?></label>
                         <select id="smtp_encryption" name="smtp_encryption">
-                            <option value="tls" <?= $smtpEnc === 'tls' ? 'selected' : '' ?>>STARTTLS (587)</option>
-                            <option value="ssl" <?= $smtpEnc === 'ssl' ? 'selected' : '' ?>>SSL (465)</option>
-                            <option value=""    <?= $smtpEnc === '' ? 'selected' : '' ?>>Ingen (25)</option>
+                            <option value="tls" <?= $smtpEnc === 'tls' ? 'selected' : '' ?>><?= t('STARTTLS (587)') ?></option>
+                            <option value="ssl" <?= $smtpEnc === 'ssl' ? 'selected' : '' ?>><?= t('SSL (465)') ?></option>
+                            <option value=""    <?= $smtpEnc === '' ? 'selected' : '' ?>><?= t('Ingen (25)') ?></option>
                         </select>
                     </div>
                 </div>
@@ -248,20 +248,20 @@ admin_nav('mail');
 
             <div class="row">
                 <div>
-                    <label for="smtp_username">Användarnamn</label>
-                    <input type="text" id="smtp_username" name="smtp_username" value="<?= h((string) config('mail.smtp.username')) ?>" autocomplete="off" placeholder="Lämna tomt om servern inte kräver inloggning">
+                    <label for="smtp_username"><?= t('Användarnamn') ?></label>
+                    <input type="text" id="smtp_username" name="smtp_username" value="<?= h((string) config('mail.smtp.username')) ?>" autocomplete="off" placeholder="<?= t('Lämna tomt om servern inte kräver inloggning') ?>">
                 </div>
                 <div>
-                    <label for="smtp_password">Lösenord</label>
+                    <label for="smtp_password"><?= t('Lösenord') ?></label>
                     <input type="password" id="smtp_password" name="smtp_password" autocomplete="new-password"
-                           placeholder="<?= AppSettings::secretIsSet('mail.smtp.password') ? '•••••••• sparat, lämna tomt för att behålla' : '' ?>">
+                           placeholder="<?= AppSettings::secretIsSet('mail.smtp.password') ? t('•••••••• sparat, lämna tomt för att behålla') : '' ?>">
                 </div>
             </div>
-            <p class="hint">Lösenordet lagras krypterat och visas aldrig igen.</p>
+            <p class="hint"><?= t('Lösenordet lagras krypterat och visas aldrig igen.') ?></p>
         </div>
 
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Spara</button>
+        <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
     </div>
 </form>
 

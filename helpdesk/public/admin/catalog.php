@@ -27,15 +27,15 @@ if (is_post()) {
     ];
 
     if ($data['group_name'] === '' || $data['name'] === '') {
-        $errors[] = 'Grupp och namn måste fyllas i.';
+        $errors[] = t('Grupp och namn måste fyllas i.');
         $item     = array_merge($item ?? [], $data, ['id' => $id]);
     } else {
         if ($id > 0) {
             DB::update('catalog_items', $data, 'id = :id', ['id' => $id]);
-            flash('success', 'Artikeln är sparad.');
+            flash('success', t('Artikeln är sparad.'));
         } else {
             DB::insert('catalog_items', $data);
-            flash('success', 'Artikeln är skapad.');
+            flash('success', t('Artikeln är skapad.'));
         }
 
         redirect('admin/catalog.php');
@@ -49,12 +49,12 @@ $item   = $item ?? [
     'note_label' => '', 'max_qty' => 5, 'sort_order' => 100, 'is_active' => 1,
 ];
 
-layout_header('Beställningskatalog', 'admin');
+layout_header(t('Beställningskatalog'), 'admin');
 admin_nav('catalog');
 ?>
 
 <div class="page-head">
-    <h1>Beställningskatalog</h1>
+    <h1><?= t('Beställningskatalog') ?></h1>
 </div>
 
 <?php foreach ($errors as $error): ?>
@@ -66,11 +66,11 @@ admin_nav('catalog');
         <table class="table">
             <thead>
                 <tr>
-                    <th>Grupp</th>
-                    <th>Artikel</th>
-                    <th class="num">Max</th>
-                    <th>Kräver text</th>
-                    <th>Aktiv</th>
+                    <th><?= t('Grupp') ?></th>
+                    <th><?= t('Artikel') ?></th>
+                    <th class="num"><?= t('Max') ?></th>
+                    <th><?= t('Kräver text') ?></th>
+                    <th><?= t('Aktiv') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -82,8 +82,8 @@ admin_nav('catalog');
                             <div class="small muted"><?= h($row['description'] ?? '') ?></div>
                         </td>
                         <td class="num"><?= (int) $row['max_qty'] ?></td>
-                        <td><?= $row['needs_note'] ? h($row['note_label'] ?: 'Ja') : '' ?></td>
-                        <td><?= $row['is_active'] ? 'Ja' : 'Nej' ?></td>
+                        <td><?= $row['needs_note'] ? h($row['note_label'] ?: t('Ja')) : '' ?></td>
+                        <td><?= $row['is_active'] ? t('Ja') : t('Nej') ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -94,48 +94,48 @@ admin_nav('catalog');
         <?= csrf_field() ?>
         <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
 
-        <h3><?= $item['id'] ? 'Redigera artikel' : 'Ny artikel' ?></h3>
+        <h3><?= $item['id'] ? t('Redigera artikel') : t('Ny artikel') ?></h3>
 
-        <label for="group_name">Grupp</label>
+        <label for="group_name"><?= t('Grupp') ?></label>
         <input type="text" id="group_name" name="group_name" value="<?= h($item['group_name']) ?>" required
                class="combo" autocomplete="off" data-options="<?= h(json_encode(array_values($groups), JSON_UNESCAPED_UNICODE)) ?>"
-               placeholder="Välj eller skriv en ny grupp">
+               placeholder="<?= t('Välj eller skriv en ny grupp') ?>">
 
-        <label for="name">Namn</label>
+        <label for="name"><?= t('Namn') ?></label>
         <input type="text" id="name" name="name" value="<?= h($item['name']) ?>" required>
 
-        <label for="description">Beskrivning</label>
+        <label for="description"><?= t('Beskrivning') ?></label>
         <input type="text" id="description" name="description" value="<?= h($item['description'] ?? '') ?>">
 
         <div class="row">
             <div>
-                <label for="max_qty">Max antal</label>
+                <label for="max_qty"><?= t('Max antal') ?></label>
                 <input type="number" id="max_qty" name="max_qty" value="<?= (int) $item['max_qty'] ?>" min="1">
             </div>
             <div>
-                <label for="sort_order">Sortering</label>
+                <label for="sort_order"><?= t('Sortering') ?></label>
                 <input type="number" id="sort_order" name="sort_order" value="<?= (int) $item['sort_order'] ?>">
             </div>
         </div>
 
         <label class="checkbox">
             <input type="checkbox" name="needs_note" value="1" <?= $item['needs_note'] ? 'checked' : '' ?>>
-            Beställaren måste fylla i en text
+            <?= t('Beställaren måste fylla i en text') ?>
         </label>
 
-        <label for="note_label">Rubrik för texten</label>
-        <input type="text" id="note_label" name="note_label" value="<?= h($item['note_label'] ?? '') ?>" placeholder="t.ex. System och roll">
+        <label for="note_label"><?= t('Rubrik för texten') ?></label>
+        <input type="text" id="note_label" name="note_label" value="<?= h($item['note_label'] ?? '') ?>" placeholder="<?= t('t.ex. System och roll') ?>">
 
         <label class="checkbox">
             <input type="checkbox" name="is_active" value="1" <?= $item['is_active'] ? 'checked' : '' ?>>
-            Visas på beställningssidan
+            <?= t('Visas på beställningssidan') ?>
         </label>
 
         <div class="form-actions">
             <?php if ($item['id']): ?>
-                <a href="<?= h(url('admin/catalog.php')) ?>" class="btn">Ny artikel</a>
+                <a href="<?= h(url('admin/catalog.php')) ?>" class="btn"><?= t('Ny artikel') ?></a>
             <?php endif; ?>
-            <button type="submit" class="btn btn-primary">Spara</button>
+            <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
         </div>
     </form>
 </div>

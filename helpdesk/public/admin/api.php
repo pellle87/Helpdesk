@@ -31,7 +31,7 @@ if (is_post()) {
         }
     } elseif ($action === 'delete') {
         ApiTokens::delete((int) ($_POST['id'] ?? 0));
-        flash('success', 'Token borttagen. Systemet som använde den kan inte längre skapa ärenden.');
+        flash('success', t('Token borttagen. Systemet som använde den kan inte längre skapa ärenden.'));
         redirect('admin/api.php');
     }
 }
@@ -46,14 +46,14 @@ admin_nav('api');
 
 <div class="page-head">
     <div>
-        <h1>API</h1>
-        <p class="muted">Låt andra system skapa ärenden, till exempel larm från VM Monitor.</p>
+        <h1><?= t('API') ?></h1>
+        <p class="muted"><?= t('Låt andra system skapa ärenden, till exempel larm från VM Monitor.') ?></p>
     </div>
 </div>
 
 <?php if ($newToken): ?>
     <div class="alert alert-success">
-        <strong>Token för <?= h($newToken['name']) ?></strong> – kopiera den nu, den visas inte igen:
+        <strong><?= t('Token för') ?> <?= h($newToken['name']) ?></strong> <?= t('– kopiera den nu, den visas inte igen:') ?>
         <pre style="margin:8px 0 0;white-space:pre-wrap;word-break:break-all;"><code><?= h($newToken['token']) ?></code></pre>
     </div>
 <?php endif; ?>
@@ -63,20 +63,20 @@ admin_nav('api');
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="create">
 
-        <h3>Ny token</h3>
+        <h3><?= t('Ny token') ?></h3>
 
-        <label for="name">Namn</label>
-        <input type="text" id="name" name="name" maxlength="100" required placeholder="VM Monitor">
+        <label for="name"><?= t('Namn') ?></label>
+        <input type="text" id="name" name="name" maxlength="100" required placeholder="<?= t('VM Monitor') ?>">
 
-        <label for="category_id">Kategori för nya ärenden</label>
+        <label for="category_id"><?= t('Kategori för nya ärenden') ?></label>
         <select id="category_id" name="category_id">
-            <option value="">(ingen)</option>
+            <option value=""><?= t('(ingen)') ?></option>
             <?php foreach ($categories as $cat): ?>
                 <option value="<?= (int) $cat['id'] ?>"><?= h($cat['name']) ?></option>
             <?php endforeach; ?>
         </select>
 
-        <label for="priority">Standardprioritet</label>
+        <label for="priority"><?= t('Standardprioritet') ?></label>
         <select id="priority" name="priority">
             <?php foreach (priority_labels() as $key => $label): ?>
                 <option value="<?= h($key) ?>" <?= $key === 'normal' ? 'selected' : '' ?>><?= h($label) ?></option>
@@ -85,46 +85,46 @@ admin_nav('api');
 
         <label class="checkbox">
             <input type="checkbox" name="auto_resolve" value="1" checked>
-            Markera ärendet som löst när larmet är åtgärdat
+            <?= t('Markera ärendet som löst när larmet är åtgärdat') ?>
         </label>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Skapa token</button>
+            <button type="submit" class="btn btn-primary"><?= t('Skapa token') ?></button>
         </div>
     </form>
 
     <div class="card">
-        <h3>Så fungerar det</h3>
+        <h3><?= t('Så fungerar det') ?></h3>
         <dl class="details">
-            <dt>Adress</dt>
+            <dt><?= t('Adress') ?></dt>
             <dd><code><?= h($endpoint) ?></code></dd>
-            <dt>Inloggning</dt>
-            <dd>Rubriken <code>Authorization: Bearer &lt;token&gt;</code>. Bara en hash av token sparas.</dd>
-            <dt>Ett ärende per larm</dt>
-            <dd>Larmet har ett id (<code>ref</code>). Så länge ärendet är öppet läggs nya händelser som kommentarer i det, i stället för nya ärenden.</dd>
-            <dt>Åtgärdat</dt>
-            <dd>Ett ok-meddelande löser ärendet (om det är valt på token) eller lägger en kommentar.</dd>
-            <dt>Beställare</dt>
-            <dd>Ärendena skapas av ett eget konto med tokens namn. Kontot har inget lösenord och får inga mail.</dd>
+            <dt><?= t('Inloggning') ?></dt>
+            <dd><?= t('Rubriken') ?> <code>Authorization: Bearer &lt;token&gt;</code><?= t('. Bara en hash av token sparas.') ?></dd>
+            <dt><?= t('Ett ärende per larm') ?></dt>
+            <dd><?= t('Larmet har ett id (') ?><code>ref</code><?= t('). Så länge ärendet är öppet läggs nya händelser som kommentarer i det, i stället för nya ärenden.') ?></dd>
+            <dt><?= t('Åtgärdat') ?></dt>
+            <dd><?= t('Ett ok-meddelande löser ärendet (om det är valt på token) eller lägger en kommentar.') ?></dd>
+            <dt><?= t('Beställare') ?></dt>
+            <dd><?= t('Ärendena skapas av ett eget konto med tokens namn. Kontot har inget lösenord och får inga mail.') ?></dd>
         </dl>
-        <p class="hint">Testa: <code>curl -H "Authorization: Bearer &lt;token&gt;" <?= h($endpoint) ?></code></p>
+        <p class="hint"><?= t('Testa:') ?> <code>curl -H "Authorization: Bearer &lt;token&gt;" <?= h($endpoint) ?></code></p>
     </div>
 </div>
 
 <div class="card table-wrap">
-    <h3>Tokens</h3>
+    <h3><?= t('Tokens') ?></h3>
     <?php if (!$tokens): ?>
-        <p class="muted">Inga tokens ännu.</p>
+        <p class="muted"><?= t('Inga tokens ännu.') ?></p>
     <?php else: ?>
         <table class="table">
             <thead>
                 <tr>
-                    <th>Namn</th>
-                    <th>Börjar med</th>
-                    <th>Kategori</th>
-                    <th>Prioritet</th>
-                    <th>Löser vid ok</th>
-                    <th>Senast använd</th>
+                    <th><?= t('Namn') ?></th>
+                    <th><?= t('Börjar med') ?></th>
+                    <th><?= t('Kategori') ?></th>
+                    <th><?= t('Prioritet') ?></th>
+                    <th><?= t('Löser vid ok') ?></th>
+                    <th><?= t('Senast använd') ?></th>
                     <th></th>
                 </tr>
             </thead>
@@ -135,14 +135,14 @@ admin_nav('api');
                         <td><code><?= h($row['token_prefix']) ?>…</code></td>
                         <td><?= h($row['category_name'] ?? '–') ?></td>
                         <td><?= h(priority_label((string) $row['priority'])) ?></td>
-                        <td><?= $row['auto_resolve'] ? 'Ja' : 'Nej' ?></td>
-                        <td class="nowrap"><?= $row['last_used_at'] ? h(format_datetime($row['last_used_at'])) : 'Aldrig' ?></td>
+                        <td><?= $row['auto_resolve'] ? t('Ja') : t('Nej') ?></td>
+                        <td class="nowrap"><?= $row['last_used_at'] ? h(format_datetime($row['last_used_at'])) : t('Aldrig') ?></td>
                         <td>
-                            <form method="post" class="confirm" data-confirm="Ta bort token? Systemet som använder den slutar fungera.">
+                            <form method="post" class="confirm" data-confirm="<?= t('Ta bort token? Systemet som använder den slutar fungera.') ?>">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
-                                <button type="submit" class="btn btn-small btn-danger">Ta bort</button>
+                                <button type="submit" class="btn btn-small btn-danger"><?= t('Ta bort') ?></button>
                             </form>
                         </td>
                     </tr>

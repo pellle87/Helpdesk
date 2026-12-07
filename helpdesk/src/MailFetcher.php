@@ -44,12 +44,12 @@ class MailFetcher
             try {
                 $this->processMessage($message);
             } catch (Throwable $e) {
-                $this->log[] = 'FEL för "' . ($message['subject'] ?? '') . '": ' . $e->getMessage();
+                $this->log[] = t('FEL för "') . ($message['subject'] ?? '') . '": ' . $e->getMessage();
             }
         }
 
         if (!$this->log) {
-            $this->log[] = 'Inga nya mail.';
+            $this->log[] = t('Inga nya mail.');
         }
 
         return $this->log;
@@ -58,7 +58,7 @@ class MailFetcher
     private function processMessage(array $message): void
     {
         $messageId = $message['internetMessageId'] ?? $message['id'];
-        $subject   = trim((string) ($message['subject'] ?? '')) ?: '(inget ämne)';
+        $subject   = trim((string) ($message['subject'] ?? '')) ?: t('(inget ämne)');
         $fromEmail = mb_strtolower($message['from']['emailAddress']['address'] ?? '');
         $fromName  = $message['from']['emailAddress']['name'] ?? '';
 
@@ -101,10 +101,10 @@ class MailFetcher
             $cleanSubject = trim(preg_replace('/\[(?:Ärende|Arende|Ticket)\s*#\d+\]/iu', '', $subject));
             $cleanSubject = preg_replace('/^((sv|re|vb|fw|fwd)\s*:\s*)+/iu', '', $cleanSubject);
 
-            $message['body']['content'] = 'Uppföljning av stängt ärende #' . $ticket['id'] . "\n\n"
+            $message['body']['content'] = t('Uppföljning av stängt ärende #') . $ticket['id'] . "\n\n"
                 . self::stripReply((string) ($message['uniqueBody']['content'] ?? $message['body']['content'] ?? ''));
 
-            $this->createTicket($sender, 'Uppföljning: ' . ($cleanSubject !== '' ? $cleanSubject : $ticket['subject']), $message);
+            $this->createTicket($sender, t('Uppföljning: ') . ($cleanSubject !== '' ? $cleanSubject : $ticket['subject']), $message);
         } elseif ($ticket && Tickets::canView($ticket, $sender)) {
             $this->addReply($ticket, $sender, $message);
         } else {
@@ -124,7 +124,7 @@ class MailFetcher
         $body = self::stripReply($body);
 
         if ($body === '') {
-            $body = '(tomt svar via mail)';
+            $body = t('(tomt svar via mail)');
         }
 
         $commentId = Tickets::addComment($ticketId, (int) $sender['id'], $body, false, 'email');
@@ -145,7 +145,7 @@ class MailFetcher
         $body = trim(self::normalizeText($message['body']['content'] ?? ''));
 
         if ($body === '') {
-            $body = '(inget innehåll)';
+            $body = t('(inget innehåll)');
         }
 
         $result = Tickets::create([
@@ -329,7 +329,8 @@ class MailFetcher
         $keep  = [];
 
         $stopPatterns = [
-            '/' . preg_quote(Notifier::REPLY_MARKER, '/') . '/u',
+            // Både nuvarande och tidigare markering börjar så här
+            '/##- Skriv ditt svar ovanför denna rad/u',
             '/^-{2,}\s*(Original Message|Ursprungligt meddelande|Originalmeddelande)/iu',
             '/^_{5,}/u',
             '/^(From|Från|Von):\s/iu',

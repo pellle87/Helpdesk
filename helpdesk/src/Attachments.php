@@ -48,16 +48,16 @@ class Attachments
             }
 
             if ($file['error'] !== UPLOAD_ERR_OK) {
-                $errors[] = 'Filen ' . $file['name'] . ' kunde inte laddas upp (fel ' . $file['error'] . ').';
+                $errors[] = t('Filen ') . $file['name'] . t(' kunde inte laddas upp (fel ') . $file['error'] . ').';
                 continue;
             }
 
             if ($file['size'] > $maxSize) {
-                $errors[] = 'Filen ' . $file['name'] . ' är för stor (max ' . config('uploads.max_size_mb') . ' MB).';
+                $errors[] = t('Filen ') . $file['name'] . t(' är för stor (max ') . config('uploads.max_size_mb') . t(' MB).');
             }
 
             if (!self::extensionAllowed($file['name'])) {
-                $errors[] = 'Filtypen för ' . $file['name'] . ' är inte tillåten.';
+                $errors[] = t('Filtypen för ') . $file['name'] . t(' är inte tillåten.');
             }
         }
 
@@ -114,11 +114,11 @@ class Attachments
         $fullPath = rtrim(config('uploads.path'), '/') . '/' . $stored;
 
         if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
-            throw new RuntimeException('Kunde inte skapa bilagemappen: ' . $dir);
+            throw new RuntimeException(t('Kunde inte skapa bilagemappen: ') . $dir);
         }
 
         if (file_put_contents($fullPath, $content) === false) {
-            throw new RuntimeException('Kunde inte spara bilagan.');
+            throw new RuntimeException(t('Kunde inte spara bilagan.'));
         }
 
         $finfo = new finfo(FILEINFO_MIME_TYPE);

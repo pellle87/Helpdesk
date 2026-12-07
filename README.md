@@ -11,6 +11,7 @@ Användare ser bara sina egna ärenden och får mail när något händer.
 - **Ärenden** med status, prioritet, kategori, handläggare och flera deltagare
 - **Orsak och lösning** krävs när ett ärende löses eller stängs. Lösta ärenden stängs automatiskt efter valfritt antal dagar
 - **Självregistrering** för valda domäner, med aktivering via länk i mail
+- **Svenska och engelska**: standardspråk för alla, och varje användare kan välja eget språk. Mail skickas på mottagarens språk
 - **Rapporter** för valfri period med statistik per kategori, handläggare, prioritet och orsak, export till **Excel och PDF**
 - **Mail till ärende:** mail till en M365-brevlåda blir ärenden, och svar via mail hamnar i rätt ärende
 - **Kommentarer, interna anteckningar och bilagor.** Skärmdumpar kan klistras in direkt i textfältet

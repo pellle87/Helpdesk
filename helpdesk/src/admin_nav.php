@@ -6,16 +6,16 @@
 function admin_nav(string $active): void
 {
     $links = [
-        'users'        => ['admin/users.php', 'Användare'],
-        'registration' => ['admin/registration.php', 'Registrering'],
-        'tickets'    => ['admin/tickets.php', 'Ärenden'],
-        'categories' => ['admin/categories.php', 'Kategorier'],
-        'catalog'    => ['admin/catalog.php', 'Beställningskatalog'],
-        'm365'       => ['admin/m365.php', 'Microsoft 365'],
-        'mail'       => ['admin/mail.php', 'E-post'],
+        'users'        => ['admin/users.php', t('Användare')],
+        'registration' => ['admin/registration.php', t('Registrering')],
+        'tickets'    => ['admin/tickets.php', t('Ärenden')],
+        'categories' => ['admin/categories.php', t('Kategorier')],
+        'catalog'    => ['admin/catalog.php', t('Beställningskatalog')],
+        'm365'       => ['admin/m365.php', t('Microsoft 365')],
+        'mail'       => ['admin/mail.php', t('E-post')],
         'api'        => ['admin/api.php', 'API'],
-        'system'     => ['admin/system.php', 'System'],
-        'update'     => ['admin/update.php', 'Uppdatering'],
+        'system'     => ['admin/system.php', t('System')],
+        'update'     => ['admin/update.php', t('Uppdatering')],
     ];
     ?>
     <nav class="subnav">

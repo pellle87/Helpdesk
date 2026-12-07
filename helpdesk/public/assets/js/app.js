@@ -2,6 +2,33 @@
  * Helpdesk - klientlogik (jQuery)
  */
 (function ($) {
+
+    // ------------------------------------------------------------------
+    // Översättning. Ordlistan skrivs ut av layout.php i #i18n när
+    // språket inte är svenska. Svenska texten är nyckeln, precis som i PHP.
+    // ------------------------------------------------------------------
+
+    var i18n = {};
+
+    try {
+        var i18nElement = document.getElementById('i18n');
+        i18n = i18nElement ? JSON.parse(i18nElement.textContent) : {};
+    } catch (e) {
+        i18n = {};
+    }
+
+    function t(text, vars) {
+        var result = Object.prototype.hasOwnProperty.call(i18n, text) ? i18n[text] : text;
+
+        if (vars) {
+            Object.keys(vars).forEach(function (key) {
+                result = result.split('{' + key + '}').join(String(vars[key]));
+            });
+        }
+
+        return result;
+    }
+
     'use strict';
 
     var csrfToken = $('meta[name="csrf-token"]').attr('content');
@@ -22,7 +49,7 @@
             data: data,
             dataType: 'json'
         }).fail(function (xhr) {
-            var message = (xhr.responseJSON && xhr.responseJSON.error) || 'Något gick fel. Försök igen.';
+            var message = (xhr.responseJSON && xhr.responseJSON.error) || t('Något gick fel. Försök igen.');
             alert(message);
         });
     }
@@ -49,7 +76,7 @@
 
     // Bekräftelse före formulär skickas
     $(document).on('submit', 'form.confirm', function (e) {
-        if (!window.confirm($(this).data('confirm') || 'Är du säker?')) {
+        if (!window.confirm($(this).data('confirm') || t('Är du säker?'))) {
             e.preventDefault();
         }
     });
@@ -75,7 +102,7 @@
         var order = ['auto', 'light', 'dark'];
         var next  = order[(order.indexOf($btn.attr('data-theme')) + 1) % order.length];
 
-        var labels = { auto: 'Tema: följ systemet', light: 'Tema: ljust', dark: 'Tema: mörkt' };
+        var labels = { auto: t('Tema: följ systemet'), light: t('Tema: ljust'), dark: t('Tema: mörkt') };
 
         $('html').attr('data-theme', next);
         $btn.attr('data-theme', next);
@@ -143,7 +170,7 @@
 
         $.each(input.files, function (index, file) {
             var size = file.size > 1048576
-                ? (file.size / 1048576).toFixed(1) + ' MB'
+                ? (file.size / 1048576).toFixed(1) + t(' MB')
                 : Math.ceil(file.size / 1024) + ' kB';
 
             $list.append(
@@ -234,7 +261,7 @@
             // Ladda om sidan så att status, tidslinje och bilagor uppdateras
             window.location.reload();
         }).fail(function (xhr) {
-            alert((xhr.responseJSON && xhr.responseJSON.error) || 'Kunde inte spara kommentaren.');
+            alert((xhr.responseJSON && xhr.responseJSON.error) || t('Kunde inte spara kommentaren.'));
             $button.prop('disabled', false).text('Skicka');
         });
     });
@@ -262,8 +289,8 @@
         var $form = $('#resolve-form');
 
         $form.find('input[name="status"]').val(status);
-        $('#resolve-title').text(status === 'closed' ? 'Stäng ärendet' : 'Lös ärendet');
-        $('#resolve-submit').text(status === 'closed' ? 'Stäng ärendet' : 'Markera som löst');
+        $('#resolve-title').text(status === 'closed' ? t('Stäng ärendet') : t('Lös ärendet'));
+        $('#resolve-submit').text(status === 'closed' ? t('Stäng ärendet') : t('Markera som löst'));
 
         resolveDialog.showModal();
         $form.find('select, textarea').first().trigger('focus');
@@ -362,7 +389,7 @@
     });
 
     $('.remove-participant').on('click', function () {
-        if (!window.confirm('Ta bort deltagaren från ärendet?')) {
+        if (!window.confirm(t('Ta bort deltagaren från ärendet?'))) {
             return;
         }
 
@@ -568,7 +595,7 @@
 
             if (looksLikeEmail(term) && !exact) {
                 $('<li class="ac-create"></li>')
-                    .html('+ Skapa ny användare: <strong>' + escapeHtml(term) + '</strong>')
+                    .html(escapeHtml(t('+ Skapa ny användare:')) + ' <strong>' + escapeHtml(term) + '</strong>')
                     .data('email', term)
                     .appendTo($list);
             }
@@ -669,7 +696,7 @@
         });
 
         if (count === 0) {
-            $cart.append('<li class="muted">Inget valt ännu.</li>');
+            $cart.append($('<li class="muted">').text(t('Inget valt ännu.')));
         }
 
         // Mobil: visa raden längst ner när något är valt
@@ -806,7 +833,7 @@
                 $kbBody.val($kbBody.val().replace(placeholder, res.tag));
             }).fail(function (xhr) {
                 $kbBody.val($kbBody.val().replace(placeholder, ''));
-                alert((xhr.responseJSON && xhr.responseJSON.error) || 'Bilden kunde inte laddas upp.');
+                alert((xhr.responseJSON && xhr.responseJSON.error) || t('Bilden kunde inte laddas upp.'));
             });
         });
     }
@@ -818,7 +845,7 @@
 
     function formatBytes(bytes) {
         if (bytes >= 1048576) {
-            return (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB';
+            return (bytes / 1048576).toFixed(1).replace('.', ',') + t(' MB');
         }
 
         return Math.max(1, Math.round(bytes / 1024)) + ' kB';
@@ -857,7 +884,7 @@
             }).length;
 
             $root.find('.kb-library-count').text(
-                images.length + ' bilder, ' + unusedCount + ' oanvända'
+                t('{count} bilder, {unused} oanvända', { count: images.length, unused: unusedCount })
             );
             $root.find('.kb-library-delete-unused').prop('disabled', unusedCount === 0);
 
@@ -865,7 +892,7 @@
 
             if (!visible.length) {
                 $grid.append($('<p class="muted">').text(
-                    images.length ? 'Inga oanvända bilder.' : 'Inga bilder uppladdade ännu.'
+                    images.length ? t('Inga oanvända bilder.') : t('Inga bilder uppladdade ännu.')
                 ));
                 return;
             }
@@ -877,11 +904,11 @@
                 var usedText;
 
                 if (here[image.id] && !image.used_in.length) {
-                    usedText = 'Används i den här texten';
+                    usedText = t('Används i den här texten');
                 } else if (image.used_in.length) {
-                    usedText = 'Används i: ' + image.used_in.map(function (a) { return a.title; }).join(', ');
+                    usedText = t('Används i: ') + image.used_in.map(function (a) { return a.title; }).join(', ');
                 } else {
-                    usedText = 'Används inte';
+                    usedText = t('Används inte');
                 }
 
                 $item.append($('<img alt="" loading="lazy">').attr('src', image.url));
@@ -891,7 +918,7 @@
                 $item.append($info);
 
                 if (options.onSelect) {
-                    $item.addClass('selectable').attr({ tabindex: 0, role: 'button', title: 'Infoga bilden' });
+                    $item.addClass('selectable').attr({ tabindex: 0, role: 'button', title: t('Infoga bilden') });
                 }
 
                 if (unused) {
@@ -905,7 +932,7 @@
         }
 
         function load() {
-            $grid.html('<p class="muted">Hämtar bilder...</p>');
+            $grid.html($('<p class="muted">').text(t('Hämtar bilder...')));
 
             api('kb_images', {}).done(function (res) {
                 images = res.images || [];
@@ -947,12 +974,12 @@
                     return image.id;
                 });
 
-                remove(ids, 'Ta bort ' + ids.length + ' oanvända bilder? Det går inte att ångra.');
+                remove(ids, t('Ta bort {count} oanvända bilder? Det går inte att ångra.', { count: ids.length }));
             });
 
             $root.on('click', '.kb-lib-delete', function (e) {
                 e.stopPropagation();
-                remove([Number($(this).closest('.kb-lib-item').data('id'))], 'Ta bort bilden? Det går inte att ångra.');
+                remove([Number($(this).closest('.kb-lib-item').data('id'))], t('Ta bort bilden? Det går inte att ångra.'));
             });
 
             $root.on('click keydown', '.kb-lib-item.selectable', function (e) {
@@ -997,7 +1024,7 @@
                     contentType: false,
                     dataType: 'json'
                 }).fail(function (xhr) {
-                    alert((xhr.responseJSON && xhr.responseJSON.error) || 'Bilden kunde inte laddas upp.');
+                    alert((xhr.responseJSON && xhr.responseJSON.error) || t('Bilden kunde inte laddas upp.'));
                 }).always(function () {
                     left--;
 
@@ -1093,7 +1120,7 @@
             }
 
             api('kb_preview', { body: $kbBody.val() }).done(function (res) {
-                $('#kb-preview').html(res.html || '<p class="muted">Inget att visa.</p>').prop('hidden', false);
+                $('#kb-preview').html(res.html || $('<p class="muted">').text(t('Inget att visa.'))).prop('hidden', false);
                 $kbBody.prop('hidden', true);
             });
         });
@@ -1176,7 +1203,7 @@
                     $results.empty();
 
                     if (!res.groups.length) {
-                        $results.append('<li class="ac-empty">Inga grupper hittades.</li>');
+                        $results.append($('<li class="ac-empty">').text(t('Inga grupper hittades.')));
                     }
 
                     $.each(res.groups, function (_, group) {
@@ -1190,7 +1217,7 @@
                     $results.prop('hidden', false);
                 }).fail(function (xhr) {
                     $results.empty()
-                        .append($('<li class="ac-empty"></li>').text((xhr.responseJSON && xhr.responseJSON.error) || 'Sökningen misslyckades.'))
+                        .append($('<li class="ac-empty"></li>').text((xhr.responseJSON && xhr.responseJSON.error) || t('Sökningen misslyckades.')))
                         .prop('hidden', false);
                 });
             }, 250);
@@ -1290,7 +1317,7 @@
     }
 
     function passkeyError(xhr) {
-        alert((xhr && xhr.responseJSON && xhr.responseJSON.error) || 'Passkey-åtgärden misslyckades.');
+        alert((xhr && xhr.responseJSON && xhr.responseJSON.error) || t('Passkey-åtgärden misslyckades.'));
     }
 
     var passkeysSupported = !!(window.PublicKeyCredential && navigator.credentials);
@@ -1328,7 +1355,7 @@
             return;
         }
 
-        var name = $('#passkey-name').val().trim() || 'Passkey';
+        var name = $('#passkey-name').val().trim() || t('Passkey');
 
         passkeyPost('register_options').done(function (res) {
             var options = res.options;

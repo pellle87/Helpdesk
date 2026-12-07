@@ -11,7 +11,7 @@ $ticket     = Tickets::find($ticketId);
 
 if (!$ticket || !Tickets::canView($ticket, $user)) {
     http_response_code(404);
-    layout_header('Hittades inte');
+    layout_header(t('Hittades inte'));
     echo '<div class="card empty"><p>Ärendet finns inte eller så saknar du behörighet.</p></div>';
     layout_footer();
     exit;
@@ -71,7 +71,7 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
 
     <div class="page-head">
         <div>
-            <a href="<?= h(url('index.php')) ?>" class="back-link">&larr; Tillbaka</a>
+            <a href="<?= h(url('index.php')) ?>" class="back-link"><?= t('&larr; Tillbaka') ?></a>
             <h1>
                 <span class="muted">#<?= $ticketId ?></span>
                 <?= h($ticket['subject']) ?>
@@ -80,15 +80,15 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                 <?= status_badge($ticket['status']) ?>
                 <?= priority_badge($ticket['priority']) ?>
                 <?php if ($ticket['ticket_type'] === 'order'): ?>
-                    <span class="badge badge-order">Beställning</span>
+                    <span class="badge badge-order"><?= t('Beställning') ?></span>
                 <?php endif; ?>
                 <span class="muted small">
-                    Inskickat <?= h(format_datetime($ticket['created_at'])) ?>
-                    av <?= h($ticket['requester_name']) ?>
-                    <?php if ($ticket['source'] === 'email'): ?>(via mail)<?php endif; ?>
-                    <?php if ($ticket['source'] === 'api'): ?>(via API)<?php endif; ?>
+                    <?= t('Inskickat') ?> <?= h(format_datetime($ticket['created_at'])) ?>
+                    <?= t('av') ?> <?= h($ticket['requester_name']) ?>
+                    <?php if ($ticket['source'] === 'email'): ?><?= t('(via mail)') ?><?php endif; ?>
+                    <?php if ($ticket['source'] === 'api'): ?><?= t('(via API)') ?><?php endif; ?>
                     <?php if ($doneAt): ?>
-                        &middot; Klarmarkerat <?= h(format_datetime($doneAt)) ?>
+                        <?= t('&middot; Klarmarkerat') ?> <?= h(format_datetime($doneAt)) ?>
                     <?php endif; ?>
                 </span>
             </div>
@@ -102,14 +102,14 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
 
             <?php if ($orderLines): ?>
                 <div class="card order-summary">
-                    <h3>Beställda artiklar</h3>
+                    <h3><?= t('Beställda artiklar') ?></h3>
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>Artikel</th>
-                                <th>Grupp</th>
-                                <th class="num">Antal</th>
-                                <th>Kommentar</th>
+                                <th><?= t('Artikel') ?></th>
+                                <th><?= t('Grupp') ?></th>
+                                <th class="num"><?= t('Antal') ?></th>
+                                <th><?= t('Kommentar') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -129,7 +129,7 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
             <?php if ($isClosed && $ticket['resolution_code']): ?>
                 <div class="card resolution-box status-box-<?= h($ticket['status']) ?>">
                     <div class="resolution-head">
-                        <strong><?= $ticket['status'] === 'closed' ? 'Stängt' : 'Löst' ?>: <?= h(resolution_label($ticket['resolution_code'])) ?></strong>
+                        <strong><?= $ticket['status'] === 'closed' ? t('Stängt') : t('Löst') ?>: <?= h(resolution_label($ticket['resolution_code'])) ?></strong>
                         <span class="muted small"><?= h(format_datetime($doneAt)) ?></span>
                     </div>
                     <div class="resolution-text"><?= format_body((string) $ticket['resolution_text']) ?></div>
@@ -157,18 +157,18 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                         <article class="<?= h(implode(' ', $classes)) ?>" id="comment-<?= (int) $comment['id'] ?>">
                             <header class="comment-head">
                                 <span class="avatar"><?= h(mb_strtoupper(mb_substr($comment['author_name'] ?? '?', 0, 1))) ?></span>
-                                <strong><?= h($comment['author_name'] ?? 'Okänd') ?></strong>
+                                <strong><?= h($comment['author_name'] ?? t('Okänd')) ?></strong>
                                 <?php if ($isOwn): ?>
-                                    <span class="muted small">(du)</span>
+                                    <span class="muted small"><?= t('(du)') ?></span>
                                 <?php endif; ?>
                                 <?php if ($isStaff): ?>
-                                    <span class="role-tag">Support</span>
+                                    <span class="role-tag"><?= t('Support') ?></span>
                                 <?php endif; ?>
                                 <?php if ($comment['is_internal']): ?>
-                                    <span class="badge badge-internal">Intern anteckning</span>
+                                    <span class="badge badge-internal"><?= t('Intern anteckning') ?></span>
                                 <?php endif; ?>
                                 <?php if ($comment['source'] === 'email'): ?>
-                                    <span class="muted small">via mail</span>
+                                    <span class="muted small"><?= t('via mail') ?></span>
                                 <?php endif; ?>
                                 <span class="muted small right" title="<?= h(format_datetime($comment['created_at'])) ?>">
                                     <?= h(time_ago($comment['created_at'])) ?>
@@ -184,55 +184,55 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
             <!-- Svarsformulär -->
             <?php if ($ticket['status'] === 'closed' && !$isOperator): ?>
                 <div class="card closed-box">
-                    <span>Ärendet är stängt och kan inte längre kommenteras.</span>
-                    <a class="btn btn-primary" href="<?= h(url('ticket_new.php', ['followup' => $ticketId])) ?>">Skapa nytt ärende</a>
+                    <span><?= t('Ärendet är stängt och kan inte längre kommenteras.') ?></span>
+                    <a class="btn btn-primary" href="<?= h(url('ticket_new.php', ['followup' => $ticketId])) ?>"><?= t('Skapa nytt ärende') ?></a>
                 </div>
             <?php else: ?>
             <form id="comment-form" class="card form reply-form" enctype="multipart/form-data">
                 <input type="hidden" name="ticket_id" value="<?= $ticketId ?>">
 
                 <?php if ($ticket['status'] === 'resolved' && !$isOperator): ?>
-                    <p class="hint">Ärendet är löst. Skriver du en kommentar öppnas det igen.</p>
+                    <p class="hint"><?= t('Ärendet är löst. Skriver du en kommentar öppnas det igen.') ?></p>
                 <?php endif; ?>
                 <?php if ($ticket['status'] === 'closed' && $isOperator): ?>
-                    <p class="hint">Ärendet är stängt. Användaren kan inte svara. Byt status för att öppna det igen.</p>
+                    <p class="hint"><?= t('Ärendet är stängt. Användaren kan inte svara. Byt status för att öppna det igen.') ?></p>
                 <?php endif; ?>
 
-                <textarea name="body" rows="5" class="paste-target" placeholder="Skriv ett svar... (klistra in bilder direkt)"></textarea>
+                <textarea name="body" rows="5" class="paste-target" placeholder="<?= t('Skriv ett svar... (klistra in bilder direkt)') ?>"></textarea>
 
                 <div class="dropzone small-dropzone" data-input="comment-files">
                     <input type="file" name="files[]" id="comment-files" multiple>
-                    <p>Bifoga filer: dra hit, klicka eller klistra in en bild.</p>
+                    <p><?= t('Bifoga filer: dra hit, klicka eller klistra in en bild.') ?></p>
                     <ul class="file-list"></ul>
                 </div>
 
                 <div class="form-actions">
                     <?php if ($isOperator): ?>
                         <label class="checkbox">
-                            <input type="checkbox" name="internal" value="1"> Intern anteckning (syns inte för användaren)
+                            <input type="checkbox" name="internal" value="1"> <?= t('Intern anteckning (syns inte för användaren)') ?>
                         </label>
 
-                        <select name="set_status" title="Ändra status samtidigt" id="reply-status">
-                            <option value="">Behåll status</option>
+                        <select name="set_status" title="<?= t('Ändra status samtidigt') ?>" id="reply-status">
+                            <option value=""><?= t('Behåll status') ?></option>
                             <?php foreach (status_labels() as $key => $label): ?>
-                                <option value="<?= h($key) ?>">Sätt till: <?= h($label) ?></option>
+                                <option value="<?= h($key) ?>"><?= t('Sätt till:') ?> <?= h($label) ?></option>
                             <?php endforeach; ?>
                         </select>
                     <?php endif; ?>
 
-                    <button type="submit" class="btn btn-primary">Skicka</button>
+                    <button type="submit" class="btn btn-primary"><?= t('Skicka') ?></button>
                 </div>
 
                 <?php if ($isOperator): ?>
                     <div class="reply-resolution" hidden>
-                        <label for="reply-resolution-code">Orsak</label>
+                        <label for="reply-resolution-code"><?= t('Orsak') ?></label>
                         <select name="resolution_code" id="reply-resolution-code">
-                            <option value="">Välj orsak</option>
+                            <option value=""><?= t('Välj orsak') ?></option>
                             <?php foreach (resolution_labels() as $key => $label): ?>
                                 <option value="<?= h($key) ?>"><?= h($label) ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <p class="hint">Svaret ovan sparas som lösning och mailas till användaren.</p>
+                        <p class="hint"><?= t('Svaret ovan sparas som lösning och mailas till användaren.') ?></p>
                     </div>
                 <?php endif; ?>
             </form>
@@ -243,27 +243,27 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
         <aside class="ticket-side">
 
             <div class="card">
-                <h3>Detaljer</h3>
+                <h3><?= t('Detaljer') ?></h3>
 
                 <?php if ($isOperator): ?>
                     <div class="form side-form">
-                        <label>Status</label>
+                        <label><?= t('Status') ?></label>
                         <select class="ticket-field" data-field="status">
                             <?php foreach (status_labels() as $key => $label): ?>
                                 <option value="<?= h($key) ?>" <?= $ticket['status'] === $key ? 'selected' : '' ?>><?= h($label) ?></option>
                             <?php endforeach; ?>
                         </select>
 
-                        <label>Prioritet</label>
+                        <label><?= t('Prioritet') ?></label>
                         <select class="ticket-field" data-field="priority">
                             <?php foreach (priority_labels() as $key => $label): ?>
                                 <option value="<?= h($key) ?>" <?= $ticket['priority'] === $key ? 'selected' : '' ?>><?= h($label) ?></option>
                             <?php endforeach; ?>
                         </select>
 
-                        <label>Handläggare</label>
+                        <label><?= t('Handläggare') ?></label>
                         <select class="ticket-field" data-field="assigned_to">
-                            <option value="">Ingen</option>
+                            <option value=""><?= t('Ingen') ?></option>
                             <?php foreach ($operators as $operator): ?>
                                 <option value="<?= (int) $operator['id'] ?>" <?= (int) $ticket['assigned_to'] === (int) $operator['id'] ? 'selected' : '' ?>>
                                     <?= h($operator['name']) ?>
@@ -271,12 +271,12 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                             <?php endforeach; ?>
                         </select>
                         <?php if ((int) $ticket['assigned_to'] !== (int) $user['id']): ?>
-                            <button type="button" class="btn btn-small btn-link take-ticket" data-user="<?= (int) $user['id'] ?>">Ta ärendet</button>
+                            <button type="button" class="btn btn-small btn-link take-ticket" data-user="<?= (int) $user['id'] ?>"><?= t('Ta ärendet') ?></button>
                         <?php endif; ?>
 
-                        <label>Kategori</label>
+                        <label><?= t('Kategori') ?></label>
                         <select class="ticket-field" data-field="category_id">
-                            <option value="">Ingen</option>
+                            <option value=""><?= t('Ingen') ?></option>
                             <?php foreach ($categories as $category): ?>
                                 <option value="<?= (int) $category['id'] ?>" <?= (int) $ticket['category_id'] === (int) $category['id'] ? 'selected' : '' ?>>
                                     <?= h($category['name']) ?>
@@ -286,36 +286,36 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                     </div>
                 <?php else: ?>
                     <dl class="details">
-                        <dt>Status</dt>
+                        <dt><?= t('Status') ?></dt>
                         <dd><?= status_badge($ticket['status']) ?></dd>
-                        <dt>Prioritet</dt>
+                        <dt><?= t('Prioritet') ?></dt>
                         <dd><?= priority_badge($ticket['priority']) ?></dd>
-                        <dt>Kategori</dt>
+                        <dt><?= t('Kategori') ?></dt>
                         <dd><?= h($ticket['category_name'] ?? '-') ?></dd>
-                        <dt>Handläggare</dt>
-                        <dd><?= h($ticket['assignee_name'] ?? 'Ej tilldelad ännu') ?></dd>
+                        <dt><?= t('Handläggare') ?></dt>
+                        <dd><?= h($ticket['assignee_name'] ?? t('Ej tilldelad ännu')) ?></dd>
                     </dl>
 
                     <?php if (!$isClosed): ?>
-                        <button type="button" class="btn btn-block close-own">Markera som löst</button>
+                        <button type="button" class="btn btn-block close-own"><?= t('Markera som löst') ?></button>
                     <?php endif; ?>
                 <?php endif; ?>
             </div>
 
             <div class="card">
-                <h3>Tider</h3>
+                <h3><?= t('Tider') ?></h3>
                 <dl class="details">
-                    <dt>Inskickat</dt>
+                    <dt><?= t('Inskickat') ?></dt>
                     <dd><?= h(format_datetime($ticket['created_at'])) ?></dd>
-                    <dt>Senaste aktivitet</dt>
+                    <dt><?= t('Senaste aktivitet') ?></dt>
                     <dd><?= h(format_datetime($ticket['last_activity_at'])) ?></dd>
-                    <dt>Klarmarkerat</dt>
-                    <dd><?= $doneAt ? h(format_datetime($doneAt)) : '<span class="muted">Inte ännu</span>' ?></dd>
+                    <dt><?= t('Klarmarkerat') ?></dt>
+                    <dd><?= $doneAt ? h(format_datetime($doneAt)) : '<span class="muted">' . h(t('Inte ännu')) . '</span>' ?></dd>
                 </dl>
             </div>
 
             <div class="card">
-                <h3>Deltagare</h3>
+                <h3><?= t('Deltagare') ?></h3>
                 <ul class="participants">
                     <?php foreach ($participants as $participant): ?>
                         <li>
@@ -323,12 +323,12 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                             <span>
                                 <?= h($participant['name']) ?>
                                 <?php if ((int) $participant['id'] === (int) $ticket['requester_id']): ?>
-                                    <span class="muted small">(<?= $ticket['ticket_type'] === 'order' ? 'beställare' : 'rapportör' ?>)</span>
+                                    <span class="muted small">(<?= $ticket['ticket_type'] === 'order' ? t('beställare') : t('rapportör') ?>)</span>
                                 <?php endif; ?>
                                 <br><span class="muted small"><?= h($participant['email']) ?></span>
                             </span>
                             <?php if ($isOperator && (int) $participant['id'] !== (int) $ticket['requester_id']): ?>
-                                <button type="button" class="icon-btn remove-participant" data-user="<?= (int) $participant['id'] ?>" title="Ta bort">&times;</button>
+                                <button type="button" class="icon-btn remove-participant" data-user="<?= (int) $participant['id'] ?>" title="<?= t('Ta bort') ?>">&times;</button>
                             <?php endif; ?>
                         </li>
                     <?php endforeach; ?>
@@ -336,10 +336,10 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
 
                 <?php if ($isOperator): ?>
                     <form id="participant-form" class="inline-form">
-                        <input type="email" name="email" class="user-autocomplete" placeholder="Lägg till via e-post" autocomplete="off" required>
-                        <button type="submit" class="btn btn-small">Lägg till</button>
+                        <input type="email" name="email" class="user-autocomplete" placeholder="<?= t('Lägg till via e-post') ?>" autocomplete="off" required>
+                        <button type="submit" class="btn btn-small"><?= t('Lägg till') ?></button>
                     </form>
-                    <p class="hint">Deltagare ser ärendet och får mail när något skrivs.</p>
+                    <p class="hint"><?= t('Deltagare ser ärendet och får mail när något skrivs.') ?></p>
                 <?php endif; ?>
             </div>
         </aside>
@@ -348,27 +348,27 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
 
 <dialog id="resolve-dialog" class="dialog">
     <form method="dialog" class="form" id="resolve-form">
-        <h3 id="resolve-title">Lös ärendet</h3>
+        <h3 id="resolve-title"><?= t('Lös ärendet') ?></h3>
 
         <input type="hidden" name="status" value="resolved">
 
         <?php if ($isOperator): ?>
-            <label for="resolve-code">Orsak</label>
+            <label for="resolve-code"><?= t('Orsak') ?></label>
             <select id="resolve-code" name="resolution_code" required>
-                <option value="">Välj orsak</option>
+                <option value=""><?= t('Välj orsak') ?></option>
                 <?php foreach (resolution_labels() as $key => $label): ?>
                     <option value="<?= h($key) ?>"><?= h($label) ?></option>
                 <?php endforeach; ?>
             </select>
         <?php endif; ?>
 
-        <label for="resolve-text"><?= $isOperator ? 'Lösning' : 'Vad löste problemet?' ?></label>
+        <label for="resolve-text"><?= $isOperator ? t('Lösning') : t('Vad löste problemet?') ?></label>
         <textarea id="resolve-text" name="resolution_text" rows="5" required
-                  placeholder="<?= $isOperator ? 'Beskriv vad som gjordes. Texten mailas till användaren.' : 't.ex. Det fungerade efter omstart.' ?>"><?= h((string) ($ticket['resolution_text'] ?? '')) ?></textarea>
+                  placeholder="<?= $isOperator ? t('Beskriv vad som gjordes. Texten mailas till användaren.') : t('t.ex. Det fungerade efter omstart.') ?>"><?= h((string) ($ticket['resolution_text'] ?? '')) ?></textarea>
 
         <div class="form-actions">
-            <button type="button" class="btn" id="resolve-cancel">Avbryt</button>
-            <button type="submit" class="btn btn-primary" id="resolve-submit">Spara</button>
+            <button type="button" class="btn" id="resolve-cancel"><?= t('Avbryt') ?></button>
+            <button type="submit" class="btn btn-primary" id="resolve-submit"><?= t('Spara') ?></button>
         </div>
     </form>
 </dialog>

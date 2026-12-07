@@ -10,7 +10,7 @@ $article = $id ? Kb::find($id) : null;
 $errors  = [];
 
 if ($id && !$article) {
-    flash('error', 'Instruktionen hittades inte.');
+    flash('error', t('Instruktionen hittades inte.'));
     redirect('kb.php');
 }
 
@@ -26,7 +26,7 @@ if (is_post()) {
 
     if (($_POST['action'] ?? '') === 'delete' && $article) {
         Kb::delete((int) $article['id']);
-        flash('success', 'Instruktionen är borttagen.');
+        flash('success', t('Instruktionen är borttagen.'));
         redirect('kb.php');
     }
 
@@ -38,30 +38,30 @@ if (is_post()) {
     ];
 
     if ($form['title'] === '') {
-        $errors[] = 'Ange en rubrik.';
+        $errors[] = t('Ange en rubrik.');
     }
 
     if (trim($form['body']) === '') {
-        $errors[] = 'Skriv instruktionen.';
+        $errors[] = t('Skriv instruktionen.');
     }
 
     if (!$errors) {
         $savedId = Kb::save($article ? (int) $article['id'] : null, $form, (int) $user['id']);
 
-        flash('success', 'Instruktionen är sparad.');
+        flash('success', t('Instruktionen är sparad.'));
         redirect('kb_article.php', ['id' => $savedId]);
     }
 }
 
 $categories = Kb::categories($user);
 
-layout_header($article ? 'Redigera instruktion' : 'Ny instruktion', 'kb');
+layout_header($article ? t('Redigera instruktion') : t('Ny instruktion'), 'kb');
 ?>
 
 <div class="page-head">
     <div>
-        <a href="<?= h($article ? url('kb_article.php', ['id' => $article['id']]) : url('kb.php')) ?>" class="back-link">&larr; Tillbaka</a>
-        <h1><?= $article ? 'Redigera instruktion' : 'Ny instruktion' ?></h1>
+        <a href="<?= h($article ? url('kb_article.php', ['id' => $article['id']]) : url('kb.php')) ?>" class="back-link"><?= t('&larr; Tillbaka') ?></a>
+        <h1><?= $article ? t('Redigera instruktion') : t('Ny instruktion') ?></h1>
     </div>
 </div>
 
@@ -75,87 +75,87 @@ layout_header($article ? 'Redigera instruktion' : 'Ny instruktion', 'kb');
 
     <div class="row">
         <div>
-            <label for="title">Rubrik</label>
+            <label for="title"><?= t('Rubrik') ?></label>
             <input type="text" id="title" name="title" value="<?= h($form['title']) ?>" maxlength="200" required
-                   placeholder="t.ex. Så ansluter du till VPN hemifrån">
+                   placeholder="<?= t('t.ex. Så ansluter du till VPN hemifrån') ?>">
         </div>
         <div>
-            <label for="category">Kategori</label>
+            <label for="category"><?= t('Kategori') ?></label>
             <input type="text" id="category" name="category" value="<?= h($form['category']) ?>" maxlength="100"
                    class="combo" autocomplete="off" data-options="<?= h(json_encode(array_values($categories), JSON_UNESCAPED_UNICODE)) ?>"
-                   placeholder="Välj eller skriv en ny, t.ex. Nätverk">
+                   placeholder="<?= t('Välj eller skriv en ny, t.ex. Nätverk') ?>">
         </div>
     </div>
 
     <label class="checkbox">
         <input type="checkbox" name="is_public" value="1" <?= $form['is_public'] ? 'checked' : '' ?>>
-        Synlig för användare (annars bara för operatörer)
+        <?= t('Synlig för användare (annars bara för operatörer)') ?>
     </label>
 
-    <label for="kb-body">Instruktion</label>
+    <label for="kb-body"><?= t('Instruktion') ?></label>
 
     <div class="kb-toolbar">
-        <button type="button" class="btn btn-small" data-wrap="## " data-line="1" title="Rubrik">Rubrik</button>
-        <button type="button" class="btn btn-small" data-wrap="**" title="Fet text"><strong>F</strong></button>
-        <button type="button" class="btn btn-small" data-wrap="- " data-line="1" title="Punktlista">&bull; Lista</button>
-        <button type="button" class="btn btn-small" data-wrap="1. " data-line="1" title="Numrerad lista">1. Steg</button>
-        <button type="button" class="btn btn-small" data-wrap="`" title="Kod">Kod</button>
-        <button type="button" class="btn btn-small" id="kb-image-button" title="Infoga bild">&#128247; Bild</button>
+        <button type="button" class="btn btn-small" data-wrap="## " data-line="1" title="<?= t('Rubrik') ?>"><?= t('Rubrik') ?></button>
+        <button type="button" class="btn btn-small" data-wrap="**" title="<?= t('Fet text') ?>"><strong>F</strong></button>
+        <button type="button" class="btn btn-small" data-wrap="- " data-line="1" title="<?= t('Punktlista') ?>"><?= t('&bull; Lista') ?></button>
+        <button type="button" class="btn btn-small" data-wrap="1. " data-line="1" title="<?= t('Numrerad lista') ?>"><?= t('1. Steg') ?></button>
+        <button type="button" class="btn btn-small" data-wrap="`" title="<?= t('Kod') ?>"><?= t('Kod') ?></button>
+        <button type="button" class="btn btn-small" id="kb-image-button" title="<?= t('Infoga bild') ?>"><?= t('&#128247; Bild') ?></button>
         <input type="file" id="kb-image-input" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
 
         <span class="kb-tabs">
-            <button type="button" class="btn btn-small active" data-tab="write">Skriv</button>
-            <button type="button" class="btn btn-small" data-tab="preview">Förhandsgranska</button>
+            <button type="button" class="btn btn-small active" data-tab="write"><?= t('Skriv') ?></button>
+            <button type="button" class="btn btn-small" data-tab="preview"><?= t('Förhandsgranska') ?></button>
         </span>
     </div>
 
     <textarea id="kb-body" name="body" rows="18" class="kb-textarea"
-              placeholder="Skriv steg för steg. Klistra in eller dra hit skärmdumpar så läggs de in automatiskt."><?= h($form['body']) ?></textarea>
+              placeholder="<?= t('Skriv steg för steg. Klistra in eller dra hit skärmdumpar så läggs de in automatiskt.') ?>"><?= h($form['body']) ?></textarea>
     <div id="kb-preview" class="kb-body kb-preview" hidden></div>
 
     <p class="hint">
         <code># Rubrik</code> &middot; <code>- punkt</code> &middot; <code>1. steg</code> &middot;
-        <code>**fet**</code> &middot; <code>`kod`</code> &middot; <code>```</code> för kodblock &middot;
-        bilder läggs in som <code>[bild:12]</code>
+        <code>**fet**</code> &middot; <code>`kod`</code> &middot; <code>```</code> <?= t('för kodblock &middot;
+        bilder läggs in som') ?> <code>[bild:12]</code>
     </p>
 
     <div class="form-actions">
-        <a href="<?= h($article ? url('kb_article.php', ['id' => $article['id']]) : url('kb.php')) ?>" class="btn">Avbryt</a>
-        <button type="submit" class="btn btn-primary">Spara</button>
+        <a href="<?= h($article ? url('kb_article.php', ['id' => $article['id']]) : url('kb.php')) ?>" class="btn"><?= t('Avbryt') ?></a>
+        <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
     </div>
 </form>
 
 <dialog id="kb-library-dialog" class="dialog kb-library-dialog">
     <div class="kb-library">
         <div class="kb-library-toolbar">
-            <h3 style="margin: 0;">Infoga bild</h3>
+            <h3 style="margin: 0;"><?= t('Infoga bild') ?></h3>
             <span class="spacer"></span>
-            <button type="button" class="btn btn-small btn-primary kb-library-upload">&#8682; Ladda upp nya</button>
-            <button type="button" class="btn btn-small" id="kb-library-close">Stäng</button>
+            <button type="button" class="btn btn-small btn-primary kb-library-upload"><?= t('&#8682; Ladda upp nya') ?></button>
+            <button type="button" class="btn btn-small" id="kb-library-close"><?= t('Stäng') ?></button>
         </div>
 
         <div class="kb-library-toolbar">
             <select class="kb-library-filter">
-                <option value="all">Alla bilder</option>
-                <option value="unused">Oanvända</option>
+                <option value="all"><?= t('Alla bilder') ?></option>
+                <option value="unused"><?= t('Oanvända') ?></option>
             </select>
             <span class="muted small kb-library-count"></span>
             <span class="spacer"></span>
-            <button type="button" class="btn btn-small btn-danger kb-library-delete-unused">Ta bort alla oanvända</button>
+            <button type="button" class="btn btn-small btn-danger kb-library-delete-unused"><?= t('Ta bort alla oanvända') ?></button>
         </div>
 
-        <p class="hint" style="margin-top: 0;">Klicka på en bild för att infoga den där markören står. Du kan också klistra in eller dra bilder direkt till texten.</p>
+        <p class="hint" style="margin-top: 0;"><?= t('Klicka på en bild för att infoga den där markören står. Du kan också klistra in eller dra bilder direkt till texten.') ?></p>
 
         <div class="kb-library-grid"></div>
     </div>
 </dialog>
 
 <?php if ($article): ?>
-    <form method="post" class="confirm" data-confirm="Ta bort instruktionen och dess bilder?">
+    <form method="post" class="confirm" data-confirm="<?= t('Ta bort instruktionen och dess bilder?') ?>">
         <?= csrf_field() ?>
         <input type="hidden" name="id" value="<?= (int) $article['id'] ?>">
         <input type="hidden" name="action" value="delete">
-        <button type="submit" class="btn btn-small btn-danger">Ta bort instruktionen</button>
+        <button type="submit" class="btn btn-small btn-danger"><?= t('Ta bort instruktionen') ?></button>
     </form>
 <?php endif; ?>
 

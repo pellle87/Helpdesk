@@ -114,7 +114,7 @@ class Updater
         $dir = APP_ROOT . '/storage/update_tmp';
 
         if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) {
-            throw new RuntimeException('Kan inte skapa mappen ' . $dir);
+            throw new RuntimeException(t('Kan inte skapa mappen ') . $dir);
         }
 
         return $dir;
@@ -183,13 +183,13 @@ class Updater
         $json = $code === 200 ? json_decode($body, true) : null;
 
         if (!is_array($json) || empty($json['tag_name'])) {
-            throw new RuntimeException('Kunde inte hämta senaste release från GitHub: ' . ($error ?: 'HTTP ' . $code));
+            throw new RuntimeException(t('Kunde inte hämta senaste release från GitHub: ') . ($error ?: 'HTTP ' . $code));
         }
 
         $version = ltrim((string) $json['tag_name'], 'vV');
 
         if (!preg_match('/^\d+(\.\d+)*$/', $version)) {
-            throw new RuntimeException('Releasens tagg är inte ett versionsnummer: ' . $json['tag_name']);
+            throw new RuntimeException(t('Releasens tagg är inte ett versionsnummer: ') . $json['tag_name']);
         }
 
         // Föredra Helpdesk_<version>.zip, annars GitHubs källkods-zip
@@ -278,7 +278,7 @@ class Updater
         $html = "<p>Version {$version} av Helpdesk finns (du har {$current}).</p>{$notes}{$how}";
 
         foreach (DB::all("SELECT * FROM users WHERE role = 'admin' AND is_active = 1") as $admin) {
-            Mailer::queue($admin['email'], $admin['name'], 'Ny version av Helpdesk: ' . $release['version'], $html);
+            Mailer::queue($admin['email'], $admin['name'], t('Ny version av Helpdesk: ') . $release['version'], $html);
         }
     }
 
@@ -294,7 +294,7 @@ class Updater
 
         if ($code !== 200 || !is_file($file) || filesize($file) < 1000) {
             @unlink($file);
-            throw new RuntimeException('Nedladdningen från GitHub misslyckades: ' . ($error ?: 'HTTP ' . $code));
+            throw new RuntimeException(t('Nedladdningen från GitHub misslyckades: ') . ($error ?: 'HTTP ' . $code));
         }
 
         return $file;
@@ -312,13 +312,13 @@ class Updater
     public static function inspect(string $file): array
     {
         if (!class_exists('ZipArchive')) {
-            throw new RuntimeException('PHP-tillägget zip (ZipArchive) saknas på servern.');
+            throw new RuntimeException(t('PHP-tillägget zip (ZipArchive) saknas på servern.'));
         }
 
         $zip = new ZipArchive();
 
         if ($zip->open($file) !== true) {
-            throw new RuntimeException('Filen är ingen giltig zip-fil.');
+            throw new RuntimeException(t('Filen är ingen giltig zip-fil.'));
         }
 
         // Hitta src/bootstrap.php med kortast sökväg (fungerar för både vår zip och GitHubs källkods-zip)
@@ -343,7 +343,7 @@ class Updater
         $zip->close();
 
         if (!preg_match("~define\('APP_VERSION',\s*'([0-9][0-9.]*)'\)~", $bootstrap, $m)) {
-            throw new RuntimeException('Kunde inte läsa versionen i zip-filen.');
+            throw new RuntimeException(t('Kunde inte läsa versionen i zip-filen.'));
         }
 
         return ['version' => $m[1], 'prefix' => $best['prefix']];
@@ -378,7 +378,7 @@ class Updater
         $zip = new ZipArchive();
 
         if ($zip->open($file) !== true) {
-            throw new RuntimeException('Kan inte öppna zip-filen.');
+            throw new RuntimeException(t('Kan inte öppna zip-filen.'));
         }
 
         $count = 0;
@@ -408,13 +408,13 @@ class Updater
             $directory   = dirname($destination);
 
             if (!is_dir($directory) && !@mkdir($directory, 0755, true) && !is_dir($directory)) {
-                throw new RuntimeException('Kan inte skapa mappen ' . dirname($relative));
+                throw new RuntimeException(t('Kan inte skapa mappen ') . dirname($relative));
             }
 
             $data = $zip->getFromIndex($i);
 
             if ($data === false) {
-                throw new RuntimeException('Kan inte läsa ' . $relative . ' ur zip-filen.');
+                throw new RuntimeException(t('Kan inte läsa ') . $relative . t(' ur zip-filen.'));
             }
 
             // Skriv till temporär fil och byt namn, så att ingen sida läser en halvskriven fil
@@ -424,7 +424,7 @@ class Updater
                 @unlink($temp);
 
                 if (@file_put_contents($destination, $data) === false) {
-                    throw new RuntimeException('Kan inte skriva ' . $relative . '. Kontrollera filrättigheterna.');
+                    throw new RuntimeException(t('Kan inte skriva ') . $relative . t('. Kontrollera filrättigheterna.'));
                 }
             }
 
@@ -501,7 +501,7 @@ class Updater
                 $code = (int) ($e->errorInfo[1] ?? 0);
 
                 if (in_array($code, $ignore, true)) {
-                    $log[] = '  hoppade över (finns redan): ' . mb_substr(preg_replace('/\s+/', ' ', $statement), 0, 70);
+                    $log[] = t('  hoppade över (finns redan): ') . mb_substr(preg_replace('/\s+/', ' ', $statement), 0, 70);
                     continue;
                 }
 
@@ -538,7 +538,7 @@ class Updater
     public static function install(string $file): array
     {
         if (self::isContainer()) {
-            throw new RuntimeException('Uppdatering görs med en ny Docker-image i containerversionen.');
+            throw new RuntimeException(t('Uppdatering görs med en ny Docker-image i containerversionen.'));
         }
 
         @set_time_limit(600);
@@ -550,11 +550,11 @@ class Updater
         $new  = $info['version'];
 
         if (!version_compare($new, $old, '>')) {
-            throw new RuntimeException("Versionen i filen ({$new}) är inte nyare än den installerade ({$old}).");
+            throw new RuntimeException(t('Versionen i filen ({new}) är inte nyare än den installerade ({old}).', ['new' => $new, 'old' => $old]));
         }
 
         $backup = Backup::create('fore-' . $new);
-        $log[]  = 'Backup skapad: ' . basename($backup);
+        $log[]  = t('Backup skapad: ') . basename($backup);
 
         $migrations = self::migrations($file, $info['prefix'], $old, $new);
 
@@ -563,12 +563,12 @@ class Updater
         try {
             try {
                 $count = self::extract($file, $info['prefix'], APP_ROOT);
-                $log[] = "{$count} filer ersatta (config.php och storage/ rördes inte).";
+                $log[] = t('{count} filer ersatta (config.php och storage/ rördes inte).', ['count' => $count]);
             } catch (Throwable $e) {
                 $log[] = 'FEL: ' . $e->getMessage();
                 self::extract($backup, 'helpdesk/', APP_ROOT);
-                $log[] = 'Filerna återställdes från backupen.';
-                throw new RuntimeException('Uppdateringen avbröts. ' . $e->getMessage());
+                $log[] = t('Filerna återställdes från backupen.');
+                throw new RuntimeException(t('Uppdateringen avbröts. ') . $e->getMessage());
             }
 
             if (function_exists('opcache_reset')) {
@@ -576,24 +576,24 @@ class Updater
             }
 
             foreach ($migrations as $version => $entry) {
-                $log[] = "Kör install/upgrade_{$version}.sql";
+                $log[] = t('Kör {file}', ['file' => "install/upgrade_{$version}.sql"]);
 
                 try {
                     self::runSql(self::readEntry($file, $entry), $log);
                 } catch (Throwable $e) {
-                    $log[] = 'FEL i SQL: ' . $e->getMessage();
+                    $log[] = t('FEL i SQL: ') . $e->getMessage();
                     throw new RuntimeException(
-                        'SQL-migreringen misslyckades. Filerna är redan ersatta. Rätta felet och kör filen manuellt, eller återställ backupen.'
+                        t('SQL-migreringen misslyckades. Filerna är redan ersatta. Rätta felet och kör filen manuellt, eller återställ backupen.')
                     );
                 }
             }
 
             if (!$migrations) {
-                $log[] = 'Inga SQL-migreringar behövdes.';
+                $log[] = t('Inga SQL-migreringar behövdes.');
             }
 
             DB::setSetting('schema_version', $new);
-            $log[] = "Helpdesk är uppdaterad från {$old} till {$new}.";
+            $log[] = t('Helpdesk är uppdaterad från {old} till {new}.', ['old' => $old, 'new' => $new]);
         } finally {
             self::setMaintenance(false);
             @unlink($file);

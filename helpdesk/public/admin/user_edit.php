@@ -9,7 +9,7 @@ $admin  = Auth::requireAdmin();
 $target = Users::find((int) ($_GET['id'] ?? 0));
 
 if (!$target) {
-    flash('error', 'Användaren hittades inte.');
+    flash('error', t('Användaren hittades inte.'));
     redirect('admin/users.php');
 }
 
@@ -31,21 +31,21 @@ if (is_post()) {
         $minLen   = (int) config('auth.min_password_length', 10);
 
         if ($name === '') {
-            $errors[] = 'Ange namn.';
+            $errors[] = t('Ange namn.');
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Ogiltig e-postadress.';
+            $errors[] = t('Ogiltig e-postadress.');
         } elseif (DB::value('SELECT 1 FROM users WHERE email = ? AND id <> ?', [$email, $target['id']])) {
-            $errors[] = 'E-postadressen används av ett annat konto.';
+            $errors[] = t('E-postadressen används av ett annat konto.');
         }
         if (!array_key_exists($role, role_labels())) {
-            $errors[] = 'Ogiltig roll.';
+            $errors[] = t('Ogiltig roll.');
         }
         if ($isSelf && ($role !== 'admin' || !$isActive)) {
-            $errors[] = 'Du kan inte ta bort din egen administratörsbehörighet eller inaktivera dig själv.';
+            $errors[] = t('Du kan inte ta bort din egen administratörsbehörighet eller inaktivera dig själv.');
         }
         if ($password !== '' && mb_strlen($password) < $minLen) {
-            $errors[] = "Lösenordet måste vara minst {$minLen} tecken.";
+            $errors[] = t('Lösenordet måste vara minst {count} tecken.', ['count' => $minLen]);
         }
 
         if (!$errors) {
@@ -72,7 +72,7 @@ if (is_post()) {
                 Auth::endSessions((int) $target['id']);
             }
 
-            flash('success', 'Användaren är sparad.');
+            flash('success', t('Användaren är sparad.'));
             redirect('admin/user_edit.php', ['id' => $target['id']]);
         }
     }
@@ -80,10 +80,10 @@ if (is_post()) {
     if ($action === 'send_link' && PasswordTokens::userCanUsePassword($target)) {
         if (empty($target['password_hash'])) {
             PasswordTokens::sendInvite($target, $admin);
-            flash('success', 'En inbjudan har skickats till ' . $target['email'] . '.');
+            flash('success', t('En inbjudan har skickats till ') . $target['email'] . '.');
         } else {
             PasswordTokens::sendReset($target);
-            flash('success', 'En återställningslänk har skickats till ' . $target['email'] . '.');
+            flash('success', t('En återställningslänk har skickats till ') . $target['email'] . '.');
         }
 
         redirect('admin/user_edit.php', ['id' => $target['id']]);
@@ -92,7 +92,7 @@ if (is_post()) {
     if ($action === 'remove_passkeys') {
         DB::query('DELETE FROM passkeys WHERE user_id = ?', [$target['id']]);
 
-        flash('success', 'Alla passkeys för användaren är borttagna.');
+        flash('success', t('Alla passkeys för användaren är borttagna.'));
         redirect('admin/user_edit.php', ['id' => $target['id']]);
     }
 }
@@ -100,13 +100,13 @@ if (is_post()) {
 $ticketCount  = (int) DB::value('SELECT COUNT(*) FROM ticket_users WHERE user_id = ?', [$target['id']]);
 $passkeyCount = (int) DB::value('SELECT COUNT(*) FROM passkeys WHERE user_id = ?', [$target['id']]);
 
-layout_header('Redigera användare', 'admin');
+layout_header(t('Redigera användare'), 'admin');
 admin_nav('users');
 ?>
 
 <div class="page-head">
     <div>
-        <a href="<?= h(url('admin/users.php')) ?>" class="back-link">&larr; Användare</a>
+        <a href="<?= h(url('admin/users.php')) ?>" class="back-link"><?= t('&larr; Användare') ?></a>
         <h1><?= h($target['name']) ?></h1>
     </div>
 </div>
@@ -120,18 +120,18 @@ admin_nav('users');
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="save">
 
-        <label for="name">Namn</label>
+        <label for="name"><?= t('Namn') ?></label>
         <input type="text" id="name" name="name" value="<?= h($target['name']) ?>" required>
 
-        <label for="email">E-post</label>
+        <label for="email"><?= t('E-post') ?></label>
         <input type="email" id="email" name="email" value="<?= h($target['email']) ?>" required>
         <?php if ($isM365): ?>
-            <p class="hint">Konto från M365/SSO: namn skrivs över vid nästa inloggning.</p>
+            <p class="hint"><?= t('Konto från M365/SSO: namn skrivs över vid nästa inloggning.') ?></p>
         <?php endif; ?>
 
-        <label for="role">Roll</label>
+        <label for="role"><?= t('Roll') ?></label>
         <?php if ($target['auth_source'] === 'm365' && M365Roles::groupMap()): ?>
-            <p class="hint">Rollen styrs av grupperna under Microsoft 365 och sätts om vid nästa inloggning.</p>
+            <p class="hint"><?= t('Rollen styrs av grupperna under Microsoft 365 och sätts om vid nästa inloggning.') ?></p>
         <?php endif; ?>
         <select id="role" name="role">
             <?php foreach (role_labels() as $key => $label): ?>
@@ -140,50 +140,50 @@ admin_nav('users');
         </select>
 
         <?php if (!$isM365): ?>
-            <label for="password">Nytt lösenord</label>
-            <input type="password" id="password" name="password" autocomplete="new-password" placeholder="Lämna tomt för att behålla">
+            <label for="password"><?= t('Nytt lösenord') ?></label>
+            <input type="password" id="password" name="password" autocomplete="new-password" placeholder="<?= t('Lämna tomt för att behålla') ?>">
         <?php endif; ?>
 
         <label class="checkbox">
             <input type="checkbox" name="is_active" value="1" <?= $target['is_active'] ? 'checked' : '' ?>>
-            Aktivt konto
+            <?= t('Aktivt konto') ?>
         </label>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Spara</button>
+            <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
         </div>
     </form>
 
     <div class="card">
-        <h3>Information</h3>
+        <h3><?= t('Information') ?></h3>
         <dl class="details">
-            <dt>Inloggning</dt>
-            <dd><?= h(['local' => 'Lokal', 'm365' => 'Microsoft 365', 'saml' => 'SAML/SSO', 'email' => 'Skapad via mail'][$target['auth_source']] ?? '') ?></dd>
-            <dt>Skapad</dt>
+            <dt><?= t('Inloggning') ?></dt>
+            <dd><?= h(['local' => t('Lokal'), 'm365' => t('Microsoft 365'), 'saml' => 'SAML/SSO', 'email' => t('Skapad via mail')][$target['auth_source']] ?? '') ?></dd>
+            <dt><?= t('Skapad') ?></dt>
             <dd><?= h(format_datetime($target['created_at'])) ?></dd>
-            <dt>Senast inloggad</dt>
-            <dd><?= $target['last_login_at'] ? h(format_datetime($target['last_login_at'])) : 'Aldrig' ?></dd>
-            <dt>Ärenden</dt>
+            <dt><?= t('Senast inloggad') ?></dt>
+            <dd><?= $target['last_login_at'] ? h(format_datetime($target['last_login_at'])) : t('Aldrig') ?></dd>
+            <dt><?= t('Ärenden') ?></dt>
             <dd><?= $ticketCount ?></dd>
-            <dt>Passkeys</dt>
+            <dt><?= t('Passkeys') ?></dt>
             <dd><?= $passkeyCount ?></dd>
         </dl>
 
         <?php if (PasswordTokens::userCanUsePassword($target)): ?>
-            <form method="post" class="confirm" data-confirm="Skicka mail med länk för att välja lösenord?">
+            <form method="post" class="confirm" data-confirm="<?= t('Skicka mail med länk för att välja lösenord?') ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="send_link">
                 <button type="submit" class="btn btn-small">
-                    <?= empty($target['password_hash']) ? 'Skicka inbjudan' : 'Skicka återställningslänk' ?>
+                    <?= empty($target['password_hash']) ? t('Skicka inbjudan') : t('Skicka återställningslänk') ?>
                 </button>
             </form>
         <?php endif; ?>
 
         <?php if ($passkeyCount > 0): ?>
-            <form method="post" class="confirm" data-confirm="Ta bort alla passkeys för användaren?">
+            <form method="post" class="confirm" data-confirm="<?= t('Ta bort alla passkeys för användaren?') ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="remove_passkeys">
-                <button type="submit" class="btn btn-small btn-danger">Ta bort alla passkeys</button>
+                <button type="submit" class="btn btn-small btn-danger"><?= t('Ta bort alla passkeys') ?></button>
             </form>
         <?php endif; ?>
     </div>

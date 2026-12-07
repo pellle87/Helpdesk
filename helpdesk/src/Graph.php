@@ -36,7 +36,7 @@ class Graph
         ]);
 
         if ($response['status'] !== 200 || empty($response['json']['access_token'])) {
-            throw new RuntimeException('Kunde inte hämta Graph-token: ' . $response['body']);
+            throw new RuntimeException(t('Kunde inte hämta Graph-token: ') . $response['body']);
         }
 
         $token   = $response['json']['access_token'];

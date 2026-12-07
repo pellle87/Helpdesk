@@ -32,7 +32,7 @@ class Backup
         $dir = APP_ROOT . '/storage/backups';
 
         if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) {
-            throw new RuntimeException('Kan inte skapa backupmappen: ' . $dir);
+            throw new RuntimeException(t('Kan inte skapa backupmappen: ') . $dir);
         }
 
         if (!is_file($dir . '/.htaccess')) {
@@ -48,7 +48,7 @@ class Backup
     public static function create(string $label = 'manuell'): string
     {
         if (!class_exists('ZipArchive')) {
-            throw new RuntimeException('PHP-tillägget zip (ZipArchive) saknas.');
+            throw new RuntimeException(t('PHP-tillägget zip (ZipArchive) saknas.'));
         }
 
         @set_time_limit(600);
@@ -71,7 +71,7 @@ class Backup
             $zip = new ZipArchive();
 
             if ($zip->open($file, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-                throw new RuntimeException('Kan inte skapa backupfilen.');
+                throw new RuntimeException(t('Kan inte skapa backupfilen.'));
             }
 
             $zip->addFile($dump, 'database.sql');
@@ -86,7 +86,7 @@ class Backup
             }
 
             if (!$zip->close()) {
-                throw new RuntimeException('Backupen kunde inte skrivas.');
+                throw new RuntimeException(t('Backupen kunde inte skrivas.'));
             }
         } finally {
             @unlink($dump);
@@ -141,7 +141,7 @@ class Backup
         $out = fopen($file, 'wb');
 
         if (!$out) {
-            throw new RuntimeException('Kan inte skriva databasdumpen.');
+            throw new RuntimeException(t('Kan inte skriva databasdumpen.'));
         }
 
         fwrite($out, "-- Helpdesk " . APP_VERSION . " databasdump " . date('c') . "\n");
@@ -182,21 +182,21 @@ class Backup
         $zip = new ZipArchive();
 
         if ($zip->open($file) !== true) {
-            throw new RuntimeException('Kan inte öppna backupen.');
+            throw new RuntimeException(t('Kan inte öppna backupen.'));
         }
 
         $sql = $zip->getFromName('database.sql');
 
         if ($sql === false) {
             $zip->close();
-            throw new RuntimeException('Backupen innehåller ingen databas.');
+            throw new RuntimeException(t('Backupen innehåller ingen databas.'));
         }
 
         $zip->close();
 
         // Vid återställning tas även storage/ med (bilagor, bilder, krypteringsnyckel)
         $count = Updater::extract($file, 'helpdesk/', APP_ROOT, true);
-        $log[] = "Återställde {$count} filer.";
+        $log[] = t('Återställde {count} filer.', ['count' => $count]);
 
         $pdo        = DB::pdo();
         $statements = 0;
@@ -212,7 +212,7 @@ class Backup
             $statements++;
         }
 
-        $log[] = "Databasen återställd ({$statements} SQL-satser).";
+        $log[] = t('Databasen återställd ({count} SQL-satser).', ['count' => $statements]);
     }
 
     /**

@@ -22,6 +22,7 @@ class Todos
         }
 
         $id = DB::insert('todo_lists', [
+            // Visas översatt i todo.php, sparas alltid på svenska
             'name'        => 'Mina att göra',
             'owner_id'    => $userId,
             'is_personal' => 1,
@@ -177,7 +178,7 @@ class Todos
     {
         $name = trim($name);
 
-        return mb_substr($name !== '' ? $name : 'Ny lista', 0, 100);
+        return mb_substr($name !== '' ? $name : t('Ny lista'), 0, 100);
     }
 
     // ---------------------------------------------------------
@@ -192,7 +193,7 @@ class Todos
         $title = trim($title);
 
         if ($title === '') {
-            throw new InvalidArgumentException('Skriv vad som ska göras.');
+            throw new InvalidArgumentException(t('Skriv vad som ska göras.'));
         }
 
         $ticketId = null;

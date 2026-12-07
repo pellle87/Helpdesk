@@ -22,18 +22,18 @@ if (is_post()) {
     $minLen        = (int) config('auth.min_password_length', 10);
 
     if ($form['name'] === '') {
-        $errors[] = 'Ange namn.';
+        $errors[] = t('Ange namn.');
     }
     if (!filter_var($form['email'], FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'Ogiltig e-postadress.';
+        $errors[] = t('Ogiltig e-postadress.');
     } elseif (Users::findByEmail($form['email'])) {
-        $errors[] = 'Det finns redan en användare med den e-postadressen.';
+        $errors[] = t('Det finns redan en användare med den e-postadressen.');
     }
     if (!array_key_exists($form['role'], role_labels())) {
-        $errors[] = 'Ogiltig roll.';
+        $errors[] = t('Ogiltig roll.');
     }
     if ($form['password'] !== '' && mb_strlen($form['password']) < $minLen) {
-        $errors[] = "Lösenordet måste vara minst {$minLen} tecken.";
+        $errors[] = t('Lösenordet måste vara minst {count} tecken.', ['count' => $minLen]);
     }
 
     if (!$errors) {
@@ -47,9 +47,9 @@ if (is_post()) {
 
         if ($invite) {
             PasswordTokens::sendInvite(Users::find($newId), $admin);
-            flash('success', 'Användaren ' . $form['name'] . ' har skapats och fått en inbjudan via mail.');
+            flash('success', t('Användaren ') . $form['name'] . t(' har skapats och fått en inbjudan via mail.'));
         } else {
-            flash('success', 'Användaren ' . $form['name'] . ' har skapats.');
+            flash('success', t('Användaren ') . $form['name'] . t(' har skapats.'));
         }
         redirect('admin/users.php');
     }
@@ -79,14 +79,14 @@ $users = DB::all(
     $params
 );
 
-$sourceLabels = ['local' => 'Lokal', 'm365' => 'Microsoft 365', 'saml' => 'SAML/SSO', 'email' => 'Via mail'];
+$sourceLabels = ['local' => t('Lokal'), 'm365' => t('Microsoft 365'), 'saml' => 'SAML/SSO', 'email' => t('Via mail')];
 
-layout_header('Användare', 'admin');
+layout_header(t('Användare'), 'admin');
 admin_nav('users');
 ?>
 
 <div class="page-head">
-    <h1>Användare</h1>
+    <h1><?= t('Användare') ?></h1>
 </div>
 
 <?php foreach ($errors as $error): ?>
@@ -96,24 +96,24 @@ admin_nav('users');
 <div class="grid-2-1">
     <div>
         <form method="get" class="filters card">
-            <input type="search" name="q" value="<?= h($q) ?>" placeholder="Sök namn eller e-post">
+            <input type="search" name="q" value="<?= h($q) ?>" placeholder="<?= t('Sök namn eller e-post') ?>">
             <select name="role">
-                <option value="">Alla roller</option>
+                <option value=""><?= t('Alla roller') ?></option>
                 <?php foreach (role_labels() as $key => $label): ?>
                     <option value="<?= h($key) ?>" <?= $role === $key ? 'selected' : '' ?>><?= h($label) ?></option>
                 <?php endforeach; ?>
             </select>
-            <button type="submit" class="btn">Sök</button>
+            <button type="submit" class="btn"><?= t('Sök') ?></button>
         </form>
 
         <div class="card table-wrap">
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Namn</th>
-                        <th>Roll</th>
-                        <th>Inloggning</th>
-                        <th>Senast inloggad</th>
+                        <th><?= t('Namn') ?></th>
+                        <th><?= t('Roll') ?></th>
+                        <th><?= t('Inloggning') ?></th>
+                        <th><?= t('Senast inloggad') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -122,7 +122,7 @@ admin_nav('users');
                             <td>
                                 <a href="<?= h(url('admin/user_edit.php', ['id' => $row['id']])) ?>"><?= h($row['name']) ?></a>
                                 <?php if (!$row['is_active']): ?>
-                                    <span class="badge">Inaktiv</span>
+                                    <span class="badge"><?= t('Inaktiv') ?></span>
                                 <?php endif; ?>
                                 <div class="small muted"><?= h($row['email']) ?></div>
                             </td>
@@ -130,7 +130,7 @@ admin_nav('users');
                             <td>
                                 <?= h($sourceLabels[$row['auth_source']] ?? $row['auth_source']) ?>
                                 <?php if ($row['passkey_count'] > 0): ?>
-                                    <span class="small muted">+ passkey</span>
+                                    <span class="small muted"><?= t('+ passkey') ?></span>
                                 <?php endif; ?>
                             </td>
                             <td class="nowrap"><?= $row['last_login_at'] ? h(time_ago($row['last_login_at'])) : '<span class="muted">Aldrig</span>' ?></td>
@@ -143,32 +143,32 @@ admin_nav('users');
 
     <form method="post" class="card form">
         <?= csrf_field() ?>
-        <h3>Ny lokal användare</h3>
+        <h3><?= t('Ny lokal användare') ?></h3>
 
-        <label for="name">Namn</label>
+        <label for="name"><?= t('Namn') ?></label>
         <input type="text" id="name" name="name" value="<?= h($form['name']) ?>" required>
 
-        <label for="email">E-post</label>
+        <label for="email"><?= t('E-post') ?></label>
         <input type="email" id="email" name="email" value="<?= h($form['email']) ?>" required>
 
-        <label for="role">Roll</label>
+        <label for="role"><?= t('Roll') ?></label>
         <select id="role" name="role">
             <?php foreach (role_labels() as $key => $label): ?>
                 <option value="<?= h($key) ?>" <?= $form['role'] === $key ? 'selected' : '' ?>><?= h($label) ?></option>
             <?php endforeach; ?>
         </select>
 
-        <label for="password">Lösenord</label>
+        <label for="password"><?= t('Lösenord') ?></label>
         <input type="password" id="password" name="password" autocomplete="new-password">
-        <p class="hint">Lämna tomt och skicka en inbjudan så väljer användaren lösenord själv.</p>
+        <p class="hint"><?= t('Lämna tomt och skicka en inbjudan så väljer användaren lösenord själv.') ?></p>
 
         <label class="checkbox">
             <input type="checkbox" name="send_invite" value="1" <?= $invite ? 'checked' : '' ?>>
-            Skicka inbjudan via mail
+            <?= t('Skicka inbjudan via mail') ?>
         </label>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Skapa</button>
+            <button type="submit" class="btn btn-primary"><?= t('Skapa') ?></button>
         </div>
     </form>
 </div>

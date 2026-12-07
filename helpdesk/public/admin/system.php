@@ -13,15 +13,28 @@ if (is_post()) {
 
     $action = $_POST['action'] ?? '';
 
+    // Standardspråk för alla som inte valt eget språk på sin profil
+    if ($action === 'language') {
+        $language = (string) ($_POST['language'] ?? 'sv');
+
+        if (isset(I18n::LANGUAGES[$language])) {
+            DB::setSetting('language', $language);
+        }
+
+        I18n::setLocale(I18n::forUser(Auth::user()));
+        flash('success', t('Standardspråket är sparat.'));
+        redirect('admin/system.php');
+    }
+
     try {
         if ($action === 'test_mail') {
             Mailer::send(
                 $admin['email'],
                 $admin['name'],
-                'Testmail från ' . config('app.name'),
+                t('Testmail från ') . config('app.name'),
                 '<p>Det här är ett testmail från helpdesken. Utskicket fungerar.</p>'
             );
-            $results[] = ['success', 'Testmail skickat till ' . $admin['email'] . '.'];
+            $results[] = ['success', t('Testmail skickat till ') . $admin['email'] . '.'];
         }
 
         if ($action === 'fetch_mail') {
@@ -31,12 +44,12 @@ if (is_post()) {
         }
 
         if ($action === 'process_queue') {
-            $results[] = ['success', Mailer::processQueue(100) . ' mail skickades.'];
+            $results[] = ['success', Mailer::processQueue(100) . t(' mail skickades.')];
         }
 
         if ($action === 'retry_failed') {
             DB::query("UPDATE mail_queue SET status = 'pending', attempts = 0 WHERE status = 'failed'");
-            $results[] = ['success', 'Misslyckade mail är tillbaka i kön.'];
+            $results[] = ['success', t('Misslyckade mail är tillbaka i kön.')];
         }
     } catch (Throwable $e) {
         $results[] = ['error', $e->getMessage()];
@@ -50,12 +63,12 @@ $queue = DB::one(
 $failed = DB::all("SELECT * FROM mail_queue WHERE status = 'failed' ORDER BY id DESC LIMIT 10");
 $lastMails = DB::all('SELECT * FROM processed_mail ORDER BY id DESC LIMIT 10');
 
-layout_header('System', 'admin');
+layout_header(t('System'), 'admin');
 admin_nav('system');
 ?>
 
 <div class="page-head">
-    <h1>System</h1>
+    <h1><?= t('System') ?></h1>
 </div>
 
 <?php foreach ($results as [$type, $message]): ?>
@@ -64,66 +77,83 @@ admin_nav('system');
 
 <div class="grid-2">
     <div class="card">
-        <h3>Inställningar</h3>
+        <h3><?= t('Inställningar') ?></h3>
         <dl class="details">
-            <dt>Adress (base_url)</dt>
+            <dt><?= t('Adress (base_url)') ?></dt>
             <dd>
                 <?php if (trim((string) config('app.base_url')) === ''): ?>
-                    <?= h(base_url()) ?> <span class="muted small">(automatisk, fyll i config.php för korrekta länkar i mail från cron)</span>
+                    <?= h(base_url()) ?> <span class="muted small"><?= t('(automatisk, fyll i config.php för korrekta länkar i mail från cron)') ?></span>
                 <?php else: ?>
                     <?= h(config('app.base_url')) ?>
                 <?php endif; ?>
             </dd>
-            <dt>Krypteringsnyckel</dt>
+            <dt><?= t('Krypteringsnyckel') ?></dt>
             <dd>
                 <?php if (getenv('HELPDESK_SECRET_KEY')): ?>
-                    Miljövariabeln HELPDESK_SECRET_KEY
+                    <?= t('Miljövariabeln HELPDESK_SECRET_KEY') ?>
                 <?php elseif (is_file(Secrets::keyFile())): ?>
                     storage/secret.key
                 <?php else: ?>
-                    <span class="muted">Skapas när första hemligheten sparas</span>
+                    <span class="muted"><?= t('Skapas när första hemligheten sparas') ?></span>
                 <?php endif; ?>
             </dd>
-            <dt>Version</dt>
+            <dt><?= t('Version') ?></dt>
             <dd><?= APP_VERSION ?></dd>
-            <dt>PHP</dt>
+            <dt><?= t('PHP') ?></dt>
             <dd><?= h(PHP_VERSION) ?></dd>
-            <dt>Databas</dt>
+            <dt><?= t('Databas') ?></dt>
             <dd><?= h((string) DB::value('SELECT VERSION()')) ?></dd>
-            <dt>Lokal inloggning</dt>
-            <dd><?= config('auth.local_enabled') ? 'På' : 'Av' ?></dd>
-            <dt>Passkeys</dt>
-            <dd><?= config('auth.passkeys_enabled', true) ? 'På' : 'Av' ?></dd>
-            <dt>SAML</dt>
+            <dt><?= t('Lokal inloggning') ?></dt>
+            <dd><?= config('auth.local_enabled') ? t('På') : t('Av') ?></dd>
+            <dt><?= t('Passkeys') ?></dt>
+            <dd><?= config('auth.passkeys_enabled', true) ? t('På') : t('Av') ?></dd>
+            <dt><?= t('SAML') ?></dt>
             <dd>
                 <?php if (Saml::enabled()): ?>
-                    På &middot; <a href="<?= h(url('saml_metadata.php')) ?>" target="_blank">SP-metadata</a>
+                    <?= t('På &middot;') ?> <a href="<?= h(url('saml_metadata.php')) ?>" target="_blank"><?= t('SP-metadata') ?></a>
                 <?php else: ?>
-                    Av
+                    <?= t('Av') ?>
                 <?php endif; ?>
             </dd>
-            <dt>M365-inloggning</dt>
-            <dd><?= config('m365.login_enabled') ? 'På' : 'Av' ?></dd>
-            <dt>Mailhämtning</dt>
-            <dd><?= config('mail_fetch.enabled') ? 'På (' . h(config('mail_fetch.mailbox')) . ')' : 'Av' ?></dd>
-            <dt>Utskick</dt>
+            <dt><?= t('M365-inloggning') ?></dt>
+            <dd><?= config('m365.login_enabled') ? t('På') : t('Av') ?></dd>
+            <dt><?= t('Mailhämtning') ?></dt>
+            <dd><?= config('mail_fetch.enabled') ? t('På (') . h(config('mail_fetch.mailbox')) . ')' : t('Av') ?></dd>
+            <dt><?= t('Utskick') ?></dt>
             <dd><?= h(config('mail.driver')) ?></dd>
         </dl>
+
+        <form method="post" class="form language-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="language">
+
+            <h3 class="card-subhead"><?= t('Språk') ?></h3>
+            <label for="language"><?= t('Standardspråk') ?></label>
+            <div class="inline-row">
+                <select id="language" name="language">
+                    <?php foreach (I18n::LANGUAGES as $code => $languageName): ?>
+                        <option value="<?= h($code) ?>" <?= I18n::defaultLanguage() === $code ? 'selected' : '' ?>><?= h($languageName) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button type="submit" class="btn"><?= t('Spara') ?></button>
+            </div>
+            <p class="hint"><?= t('Gäller webben och mailen för alla som inte valt eget språk på sin profil.') ?></p>
+        </form>
     </div>
 
     <div class="card">
-        <h3>Mailkö</h3>
+        <h3><?= t('Mailkö') ?></h3>
         <dl class="details">
-            <dt>Väntar</dt>
+            <dt><?= t('Väntar') ?></dt>
             <dd><?= (int) ($queue['pending'] ?? 0) ?></dd>
-            <dt>Skickade</dt>
+            <dt><?= t('Skickade') ?></dt>
             <dd><?= (int) ($queue['sent'] ?? 0) ?></dd>
-            <dt>Misslyckade</dt>
+            <dt><?= t('Misslyckade') ?></dt>
             <dd><?= (int) ($queue['failed'] ?? 0) ?></dd>
         </dl>
 
         <div class="button-row">
-            <?php foreach (['process_queue' => 'Skicka kön nu', 'retry_failed' => 'Försök igen med misslyckade'] as $action => $label): ?>
+            <?php foreach (['process_queue' => t('Skicka kön nu'), 'retry_failed' => t('Försök igen med misslyckade')] as $action => $label): ?>
                 <form method="post">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="<?= h($action) ?>">
@@ -132,9 +162,9 @@ admin_nav('system');
             <?php endforeach; ?>
         </div>
 
-        <h3 class="card-subhead">Testa</h3>
+        <h3 class="card-subhead"><?= t('Testa') ?></h3>
         <div class="button-row">
-            <?php foreach (['test_mail' => 'Skicka testmail till mig', 'fetch_mail' => 'Hämta mail nu'] as $action => $label): ?>
+            <?php foreach (['test_mail' => t('Skicka testmail till mig'), 'fetch_mail' => t('Hämta mail nu')] as $action => $label): ?>
                 <form method="post">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="<?= h($action) ?>">
@@ -142,19 +172,19 @@ admin_nav('system');
                 </form>
             <?php endforeach; ?>
         </div>
-        <p class="hint">Inställningarna för utskick och hämtning finns under <a href="<?= h(url('admin/mail.php')) ?>">E-post</a>.</p>
+        <p class="hint"><?= t('Inställningarna för utskick och hämtning finns under') ?> <a href="<?= h(url('admin/mail.php')) ?>"><?= t('E-post') ?></a>.</p>
     </div>
 </div>
 
 <?php if ($failed): ?>
     <div class="card table-wrap">
-        <h3>Senaste misslyckade utskick</h3>
+        <h3><?= t('Senaste misslyckade utskick') ?></h3>
         <table class="table">
             <thead>
                 <tr>
-                    <th>Mottagare</th>
-                    <th>Ämne</th>
-                    <th>Fel</th>
+                    <th><?= t('Mottagare') ?></th>
+                    <th><?= t('Ämne') ?></th>
+                    <th><?= t('Fel') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -172,13 +202,13 @@ admin_nav('system');
 
 <?php if ($lastMails): ?>
     <div class="card table-wrap">
-        <h3>Senast hämtade mail</h3>
+        <h3><?= t('Senast hämtade mail') ?></h3>
         <table class="table">
             <thead>
                 <tr>
-                    <th>Tid</th>
-                    <th>Resultat</th>
-                    <th>Ärende</th>
+                    <th><?= t('Tid') ?></th>
+                    <th><?= t('Resultat') ?></th>
+                    <th><?= t('Ärende') ?></th>
                 </tr>
             </thead>
             <tbody>

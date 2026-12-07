@@ -5,13 +5,13 @@
 require __DIR__ . '/../src/bootstrap.php';
 
 if (!config('auth.passkeys_enabled', true)) {
-    json_response(['ok' => false, 'error' => 'Passkeys är avstängda.'], 403);
+    json_response(['ok' => false, 'error' => t('Passkeys är avstängda.')], 403);
 }
 
 $action = $_GET['action'] ?? '';
 
 if (!is_post()) {
-    json_response(['ok' => false, 'error' => 'Fel metod.'], 405);
+    json_response(['ok' => false, 'error' => t('Fel metod.')], 405);
 }
 
 csrf_check();
@@ -34,20 +34,20 @@ try {
             json_response(['ok' => true, 'redirect' => $target]);
 
         case 'register_options':
-            $user = Auth::user() ?? json_response(['ok' => false, 'error' => 'Inte inloggad.'], 401);
+            $user = Auth::user() ?? json_response(['ok' => false, 'error' => t('Inte inloggad.')], 401);
             json_response(['ok' => true, 'options' => Passkeys::registrationOptions($user)]);
 
         case 'register':
-            $user = Auth::user() ?? json_response(['ok' => false, 'error' => 'Inte inloggad.'], 401);
+            $user = Auth::user() ?? json_response(['ok' => false, 'error' => t('Inte inloggad.')], 401);
             Passkeys::register($user, $input, (string) ($input['name'] ?? ''));
             json_response(['ok' => true]);
 
         default:
-            json_response(['ok' => false, 'error' => 'Okänd åtgärd.'], 400);
+            json_response(['ok' => false, 'error' => t('Okänd åtgärd.')], 400);
     }
 } catch (RuntimeException $e) {
     json_response(['ok' => false, 'error' => $e->getMessage()], 422);
 } catch (Throwable $e) {
     error_log('Passkey: ' . $e->getMessage());
-    json_response(['ok' => false, 'error' => 'Ett fel uppstod.'], 500);
+    json_response(['ok' => false, 'error' => t('Ett fel uppstod.')], 500);
 }

@@ -112,6 +112,6 @@ class Mailer
             return;
         }
 
-        throw new RuntimeException('Okänd maildriver: ' . $driver);
+        throw new RuntimeException(t('Okänd maildriver: ') . $driver);
     }
 }

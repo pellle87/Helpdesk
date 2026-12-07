@@ -20,7 +20,7 @@ if (is_post()) {
                 'name'       => mb_substr($name, 0, 100),
                 'sort_order' => (int) ($_POST['sort_order'] ?? 0),
             ]);
-            flash('success', 'Kategorin är skapad.');
+            flash('success', t('Kategorin är skapad.'));
         }
     }
 
@@ -39,7 +39,7 @@ if (is_post()) {
             ], 'id = :id', ['id' => (int) $id]);
         }
 
-        flash('success', 'Kategorierna är sparade.');
+        flash('success', t('Kategorierna är sparade.'));
     }
 
     redirect('admin/categories.php');
@@ -51,12 +51,12 @@ $categories = DB::all(
      ORDER BY c.sort_order, c.name'
 );
 
-layout_header('Kategorier', 'admin');
+layout_header(t('Kategorier'), 'admin');
 admin_nav('categories');
 ?>
 
 <div class="page-head">
-    <h1>Kategorier</h1>
+    <h1><?= t('Kategorier') ?></h1>
 </div>
 
 <div class="grid-2-1">
@@ -67,10 +67,10 @@ admin_nav('categories');
         <table class="table">
             <thead>
                 <tr>
-                    <th>Namn</th>
-                    <th>Sortering</th>
-                    <th>Aktiv</th>
-                    <th class="num">Ärenden</th>
+                    <th><?= t('Namn') ?></th>
+                    <th><?= t('Sortering') ?></th>
+                    <th><?= t('Aktiv') ?></th>
+                    <th class="num"><?= t('Ärenden') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -87,7 +87,7 @@ admin_nav('categories');
         </table>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Spara ändringar</button>
+            <button type="submit" class="btn btn-primary"><?= t('Spara ändringar') ?></button>
         </div>
     </form>
 
@@ -95,16 +95,16 @@ admin_nav('categories');
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="create">
 
-        <h3>Ny kategori</h3>
+        <h3><?= t('Ny kategori') ?></h3>
 
-        <label for="name">Namn</label>
+        <label for="name"><?= t('Namn') ?></label>
         <input type="text" id="name" name="name" required>
 
-        <label for="sort_order">Sortering</label>
+        <label for="sort_order"><?= t('Sortering') ?></label>
         <input type="number" id="sort_order" name="sort_order" value="100">
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Skapa</button>
+            <button type="submit" class="btn btn-primary"><?= t('Skapa') ?></button>
         </div>
     </form>
 </div>

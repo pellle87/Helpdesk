@@ -27,7 +27,7 @@ class ApiTokens
         $name = mb_substr(trim($name), 0, 100);
 
         if ($name === '') {
-            throw new InvalidArgumentException('Ange ett namn.');
+            throw new InvalidArgumentException(t('Ange ett namn.'));
         }
 
         if (!array_key_exists($priority, priority_labels())) {

@@ -7,14 +7,14 @@ require __DIR__ . '/../src/bootstrap.php';
 
 Auth::requireOperator();
 
-layout_header('Bilder i instruktioner', 'kb');
+layout_header(t('Bilder i instruktioner'), 'kb');
 ?>
 
 <div class="page-head">
     <div>
-        <a href="<?= h(url('kb.php')) ?>" class="back-link">&larr; Instruktioner</a>
-        <h1>Bilder</h1>
-        <p class="muted">Alla bilder som laddats upp till instruktionerna. Bilder som inte används i någon instruktion kan tas bort.</p>
+        <a href="<?= h(url('kb.php')) ?>" class="back-link"><?= t('&larr; Instruktioner') ?></a>
+        <h1><?= t('Bilder') ?></h1>
+        <p class="muted"><?= t('Alla bilder som laddats upp till instruktionerna. Bilder som inte används i någon instruktion kan tas bort.') ?></p>
     </div>
 </div>
 
@@ -22,13 +22,13 @@ layout_header('Bilder i instruktioner', 'kb');
     <div class="kb-library">
         <div class="kb-library-toolbar">
             <select class="kb-library-filter">
-                <option value="all">Alla bilder</option>
-                <option value="unused">Oanvända</option>
+                <option value="all"><?= t('Alla bilder') ?></option>
+                <option value="unused"><?= t('Oanvända') ?></option>
             </select>
             <span class="muted small kb-library-count"></span>
             <span class="spacer"></span>
-            <button type="button" class="btn btn-small kb-library-upload">&#8682; Ladda upp</button>
-            <button type="button" class="btn btn-small btn-danger kb-library-delete-unused">Ta bort alla oanvända</button>
+            <button type="button" class="btn btn-small kb-library-upload"><?= t('&#8682; Ladda upp') ?></button>
+            <button type="button" class="btn btn-small btn-danger kb-library-delete-unused"><?= t('Ta bort alla oanvända') ?></button>
             <input type="file" id="kb-image-input" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
         </div>
 

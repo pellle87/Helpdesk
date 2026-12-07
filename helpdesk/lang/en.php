@@ -1,0 +1,1812 @@
+<?php
+/**
+ * Engelsk översättning. Nyckeln är den svenska texten i koden, t('...').
+ * Saknas en text här visas svenskan.
+ */
+
+return [
+    '  hoppade över (finns redan): '
+        => ' skipped (already exists): ',
+    ' (även underdomäner)'
+        => ' (including subdomains)',
+    ' har skapats och fått en inbjudan via mail.'
+        => ' has been created and invited by email.',
+    ' har skapats.'
+        => ' has been created.',
+    ' kunde inte laddas upp (fel '
+        => ' could not be uploaded (error ',
+    ' mail skickades.'
+        => ' emails sent.',
+    ' ur zip-filen.'
+        => ' from the zip file.',
+    ' · Skapad '
+        => ' · Created ',
+    ' är för stor (max '
+        => ' is too large (max ',
+    ' är inte tillåten.'
+        => ' is not allowed.',
+    ' – rapport '
+        => ' – report ',
+    '&#128247; Bild'
+        => '&#128247; Image',
+    '&#128273; Logga in med passkey'
+        => '&#128273; Sign in with passkey',
+    '&#8682; Ladda upp'
+        => '&#8682; Upload',
+    '&#8682; Ladda upp nya'
+        => '&#8682; Upload new',
+    '&bull; Lista'
+        => '&bull; List',
+    '&larr; Alla instruktioner'
+        => '&larr; All guides',
+    '&larr; Användare'
+        => '&larr; Users',
+    '&larr; Instruktioner'
+        => '&larr; Guides',
+    '&larr; Tillbaka'
+        => '&larr; Back',
+    '&larr; Tillbaka till inloggningen'
+        => '&larr; Back to sign in',
+    '&middot; Klarmarkerat'
+        => '&middot; Completed',
+    '(1 bilaga)'
+        => '(1 attachment)',
+    '(automatisk, fyll i config.php för korrekta länkar i mail från cron)'
+        => '(automatic, set it in config.php for correct links in emails sent by cron)',
+    '(bifogade filer)'
+        => '(attached files)',
+    '(du)'
+        => '(you)',
+    '(ingen)'
+        => '(none)',
+    '(inget innehåll)'
+        => '(no content)',
+    '(inget ämne)'
+        => '(no subject)',
+    '(rekommenderas): App-registreringen &rarr; Token configuration
+                &rarr; Add groups claim &rarr; Security groups. Då behövs inga extra anrop vid inloggning.'
+        => '(recommended): App registration &rarr; Token configuration &rarr; Add groups claim &rarr; Security groups. Then no extra calls are needed at sign-in.',
+    '(tomt svar via mail)'
+        => '(empty reply by email)',
+    '(via mail)'
+        => '(via email)',
+    '(visas även på inloggningssidan)'
+        => '(also shown on the sign-in page)',
+    '({count} bilagor)'
+        => '({count} attachments)',
+    ').
+                E-post och lösenord hanteras där.'
+        => '). Email and password are managed there.',
+    '). Så länge ärendet är öppet läggs nya händelser som kommentarer i det, i stället för nya ärenden.'
+        => '). While the ticket is open, new events are added to it as comments instead of creating new tickets.',
+    '+ Ny gemensam lista'
+        => '+ New shared list',
+    '+ Ny instruktion'
+        => '+ New guide',
+    '+ Nytt ärende'
+        => '+ New ticket',
+    '+ Skapa ny användare:'
+        => '+ Create new user:',
+    ',
+            men sidan nås på'
+        => ', but the site is reached at',
+    ', det kanske redan finns en lösning.'
+        => ', there may already be a solution.',
+    ', så uppdatering inifrån programmet är avstängd.
+            Uppdatera genom att hämta en ny image:'
+        => ', so updating from within the application is disabled. Update by pulling a new image:',
+    ', t.ex. för en egen mailserver eller smtp.office365.com.'
+        => ', e.g. for your own mail server or smtp.office365.com.',
+    '.
+            Du får ett mail med en länk där du väljer lösenord.'
+        => '. You will get an email with a link where you choose a password.',
+    '.
+            Länkar och omdirigeringar blir fel tills du ändrar den.'
+        => '. Links and redirects will be wrong until you change it.',
+    '.
+        Backup och uppdatering fungerar inte förrän det är rättat. Kör på servern:'
+        => '. Backup and update will not work until this is fixed. Run on the server:',
+    '. Bara en hash av token sparas.'
+        => '. Only a hash of the token is stored.',
+    '. Fyll i den först.'
+        => '. Fill it in first.',
+    '. Hämtningen sker varje minut via cron eller worker-containern.'
+        => '. Fetching runs every minute via cron or the worker container.',
+    '. Kontakta supporten.'
+        => '. Contact support.',
+    '. Kontrollera filrättigheterna.'
+        => '. Check the file permissions.',
+    '. Skriv t.ex. example.se eller *.example.se.'
+        => '. Write e.g. example.se or *.example.se.',
+    '. Ta bort den ur texten först.'
+        => '. Remove it from the text first.',
+    '0 = stäng aldrig automatiskt. Svarar användaren innan dess öppnas ärendet igen.
+            Just nu finns'
+        => '0 = never close automatically. If the user replies before then, the ticket is reopened. Right now there are',
+    '1 inlägg'
+        => '1 post',
+    '1. Steg'
+        => '1. Step',
+    'Administratör'
+        => 'Administrator',
+    'Adress'
+        => 'Address',
+    'Adress (base_url)'
+        => 'Address (base_url)',
+    'Aktiv'
+        => 'Active',
+    'Aktiva'
+        => 'Active',
+    'Aktivera ditt konto - {app}'
+        => 'Activate your account - {app}',
+    'Aktivering'
+        => 'Activation',
+    'Aktivt konto'
+        => 'Active account',
+    'Akut'
+        => 'Urgent',
+    'Aldrig'
+        => 'Never',
+    'Algoritmen stöds inte.'
+        => 'The algorithm is not supported.',
+    'Alla'
+        => 'All',
+    'Alla bilder'
+        => 'All images',
+    'Alla bilder som laddats upp till instruktionerna. Bilder som inte används i någon instruktion kan tas bort.'
+        => 'All images uploaded to the guides. Images that are not used in any guide can be deleted.',
+    'Alla kategorier'
+        => 'All categories',
+    'Alla orsaker'
+        => 'All reasons',
+    'Alla passkeys för användaren är borttagna.'
+        => 'All passkeys for the user have been removed.',
+    'Alla roller'
+        => 'All roles',
+    'Alla statusar'
+        => 'All statuses',
+    'Alla ärenden'
+        => 'All tickets',
+    'Ange din e-postadress så skickar vi en länk där du kan välja ett nytt lösenord.
+            Har du inget lösenord än fungerar det likadant.'
+        => 'Enter your email address and we will send you a link where you can choose a new password. If you don\'t have a password yet, it works the same way.',
+    'Ange ditt namn.'
+        => 'Enter your name.',
+    'Ange en giltig e-postadress.'
+        => 'Enter a valid email address.',
+    'Ange en rubrik.'
+        => 'Enter a title.',
+    'Ange ett namn.'
+        => 'Enter a name.',
+    'Ange ett ämne.'
+        => 'Enter a subject.',
+    'Ange minst en domän för att kunna slå på registrering.'
+        => 'Enter at least one domain to enable registration.',
+    'Ange namn.'
+        => 'Enter a name.',
+    'Ange orsak och lösning.'
+        => 'Enter a reason and a resolution.',
+    'Ange vilken brevlåda som ska läsas.'
+        => 'Enter which mailbox to read.',
+    'Anslutningen fungerar. Helpdesk fick en token från Microsoft.'
+        => 'The connection works. Helpdesk got a token from Microsoft.',
+    'Anslutningen misslyckades: '
+        => 'The connection failed: ',
+    'Ansvarig'
+        => 'Responsible',
+    'Antal'
+        => 'Quantity',
+    'Använd din adress på'
+        => 'Use your address at',
+    'Använd en Helpdesk_x.xx.zip från GitHub. En backup tas innan filerna ersätts.'
+        => 'Use a Helpdesk_x.xx.zip from GitHub. A backup is taken before the files are replaced.',
+    'Användare'
+        => 'Users',
+    'Användaren '
+        => 'The user ',
+    'Användaren anger namn och e-post och får ett mail med en länk där lösenordet väljs. Utan länken går kontot inte att använda.'
+        => 'The user enters name and email and gets an email with a link to choose a password. Without the link the account cannot be used.',
+    'Användaren bekräftade inte.'
+        => 'The user did not confirm.',
+    'Användaren hittades inte i Entra ID.'
+        => 'The user was not found in Entra ID.',
+    'Användaren hittades inte.'
+        => 'The user was not found.',
+    'Användaren löste själv'
+        => 'Solved by the user',
+    'Användaren är sparad.'
+        => 'The user has been saved.',
+    'Användarnamn'
+        => 'Username',
+    'Används i den här texten'
+        => 'Used in this text',
+    'Används i: '
+        => 'Used in: ',
+    'Används inte'
+        => 'Not used',
+    'Används när "Skicka via" är'
+        => 'Used when "Send via" is',
+    'App-registrering i Entra ID'
+        => 'App registration in Entra ID',
+    'App-registrering, inloggning och roller för Microsoft-konton.'
+        => 'App registration, sign-in and roles for Microsoft accounts.',
+    'App-registreringen är sparad. Klienthemligheten lagras krypterad.'
+        => 'The app registration has been saved. The client secret is stored encrypted.',
+    'Artikel'
+        => 'Item',
+    'Artikeln är skapad.'
+        => 'The item has been created.',
+    'Artikeln är sparad.'
+        => 'The item has been saved.',
+    'Att göra'
+        => 'To do',
+    'Automatisk stängning'
+        => 'Automatic closing',
+    'Av'
+        => 'Off',
+    'Av: bara personer som redan finns under Användare kan logga in.'
+        => 'Off: only people who already exist under Users can sign in.',
+    'Avbryt'
+        => 'Cancel',
+    'Avklarade'
+        => 'Completed',
+    'Avstängt'
+        => 'Disabled',
+    'Avsändare'
+        => 'Sender',
+    'Avsändaren ska vara en e-postadress.'
+        => 'The sender must be an email address.',
+    'Avsändarnamn'
+        => 'Sender name',
+    'Backup skapad: '
+        => 'Backup created: ',
+    'Backupen hittades inte.'
+        => 'The backup was not found.',
+    'Backupen innehåller ingen databas.'
+        => 'The backup contains no database.',
+    'Backupen kunde inte skrivas.'
+        => 'The backup could not be written.',
+    'Backupen är borttagen.'
+        => 'The backup has been deleted.',
+    'Backupen är återställd.'
+        => 'The backup has been restored.',
+    'Backuper'
+        => 'Backups',
+    'Backupinställningarna är sparade.'
+        => 'The backup settings have been saved.',
+    'Bara avklarade'
+        => 'Completed only',
+    'Bara du ser den här listan.'
+        => 'Only you can see this list.',
+    'Bara operatörer'
+        => 'Operators only',
+    'Bara öppna'
+        => 'Open only',
+    'Befintliga'
+        => 'Existing',
+    'Behåll status'
+        => 'Keep status',
+    'Behörighet saknas.'
+        => 'Permission denied.',
+    'Bekräfta med lösenord'
+        => 'Confirm with password',
+    'Beskriv lösningen i svaret.'
+        => 'Describe the resolution in the reply.',
+    'Beskriv lösningen.'
+        => 'Describe the resolution.',
+    'Beskriv vad som gjordes. Texten mailas till användaren.'
+        => 'Describe what was done. The text is emailed to the user.',
+    'Beskriv vad som har hänt. Du kan klistra in skärmdumpar direkt här.'
+        => 'Describe what happened. You can paste screenshots directly here.',
+    'Beskriv ärendet.'
+        => 'Describe the ticket.',
+    'Beskrivning'
+        => 'Description',
+    'Beställ'
+        => 'Order',
+    'Beställare'
+        => 'Requester',
+    'Beställare: '
+        => 'Requester: ',
+    'Beställaren måste fylla i en text'
+        => 'The requester must enter a text',
+    'Beställda artiklar'
+        => 'Ordered items',
+    'Beställning'
+        => 'Order',
+    'Beställning: '
+        => 'Order: ',
+    'Beställningar'
+        => 'Orders',
+    'Beställningskatalog'
+        => 'Order catalog',
+    'Beställs till'
+        => 'Order for',
+    'Beställs till: '
+        => 'Order for: ',
+    'Bifoga filer: dra hit, klicka eller klistra in en bild.'
+        => 'Attach files: drag here, click or paste an image.',
+    'Bilagan hittades inte.'
+        => 'The attachment was not found.',
+    'Bilagor'
+        => 'Attachments',
+    'Bilden används i '
+        => 'The image is used in ',
+    'Bilden finns inte.'
+        => 'The image does not exist.',
+    'Bilden hittades inte.'
+        => 'The image was not found.',
+    'Bilden kunde inte laddas upp.'
+        => 'The image could not be uploaded.',
+    'Bilden är för stor (max 10 MB).'
+        => 'The image is too large (max 10 MB).',
+    'Bilder'
+        => 'Images',
+    'Bilder i instruktioner'
+        => 'Images in guides',
+    'Brevlåda'
+        => 'Mailbox',
+    'Brevlådan ska vara en e-postadress.'
+        => 'The mailbox must be an email address.',
+    'Byt e-post'
+        => 'Change email',
+    'Byt lösenord'
+        => 'Change password',
+    'Byt tema (följ systemet / ljust / mörkt)'
+        => 'Change theme (follow system / light / dark)',
+    'Både Löst och Stängd kräver orsak och lösning. Lösningen mailas till användaren.'
+        => 'Both Resolved and Closed require a reason and a resolution. The resolution is emailed to the user.',
+    'Börja skriva namn eller e-post (tomt = du själv)'
+        => 'Start typing a name or email (empty = yourself)',
+    'Börjar med'
+        => 'Starts with',
+    'Credential-id stämmer inte.'
+        => 'Credential id does not match.',
+    'Databas'
+        => 'Database',
+    'Databasen migreras automatiskt när containern startar. Här kan du fortfarande se om det finns en ny version
+            och ta backuper.'
+        => 'The database is migrated automatically when the container starts. Here you can still see whether there is a new version and take backups.',
+    'Databasen återställd ({count} SQL-satser).'
+        => 'Database restored ({count} SQL statements).',
+    'Deltagare'
+        => 'Participants',
+    'Deltagare ser ärendet och får mail när något skrivs.'
+        => 'Participants can see the ticket and get an email when something is written.',
+    'Den adressen kan inte registrera sig här. Använd din adress på '
+        => 'That address cannot register here. Use your address at ',
+    'Denna månad'
+        => 'This month',
+    'Det finns inga artiklar att beställa just nu.'
+        => 'There are no items to order right now.',
+    'Det finns inga publicerade releaser på GitHub ännu.'
+        => 'There are no published releases on GitHub yet.',
+    'Det finns ingen nyare version att installera.'
+        => 'There is no newer version to install.',
+    'Det finns inget konto för '
+        => 'There is no account for ',
+    'Det finns redan en användare med den e-postadressen.'
+        => 'A user with that email address already exists.',
+    'Detaljer'
+        => 'Details',
+    'Detaljer finns i PHP:s fellogg. Sätt {setting} till true i config.php för att visa dem här.'
+        => 'Details are in PHP\'s error log. Set {setting} to true in config.php to show them here.',
+    'Detta kvartal'
+        => 'This quarter',
+    'Din beställning'
+        => 'Your order',
+    'Ditt konto är inaktiverat.'
+        => 'Your account is disabled.',
+    'Ditt lösenord är sparat och du är inloggad.'
+        => 'Your password has been saved and you are signed in.',
+    'Dra filer hit, klicka för att välja eller klistra in en bild i textfältet.'
+        => 'Drag files here, click to choose, or paste an image into the text field.',
+    'Du förblir inloggad tills webbläsaren stängs, eller i'
+        => 'You stay signed in until the browser is closed, or for',
+    'Du har bjudits in av {name} till {app}. Där kan du se och skapa ärenden och beställningar.'
+        => 'You have been invited by {name} to {app}. There you can view and create tickets and orders.',
+    'Du har bjudits in till {app}. Där kan du se och skapa ärenden och beställningar.'
+        => 'You have been invited to {app}. There you can view and create tickets and orders.',
+    'Du har senaste versionen ('
+        => 'You have the latest version (',
+    'Du kan inte ta bort din egen administratörsbehörighet eller inaktivera dig själv.'
+        => 'You cannot remove your own administrator rights or deactivate yourself.',
+    'Du kan svara direkt på detta mail. Behåll ärendenumret i ämnesraden.'
+        => 'You can reply directly to this email. Keep the ticket number in the subject line.',
+    'Du loggar in med'
+        => 'You sign in with',
+    'Du saknar behörighet till denna sida.'
+        => 'You do not have access to this page.',
+    'Du är alltid med i listor du skapar.'
+        => 'You are always included in lists you create.',
+    'Du är inte inloggad.'
+        => 'You are not signed in.',
+    'Du är utloggad på alla andra enheter.'
+        => 'You have been signed out on all other devices.',
+    'Du är utloggad.'
+        => 'You have been signed out.',
+    'Dubblett'
+        => 'Duplicate',
+    'Där jag deltar'
+        => 'Where I participate',
+    'E-post'
+        => 'Email',
+    'E-post eller Object ID'
+        => 'Email or Object ID',
+    'E-post och lösenord'
+        => 'Email and password',
+    'E-postadress'
+        => 'Email address',
+    'E-postadressen används av ett annat konto.'
+        => 'The email address is used by another account.',
+    'E-postadressen används redan av ett annat konto.'
+        => 'The email address is already used by another account.',
+    'E-postadressen är ändrad. Använd den nya adressen när du loggar in.'
+        => 'The email address has been changed. Use the new address when you sign in.',
+    'E-postinställningarna är sparade. Lösenord lagras krypterade.'
+        => 'The email settings have been saved. Passwords are stored encrypted.',
+    'Ej tilldelad'
+        => 'Unassigned',
+    'Ej tilldelad ännu'
+        => 'Not assigned yet',
+    'Ej tilldelade'
+        => 'Unassigned',
+    'Eller'
+        => 'Or',
+    'En domän per rad.'
+        => 'One domain per line.',
+    'En inbjudan har skickats till '
+        => 'An invitation has been sent to ',
+    'En lösning är levererad och väntar på bekräftelse. Användaren kan svara,
+                då öppnas ärendet igen. Stängs automatiskt efter antalet dagar till vänster.'
+        => 'A resolution has been delivered and is awaiting confirmation. The user can reply, which reopens the ticket. Closed automatically after the number of days to the left.',
+    'En operatör'
+        => 'An operator',
+    'En återställningslänk har skickats till '
+        => 'A reset link has been sent to ',
+    'Ett fel uppstod.'
+        => 'An error occurred.',
+    'Ett ok-meddelande löser ärendet (om det är valt på token) eller lägger en kommentar.'
+        => 'An OK message resolves the ticket (if enabled on the token) or adds a comment.',
+    'Ett ärende per larm'
+        => 'One ticket per alert',
+    'FEL för "'
+        => 'ERROR for "',
+    'FEL i SQL: '
+        => 'ERROR in SQL: ',
+    'Fel'
+        => 'Error',
+    'Fel adress i config.php:'
+        => 'Wrong address in config.php:',
+    'Fel e-post eller lösenord.'
+        => 'Wrong email or password.',
+    'Fel metod.'
+        => 'Wrong method.',
+    'Fel typ av WebAuthn-svar.'
+        => 'Wrong type of WebAuthn response.',
+    'Fel ursprung (origin).'
+        => 'Wrong origin.',
+    'Fet text'
+        => 'Bold text',
+    'Fil'
+        => 'File',
+    'Filen '
+        => 'The file ',
+    'Filen saknas på disken.'
+        => 'The file is missing on disk.',
+    'Filen är ingen bild (PNG, JPG, GIF eller WebP).'
+        => 'The file is not an image (PNG, JPG, GIF or WebP).',
+    'Filen är ingen giltig zip-fil.'
+        => 'The file is not a valid zip file.',
+    'Filerna återställdes från backupen.'
+        => 'The files were restored from the backup.',
+    'Filtrera'
+        => 'Filter',
+    'Filtypen för '
+        => 'The file type of ',
+    'Finns adressen redan, t.ex. från ett inkommet mail, får personen en länk för att välja lösenord i stället.'
+        => 'If the address already exists, e.g. from an incoming email, the person gets a link to choose a password instead.',
+    'Finns inte adressen skapas användaren automatiskt och får mail om ärendet.'
+        => 'If the address does not exist, the user is created automatically and gets an email about the ticket.',
+    'Flest ärenden'
+        => 'Most tickets',
+    'Flytta hanterade mail till mappen'
+        => 'Move processed emails to the folder',
+    'Från'
+        => 'From',
+    'Fyll i "'
+        => 'Fill in "',
+    'Fyll i katalog-id, program-id och klienthemlighet innan inloggningen slås på.'
+        => 'Fill in tenant ID, application ID and client secret before enabling sign-in.',
+    'Fältet kan inte ändras: '
+        => 'The field cannot be changed: ',
+    'Fältet ref saknas.'
+        => 'The field ref is missing.',
+    'Får rollen'
+        => 'Gets the role',
+    'Följ systemet'
+        => 'Follow system',
+    'För många felaktiga försök. Vänta en stund.'
+        => 'Too many failed attempts. Please wait a moment.',
+    'För många försök. Vänta en stund och försök igen.'
+        => 'Too many attempts. Wait a moment and try again.',
+    'För många misslyckade försök. Vänta 15 minuter, eller logga in med passkey eller Microsoft 365.'
+        => 'Too many failed attempts. Wait 15 minutes, or sign in with a passkey or Microsoft 365.',
+    'För stor begäran.'
+        => 'Request too large.',
+    'För- och efternamn'
+        => 'First and last name',
+    'Förhandsgranska'
+        => 'Preview',
+    'Förra kvartalet'
+        => 'Last quarter',
+    'Förra månaden'
+        => 'Last month',
+    'Förra året'
+        => 'Last year',
+    'Första svar'
+        => 'First response',
+    'Försök igen med misslyckade'
+        => 'Retry failed',
+    'Glömt lösenord'
+        => 'Forgot password',
+    'Glömt lösenordet eller har inget?'
+        => 'Forgot your password or don\'t have one?',
+    'Grupp'
+        => 'Group',
+    'Grupp och namn måste fyllas i.'
+        => 'Group and name are required.',
+    'Grupp-id (Object ID)'
+        => 'Group ID (Object ID)',
+    'Gruppanspråk i token'
+        => 'Groups claim in token',
+    'Gäller både webben och mailen du får.'
+        => 'Applies to both the web and the emails you receive.',
+    'Gäller webben och mailen för alla som inte valt eget språk på sin profil.'
+        => 'Applies to the web and emails for everyone who has not chosen a language in their profile.',
+    'Handläggare'
+        => 'Assignee',
+    'Handläggare: '
+        => 'Assignee: ',
+    'Hej {name},'
+        => 'Hi {name},',
+    'Helpdesk körs i en container'
+        => 'Helpdesk is running in a container',
+    'Helpdesk är uppdaterad från {old} till {new}.'
+        => 'Helpdesk has been updated from {old} to {new}.',
+    'Hittades inte'
+        => 'Not found',
+    'Hur lösta och stängda ärenden hanteras.'
+        => 'How resolved and closed tickets are handled.',
+    'Hämta mail nu'
+        => 'Fetch email now',
+    'Hämta mail till ärenden'
+        => 'Fetch email into tickets',
+    'Hämta nya mail och gör dem till ärenden'
+        => 'Fetch new emails and turn them into tickets',
+    'Hämtar bilder...'
+        => 'Loading images...',
+    'Hög'
+        => 'High',
+    'I år'
+        => 'This year',
+    'Idag'
+        => 'Today',
+    'Identitetsleverantören skickade ingen giltig e-postadress.'
+        => 'The identity provider did not send a valid email address.',
+    'Inaktiv'
+        => 'Inactive',
+    'Inbjudan till {app}'
+        => 'Invitation to {app}',
+    'Infoga bild'
+        => 'Insert image',
+    'Infoga bilden'
+        => 'Insert the image',
+    'Inga SQL-migreringar behövdes.'
+        => 'No SQL migrations were needed.',
+    'Inga avklarade ärenden hittades.'
+        => 'No completed tickets found.',
+    'Inga backuper ännu.'
+        => 'No backups yet.',
+    'Inga bilder uppladdade ännu.'
+        => 'No images uploaded yet.',
+    'Inga grupper hittades.'
+        => 'No groups found.',
+    'Inga grupper tillagda. Rollerna sätts för hand.'
+        => 'No groups added. Roles are set manually.',
+    'Inga grupper är tillagda, så rollen ändras inte vid inloggning.'
+        => 'No groups are added, so the role is not changed at sign-in.',
+    'Inga instruktioner matchar sökningen.'
+        => 'No guides match the search.',
+    'Inga instruktioner ännu.'
+        => 'No guides yet.',
+    'Inga instruktioner ännu. Skapa den första med knappen ovan.'
+        => 'No guides yet. Create the first one with the button above.',
+    'Inga nya mail.'
+        => 'No new emails.',
+    'Inga oanvända bilder.'
+        => 'No unused images.',
+    'Inga releaser publicerade ännu'
+        => 'No releases published yet',
+    'Inga tokens ännu.'
+        => 'No tokens yet.',
+    'Inga ärenden hittades.'
+        => 'No tickets found.',
+    'Inga ärenden.'
+        => 'No tickets.',
+    'Ingen'
+        => 'None',
+    'Ingen (25)'
+        => 'None (25)',
+    'Ingen ansvarig'
+        => 'No owner',
+    'Ingen kategori'
+        => 'No category',
+    'Ingen kod mottogs från Microsoft.'
+        => 'No code was received from Microsoft.',
+    'Inget att göra här. &#127881;'
+        => 'Nothing to do here. &#127881;',
+    'Inget att visa.'
+        => 'Nothing to show.',
+    'Inget konto?'
+        => 'No account?',
+    'Inget svar från användaren'
+        => 'No response from the user',
+    'Inget valt ännu.'
+        => 'Nothing selected yet.',
+    'Inkomna via mail'
+        => 'Received by email',
+    'Inloggning'
+        => 'Sign-in',
+    'Inloggning som startas från IdP:n är inte tillåten. Logga in härifrån i stället.'
+        => 'Sign-in started from the IdP is not allowed. Sign in from here instead.',
+    'Inloggningar'
+        => 'Sessions',
+    'Inloggningen hör inte till en förfrågan härifrån. Försök igen.'
+        => 'The sign-in does not belong to a request from here. Please try again.',
+    'Inlägg'
+        => 'Posts',
+    'Inskickade'
+        => 'Submitted',
+    'Inskickade och klara över tid'
+        => 'Submitted and completed over time',
+    'Inskickade ärenden'
+        => 'Submitted tickets',
+    'Inskickat'
+        => 'Submitted',
+    'Installera från en zip-fil i stället'
+        => 'Install from a zip file instead',
+    'Installerad version'
+        => 'Installed version',
+    'Instruktion'
+        => 'Guide',
+    'Instruktionen hittades inte.'
+        => 'The guide was not found.',
+    'Instruktionen är borttagen.'
+        => 'The guide has been deleted.',
+    'Instruktionen är sparad.'
+        => 'The guide has been saved.',
+    'Instruktioner'
+        => 'Guides',
+    'Inställningar'
+        => 'Settings',
+    'Inställningarna för utskick och hämtning finns under'
+        => 'The settings for sending and fetching are under',
+    'Inställningarna är sparade.'
+        => 'The settings have been saved.',
+    'Inställningarna är sparade. De gäller från nästa inloggning.'
+        => 'The settings have been saved. They apply from the next sign-in.',
+    'Inte ett IT-ärende'
+        => 'Not an IT issue',
+    'Inte inloggad.'
+        => 'Not signed in.',
+    'Inte kontrollerad ännu'
+        => 'Not checked yet',
+    'Inte med i någon av grupperna, så standardrollen gäller.'
+        => 'Not a member of any of the groups, so the default role applies.',
+    'Inte ännu'
+        => 'Not yet',
+    'Intern anteckning'
+        => 'Internal note',
+    'Intern anteckning (syns inte för användaren)'
+        => 'Internal note (not visible to the user)',
+    'Ja'
+        => 'Yes',
+    'Jag'
+        => 'Me',
+    'Kan inte läsa '
+        => 'Cannot read ',
+    'Kan inte skapa backupfilen.'
+        => 'Cannot create the backup file.',
+    'Kan inte skapa backupmappen: '
+        => 'Cannot create the backup folder: ',
+    'Kan inte skapa mappen '
+        => 'Cannot create the folder ',
+    'Kan inte skapa mappen för bilder.'
+        => 'Cannot create the folder for images.',
+    'Kan inte skriva '
+        => 'Cannot write ',
+    'Kan inte skriva databasdumpen.'
+        => 'Cannot write the database dump.',
+    'Kan inte öppna backupen.'
+        => 'Cannot open the backup.',
+    'Kan inte öppna zip-filen.'
+        => 'Cannot open the zip file.',
+    'Katalog-id (tenant)'
+        => 'Tenant ID',
+    'Katalog-id (tenant) ska vara ett GUID.'
+        => 'The tenant ID must be a GUID.',
+    'Kategori'
+        => 'Category',
+    'Kategori för nya ärenden'
+        => 'Category for new tickets',
+    'Kategori: '
+        => 'Category: ',
+    'Kategorier'
+        => 'Categories',
+    'Kategorierna är sparade.'
+        => 'The categories have been saved.',
+    'Kategorin är skapad.'
+        => 'The category has been created.',
+    'Klar'
+        => 'Done',
+    'Klara'
+        => 'Done',
+    'Klara ('
+        => 'Done (',
+    'Klara inom 24 tim'
+        => 'Done within 24 h',
+    'Klara inom 24 timmar (%)'
+        => 'Done within 24 hours (%)',
+    'Klara punkter är borttagna.'
+        => 'Completed items have been removed.',
+    'Klara under perioden'
+        => 'Done during the period',
+    'Klara under perioden (alla)'
+        => 'Done during the period (all)',
+    'Klarmarkerat'
+        => 'Completed',
+    'Klart'
+        => 'Done',
+    'Klart senast'
+        => 'Due by',
+    'Klicka på en bild för att infoga den där markören står. Du kan också klistra in eller dra bilder direkt till texten.'
+        => 'Click an image to insert it at the cursor. You can also paste or drag images directly into the text.',
+    'Klienthemlighet (value)'
+        => 'Client secret (value)',
+    'Klienthemligheten ligger i klartext i config.php. Klistra in den nedan och spara,
+        så lagras den krypterad. Ta sedan bort värdet ur config.php.'
+        => 'The client secret is stored in plain text in config.php. Paste it below and save, and it will be stored encrypted. Then remove the value from config.php.',
+    'Klistra in hemlighetens Value'
+        => 'Paste the secret\'s Value',
+    'Kod'
+        => 'Code',
+    'Kom igång'
+        => 'Getting started',
+    'Kommentar'
+        => 'Comment',
+    'Konto från M365/SSO: namn skrivs över vid nästa inloggning.'
+        => 'Account from M365/SSO: the name is overwritten at the next sign-in.',
+    'Konto:'
+        => 'Account:',
+    'Kontot tillhör inte rätt organisation.'
+        => 'The account does not belong to the right organization.',
+    'Kontot är inaktiverat.'
+        => 'The account is disabled.',
+    'Kontrollera att katalog-id, program-id och hemlighet stämmer.'
+        => 'Check that the tenant ID, application ID and secret are correct.',
+    'Kontrollerad '
+        => 'Checked ',
+    'Kopiera'
+        => 'Copy',
+    'Korta guider för att lösa vanliga problem själv.'
+        => 'Short guides for solving common problems yourself.',
+    'Krav i Entra ID'
+        => 'Requirements in Entra ID',
+    'Kryptering'
+        => 'Encryption',
+    'Krypteringsnyckel'
+        => 'Encryption key',
+    'Kräver programbehörigheten'
+        => 'Requires the application permission',
+    'Kräver text'
+        => 'Requires text',
+    'Kunde inte hämta Graph-token: '
+        => 'Could not get a Graph token: ',
+    'Kunde inte hämta senaste release från GitHub: '
+        => 'Could not get the latest release from GitHub: ',
+    'Kunde inte hämta token från Microsoft.'
+        => 'Could not get a token from Microsoft.',
+    'Kunde inte läsa versionen i zip-filen.'
+        => 'Could not read the version in the zip file.',
+    'Kunde inte skapa bilagemappen: '
+        => 'Could not create the attachment folder: ',
+    'Kunde inte spara bilagan.'
+        => 'Could not save the attachment.',
+    'Kunde inte spara bilden.'
+        => 'Could not save the image.',
+    'Kunde inte spara den uppladdade filen.'
+        => 'Could not save the uploaded file.',
+    'Kunde inte spara kommentaren.'
+        => 'Could not save the comment.',
+    'Kunde inte söka i Entra ID. Saknas behörigheten GroupMember.Read.All?'
+        => 'Could not search Entra ID. Is the GroupMember.Read.All permission missing?',
+    'Kunde inte ta bort deltagaren.'
+        => 'Could not remove the participant.',
+    'Källa'
+        => 'Source',
+    'Kör {file}'
+        => 'Running {file}',
+    'Ladda ner'
+        => 'Download',
+    'Ladda upp och installera'
+        => 'Upload and install',
+    'Lagras krypterad och visas aldrig igen. Kom ihåg att förnya den innan den går ut i Entra.'
+        => 'Stored encrypted and never shown again. Remember to renew it before it expires in Entra.',
+    'Larmet fortsätter.'
+        => 'The alert continues.',
+    'Larmet har ett id ('
+        => 'The alert has an id (',
+    'Larmet är åtgärdat.'
+        => 'The alert has been resolved.',
+    'Listan hittades inte.'
+        => 'The list was not found.',
+    'Listan är borttagen.'
+        => 'The list has been deleted.',
+    'Listan är skapad.'
+        => 'The list has been created.',
+    'Listan är sparad.'
+        => 'The list has been saved.',
+    'Listor'
+        => 'Lists',
+    'Ljust'
+        => 'Light',
+    'Logg'
+        => 'Log',
+    'Logga in'
+        => 'Sign in',
+    'Logga in för att se och skapa ärenden.'
+        => 'Sign in to view and create tickets.',
+    'Logga in med Microsoft 365'
+        => 'Sign in with Microsoft 365',
+    'Logga in med fingeravtryck, ansiktsigenkänning, PIN eller säkerhetsnyckel i stället för lösenord.'
+        => 'Sign in with fingerprint, face recognition, PIN or security key instead of a password.',
+    'Logga ut'
+        => 'Sign out',
+    'Logga ut från alla andra enheter'
+        => 'Sign out of all other devices',
+    'Logga ut från alla andra enheter?'
+        => 'Sign out of all other devices?',
+    'Lokal'
+        => 'Local',
+    'Lokal inloggning'
+        => 'Local sign-in',
+    'Lokal inloggning är avstängd ('
+        => 'Local sign-in is disabled (',
+    'Lägg till'
+        => 'Add',
+    'Lägg till grupp'
+        => 'Add group',
+    'Lägg till id'
+        => 'Add id',
+    'Lägg till passkey'
+        => 'Add passkey',
+    'Lägg till via e-post'
+        => 'Add by email',
+    'Lägg till... (skriv #123 för att koppla till ett ärende)'
+        => 'Add... (type #123 to link to a ticket)',
+    'Lämna tomt för att bara markera som lästa'
+        => 'Leave empty to only mark as read',
+    'Lämna tomt för att behålla'
+        => 'Leave empty to keep',
+    'Lämna tomt och skicka en inbjudan så väljer användaren lösenord själv.'
+        => 'Leave empty and send an invitation, and the user chooses a password.',
+    'Lämna tomt om servern inte kräver inloggning'
+        => 'Leave empty if the server does not require authentication',
+    'Länk'
+        => 'Link',
+    'Länken fungerar inte'
+        => 'The link does not work',
+    'Länken gäller i {count} dagar och kan bara användas en gång.'
+        => 'The link is valid for {count} days and can only be used once.',
+    'Länken gäller i {count} dagar och kan bara användas en gång. Har du inte registrerat dig kan du ignorera mailet.'
+        => 'The link is valid for {count} days and can only be used once. If you did not register, you can ignore this email.',
+    'Länken gäller i {count} timmar och kan bara användas en gång. Har du inte bett om detta kan du ignorera mailet.'
+        => 'The link is valid for {count} hours and can only be used once. If you did not request this, you can ignore this email.',
+    'Länken har gått ut eller redan använts. Be om en ny.'
+        => 'The link has expired or has already been used. Request a new one.',
+    'Låg'
+        => 'Low',
+    'Låt andra system skapa ärenden, till exempel larm från VM Monitor.'
+        => 'Let other systems create tickets, for example alerts from VM Monitor.',
+    'Låt användare skapa konto själva med sin e-postadress, utan Microsoft 365.'
+        => 'Let users create an account themselves with their email address, without Microsoft 365.',
+    'Lös ärendet'
+        => 'Resolve ticket',
+    'Lösenord'
+        => 'Password',
+    'Lösenord (minst'
+        => 'Password (at least',
+    'Lösenorden matchar inte.'
+        => 'The passwords do not match.',
+    'Lösenordet lagras krypterat och visas aldrig igen.'
+        => 'The password is stored encrypted and never shown again.',
+    'Lösenordet måste vara minst {count} tecken.'
+        => 'The password must be at least {count} characters.',
+    'Lösenordet stämmer inte.'
+        => 'The password is incorrect.',
+    'Lösenordet är ändrat. Du är utloggad på alla andra enheter.'
+        => 'The password has been changed. You have been signed out on all other devices.',
+    'Löser vid ok'
+        => 'Resolves on OK',
+    'Lösning'
+        => 'Resolution',
+    'Lösningen ska synas för användaren. Avmarkera intern anteckning.'
+        => 'The resolution must be visible to the user. Uncheck internal note.',
+    'Löst'
+        => 'Resolved',
+    'Löst och stängt'
+        => 'Resolved and closed',
+    'Löste det inte problemet?'
+        => 'Didn\'t that solve the problem?',
+    'M365-inloggning'
+        => 'M365 sign-in',
+    'MB per fil.'
+        => 'MB per file.',
+    'Mail'
+        => 'Email',
+    'Mailhämtning'
+        => 'Email fetching',
+    'Mailhämtning och utskick via Graph använder app-registreringen under'
+        => 'Email fetching and sending via Graph use the app registration under',
+    'Mailkö'
+        => 'Mail queue',
+    'Markera som löst'
+        => 'Mark as resolved',
+    'Markera ärendet som löst när larmet är åtgärdat'
+        => 'Mark the ticket as resolved when the alert has been resolved',
+    'Max antal'
+        => 'Max quantity',
+    'Max antal mail per hämtning'
+        => 'Max emails per fetch',
+    'Median till klart'
+        => 'Median to done',
+    'Mediantid till klart (timmar)'
+        => 'Median time to done (hours)',
+    'Medlem i:'
+        => 'Member of:',
+    'Meny'
+        => 'Menu',
+    'Microsoft Graph (rekommenderas)'
+        => 'Microsoft Graph (recommended)',
+    'Microsoft returnerade ett fel: '
+        => 'Microsoft returned an error: ',
+    'Microsoft-kontot saknar e-postadress.'
+        => 'The Microsoft account has no email address.',
+    'Miljövariabeln HELPDESK_SECRET_KEY'
+        => 'The environment variable HELPDESK_SECRET_KEY',
+    'Min profil'
+        => 'My profile',
+    'Mina'
+        => 'Mine',
+    'Mina att göra'
+        => 'My to-dos',
+    'Mina ärenden'
+        => 'My tickets',
+    'Minska'
+        => 'Decrease',
+    'Misslyckade'
+        => 'Failed',
+    'Misslyckade mail är tillbaka i kön.'
+        => 'Failed emails are back in the queue.',
+    'Mottagare'
+        => 'Recipient',
+    'Mörkt'
+        => 'Dark',
+    'Namn'
+        => 'Name',
+    'Namn (valfritt)'
+        => 'Name (optional)',
+    'Namn får inte vara tomt.'
+        => 'Name cannot be empty.',
+    'Namn och e-post hämtas från'
+        => 'Name and email are taken from',
+    'Namn, t.ex. Jobbdatorn'
+        => 'Name, e.g. Work laptop',
+    'Nedladdningen från GitHub misslyckades: '
+        => 'The download from GitHub failed: ',
+    'Nej'
+        => 'No',
+    'Numrerad lista'
+        => 'Numbered list',
+    'Nuvarande lösenord'
+        => 'Current password',
+    'Nuvarande lösenord stämmer inte.'
+        => 'The current password is incorrect.',
+    'Ny'
+        => 'New',
+    'Ny artikel'
+        => 'New item',
+    'Ny beställning'
+        => 'New order',
+    'Ny beställning från {name}.'
+        => 'New order from {name}.',
+    'Ny instruktion'
+        => 'New guide',
+    'Ny kategori'
+        => 'New category',
+    'Ny lista'
+        => 'New list',
+    'Ny lokal användare'
+        => 'New local user',
+    'Ny token'
+        => 'New token',
+    'Ny version av Helpdesk: '
+        => 'New version of Helpdesk: ',
+    'Nya'
+        => 'New',
+    'Nya konton'
+        => 'New accounts',
+    'Nya konton blir vanliga användare. Ändra roll under Användare.'
+        => 'New accounts become regular users. Change the role under Users.',
+    'Nyckeldata saknas i svaret.'
+        => 'Key data is missing in the response.',
+    'Nyckeltal'
+        => 'Key figures',
+    'Nyheter i'
+        => 'What\'s new in',
+    'Nytt lösenord'
+        => 'New password',
+    'Nytt lösenord (minst'
+        => 'New password (at least',
+    'Nytt ärende'
+        => 'New ticket',
+    'Nytt ärende från {name}.'
+        => 'New ticket from {name}.',
+    'Någon'
+        => 'Someone',
+    'Någon (förhoppningsvis du) har bett om att få återställa lösenordet till ditt konto.'
+        => 'Someone (hopefully you) has asked to reset the password for your account.',
+    'Något gick fel'
+        => 'Something went wrong',
+    'Något gick fel. Försök igen.'
+        => 'Something went wrong. Please try again.',
+    'Oanvända'
+        => 'Unused',
+    'Ogiltig authenticatorData.'
+        => 'Invalid authenticatorData.',
+    'Ogiltig clientData.'
+        => 'Invalid clientData.',
+    'Ogiltig e-postadress för rapportören.'
+        => 'Invalid email address for the reporter.',
+    'Ogiltig e-postadress.'
+        => 'Invalid email address.',
+    'Ogiltig e-postadress: '
+        => 'Invalid email address: ',
+    'Ogiltig nonce.'
+        => 'Invalid nonce.',
+    'Ogiltig publik nyckel.'
+        => 'Invalid public key.',
+    'Ogiltig roll.'
+        => 'Invalid role.',
+    'Ogiltig status.'
+        => 'Invalid status.',
+    'Ogiltig säkerhetstoken. Ladda om sidan och försök igen.'
+        => 'Invalid security token. Reload the page and try again.',
+    'Ogiltig token.'
+        => 'Invalid token.',
+    'Ogiltiga domäner: '
+        => 'Invalid domains: ',
+    'Ogiltigt state. Försök logga in igen.'
+        => 'Invalid state. Please try signing in again.',
+    'Ogiltigt värde.'
+        => 'Invalid value.',
+    'Okänd'
+        => 'Unknown',
+    'Okänd maildriver: '
+        => 'Unknown mail driver: ',
+    'Okänd passkey. Har den tagits bort?'
+        => 'Unknown passkey. Has it been removed?',
+    'Okänd åtgärd.'
+        => 'Unknown action.',
+    'Om adressen finns hos oss har vi skickat ett mail med en länk. Kolla även skräpposten.'
+        => 'If the address exists, we have sent an email with a link. Check your spam folder too.',
+    'Omdirigerings-URI (lägg in under Authentication → Web i app-registreringen)'
+        => 'Redirect URI (add under Authentication → Web in the app registration)',
+    'Operatör'
+        => 'Operator',
+    'Operatörer'
+        => 'Operators',
+    'Orsak'
+        => 'Reason',
+    'PHP-tillägget zip (ZipArchive) saknas på servern.'
+        => 'The PHP extension zip (ZipArchive) is missing on the server.',
+    'PHP-tillägget zip (ZipArchive) saknas.'
+        => 'The PHP extension zip (ZipArchive) is missing.',
+    'PHP-tillägget zip saknas. Installera php-zip för att kunna uppdatera härifrån.'
+        => 'The PHP extension zip is missing. Install php-zip to be able to update from here.',
+    'Passkey-åtgärden misslyckades.'
+        => 'The passkey action failed.',
+    'Passkeyn hör inte till denna webbplats.'
+        => 'The passkey does not belong to this website.',
+    'Passkeyn verkar vara kopierad (signaturräknare).'
+        => 'The passkey appears to have been copied (signature counter).',
+    'Passkeyn är borttagen.'
+        => 'The passkey has been removed.',
+    'Passkeys är avstängda.'
+        => 'Passkeys are disabled.',
+    'Per handläggare'
+        => 'By assignee',
+    'Per kategori'
+        => 'By category',
+    'Per kategori och per handläggare'
+        => 'By category and by assignee',
+    'Per källa'
+        => 'By source',
+    'Per orsak'
+        => 'By reason',
+    'Per orsak (avklarade)'
+        => 'By reason (completed)',
+    'Per prioritet'
+        => 'By priority',
+    'Per prioritet och per orsak'
+        => 'By priority and by reason',
+    'Prioritet'
+        => 'Priority',
+    'Prioritet: '
+        => 'Priority: ',
+    'Profilen är sparad.'
+        => 'Your profile has been saved.',
+    'Program-id (client)'
+        => 'Application (client) ID',
+    'Program-id (client) ska vara ett GUID.'
+        => 'The application (client) ID must be a GUID.',
+    'Punkten hittades inte.'
+        => 'The item was not found.',
+    'Punktlista'
+        => 'Bulleted list',
+    'På'
+        => 'On',
+    'På &middot;'
+        => 'On &middot;',
+    'På ('
+        => 'On (',
+    'Pågående'
+        => 'In progress',
+    'Rapporter'
+        => 'Reports',
+    'Rapportör'
+        => 'Reporter',
+    'Redigera'
+        => 'Edit',
+    'Redigera användare'
+        => 'Edit user',
+    'Redigera artikel'
+        => 'Edit item',
+    'Redigera instruktion'
+        => 'Edit guide',
+    'Redigera lista'
+        => 'Edit list',
+    'Registrering'
+        => 'Registration',
+    'Releasen saknar en zip-fil.'
+        => 'The release has no zip file.',
+    'Releasens tagg är inte ett versionsnummer: '
+        => 'The release tag is not a version number: ',
+    'Releaser på GitHub'
+        => 'Releases on GitHub',
+    'Rensa klara'
+        => 'Clear completed',
+    'Resultat'
+        => 'Result',
+    'Roll'
+        => 'Role',
+    'Rollen för den som inte är med i någon av grupperna nedan.'
+        => 'The role for anyone who is not in any of the groups below.',
+    'Rollen styrs av grupperna under Microsoft 365 och sätts om vid nästa inloggning.'
+        => 'The role is controlled by the groups under Microsoft 365 and is reset at the next sign-in.',
+    'Roller för Microsoft 365-konton'
+        => 'Roles for Microsoft 365 accounts',
+    'Roller via grupper i Entra ID'
+        => 'Roles via groups in Entra ID',
+    'Rubrik'
+        => 'Heading',
+    'Rubrik för texten'
+        => 'Heading for the text',
+    'Rubriken'
+        => 'Heading',
+    'SMTP-lösenordet ligger i klartext i config.php. Fyll i det nedan och spara, så lagras det krypterat.
+        Ta sedan bort värdet ur config.php.'
+        => 'The SMTP password is stored in plain text in config.php. Enter it below and save, and it will be stored encrypted. Then remove the value from config.php.',
+    'SMTP-server'
+        => 'SMTP server',
+    'SP-metadata'
+        => 'SP metadata',
+    'SQL-migreringen misslyckades. Filerna är redan ersatta. Rätta felet och kör filen manuellt, eller återställ backupen.'
+        => 'The SQL migration failed. The files have already been replaced. Fix the error and run the file manually, or restore the backup.',
+    'SSO-inloggningen misslyckades. Kontakta supporten.'
+        => 'SSO sign-in failed. Contact support.',
+    'SSO-inloggningen misslyckades: '
+        => 'SSO sign-in failed: ',
+    'Sammanfattning'
+        => 'Summary',
+    'Se vilken roll någon skulle få vid nästa inloggning. Frågar Entra ID direkt.'
+        => 'See which role someone would get at the next sign-in. Queries Entra ID directly.',
+    'Senast använd'
+        => 'Last used',
+    'Senast hämtade mail'
+        => 'Recently fetched emails',
+    'Senast inloggad'
+        => 'Last signed in',
+    'Senaste 30 dagarna'
+        => 'Last 30 days',
+    'Senaste aktivitet'
+        => 'Latest activity',
+    'Senaste lokala användarkonton'
+        => 'Latest local user accounts',
+    'Senaste misslyckade utskick'
+        => 'Latest failed sends',
+    'Senaste versionen'
+        => 'Latest version',
+    'Serverfel.'
+        => 'Server error.',
+    'Sida {page} av {total}'
+        => 'Page {page} of {total}',
+    'Signaturen kunde inte verifieras.'
+        => 'The signature could not be verified.',
+    'Självregistrering'
+        => 'Self-registration',
+    'Skapa'
+        => 'Create',
+    'Skapa administratör'
+        => 'Create administrator',
+    'Skapa administratörskontot för'
+        => 'Create the administrator account for',
+    'Skapa användare automatiskt för okända avsändare'
+        => 'Create users automatically for unknown senders',
+    'Skapa en app-registrering i Entra admin center och kopiera värdena hit. Samma app används för
+        inloggning, mailhämtning och utskick via Graph.'
+        => 'Create an app registration in the Entra admin center and copy the values here. The same app is used for sign-in, email fetching and sending via Graph.',
+    'Skapa ett konto'
+        => 'Create an account',
+    'Skapa ett ärende'
+        => 'Create a ticket',
+    'Skapa ett ärende i stället'
+        => 'Create a ticket instead',
+    'Skapa konto'
+        => 'Create account',
+    'Skapa konto automatiskt vid första inloggningen'
+        => 'Create the account automatically at first sign-in',
+    'Skapa lista'
+        => 'Create list',
+    'Skapa nytt ärende'
+        => 'Create new ticket',
+    'Skapa token'
+        => 'Create token',
+    'Skapa ärende'
+        => 'Create ticket',
+    'Skapad'
+        => 'Created',
+    'Skapad via mail'
+        => 'Created by email',
+    'Skapas när första hemligheten sparas'
+        => 'Created when the first secret is saved',
+    'Skapat'
+        => 'Created',
+    'Skicka'
+        => 'Send',
+    'Skicka JSON.'
+        => 'Send JSON.',
+    'Skicka beställning'
+        => 'Place order',
+    'Skicka direkt (annars skickas mailen av cron/worker inom en minut)'
+        => 'Send immediately (otherwise emails are sent by cron/worker within a minute)',
+    'Skicka inbjudan'
+        => 'Send invitation',
+    'Skicka inbjudan via mail'
+        => 'Send invitation by email',
+    'Skicka inga mail'
+        => 'Don\'t send any emails',
+    'Skicka kön nu'
+        => 'Send queue now',
+    'Skicka länk'
+        => 'Send link',
+    'Skicka mail med länk för att välja lösenord?'
+        => 'Send an email with a link to choose a password?',
+    'Skicka mail när något händer i mina ärenden'
+        => 'Email me when something happens in my tickets',
+    'Skicka notiser'
+        => 'Send notifications',
+    'Skicka ny länk'
+        => 'Send new link',
+    'Skicka testmail till mig'
+        => 'Send test email to me',
+    'Skicka via'
+        => 'Send via',
+    'Skicka återställningslänk'
+        => 'Send reset link',
+    'Skickade'
+        => 'Sent',
+    'Skriv'
+        => 'Write',
+    'Skriv ett svar... (klistra in bilder direkt)'
+        => 'Write a reply... (paste images directly)',
+    'Skriv instruktionen.'
+        => 'Write the guide.',
+    'Skriv något eller bifoga en fil.'
+        => 'Write something or attach a file.',
+    'Skriv steg för steg. Klistra in eller dra hit skärmdumpar så läggs de in automatiskt.'
+        => 'Write step by step. Paste or drag screenshots here and they are inserted automatically.',
+    'Skriv vad som ska göras.'
+        => 'Write what needs to be done.',
+    'Slutgiltigt. Användaren kan inte kommentera, och ett mailsvar blir ett nytt ärende
+                med hänvisning till det gamla. Operatörer kan öppna det igen genom att byta status.'
+        => 'Final. The user cannot comment, and an email reply becomes a new ticket referring to the old one. Operators can reopen it by changing the status.',
+    'Snittid'
+        => 'Average time',
+    'Snittid till första svar'
+        => 'Average time to first response',
+    'Snittid till första svar (timmar)'
+        => 'Average time to first response (hours)',
+    'Snittid till klart'
+        => 'Average time to done',
+    'Snittid till klart (timmar)'
+        => 'Average time to done (hours)',
+    'Sortering'
+        => 'Sort order',
+    'Spara'
+        => 'Save',
+    'Spara de senaste'
+        => 'Keep the latest',
+    'Spara lösenord'
+        => 'Save password',
+    'Spara och hämta mail nu'
+        => 'Save and fetch email now',
+    'Spara och logga in'
+        => 'Save and sign in',
+    'Spara och skicka testmail till'
+        => 'Save and send test email to',
+    'Spara ändringar'
+        => 'Save changes',
+    'Språk'
+        => 'Language',
+    'Standard ({language})'
+        => 'Default ({language})',
+    'Standardprioritet'
+        => 'Default priority',
+    'Standardroll'
+        => 'Default role',
+    'Standardspråk'
+        => 'Default language',
+    'Standardspråket är sparat.'
+        => 'The default language has been saved.',
+    'Storlek'
+        => 'Size',
+    'Stäng'
+        => 'Close',
+    'Stäng lösta ärenden efter (dagar utan svar)'
+        => 'Close resolved tickets after (days without reply)',
+    'Stäng ärendet'
+        => 'Close ticket',
+    'Stängd'
+        => 'Closed',
+    'Stängt'
+        => 'Closed',
+    'Svaret har redan använts.'
+        => 'The response has already been used.',
+    'Svaret ovan sparas som lösning och mailas till användaren.'
+        => 'The reply above is saved as the resolution and emailed to the user.',
+    'Synlig för användare (annars bara för operatörer)'
+        => 'Visible to users (otherwise operators only)',
+    'Systemet'
+        => 'The system',
+    'Sätt lösenord'
+        => 'Set password',
+    'Sätt till:'
+        => 'Set to:',
+    'Så fungerar det'
+        => 'How it works',
+    'Sök'
+        => 'Search',
+    'Sök bland avklarade: ämne, text, namn eller #nummer'
+        => 'Search completed: subject, text, name or #number',
+    'Sök efter uppdatering'
+        => 'Check for updates',
+    'Sök namn eller e-post'
+        => 'Search name or email',
+    'Sök på gruppens namn eller klistra in grupp-id'
+        => 'Search by group name or paste a group ID',
+    'Sök ämne, text, namn eller #nummer'
+        => 'Search subject, text, name or #number',
+    'Sök, t.ex. skrivare, vpn eller lösenord'
+        => 'Search, e.g. printer, vpn or password',
+    'Sökningen kräver behörigheten GroupMember.Read.All. Annars: kopiera gruppens Object ID från Entra admin center.'
+        => 'Searching requires the GroupMember.Read.All permission. Otherwise: copy the group\'s Object ID from the Entra admin center.',
+    'Sökningen misslyckades.'
+        => 'The search failed.',
+    'Ta backup nu'
+        => 'Back up now',
+    'Ta bort'
+        => 'Delete',
+    'Ta bort alla klara punkter?'
+        => 'Remove all completed items?',
+    'Ta bort alla oanvända'
+        => 'Delete all unused',
+    'Ta bort alla passkeys'
+        => 'Remove all passkeys',
+    'Ta bort alla passkeys för användaren?'
+        => 'Remove all passkeys for the user?',
+    'Ta bort backupen?'
+        => 'Delete the backup?',
+    'Ta bort bilden? Det går inte att ångra.'
+        => 'Delete the image? This cannot be undone.',
+    'Ta bort deltagaren från ärendet?'
+        => 'Remove the participant from the ticket?',
+    'Ta bort instruktionen'
+        => 'Delete guide',
+    'Ta bort instruktionen och dess bilder?'
+        => 'Delete the guide and its images?',
+    'Ta bort listan'
+        => 'Delete list',
+    'Ta bort listan och alla punkter i den?'
+        => 'Delete the list and all its items?',
+    'Ta bort passkeyn?'
+        => 'Remove the passkey?',
+    'Ta bort token? Systemet som använder den slutar fungera.'
+        => 'Delete the token? The system using it will stop working.',
+    'Ta bort {count} oanvända bilder? Det går inte att ångra.'
+        => 'Delete {count} unused images? This cannot be undone.',
+    'Ta med bilagor'
+        => 'Include attachments',
+    'Ta ärendet'
+        => 'Take ticket',
+    'Tack! Din beställning är registrerad som ärende #'
+        => 'Thank you! Your order has been registered as ticket #',
+    'Tack! Vi har tagit emot din beställning och återkommer så snart vi kan.'
+        => 'Thank you! We have received your order and will get back to you as soon as we can.',
+    'Tack! Vi har tagit emot ditt ärende och återkommer så snart vi kan.'
+        => 'Thank you! We have received your ticket and will get back to you as soon as we can.',
+    'Tema'
+        => 'Theme',
+    'Tema: följ systemet'
+        => 'Theme: follow system',
+    'Tema: ljust'
+        => 'Theme: light',
+    'Tema: mörkt'
+        => 'Theme: dark',
+    'Testa'
+        => 'Test',
+    'Testa anslutningen'
+        => 'Test the connection',
+    'Testa en användare'
+        => 'Test a user',
+    'Testa:'
+        => 'Test:',
+    'Testmail från '
+        => 'Test email from ',
+    'Testmail skickat till '
+        => 'Test email sent to ',
+    'Tid'
+        => 'Time',
+    'Tider'
+        => 'Times',
+    'Till'
+        => 'To',
+    'Till beställningen'
+        => 'To the order',
+    'Till inloggningen'
+        => 'To sign-in',
+    'Tillbaka till inloggningen'
+        => 'Back to sign-in',
+    'Tilldelade mig'
+        => 'Assigned to me',
+    'Tillfällig lösning'
+        => 'Workaround',
+    'Tillåt att användare skapar konto själva'
+        => 'Allow users to create accounts themselves',
+    'Tillåtna domäner'
+        => 'Allowed domains',
+    'Timmar till första svar'
+        => 'Hours to first response',
+    'Timmar till klart'
+        => 'Hours to done',
+    'Tips: kolla'
+        => 'Tip: check',
+    'Token borttagen. Systemet som använde den kan inte längre skapa ärenden.'
+        => 'Token deleted. The system that used it can no longer create tickets.',
+    'Token för'
+        => 'Token for',
+    'Token har gått ut.'
+        => 'The token has expired.',
+    'Token är inte utfärdad för denna applikation.'
+        => 'The token was not issued for this application.',
+    'Typ'
+        => 'Type',
+    'Underlaget är ärenden som skickades in under perioden. "Klara under perioden" räknar alla ärenden som blev
+    lösta eller stängda under perioden, oavsett när de skickades in. Excel-filen innehåller alla ärenden med tider,
+    orsak och lösning, och ett blad per gruppering.'
+        => 'The basis is tickets submitted during the period. "Done during the period" counts all tickets that were resolved or closed during the period, regardless of when they were submitted. The Excel file contains all tickets with times, reason and resolution, and one sheet per grouping.',
+    'Uppdatera till'
+        => 'Update to',
+    'Uppdaterad'
+        => 'Updated',
+    'Uppdaterar: hämtar, tar backup och installerar. Det kan ta en minut, stäng inte sidan.'
+        => 'Updating: downloading, backing up and installing. This can take a minute, do not close the page.',
+    'Uppdatering'
+        => 'Update',
+    'Uppdatering görs med en ny Docker-image i containerversionen.'
+        => 'Updates are done with a new Docker image in the container version.',
+    'Uppdateringen avbröts. '
+        => 'The update was aborted. ',
+    'Uppdateringen misslyckades. Se loggen nedan.'
+        => 'The update failed. See the log below.',
+    'Uppdateringen är klar.'
+        => 'The update is complete.',
+    'Uppföljning av stängt ärende #'
+        => 'Follow-up of closed ticket #',
+    'Uppföljning av ärende #'
+        => 'Follow-up of ticket #',
+    'Uppföljning: '
+        => 'Follow-up: ',
+    'Uppgifter'
+        => 'Details',
+    'Uppladdningen misslyckades. Kontrollera upload_max_filesize och post_max_size i php.ini.'
+        => 'The upload failed. Check upload_max_filesize and post_max_size in php.ini.',
+    'Upprepa lösenordet'
+        => 'Repeat the password',
+    'Upprepa nytt lösenord'
+        => 'Repeat new password',
+    'Utan orsak'
+        => 'No reason',
+    'Utmaningen stämmer inte. Försök igen.'
+        => 'The challenge does not match. Please try again.',
+    'Utskick'
+        => 'Sending',
+    'Vad löste problemet?'
+        => 'What solved the problem?',
+    'Varav klara'
+        => 'Of which done',
+    'Version {version} finns'
+        => 'Version {version} available',
+    'Versionen i filen ({new}) är inte nyare än den installerade ({old}).'
+        => 'The version in the file ({new}) is not newer than the installed one ({old}).',
+    'Vi har skickat ett mail till'
+        => 'We have sent an email to',
+    'Via mail'
+        => 'By email',
+    'Vill du följa ärendet på webben?'
+        => 'Want to follow the ticket on the web?',
+    'Visa'
+        => 'View',
+    'Visa "Logga in med Microsoft 365" på inloggningssidan'
+        => 'Show "Sign in with Microsoft 365" on the sign-in page',
+    'Visa ärendet'
+        => 'View ticket',
+    'Visas på beställningssidan'
+        => 'Shown on the order page',
+    'Vissa värden kommer från config.php. När du sparar här gäller värdena i webbgränssnittet.'
+        => 'Some values come from config.php. When you save here, the values in the web interface apply.',
+    'Välj det du behöver. Beställningen skickas till supporten som ett ärende.'
+        => 'Choose what you need. The order is sent to support as a ticket.',
+    'Välj eller skriv en ny grupp'
+        => 'Choose or type a new group',
+    'Välj eller skriv en ny, t.ex. Nätverk'
+        => 'Choose or type a new one, e.g. Network',
+    'Välj en orsak.'
+        => 'Choose a reason.',
+    'Välj ett lösenord här'
+        => 'Choose a password here',
+    'Välj kategori'
+        => 'Choose category',
+    'Välj lösenord'
+        => 'Choose password',
+    'Välj lösenord och aktivera kontot'
+        => 'Choose a password and activate the account',
+    'Välj lösenord och logga in'
+        => 'Choose a password and sign in',
+    'Välj minst en artikel.'
+        => 'Choose at least one item.',
+    'Välj nytt lösenord'
+        => 'Choose a new password',
+    'Välj orsak'
+        => 'Choose reason',
+    'Välkommen till {app}! Välj ett lösenord för att aktivera ditt konto. Därefter kan du skapa och följa dina ärenden och beställningar.'
+        => 'Welcome to {app}! Choose a password to activate your account. Then you can create and follow your tickets and orders.',
+    'Välkommen!'
+        => 'Welcome!',
+    'Välkommen! Ditt administratörskonto är skapat. Fortsätt gärna i Administration.'
+        => 'Welcome! Your administrator account has been created. Feel free to continue in Administration.',
+    'Väntar'
+        => 'Waiting',
+    'Väntar på svar'
+        => 'Waiting for reply',
+    'Värde'
+        => 'Value',
+    'Webben'
+        => 'Web',
+    'Webbservern saknar skrivrätt'
+        => 'The web server lacks write permission',
+    'av'
+        => 'by',
+    'backuperna'
+        => 'backups',
+    'beställare'
+        => 'requester',
+    'dagar utan aktivitet.
+            Har du loggat in på en dator du inte kontrollerar? Logga ut överallt.'
+        => 'days without activity. Have you signed in on a computer you don\'t control? Sign out everywhere.',
+    'ditt Microsoft 365-konto'
+        => 'your Microsoft 365 account',
+    'eller'
+        => 'or',
+    'en underdomän till '
+        => 'a subdomain of ',
+    'för 1 dag sedan'
+        => '1 day ago',
+    'för kodblock &middot;
+        bilder läggs in som'
+        => 'for code blocks &middot; images are inserted as',
+    'för {count} dagar sedan'
+        => '{count} days ago',
+    'för {count} min sedan'
+        => '{count} min ago',
+    'för {count} tim sedan'
+        => '{count} h ago',
+    'i config.php), så registrering fungerar inte.'
+        => 'in config.php), so registration does not work.',
+    'ingen'
+        => 'none',
+    'konton loggar in med Microsoft 365.'
+        => 'accounts sign in with Microsoft 365.',
+    'lösta ärenden som väntar.'
+        => 'resolved tickets waiting.',
+    'med en länk där du väljer lösenord.
+            Kolla även skräpposten. Har du redan ett konto får du en länk för att välja nytt lösenord.'
+        => 'with a link where you choose a password. Check your spam folder too. If you already have an account, you will get a link to choose a new password.',
+    'nyss'
+        => 'just now',
+    'organisationens inloggning (SSO)'
+        => 'your organization\'s sign-in (SSO)',
+    'programbehörigheten'
+        => 'the application permission',
+    'rapportör'
+        => 'reporter',
+    't.ex. Det fungerade efter omstart.'
+        => 'e.g. It worked after a restart.',
+    't.ex. Flytt av kontoret'
+        => 'e.g. Office move',
+    't.ex. System och roll'
+        => 'e.g. System and role',
+    't.ex. Så ansluter du till VPN hemifrån'
+        => 'e.g. How to connect to the VPN from home',
+    'tecken)'
+        => 'characters)',
+    'till:'
+        => 'to:',
+    'tillåter bara adresser som slutar på @example.se.'
+        => 'only allows addresses ending in @example.se.',
+    'tillåter även underdomäner, t.ex. @kontor.example.se.'
+        => 'also allows subdomains, e.g. @office.example.se.',
+    'under API permissions,
+                med administratörsmedgivande. Den används också för sökningen och testet på den här sidan,
+                och när någon är med i fler än 200 grupper.'
+        => 'under API permissions, with admin consent. It is also used for the search and the test on this page, and when someone is a member of more than 200 groups.',
+    'via mail'
+        => 'via email',
+    '{count} bilder, {unused} oanvända'
+        => '{count} images, {unused} unused',
+    '{count} filer ersatta (config.php och storage/ rördes inte).'
+        => '{count} files replaced (config.php and storage/ were not touched).',
+    '{count} inlägg'
+        => '{count} posts',
+    '{count} visningar'
+        => '{count} views',
+    '{created} inskickade, {done} klara'
+        => '{created} submitted, {done} done',
+    '{name} har lagt till dig i ärendet.'
+        => '{name} has added you to the ticket.',
+    '{name} har skrivit i ärendet.'
+        => '{name} has written in the ticket.',
+    '{name} skrev en intern anteckning.'
+        => '{name} wrote an internal note.',
+    '{who} angav orsak: {new}'
+        => '{who} set the reason: {new}',
+    '{who} lade till {new} i ärendet'
+        => '{who} added {new} to the ticket',
+    '{who} tilldelade ärendet till {new}'
+        => '{who} assigned the ticket to {new}',
+    '{who} tog bort tilldelningen'
+        => '{who} removed the assignment',
+    '{who} tog bort {old} från ärendet'
+        => '{who} removed {old} from the ticket',
+    '{who} tog ärendet'
+        => '{who} took the ticket',
+    '{who} ändrade kategori till {new}'
+        => '{who} changed the category to {new}',
+    '{who} ändrade prioritet från {old} till {new}'
+        => '{who} changed the priority from {old} to {new}',
+    '{who} ändrade status från {old} till {new}'
+        => '{who} changed the status from {old} to {new}',
+    '{who} ändrade ämnet till "{new}"'
+        => '{who} changed the subject to "{new}"',
+    'Ämne'
+        => 'Subject',
+    'Ändra status samtidigt'
+        => 'Change status at the same time',
+    'Är du säker?'
+        => 'Are you sure?',
+    'Är någon grupp tillagd sätts rollen vid varje inloggning: den högsta rollen bland användarens grupper,
+        annars standardrollen. Lämna listan tom för att sätta rollerna för hand under Användare.
+        Den sista administratören degraderas aldrig.'
+        => 'If any group is added, the role is set at every sign-in: the highest role among the user\'s groups, otherwise the default role. Leave the list empty to set roles manually under Users. The last administrator is never demoted.',
+    'Ärende'
+        => 'Ticket',
+    'Ärende #'
+        => 'Ticket #',
+    'Ärende #{id}'
+        => 'Ticket #{id}',
+    'Ärenden'
+        => 'Tickets',
+    'Ärenden ('
+        => 'Tickets (',
+    'Ärenden från en Microsoft 365-brevlåda och mailnotiser till användarna.'
+        => 'Tickets from a Microsoft 365 mailbox and email notifications to users.',
+    'Ärenden och beställningar'
+        => 'Tickets and orders',
+    'Ärendena skapas av ett eget konto med tokens namn. Kontot har inget lösenord och får inga mail.'
+        => 'The tickets are created by a dedicated account with the token\'s name. The account has no password and gets no emails.',
+    'Ärendet har markerats som löst ({reason}). Svara på detta mail om problemet kvarstår så öppnas ärendet igen.'
+        => 'The ticket has been marked as resolved ({reason}). Reply to this email if the problem persists and the ticket will be reopened.',
+    'Ärendet har markerats som löst. Svara på detta mail om problemet kvarstår så öppnas ärendet igen.'
+        => 'The ticket has been marked as resolved. Reply to this email if the problem persists and the ticket will be reopened.',
+    'Ärendet har stängts ({reason}). Behöver du mer hjälp skapar ett svar på detta mail ett nytt ärende.'
+        => 'The ticket has been closed ({reason}). If you need more help, replying to this email creates a new ticket.',
+    'Ärendet har stängts. Svar på detta mail skapar ett nytt ärende.'
+        => 'The ticket has been closed. Replying to this email creates a new ticket.',
+    'Ärendet har tilldelats dig.'
+        => 'The ticket has been assigned to you.',
+    'Ärendet hittades inte.'
+        => 'The ticket was not found.',
+    'Ärendet stängdes automatiskt efter {new} dagar utan svar'
+        => 'The ticket was closed automatically after {new} days without a reply',
+    'Ärendet väntar på svar från dig. Svara på detta mail eller logga in.'
+        => 'The ticket is waiting for your reply. Reply to this email or sign in.',
+    'Ärendet är löst. Skriver du en kommentar öppnas det igen.'
+        => 'The ticket is resolved. If you write a comment, it will be reopened.',
+    'Ärendet är stängt och kan inte längre kommenteras.'
+        => 'The ticket is closed and can no longer be commented on.',
+    'Ärendet är stängt. Användaren kan inte svara. Byt status för att öppna det igen.'
+        => 'The ticket is closed. The user cannot reply. Change the status to reopen it.',
+    'Ärendet är stängt. Skapa ett nytt ärende om du behöver mer hjälp.'
+        => 'The ticket is closed. Create a new ticket if you need more help.',
+    'Återställ'
+        => 'Restore',
+    'Återställ ditt lösenord - {app}'
+        => 'Reset your password - {app}',
+    'Återställ filer och databas från denna backup? Allt som hänt efter backupen försvinner.'
+        => 'Restore files and database from this backup? Everything that happened after the backup will be lost.',
+    'Återställde {count} filer.'
+        => 'Restored {count} files.',
+    'Åtgärdas inte'
+        => 'Won\'t fix',
+    'Åtgärdat'
+        => 'Fixed',
+    'Öka'
+        => 'Increase',
+    'Öppna'
+        => 'Open',
+    'Öppna vid periodens slut'
+        => 'Open at end of period',
+    'Över tid'
+        => 'Over time',
+    'Övrigt'
+        => 'Other',
+    'är'
+        => 'is',
+    '– kopiera den nu, den visas inte igen:'
+        => '– copy it now, it will not be shown again:',
+    '•••••••• sparad, lämna tomt för att behålla'
+        => '•••••••• saved, leave empty to keep',
+    '•••••••• sparat, lämna tomt för att behålla'
+        => '•••••••• saved, leave empty to keep',
+];

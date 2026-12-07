@@ -29,14 +29,14 @@ if (is_post()) {
     $requests = array_filter($_SESSION['register_requests'] ?? [], fn ($t) => $t > time() - 900);
 
     if (count($requests) >= 3) {
-        $error = 'För många försök. Vänta en stund och försök igen.';
+        $error = t('För många försök. Vänta en stund och försök igen.');
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = 'Ange en giltig e-postadress.';
+        $error = t('Ange en giltig e-postadress.');
     } elseif (!Registration::domainAllowed($email)) {
-        $error = 'Den adressen kan inte registrera sig här. Använd din adress på '
-            . implode(', ', array_map(fn ($d) => str_starts_with($d, '*.') ? substr($d, 2) . ' (även underdomäner)' : '@' . $d, $domains)) . '.';
+        $error = t('Den adressen kan inte registrera sig här. Använd din adress på ')
+            . implode(', ', array_map(fn ($d) => str_starts_with($d, '*.') ? substr($d, 2) . t(' (även underdomäner)') : '@' . $d, $domains)) . '.';
     } elseif ($name === '') {
-        $error = 'Ange ditt namn.';
+        $error = t('Ange ditt namn.');
     } else {
         $requests[] = time();
         $_SESSION['register_requests'] = $requests;
@@ -46,23 +46,23 @@ if (is_post()) {
     }
 }
 
-layout_header('Skapa konto');
+layout_header(t('Skapa konto'));
 ?>
 
 <div class="login-box card">
-    <h1>Skapa konto</h1>
+    <h1><?= t('Skapa konto') ?></h1>
 
     <?php if ($sent): ?>
         <div class="alert alert-success">
-            Vi har skickat ett mail till <strong><?= h($email) ?></strong> med en länk där du väljer lösenord.
-            Kolla även skräpposten. Har du redan ett konto får du en länk för att välja nytt lösenord.
+            <?= t('Vi har skickat ett mail till') ?> <strong><?= h($email) ?></strong> <?= t('med en länk där du väljer lösenord.
+            Kolla även skräpposten. Har du redan ett konto får du en länk för att välja nytt lösenord.') ?>
         </div>
-        <a href="<?= h(url('login.php')) ?>" class="btn btn-block">Tillbaka till inloggningen</a>
+        <a href="<?= h(url('login.php')) ?>" class="btn btn-block"><?= t('Tillbaka till inloggningen') ?></a>
     <?php else: ?>
         <p class="muted">
-            Använd din adress på
-            <?= h(implode(', ', array_map(fn ($d) => str_starts_with($d, '*.') ? 'en underdomän till ' . substr($d, 2) : '@' . $d, $domains))) ?>.
-            Du får ett mail med en länk där du väljer lösenord.
+            <?= t('Använd din adress på') ?>
+            <?= h(implode(', ', array_map(fn ($d) => str_starts_with($d, '*.') ? t('en underdomän till ') . substr($d, 2) : '@' . $d, $domains))) ?><?= t('.
+            Du får ett mail med en länk där du väljer lösenord.') ?>
         </p>
 
         <?php if ($error): ?>
@@ -72,17 +72,17 @@ layout_header('Skapa konto');
         <form method="post" class="form">
             <?= csrf_field() ?>
 
-            <label for="name">För- och efternamn</label>
+            <label for="name"><?= t('För- och efternamn') ?></label>
             <input type="text" id="name" name="name" value="<?= h($name) ?>" required maxlength="255" autocomplete="name" autofocus>
 
-            <label for="email">E-post</label>
+            <label for="email"><?= t('E-post') ?></label>
             <input type="email" id="email" name="email" value="<?= h($email) ?>" required autocomplete="email">
 
-            <button type="submit" class="btn btn-primary btn-block">Skicka länk</button>
+            <button type="submit" class="btn btn-primary btn-block"><?= t('Skicka länk') ?></button>
         </form>
 
         <p class="small" style="margin-top: 16px;">
-            <a href="<?= h(url('login.php')) ?>">&larr; Tillbaka till inloggningen</a>
+            <a href="<?= h(url('login.php')) ?>"><?= t('&larr; Tillbaka till inloggningen') ?></a>
         </p>
     <?php endif; ?>
 </div>

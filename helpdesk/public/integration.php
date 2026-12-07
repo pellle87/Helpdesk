@@ -44,7 +44,7 @@ function integration_throttle(bool $failed): bool
 }
 
 if (integration_throttle(false)) {
-    json_response(['ok' => false, 'error' => 'För många felaktiga försök. Vänta en stund.'], 429);
+    json_response(['ok' => false, 'error' => t('För många felaktiga försök. Vänta en stund.')], 429);
 }
 
 $token = ApiTokens::authenticate(ApiTokens::fromRequest());
@@ -52,7 +52,7 @@ $token = ApiTokens::authenticate(ApiTokens::fromRequest());
 if (!$token) {
     integration_throttle(true);
     usleep(300000);
-    json_response(['ok' => false, 'error' => 'Ogiltig token.'], 401);
+    json_response(['ok' => false, 'error' => t('Ogiltig token.')], 401);
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
@@ -60,25 +60,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
 }
 
 if (!is_post()) {
-    json_response(['ok' => false, 'error' => 'Fel metod.'], 405);
+    json_response(['ok' => false, 'error' => t('Fel metod.')], 405);
 }
 
 $raw = file_get_contents('php://input', false, null, 0, 65537);
 
 if ($raw === false || strlen($raw) > 65536) {
-    json_response(['ok' => false, 'error' => 'För stor begäran.'], 413);
+    json_response(['ok' => false, 'error' => t('För stor begäran.')], 413);
 }
 
 $in = json_decode($raw, true);
 
 if (!is_array($in)) {
-    json_response(['ok' => false, 'error' => 'Skicka JSON.'], 400);
+    json_response(['ok' => false, 'error' => t('Skicka JSON.')], 400);
 }
 
 $ref = mb_substr(trim((string) ($in['ref'] ?? '')), 0, 190);
 
 if ($ref === '') {
-    json_response(['ok' => false, 'error' => 'Fältet ref saknas.'], 422);
+    json_response(['ok' => false, 'error' => t('Fältet ref saknas.')], 422);
 }
 
 $userId = (int) $token['user_id'];
@@ -124,7 +124,7 @@ try {
         }
 
         $ticketId = (int) $open['id'];
-        $text     = $body !== '' ? $body : 'Larmet är åtgärdat.';
+        $text     = $body !== '' ? $body : t('Larmet är åtgärdat.');
 
         if ($token['auto_resolve']) {
             Tickets::resolve($ticketId, 'resolved', 'solved', $text, $userId, true);
@@ -149,7 +149,7 @@ try {
             Tickets::setField($ticketId, 'priority', $priority, $userId);
         }
 
-        $text      = $body !== '' ? $body : 'Larmet fortsätter.';
+        $text      = $body !== '' ? $body : t('Larmet fortsätter.');
         $internal  = $event === 'repeat';
         $commentId = Tickets::addComment($ticketId, $userId, $text, $internal, 'web');
         Notifier::commentAdded($ticketId, $commentId);
@@ -174,5 +174,5 @@ try {
     $result('created', (int) $created['ticket_id']);
 } catch (Throwable $e) {
     error_log('Helpdesk API: ' . $e->getMessage() . ' i ' . $e->getFile() . ':' . $e->getLine());
-    json_response(['ok' => false, 'error' => 'Serverfel.'], 500);
+    json_response(['ok' => false, 'error' => t('Serverfel.')], 500);
 }

@@ -53,7 +53,7 @@ class M365Login
     public static function handleCallback(array $query): array
     {
         if (!empty($query['error'])) {
-            throw new RuntimeException('Microsoft returnerade ett fel: ' . ($query['error_description'] ?? $query['error']));
+            throw new RuntimeException(t('Microsoft returnerade ett fel: ') . ($query['error_description'] ?? $query['error']));
         }
 
         $state = $_SESSION['m365_state'] ?? '';
@@ -61,11 +61,11 @@ class M365Login
         unset($_SESSION['m365_state'], $_SESSION['m365_nonce']);
 
         if ($state === '' || !hash_equals($state, (string) ($query['state'] ?? ''))) {
-            throw new RuntimeException('Ogiltigt state. Försök logga in igen.');
+            throw new RuntimeException(t('Ogiltigt state. Försök logga in igen.'));
         }
 
         if (empty($query['code'])) {
-            throw new RuntimeException('Ingen kod mottogs från Microsoft.');
+            throw new RuntimeException(t('Ingen kod mottogs från Microsoft.'));
         }
 
         $response = Http::request('POST', self::endpoint('token'), ['Content-Type' => 'application/x-www-form-urlencoded'], [
@@ -78,7 +78,7 @@ class M365Login
         ]);
 
         if ($response['status'] !== 200 || empty($response['json']['id_token'])) {
-            throw new RuntimeException('Kunde inte hämta token från Microsoft.');
+            throw new RuntimeException(t('Kunde inte hämta token från Microsoft.'));
         }
 
         // id_token hämtades direkt från Microsoft över TLS, så signaturen behöver inte
@@ -86,19 +86,19 @@ class M365Login
         $claims = self::decodeJwtPayload($response['json']['id_token']);
 
         if (($claims['aud'] ?? '') !== config('m365.client_id')) {
-            throw new RuntimeException('Token är inte utfärdad för denna applikation.');
+            throw new RuntimeException(t('Token är inte utfärdad för denna applikation.'));
         }
 
         if (($claims['exp'] ?? 0) < time()) {
-            throw new RuntimeException('Token har gått ut.');
+            throw new RuntimeException(t('Token har gått ut.'));
         }
 
         if (!hash_equals($nonce, (string) ($claims['nonce'] ?? ''))) {
-            throw new RuntimeException('Ogiltig nonce.');
+            throw new RuntimeException(t('Ogiltig nonce.'));
         }
 
         if (($claims['tid'] ?? '') !== config('m365.tenant_id')) {
-            throw new RuntimeException('Kontot tillhör inte rätt organisation.');
+            throw new RuntimeException(t('Kontot tillhör inte rätt organisation.'));
         }
 
         return self::resolveUser($claims);
@@ -125,7 +125,7 @@ class M365Login
         }
 
         if ($oid === '' || $email === '') {
-            throw new RuntimeException('Microsoft-kontot saknar e-postadress.');
+            throw new RuntimeException(t('Microsoft-kontot saknar e-postadress.'));
         }
 
         $user = DB::one('SELECT * FROM users WHERE m365_oid = ?', [$oid])
@@ -133,7 +133,7 @@ class M365Login
 
         if ($user) {
             if (!$user['is_active']) {
-                throw new RuntimeException('Ditt konto är inaktiverat.');
+                throw new RuntimeException(t('Ditt konto är inaktiverat.'));
             }
 
             // Koppla kontot till M365 och uppdatera namn/e-post
@@ -149,7 +149,7 @@ class M365Login
         }
 
         if (!M365Roles::autoProvision()) {
-            throw new RuntimeException('Det finns inget konto för ' . $email . '. Kontakta supporten.');
+            throw new RuntimeException(t('Det finns inget konto för ') . $email . t('. Kontakta supporten.'));
         }
 
         $id = DB::insert('users', [
@@ -168,14 +168,14 @@ class M365Login
         $parts = explode('.', $jwt);
 
         if (count($parts) !== 3) {
-            throw new RuntimeException('Ogiltig token.');
+            throw new RuntimeException(t('Ogiltig token.'));
         }
 
         $payload = base64_decode(strtr($parts[1], '-_', '+/'), true);
         $claims  = $payload !== false ? json_decode($payload, true) : null;
 
         if (!is_array($claims)) {
-            throw new RuntimeException('Ogiltig token.');
+            throw new RuntimeException(t('Ogiltig token.'));
         }
 
         return $claims;

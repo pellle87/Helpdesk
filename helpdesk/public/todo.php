@@ -20,14 +20,14 @@ if (is_post()) {
     if ($action === 'create_list') {
         $listId = Todos::createList($userId, $name, $memberIds);
 
-        flash('success', 'Listan är skapad.');
+        flash('success', t('Listan är skapad.'));
         redirect('todo.php', ['list' => $listId]);
     }
 
     $list = Todos::findForUser((int) ($_POST['list_id'] ?? 0), $userId);
 
     if (!$list) {
-        flash('error', 'Listan hittades inte.');
+        flash('error', t('Listan hittades inte.'));
         redirect('todo.php');
     }
 
@@ -35,18 +35,18 @@ if (is_post()) {
 
     if ($action === 'update_list' && $isOwner && !$list['is_personal']) {
         Todos::updateList((int) $list['id'], $userId, $name, $memberIds);
-        flash('success', 'Listan är sparad.');
+        flash('success', t('Listan är sparad.'));
     }
 
     if ($action === 'delete_list' && $isOwner && !$list['is_personal']) {
         Todos::deleteList((int) $list['id']);
-        flash('success', 'Listan är borttagen.');
+        flash('success', t('Listan är borttagen.'));
         redirect('todo.php');
     }
 
     if ($action === 'clear_done') {
         Todos::clearDone((int) $list['id']);
-        flash('success', 'Klara punkter är borttagna.');
+        flash('success', t('Klara punkter är borttagna.'));
     }
 
     redirect('todo.php', ['list' => $list['id']]);
@@ -101,7 +101,7 @@ function render_todo(array $item, string $today, bool $showAssignee): void
 
             <?php if ($item['due_date']): ?>
                 <span class="badge <?= $isOverdue ? 'prio-urgent' : ($isToday ? 'prio-high' : '') ?>">
-                    <?= $isToday ? 'Idag' : h(date('j/n', strtotime($item['due_date']))) ?>
+                    <?= $isToday ? t('Idag') : h(date('j/n', strtotime($item['due_date']))) ?>
                 </span>
             <?php endif; ?>
 
@@ -109,17 +109,17 @@ function render_todo(array $item, string $today, bool $showAssignee): void
                 <span class="muted small"><?= h($item['done_by_name'] ?? '') ?> &middot; <?= h(time_ago($item['done_at'])) ?></span>
             <?php endif; ?>
 
-            <button type="button" class="icon-btn todo-delete" title="Ta bort">&times;</button>
+            <button type="button" class="icon-btn todo-delete" title="<?= t('Ta bort') ?>">&times;</button>
         </span>
     </li>
     <?php
 }
 
-layout_header('Att göra', 'todo');
+layout_header(t('Att göra'), 'todo');
 ?>
 
 <div class="page-head">
-    <h1>Att göra</h1>
+    <h1><?= t('Att göra') ?></h1>
 </div>
 
 <div class="todo-layout">
@@ -127,14 +127,14 @@ layout_header('Att göra', 'todo');
     <!-- Listor -->
     <aside>
         <div class="card todo-lists">
-            <h3>Listor</h3>
+            <h3><?= t('Listor') ?></h3>
             <ul>
                 <?php foreach ($lists as $list): ?>
                     <li>
                         <a href="<?= h(url('todo.php', ['list' => $list['id']])) ?>" class="<?= (int) $list['id'] === $listId ? 'active' : '' ?>">
                             <span>
                                 <?= $list['is_personal'] ? '&#128100;' : '&#128101;' ?>
-                                <?= h($list['name']) ?>
+                                <?= h($list['is_personal'] ? t('Mina att göra') : $list['name']) ?>
                             </span>
                             <?php if ($list['open_count'] > 0): ?>
                                 <span class="count"><?= (int) $list['open_count'] ?></span>
@@ -146,16 +146,16 @@ layout_header('Att göra', 'todo');
         </div>
 
         <details class="card">
-            <summary><strong>+ Ny gemensam lista</strong></summary>
+            <summary><strong><?= t('+ Ny gemensam lista') ?></strong></summary>
 
             <form method="post" class="form">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="create_list">
 
-                <label for="new-list-name">Namn</label>
-                <input type="text" id="new-list-name" name="name" required maxlength="100" placeholder="t.ex. Flytt av kontoret">
+                <label for="new-list-name"><?= t('Namn') ?></label>
+                <input type="text" id="new-list-name" name="name" required maxlength="100" placeholder="<?= t('t.ex. Flytt av kontoret') ?>">
 
-                <label>Operatörer</label>
+                <label><?= t('Operatörer') ?></label>
                 <div class="member-picker">
                     <?php foreach ($operators as $operator): ?>
                         <?php if ((int) $operator['id'] === $userId) continue; ?>
@@ -165,9 +165,9 @@ layout_header('Att göra', 'todo');
                         </label>
                     <?php endforeach; ?>
                 </div>
-                <p class="hint">Du är alltid med i listor du skapar.</p>
+                <p class="hint"><?= t('Du är alltid med i listor du skapar.') ?></p>
 
-                <button type="submit" class="btn btn-primary btn-block">Skapa lista</button>
+                <button type="submit" class="btn btn-primary btn-block"><?= t('Skapa lista') ?></button>
             </form>
         </details>
     </aside>
@@ -177,9 +177,9 @@ layout_header('Att göra', 'todo');
         <div class="card">
             <div class="todo-head">
                 <div>
-                    <h2><?= h($current['name']) ?></h2>
+                    <h2><?= h($current['is_personal'] ? t('Mina att göra') : $current['name']) ?></h2>
                     <?php if ($current['is_personal']): ?>
-                        <p class="muted small">Bara du ser den här listan.</p>
+                        <p class="muted small"><?= t('Bara du ser den här listan.') ?></p>
                     <?php else: ?>
                         <div class="todo-members">
                             <?php foreach ($members as $member): ?>
@@ -191,7 +191,7 @@ layout_header('Att göra', 'todo');
                 </div>
 
                 <?php if ($isOwner && !$current['is_personal']): ?>
-                    <button type="button" class="btn btn-small" id="edit-list-toggle">Redigera lista</button>
+                    <button type="button" class="btn btn-small" id="edit-list-toggle"><?= t('Redigera lista') ?></button>
                 <?php endif; ?>
             </div>
 
@@ -202,10 +202,10 @@ layout_header('Att göra', 'todo');
                         <input type="hidden" name="action" value="update_list">
                         <input type="hidden" name="list_id" value="<?= $listId ?>">
 
-                        <label for="list-name">Namn</label>
+                        <label for="list-name"><?= t('Namn') ?></label>
                         <input type="text" id="list-name" name="name" value="<?= h($current['name']) ?>" required maxlength="100">
 
-                        <label>Operatörer</label>
+                        <label><?= t('Operatörer') ?></label>
                         <div class="member-picker">
                             <?php foreach ($operators as $operator): ?>
                                 <?php if ((int) $operator['id'] === $userId) continue; ?>
@@ -218,39 +218,39 @@ layout_header('Att göra', 'todo');
                         </div>
 
                         <div class="form-actions">
-                            <button type="submit" class="btn btn-primary">Spara</button>
+                            <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
                         </div>
                     </form>
 
-                    <form method="post" class="confirm" data-confirm="Ta bort listan och alla punkter i den?">
+                    <form method="post" class="confirm" data-confirm="<?= t('Ta bort listan och alla punkter i den?') ?>">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="delete_list">
                         <input type="hidden" name="list_id" value="<?= $listId ?>">
-                        <button type="submit" class="btn btn-small btn-danger">Ta bort listan</button>
+                        <button type="submit" class="btn btn-small btn-danger"><?= t('Ta bort listan') ?></button>
                     </form>
                 </div>
             <?php endif; ?>
 
             <!-- Ny punkt -->
             <form id="todo-add" class="todo-add" data-list="<?= $listId ?>">
-                <input type="text" name="title" placeholder="Lägg till... (skriv #123 för att koppla till ett ärende)" maxlength="255" required autocomplete="off">
-                <input type="date" name="due_date" title="Klart senast">
+                <input type="text" name="title" placeholder="<?= t('Lägg till... (skriv #123 för att koppla till ett ärende)') ?>" maxlength="255" required autocomplete="off">
+                <input type="date" name="due_date" title="<?= t('Klart senast') ?>">
 
                 <?php if (!$current['is_personal']): ?>
-                    <select name="assigned_to" title="Ansvarig">
-                        <option value="">Ingen ansvarig</option>
+                    <select name="assigned_to" title="<?= t('Ansvarig') ?>">
+                        <option value=""><?= t('Ingen ansvarig') ?></option>
                         <?php foreach ($members as $member): ?>
                             <option value="<?= (int) $member['id'] ?>"><?= h($member['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 <?php endif; ?>
 
-                <button type="submit" class="btn btn-primary">Lägg till</button>
+                <button type="submit" class="btn btn-primary"><?= t('Lägg till') ?></button>
             </form>
 
             <div id="todo-items">
                 <?php if (!$open): ?>
-                    <p class="muted todo-empty">Inget att göra här. &#127881;</p>
+                    <p class="muted todo-empty"><?= t('Inget att göra här. &#127881;') ?></p>
                 <?php else: ?>
                     <ul class="todo-list">
                         <?php foreach ($open as $item): ?>
@@ -261,17 +261,17 @@ layout_header('Att göra', 'todo');
 
                 <?php if ($done): ?>
                     <details class="todo-done">
-                        <summary>Klara (<?= count($done) ?>)</summary>
+                        <summary><?= t('Klara (') ?><?= count($done) ?>)</summary>
                         <ul class="todo-list">
                             <?php foreach ($done as $item): ?>
                                 <?php render_todo($item, $today, !$current['is_personal']); ?>
                             <?php endforeach; ?>
                         </ul>
-                        <form method="post" class="confirm" data-confirm="Ta bort alla klara punkter?">
+                        <form method="post" class="confirm" data-confirm="<?= t('Ta bort alla klara punkter?') ?>">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="clear_done">
                             <input type="hidden" name="list_id" value="<?= $listId ?>">
-                            <button type="submit" class="btn btn-small">Rensa klara</button>
+                            <button type="submit" class="btn btn-small"><?= t('Rensa klara') ?></button>
                         </form>
                     </details>
                 <?php endif; ?>

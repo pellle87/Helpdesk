@@ -1,5 +1,19 @@
 # Ändringslogg
 
+## 0.22 - 2026-12-07
+
+- **Svenska och engelska.** Standardspråket väljs under Administration → System och gäller alla som inte
+  valt eget språk. Varje användare kan välja Standard, Svenska eller English på sin profil
+- Hela gränssnittet är översatt: menyer, formulär, meddelanden, felmeddelanden, rapporter (även Excel och PDF),
+  tidslinjen ("2 h ago") och JavaScript-texter
+- **Mail skickas på mottagarens språk**: notiser om ärenden, inbjudningar, återställning av lösenord och
+  registrering. Ärendetaggen i ämnesraden (`[Ärende #123]`) är densamma på alla språk så att svar kopplas rätt
+- Svarsmarkeringen i mail är tvåspråkig. Svar på äldre mail känns fortfarande igen
+- Händelser i tidslinjen sparas på svenska och visas på läsarens språk
+- Innehåll som ärenden, kategorier, instruktioner och katalogartiklar översätts inte
+- Översättningar ligger i `lang/en.php` med den svenska texten som nyckel. Saknas en översättning visas svenskan
+- Databasen uppgraderas (install/upgrade_0.22.sql): kolumnen language på användare
+
 ## 0.21 - 2026-12-07
 
 - **API för ärenden från andra system** (Administration → API): skapa tokens, och system som VM Monitor kan

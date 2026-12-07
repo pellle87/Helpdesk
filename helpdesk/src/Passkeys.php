@@ -101,7 +101,7 @@ class Passkeys
         $flags      = self::verifyAuthData($authData);
 
         if (!($flags & self::FLAG_ATTESTED_DATA)) {
-            throw new RuntimeException('Nyckeldata saknas i svaret.');
+            throw new RuntimeException(t('Nyckeldata saknas i svaret.'));
         }
 
         // Credential-id i authData måste stämma med det webbläsaren angav
@@ -109,19 +109,19 @@ class Passkeys
         $credId       = substr($authData, 55, $credIdLength);
 
         if (!hash_equals($credId, self::b64urlDecode((string) ($data['id'] ?? '')))) {
-            throw new RuntimeException('Credential-id stämmer inte.');
+            throw new RuntimeException(t('Credential-id stämmer inte.'));
         }
 
         $algorithm = (int) ($data['publicKeyAlgorithm'] ?? 0);
 
         if (!in_array($algorithm, self::ALGORITHMS, true)) {
-            throw new RuntimeException('Algoritmen stöds inte.');
+            throw new RuntimeException(t('Algoritmen stöds inte.'));
         }
 
         $pem = self::derToPem(self::b64urlDecode((string) ($data['publicKey'] ?? '')));
 
         if (openssl_pkey_get_public($pem) === false) {
-            throw new RuntimeException('Ogiltig publik nyckel.');
+            throw new RuntimeException(t('Ogiltig publik nyckel.'));
         }
 
         $signCount = unpack('N', substr($authData, 33, 4))[1];
@@ -132,7 +132,7 @@ class Passkeys
             'public_key'    => $pem,
             'algorithm'     => $algorithm,
             'sign_count'    => $signCount,
-            'name'          => mb_substr(trim($name) !== '' ? trim($name) : 'Passkey', 0, 100),
+            'name'          => mb_substr(trim($name) !== '' ? trim($name) : t('Passkey'), 0, 100),
         ]);
     }
 
@@ -167,7 +167,7 @@ class Passkeys
         $passkey = DB::one('SELECT * FROM passkeys WHERE credential_id = ?', [(string) ($data['id'] ?? '')]);
 
         if (!$passkey) {
-            throw new RuntimeException('Okänd passkey. Har den tagits bort?');
+            throw new RuntimeException(t('Okänd passkey. Har den tagits bort?'));
         }
 
         $clientJson = self::b64urlDecode((string) ($data['clientDataJSON'] ?? ''));
@@ -180,14 +180,14 @@ class Passkeys
         $signed    = $authData . hash('sha256', $clientJson, true);
 
         if (openssl_verify($signed, $signature, $passkey['public_key'], OPENSSL_ALGO_SHA256) !== 1) {
-            throw new RuntimeException('Signaturen kunde inte verifieras.');
+            throw new RuntimeException(t('Signaturen kunde inte verifieras.'));
         }
 
         // Signaturräknaren ska öka (0 betyder att nyckeln inte använder räknare)
         $signCount = unpack('N', substr($authData, 33, 4))[1];
 
         if ($signCount !== 0 && $signCount <= (int) $passkey['sign_count']) {
-            throw new RuntimeException('Passkeyn verkar vara kopierad (signaturräknare).');
+            throw new RuntimeException(t('Passkeyn verkar vara kopierad (signaturräknare).'));
         }
 
         DB::update('passkeys', [
@@ -198,7 +198,7 @@ class Passkeys
         $user = Users::find((int) $passkey['user_id']);
 
         if (!$user || !$user['is_active']) {
-            throw new RuntimeException('Kontot är inaktiverat.');
+            throw new RuntimeException(t('Kontot är inaktiverat.'));
         }
 
         return $user;
@@ -213,19 +213,19 @@ class Passkeys
         $clientData = json_decode(self::b64urlDecode($clientDataB64), true);
 
         if (!is_array($clientData)) {
-            throw new RuntimeException('Ogiltig clientData.');
+            throw new RuntimeException(t('Ogiltig clientData.'));
         }
 
         if (($clientData['type'] ?? '') !== $type) {
-            throw new RuntimeException('Fel typ av WebAuthn-svar.');
+            throw new RuntimeException(t('Fel typ av WebAuthn-svar.'));
         }
 
         if ($expectedChallenge === '' || !hash_equals($expectedChallenge, (string) ($clientData['challenge'] ?? ''))) {
-            throw new RuntimeException('Utmaningen stämmer inte. Försök igen.');
+            throw new RuntimeException(t('Utmaningen stämmer inte. Försök igen.'));
         }
 
         if (($clientData['origin'] ?? '') !== self::origin()) {
-            throw new RuntimeException('Fel ursprung (origin).');
+            throw new RuntimeException(t('Fel ursprung (origin).'));
         }
 
         return $clientData;
@@ -237,17 +237,17 @@ class Passkeys
     private static function verifyAuthData(string $authData): int
     {
         if (strlen($authData) < 37) {
-            throw new RuntimeException('Ogiltig authenticatorData.');
+            throw new RuntimeException(t('Ogiltig authenticatorData.'));
         }
 
         if (!hash_equals(hash('sha256', self::rpId(), true), substr($authData, 0, 32))) {
-            throw new RuntimeException('Passkeyn hör inte till denna webbplats.');
+            throw new RuntimeException(t('Passkeyn hör inte till denna webbplats.'));
         }
 
         $flags = ord($authData[32]);
 
         if (!($flags & self::FLAG_USER_PRESENT)) {
-            throw new RuntimeException('Användaren bekräftade inte.');
+            throw new RuntimeException(t('Användaren bekräftade inte.'));
         }
 
         return $flags;

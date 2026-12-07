@@ -24,27 +24,27 @@ function report_hours(?float $hours): ?float
 if ($export === 'xlsx') {
     $xlsx = new Xlsx();
 
-    $xlsx->addSheet('Sammanfattning', [
-        ['Nyckeltal', 'Värde'],
-        ['Period', $filters['from'] . ' – ' . $filters['to']],
-        ['Filter', Reports::describe($filters)],
-        ['Inskickade ärenden', $s['created']],
-        ['Varav klara', $s['done_of_created']],
-        ['Klara under perioden (alla)', $s['done_in_period']],
-        ['Öppna vid periodens slut', $s['open_at_end']],
-        ['Snittid till klart (timmar)', report_hours($s['avg_hours'])],
-        ['Mediantid till klart (timmar)', report_hours($s['median_hours'])],
-        ['Snittid till första svar (timmar)', report_hours($s['avg_first_hours'])],
-        ['Klara inom 24 timmar (%)', $s['within_24h_pct']],
-        ['Beställningar', $s['orders']],
-        ['Inkomna via mail', $s['via_email']],
-        ['Skapad', date('Y-m-d H:i') . ' av ' . $user['name']],
+    $xlsx->addSheet(t('Sammanfattning'), [
+        [t('Nyckeltal'), t('Värde')],
+        [t('Period'), $filters['from'] . ' – ' . $filters['to']],
+        [t('Filter'), Reports::describe($filters)],
+        [t('Inskickade ärenden'), $s['created']],
+        [t('Varav klara'), $s['done_of_created']],
+        [t('Klara under perioden (alla)'), $s['done_in_period']],
+        [t('Öppna vid periodens slut'), $s['open_at_end']],
+        [t('Snittid till klart (timmar)'), report_hours($s['avg_hours'])],
+        [t('Mediantid till klart (timmar)'), report_hours($s['median_hours'])],
+        [t('Snittid till första svar (timmar)'), report_hours($s['avg_first_hours'])],
+        [t('Klara inom 24 timmar (%)'), $s['within_24h_pct']],
+        [t('Beställningar'), $s['orders']],
+        [t('Inkomna via mail'), $s['via_email']],
+        [t('Skapad'), date('Y-m-d H:i') . ' av ' . $user['name']],
     ], [38, 60]);
 
     $ticketRows = [[
-        '#', 'Ämne', 'Typ', 'Kategori', 'Prioritet', 'Status', 'Rapportör', 'E-post', 'Handläggare',
-        'Källa', 'Inskickat', 'Första svar', 'Klart', 'Timmar till första svar', 'Timmar till klart',
-        'Orsak', 'Lösning', 'Inlägg',
+        '#', t('Ämne'), t('Typ'), t('Kategori'), t('Prioritet'), t('Status'), t('Rapportör'), t('E-post'), t('Handläggare'),
+        t('Källa'), t('Inskickat'), t('Första svar'), t('Klart'), t('Timmar till första svar'), t('Timmar till klart'),
+        t('Orsak'), t('Lösning'), t('Inlägg'),
     ]];
 
     foreach ($report['tickets'] as $t) {
@@ -58,7 +58,7 @@ if ($export === 'xlsx') {
             $t['requester_name'],
             $t['requester_email'],
             $t['assignee_name'] ?? '',
-            ['web' => 'Webben', 'email' => 'Mail', 'operator' => 'Operatör', 'api' => 'API/larm'][$t['source']] ?? $t['source'],
+            ['web' => t('Webben'), 'email' => t('Mail'), 'operator' => t('Operatör'), 'api' => 'API/larm'][$t['source']] ?? $t['source'],
             format_datetime($t['created_at']),
             format_datetime($t['first_response_at']),
             format_datetime($t['done_at']),
@@ -70,10 +70,10 @@ if ($export === 'xlsx') {
         ];
     }
 
-    $xlsx->addSheet('Ärenden', $ticketRows, [7, 45, 12, 18, 10, 14, 20, 26, 18, 10, 16, 16, 16, 12, 12, 22, 50, 8]);
+    $xlsx->addSheet(t('Ärenden'), $ticketRows, [7, 45, 12, 18, 10, 14, 20, 26, 18, 10, 16, 16, 16, 12, 12, 22, 50, 8]);
 
     $groupSheet = function (string $title, array $groups, string $label) use ($xlsx) {
-        $rows = [[$label, 'Antal', 'Klara', 'Snittid till klart (timmar)']];
+        $rows = [[$label, t('Antal'), t('Klara'), t('Snittid till klart (timmar)')]];
 
         foreach ($groups as $g) {
             $rows[] = [$g['name'], (int) $g['count'], (int) $g['done'], report_hours($g['avg_hours'])];
@@ -82,28 +82,28 @@ if ($export === 'xlsx') {
         $xlsx->addSheet($title, $rows, [32, 10, 10, 26]);
     };
 
-    $groupSheet('Per kategori', $report['by_category'], 'Kategori');
-    $groupSheet('Per handläggare', $report['by_assignee'], 'Handläggare');
-    $groupSheet('Per prioritet', $report['by_priority'], 'Prioritet');
-    $groupSheet('Per orsak', $report['by_resolution'], 'Orsak');
-    $groupSheet('Per källa', $report['by_source'], 'Källa');
-    $groupSheet('Flest ärenden', $report['by_requester'], 'Rapportör');
+    $groupSheet(t('Per kategori'), $report['by_category'], t('Kategori'));
+    $groupSheet(t('Per handläggare'), $report['by_assignee'], t('Handläggare'));
+    $groupSheet(t('Per prioritet'), $report['by_priority'], t('Prioritet'));
+    $groupSheet(t('Per orsak'), $report['by_resolution'], t('Orsak'));
+    $groupSheet(t('Per källa'), $report['by_source'], t('Källa'));
+    $groupSheet(t('Flest ärenden'), $report['by_requester'], t('Rapportör'));
 
-    $dayRows = [['Dag/vecka', 'Inskickade', 'Klara']];
+    $dayRows = [['Dag/vecka', t('Inskickade'), t('Klara')]];
 
     foreach ($report['per_day'] as $d) {
         $dayRows[] = [$d['label'], (int) $d['created'], (int) $d['done']];
     }
 
-    $xlsx->addSheet('Över tid', $dayRows, [14, 12, 10]);
+    $xlsx->addSheet(t('Över tid'), $dayRows, [14, 12, 10]);
 
-    $orderRows = [['Grupp', 'Artikel', 'Antal', 'Beställningar']];
+    $orderRows = [[t('Grupp'), t('Artikel'), t('Antal'), t('Beställningar')]];
 
     foreach ($report['order_items'] as $o) {
         $orderRows[] = [$o['group_name'], $o['item_name'], (int) $o['quantity'], (int) $o['orders']];
     }
 
-    $xlsx->addSheet('Beställda artiklar', $orderRows, [18, 34, 10, 14]);
+    $xlsx->addSheet(t('Beställda artiklar'), $orderRows, [18, 34, 10, 14]);
 
     $xlsx->download('helpdesk-rapport-' . $filters['from'] . '-' . $filters['to'] . '.xlsx');
 }
@@ -113,18 +113,18 @@ if ($export === 'xlsx') {
 // ---------------------------------------------------------
 if ($export === 'pdf') {
     $pdf = new Pdf(
-        config('app.name', 'Helpdesk') . ' – rapport ' . $filters['from'] . ' – ' . $filters['to'],
-        Reports::describe($filters) . ' · Skapad ' . date('Y-m-d H:i') . ' av ' . $user['name']
+        config('app.name', 'Helpdesk') . t(' – rapport ') . $filters['from'] . ' – ' . $filters['to'],
+        Reports::describe($filters) . t(' · Skapad ') . date('Y-m-d H:i') . ' av ' . $user['name']
     );
 
     $pdf->tiles([
-        ['Inskickade', (string) $s['created']],
-        ['Klara under perioden', (string) $s['done_in_period']],
-        ['Öppna vid periodens slut', (string) $s['open_at_end']],
-        ['Snittid till klart', Reports::duration($s['avg_hours'])],
-        ['Median till klart', Reports::duration($s['median_hours'])],
-        ['Snittid till första svar', Reports::duration($s['avg_first_hours'])],
-        ['Klara inom 24 tim', $s['within_24h_pct'] === null ? '–' : $s['within_24h_pct'] . ' %'],
+        [t('Inskickade'), (string) $s['created']],
+        [t('Klara under perioden'), (string) $s['done_in_period']],
+        [t('Öppna vid periodens slut'), (string) $s['open_at_end']],
+        [t('Snittid till klart'), Reports::duration($s['avg_hours'])],
+        [t('Median till klart'), Reports::duration($s['median_hours'])],
+        [t('Snittid till första svar'), Reports::duration($s['avg_first_hours'])],
+        [t('Klara inom 24 tim'), $s['within_24h_pct'] === null ? '–' : $s['within_24h_pct'] . ' %'],
     ]);
 
     // Två diagram bredvid varandra
@@ -132,7 +132,7 @@ if ($export === 'pdf') {
     $half   = (Pdf::WIDTH - 2 * Pdf::MARGIN - 30) / 2;
 
     $pdf->ensureSpace(14 * 10 + 50);
-    $pdf->heading('Per kategori och per handläggare');
+    $pdf->heading(t('Per kategori och per handläggare'));
     $leftH  = $pdf->bars($toBars($report['by_category']), $half);
     $pdf->moveDown(-$leftH);
     $rightH = $pdf->bars($toBars($report['by_assignee']), $half, Pdf::MARGIN + $half + 30);
@@ -140,7 +140,7 @@ if ($export === 'pdf') {
     $pdf->moveDown(max($leftH, $rightH) + 14);
 
     $pdf->ensureSpace(14 * 10 + 50);
-    $pdf->heading('Per prioritet och per orsak');
+    $pdf->heading(t('Per prioritet och per orsak'));
     $leftH  = $pdf->bars($toBars($report['by_priority']), $half);
     $pdf->moveDown(-$leftH);
     $rightH = $pdf->bars($toBars($report['by_resolution']), $half, Pdf::MARGIN + $half + 30);
@@ -148,17 +148,17 @@ if ($export === 'pdf') {
     $pdf->moveDown(max($leftH, $rightH) + 14);
 
     if ($report['order_items']) {
-        $pdf->heading('Beställda artiklar');
+        $pdf->heading(t('Beställda artiklar'));
         $pdf->table(
-            ['Grupp', 'Artikel', 'Antal', 'Beställningar'],
+            [t('Grupp'), t('Artikel'), t('Antal'), t('Beställningar')],
             array_map(fn ($o) => [$o['group_name'], $o['item_name'], $o['quantity'], $o['orders']], $report['order_items']),
             [140, 280, 70, 90]
         );
     }
 
-    $pdf->heading('Ärenden (' . count($report['tickets']) . ')');
+    $pdf->heading(t('Ärenden (') . count($report['tickets']) . ')');
     $pdf->table(
-        ['#', 'Ämne', 'Kategori', 'Prio', 'Status', 'Rapportör', 'Handläggare', 'Inskickat', 'Klart', 'Tid', 'Orsak'],
+        ['#', t('Ämne'), t('Kategori'), t('Prio'), t('Status'), t('Rapportör'), t('Handläggare'), t('Inskickat'), t('Klart'), t('Tid'), t('Orsak')],
         array_map(fn ($t) => [
             $t['id'],
             $t['subject'],
@@ -195,15 +195,15 @@ function report_group_table(string $title, array $groups, string $label): void
     <div class="card report-group">
         <h3><?= h($title) ?></h3>
         <?php if (!$groups): ?>
-            <p class="muted">Inga ärenden.</p>
+            <p class="muted"><?= t('Inga ärenden.') ?></p>
         <?php else: ?>
             <table class="table report-table">
                 <thead>
                     <tr>
                         <th><?= h($label) ?></th>
-                        <th class="num">Antal</th>
-                        <th class="num">Klara</th>
-                        <th class="num">Snittid</th>
+                        <th class="num"><?= t('Antal') ?></th>
+                        <th class="num"><?= t('Klara') ?></th>
+                        <th class="num"><?= t('Snittid') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -227,17 +227,17 @@ function report_group_table(string $title, array $groups, string $label): void
 
 $maxDay = max(1, ...array_map(fn ($d) => max($d['created'], $d['done']), $report['per_day'] ?: [['created' => 1, 'done' => 0]]));
 
-layout_header('Rapporter', 'reports');
+layout_header(t('Rapporter'), 'reports');
 ?>
 
 <div class="page-head">
     <div>
-        <h1>Rapporter</h1>
+        <h1><?= t('Rapporter') ?></h1>
         <p class="muted"><?= h(Reports::describe($filters)) ?></p>
     </div>
     <div class="actions">
-        <a class="btn" href="<?= h(url('reports.php', array_merge($query, ['export' => 'xlsx']))) ?>">&#128200; Excel</a>
-        <a class="btn" href="<?= h(url('reports.php', array_merge($query, ['export' => 'pdf']))) ?>">&#128196; PDF</a>
+        <a class="btn" href="<?= h(url('reports.php', array_merge($query, ['export' => 'xlsx']))) ?>"><?= t('&#128200; Excel') ?></a>
+        <a class="btn" href="<?= h(url('reports.php', array_merge($query, ['export' => 'pdf']))) ?>"><?= t('&#128196; PDF') ?></a>
     </div>
 </div>
 
@@ -251,110 +251,110 @@ layout_header('Rapporter', 'reports');
 
     <div class="report-filter-grid">
         <div>
-            <label for="from">Från</label>
+            <label for="from"><?= t('Från') ?></label>
             <input type="date" id="from" name="from" value="<?= h($filters['from']) ?>">
         </div>
         <div>
-            <label for="to">Till</label>
+            <label for="to"><?= t('Till') ?></label>
             <input type="date" id="to" name="to" value="<?= h($filters['to']) ?>">
         </div>
         <div>
-            <label for="type">Typ</label>
+            <label for="type"><?= t('Typ') ?></label>
             <select id="type" name="type">
-                <option value="">Alla</option>
+                <option value=""><?= t('Alla') ?></option>
                 <?php foreach (type_labels() as $key => $label): ?>
                     <option value="<?= h($key) ?>" <?= $filters['type'] === $key ? 'selected' : '' ?>><?= h($label) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
         <div>
-            <label for="category_id">Kategori</label>
+            <label for="category_id"><?= t('Kategori') ?></label>
             <select id="category_id" name="category_id">
-                <option value="">Alla</option>
+                <option value=""><?= t('Alla') ?></option>
                 <?php foreach ($categories as $cat): ?>
                     <option value="<?= (int) $cat['id'] ?>" <?= $filters['category_id'] === (int) $cat['id'] ? 'selected' : '' ?>><?= h($cat['name']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
         <div>
-            <label for="assigned_to">Handläggare</label>
+            <label for="assigned_to"><?= t('Handläggare') ?></label>
             <select id="assigned_to" name="assigned_to">
-                <option value="">Alla</option>
+                <option value=""><?= t('Alla') ?></option>
                 <?php foreach ($operators as $op): ?>
                     <option value="<?= (int) $op['id'] ?>" <?= $filters['assigned_to'] === (int) $op['id'] ? 'selected' : '' ?>><?= h($op['name']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
         <div>
-            <label for="priority">Prioritet</label>
+            <label for="priority"><?= t('Prioritet') ?></label>
             <select id="priority" name="priority">
-                <option value="">Alla</option>
+                <option value=""><?= t('Alla') ?></option>
                 <?php foreach (priority_labels() as $key => $label): ?>
                     <option value="<?= h($key) ?>" <?= $filters['priority'] === $key ? 'selected' : '' ?>><?= h($label) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
         <div>
-            <label for="status">Status</label>
+            <label for="status"><?= t('Status') ?></label>
             <select id="status" name="status">
-                <option value="">Alla</option>
-                <option value="open" <?= $filters['status'] === 'open' ? 'selected' : '' ?>>Öppna</option>
-                <option value="done" <?= $filters['status'] === 'done' ? 'selected' : '' ?>>Avklarade</option>
+                <option value=""><?= t('Alla') ?></option>
+                <option value="open" <?= $filters['status'] === 'open' ? 'selected' : '' ?>><?= t('Öppna') ?></option>
+                <option value="done" <?= $filters['status'] === 'done' ? 'selected' : '' ?>><?= t('Avklarade') ?></option>
             </select>
         </div>
         <div class="report-filter-button">
-            <button type="submit" class="btn btn-primary btn-block">Visa</button>
+            <button type="submit" class="btn btn-primary btn-block"><?= t('Visa') ?></button>
         </div>
     </div>
 </form>
 
 <div class="stats report-stats">
-    <div class="stat"><span class="stat-value"><?= $s['created'] ?></span><span class="stat-label">Inskickade</span></div>
-    <div class="stat"><span class="stat-value"><?= $s['done_in_period'] ?></span><span class="stat-label">Klara under perioden</span></div>
-    <div class="stat"><span class="stat-value"><?= $s['open_at_end'] ?></span><span class="stat-label">Öppna vid periodens slut</span></div>
-    <div class="stat"><span class="stat-value"><?= h(Reports::duration($s['avg_hours'])) ?></span><span class="stat-label">Snittid till klart</span></div>
-    <div class="stat"><span class="stat-value"><?= h(Reports::duration($s['median_hours'])) ?></span><span class="stat-label">Median till klart</span></div>
-    <div class="stat"><span class="stat-value"><?= h(Reports::duration($s['avg_first_hours'])) ?></span><span class="stat-label">Snittid till första svar</span></div>
-    <div class="stat"><span class="stat-value"><?= $s['within_24h_pct'] === null ? '–' : $s['within_24h_pct'] . ' %' ?></span><span class="stat-label">Klara inom 24 tim</span></div>
-    <div class="stat"><span class="stat-value"><?= $s['orders'] ?></span><span class="stat-label">Beställningar</span></div>
+    <div class="stat"><span class="stat-value"><?= $s['created'] ?></span><span class="stat-label"><?= t('Inskickade') ?></span></div>
+    <div class="stat"><span class="stat-value"><?= $s['done_in_period'] ?></span><span class="stat-label"><?= t('Klara under perioden') ?></span></div>
+    <div class="stat"><span class="stat-value"><?= $s['open_at_end'] ?></span><span class="stat-label"><?= t('Öppna vid periodens slut') ?></span></div>
+    <div class="stat"><span class="stat-value"><?= h(Reports::duration($s['avg_hours'])) ?></span><span class="stat-label"><?= t('Snittid till klart') ?></span></div>
+    <div class="stat"><span class="stat-value"><?= h(Reports::duration($s['median_hours'])) ?></span><span class="stat-label"><?= t('Median till klart') ?></span></div>
+    <div class="stat"><span class="stat-value"><?= h(Reports::duration($s['avg_first_hours'])) ?></span><span class="stat-label"><?= t('Snittid till första svar') ?></span></div>
+    <div class="stat"><span class="stat-value"><?= $s['within_24h_pct'] === null ? '–' : $s['within_24h_pct'] . ' %' ?></span><span class="stat-label"><?= t('Klara inom 24 tim') ?></span></div>
+    <div class="stat"><span class="stat-value"><?= $s['orders'] ?></span><span class="stat-label"><?= t('Beställningar') ?></span></div>
 </div>
 
 <div class="card">
-    <h3>Inskickade och klara över tid</h3>
+    <h3><?= t('Inskickade och klara över tid') ?></h3>
     <div class="report-timeline">
         <?php foreach ($report['per_day'] as $d): ?>
-            <div class="report-day" title="<?= h($d['label']) ?>: <?= (int) $d['created'] ?> inskickade, <?= (int) $d['done'] ?> klara">
+            <div class="report-day" title="<?= h($d['label']) ?>: <?= h(t('{created} inskickade, {done} klara', ['created' => (int) $d['created'], 'done' => (int) $d['done']])) ?>">
                 <span class="bar-created" style="height: <?= round($d['created'] / $maxDay * 100) ?>%"></span>
                 <span class="bar-done" style="height: <?= round($d['done'] / $maxDay * 100) ?>%"></span>
             </div>
         <?php endforeach; ?>
     </div>
     <div class="report-legend small muted">
-        <span><i class="legend-created"></i> Inskickade</span>
-        <span><i class="legend-done"></i> Klara</span>
+        <span><i class="legend-created"></i> <?= t('Inskickade') ?></span>
+        <span><i class="legend-done"></i> <?= t('Klara') ?></span>
         <span><?= h($report['per_day'][0]['label'] ?? '') ?> – <?= h(end($report['per_day'])['label'] ?? '') ?></span>
     </div>
 </div>
 
 <div class="report-grid">
-    <?php report_group_table('Per kategori', $report['by_category'], 'Kategori'); ?>
-    <?php report_group_table('Per handläggare', $report['by_assignee'], 'Handläggare'); ?>
-    <?php report_group_table('Per prioritet', $report['by_priority'], 'Prioritet'); ?>
-    <?php report_group_table('Per orsak (avklarade)', $report['by_resolution'], 'Orsak'); ?>
-    <?php report_group_table('Per källa', $report['by_source'], 'Källa'); ?>
-    <?php report_group_table('Flest ärenden', $report['by_requester'], 'Rapportör'); ?>
+    <?php report_group_table(t('Per kategori'), $report['by_category'], t('Kategori')); ?>
+    <?php report_group_table(t('Per handläggare'), $report['by_assignee'], t('Handläggare')); ?>
+    <?php report_group_table(t('Per prioritet'), $report['by_priority'], t('Prioritet')); ?>
+    <?php report_group_table(t('Per orsak (avklarade)'), $report['by_resolution'], t('Orsak')); ?>
+    <?php report_group_table(t('Per källa'), $report['by_source'], t('Källa')); ?>
+    <?php report_group_table(t('Flest ärenden'), $report['by_requester'], t('Rapportör')); ?>
 </div>
 
 <?php if ($report['order_items']): ?>
     <div class="card table-wrap">
-        <h3>Beställda artiklar</h3>
+        <h3><?= t('Beställda artiklar') ?></h3>
         <table class="table">
             <thead>
                 <tr>
-                    <th>Grupp</th>
-                    <th>Artikel</th>
-                    <th class="num">Antal</th>
-                    <th class="num">Beställningar</th>
+                    <th><?= t('Grupp') ?></th>
+                    <th><?= t('Artikel') ?></th>
+                    <th class="num"><?= t('Antal') ?></th>
+                    <th class="num"><?= t('Beställningar') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -372,9 +372,9 @@ layout_header('Rapporter', 'reports');
 <?php endif; ?>
 
 <p class="hint">
-    Underlaget är ärenden som skickades in under perioden. "Klara under perioden" räknar alla ärenden som blev
+    <?= t('Underlaget är ärenden som skickades in under perioden. "Klara under perioden" räknar alla ärenden som blev
     lösta eller stängda under perioden, oavsett när de skickades in. Excel-filen innehåller alla ärenden med tider,
-    orsak och lösning, och ett blad per gruppering.
+    orsak och lösning, och ett blad per gruppering.') ?>
 </p>
 
 <?php layout_footer(); ?>

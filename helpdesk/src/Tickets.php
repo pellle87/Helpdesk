@@ -269,7 +269,7 @@ class Tickets
         $allowed = ['status', 'priority', 'category_id', 'assigned_to', 'subject'];
 
         if (!in_array($field, $allowed, true)) {
-            throw new InvalidArgumentException('Fältet kan inte ändras: ' . $field);
+            throw new InvalidArgumentException(t('Fältet kan inte ändras: ') . $field);
         }
 
         $ticket = DB::one('SELECT * FROM tickets WHERE id = ?', [$ticketId]);
@@ -323,9 +323,10 @@ class Tickets
             return null;
         }
 
+        // Etiketter sparas på svenska och översätts när tidslinjen visas
         return match ($field) {
-            'status'      => status_label((string) $value),
-            'priority'    => priority_label((string) $value),
+            'status'      => I18n::with('sv', fn () => status_label((string) $value)),
+            'priority'    => I18n::with('sv', fn () => priority_label((string) $value)),
             'assigned_to' => DB::value('SELECT name FROM users WHERE id = ?', [$value]),
             'category_id' => DB::value('SELECT name FROM categories WHERE id = ?', [$value]),
             default       => (string) $value,
@@ -355,17 +356,17 @@ class Tickets
     public static function resolve(int $ticketId, string $status, string $code, string $text, ?int $userId, bool $addComment = true): void
     {
         if (!in_array($status, ['resolved', 'closed'], true)) {
-            throw new InvalidArgumentException('Ogiltig status.');
+            throw new InvalidArgumentException(t('Ogiltig status.'));
         }
 
         if (!array_key_exists($code, resolution_labels())) {
-            throw new InvalidArgumentException('Välj en orsak.');
+            throw new InvalidArgumentException(t('Välj en orsak.'));
         }
 
         $text = trim($text);
 
         if ($text === '') {
-            throw new InvalidArgumentException('Beskriv lösningen.');
+            throw new InvalidArgumentException(t('Beskriv lösningen.'));
         }
 
         DB::transaction(function () use ($ticketId, $status, $code, $text, $userId, $addComment) {
@@ -385,7 +386,7 @@ class Tickets
                 'last_activity_at' => date('Y-m-d H:i:s'),
             ], 'id = :id', ['id' => $ticketId]);
 
-            self::logEvent($ticketId, $userId, 'resolution', null, resolution_label($code));
+            self::logEvent($ticketId, $userId, 'resolution', null, I18n::with('sv', fn () => resolution_label($code)));
         });
     }
 
@@ -538,25 +539,29 @@ class Tickets
      */
     public static function describeEvent(array $event): string
     {
-        $who = $event['user_name'] ?: 'Systemet';
+        $who = $event['user_name'] ?: t('Systemet');
         $old = $event['old_value'];
         $new = $event['new_value'];
 
+        // Status, prioritet och orsak sparas som svenska etiketter
+        $label = fn (?string $value) => $value === null ? '' : t($value);
+        $vars  = ['who' => $who, 'old' => $old, 'new' => $new];
+
         return match ($event['event_type']) {
-            'status'              => "{$who} ändrade status från {$old} till {$new}",
-            'priority'            => "{$who} ändrade prioritet från {$old} till {$new}",
-            'category_id'         => "{$who} ändrade kategori till " . ($new ?? 'ingen'),
+            'status'              => t('{who} ändrade status från {old} till {new}', ['old' => $label($old), 'new' => $label($new)] + $vars),
+            'priority'            => t('{who} ändrade prioritet från {old} till {new}', ['old' => $label($old), 'new' => $label($new)] + $vars),
+            'category_id'         => t('{who} ändrade kategori till {new}', ['new' => $new ?? t('ingen')] + $vars),
             'assigned_to'         => match (true) {
-                $new === null => "{$who} tog bort tilldelningen",
-                $new === $who => "{$who} tog ärendet",
-                default       => "{$who} tilldelade ärendet till {$new}",
+                $new === null => t('{who} tog bort tilldelningen', $vars),
+                $new === $who => t('{who} tog ärendet', $vars),
+                default       => t('{who} tilldelade ärendet till {new}', $vars),
             },
-            'subject'             => "{$who} ändrade ämnet till \"{$new}\"",
-            'participant_added'   => "{$who} lade till {$new} i ärendet",
-            'participant_removed' => "{$who} tog bort {$old} från ärendet",
-            'resolution'          => "{$who} angav orsak: {$new}",
-            'auto_closed'         => "Ärendet stängdes automatiskt efter {$new} dagar utan svar",
-            default               => "{$who}: {$event['event_type']}",
+            'subject'             => t('{who} ändrade ämnet till "{new}"', $vars),
+            'participant_added'   => t('{who} lade till {new} i ärendet', $vars),
+            'participant_removed' => t('{who} tog bort {old} från ärendet', $vars),
+            'resolution'          => t('{who} angav orsak: {new}', ['new' => $label($new)] + $vars),
+            'auto_closed'         => t('Ärendet stängdes automatiskt efter {new} dagar utan svar', $vars),
+            default               => $who . ': ' . $event['event_type'],
         };
     }
 }

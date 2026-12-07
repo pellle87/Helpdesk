@@ -81,7 +81,7 @@ class Catalog
             $note = trim((string) ($notes[$itemId] ?? ''));
 
             if ($item['needs_note'] && $note === '') {
-                $errors[] = 'Fyll i "' . ($item['note_label'] ?: 'kommentar') . '" för ' . $item['name'] . '.';
+                $errors[] = t('Fyll i "') . ($item['note_label'] ?: 'kommentar') . '" för ' . $item['name'] . '.';
                 continue;
             }
 
@@ -93,7 +93,7 @@ class Catalog
         }
 
         if (!$lines && !$errors) {
-            $errors[] = 'Välj minst en artikel.';
+            $errors[] = t('Välj minst en artikel.');
         }
 
         return ['lines' => $lines, 'errors' => $errors];
@@ -106,7 +106,7 @@ class Catalog
      */
     public static function createOrder(array $user, array $lines, array $info): array
     {
-        $subject = 'Beställning: ' . implode(', ', array_map(
+        $subject = t('Beställning: ') . implode(', ', array_map(
             fn ($l) => $l['quantity'] . ' st ' . $l['item']['name'],
             $lines
         ));
@@ -157,15 +157,15 @@ class Catalog
             $row = '- ' . $line['quantity'] . ' st ' . $line['item']['name'] . ' (' . $line['item']['group_name'] . ')';
 
             if ($line['note'] !== '') {
-                $row .= "\n    " . ($line['item']['note_label'] ?: 'Kommentar') . ': ' . $line['note'];
+                $row .= "\n    " . ($line['item']['note_label'] ?: t('Kommentar')) . ': ' . $line['note'];
             }
 
             $rows[] = $row;
         }
 
         $text  = "Beställda artiklar:\n" . implode("\n", $rows) . "\n\n";
-        $text .= 'Beställare: ' . $user['name'] . ' <' . $user['email'] . ">\n";
-        $text .= 'Beställs till: ' . (trim($info['for_whom'] ?? '') !== '' ? trim($info['for_whom']) : $user['name']) . "\n";
+        $text .= t('Beställare: ') . $user['name'] . ' <' . $user['email'] . ">\n";
+        $text .= t('Beställs till: ') . (trim($info['for_whom'] ?? '') !== '' ? trim($info['for_whom']) : $user['name']) . "\n";
 
         if (trim($info['message'] ?? '') !== '') {
             $text .= "\nÖvrigt:\n" . trim($info['message']) . "\n";

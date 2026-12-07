@@ -51,13 +51,13 @@ class Reports
     public static function presets(): array
     {
         return [
-            'this_month'   => 'Denna månad',
-            'last_month'   => 'Förra månaden',
-            'last_30'      => 'Senaste 30 dagarna',
-            'this_quarter' => 'Detta kvartal',
-            'last_quarter' => 'Förra kvartalet',
-            'this_year'    => 'I år',
-            'last_year'    => 'Förra året',
+            'this_month'   => t('Denna månad'),
+            'last_month'   => t('Förra månaden'),
+            'last_30'      => t('Senaste 30 dagarna'),
+            'this_quarter' => t('Detta kvartal'),
+            'last_quarter' => t('Förra kvartalet'),
+            'this_year'    => t('I år'),
+            'last_year'    => t('Förra året'),
         ];
     }
 
@@ -85,22 +85,22 @@ class Reports
      */
     public static function describe(array $f): string
     {
-        $parts = ['Period ' . $f['from'] . ' – ' . $f['to']];
+        $parts = [t('Period ') . $f['from'] . ' – ' . $f['to']];
 
         if ($f['type'] !== '') {
             $parts[] = type_labels()[$f['type']];
         }
         if ($f['category_id']) {
-            $parts[] = 'Kategori: ' . (string) DB::value('SELECT name FROM categories WHERE id = ?', [$f['category_id']]);
+            $parts[] = t('Kategori: ') . (string) DB::value('SELECT name FROM categories WHERE id = ?', [$f['category_id']]);
         }
         if ($f['assigned_to']) {
-            $parts[] = 'Handläggare: ' . (string) DB::value('SELECT name FROM users WHERE id = ?', [$f['assigned_to']]);
+            $parts[] = t('Handläggare: ') . (string) DB::value('SELECT name FROM users WHERE id = ?', [$f['assigned_to']]);
         }
         if ($f['priority'] !== '') {
-            $parts[] = 'Prioritet: ' . priority_label($f['priority']);
+            $parts[] = t('Prioritet: ') . priority_label($f['priority']);
         }
         if ($f['status'] !== '') {
-            $parts[] = $f['status'] === 'open' ? 'Bara öppna' : 'Bara avklarade';
+            $parts[] = $f['status'] === 'open' ? t('Bara öppna') : t('Bara avklarade');
         }
 
         return implode(' · ', $parts);
@@ -237,12 +237,12 @@ class Reports
                 'orders'          => count(array_filter($tickets, fn ($t) => $t['ticket_type'] === 'order')),
                 'via_email'       => count(array_filter($tickets, fn ($t) => $t['source'] === 'email')),
             ],
-            'by_category'   => self::group($tickets, fn ($t) => $t['category_name'] ?: 'Ingen kategori'),
-            'by_assignee'   => self::group($tickets, fn ($t) => $t['assignee_name'] ?: 'Ej tilldelad'),
+            'by_category'   => self::group($tickets, fn ($t) => $t['category_name'] ?: t('Ingen kategori')),
+            'by_assignee'   => self::group($tickets, fn ($t) => $t['assignee_name'] ?: t('Ej tilldelad')),
             'by_priority'   => self::group($tickets, fn ($t) => priority_label($t['priority']), array_values(priority_labels())),
             'by_status'     => self::group($tickets, fn ($t) => status_label($t['status']), array_values(status_labels())),
-            'by_resolution' => self::group($done, fn ($t) => resolution_label($t['resolution_code']) ?: 'Utan orsak'),
-            'by_source'     => self::group($tickets, fn ($t) => ['web' => 'Webben', 'email' => 'Mail', 'operator' => 'Operatör', 'api' => 'API/larm'][$t['source']] ?? $t['source']),
+            'by_resolution' => self::group($done, fn ($t) => resolution_label($t['resolution_code']) ?: t('Utan orsak')),
+            'by_source'     => self::group($tickets, fn ($t) => ['web' => t('Webben'), 'email' => t('Mail'), 'operator' => t('Operatör'), 'api' => 'API/larm'][$t['source']] ?? $t['source']),
             'by_requester'  => array_slice(self::group($tickets, fn ($t) => $t['requester_name']), 0, 10),
             'per_day'       => self::perDay($tickets, $f),
             'order_items'   => self::orderItems($f),

@@ -296,7 +296,7 @@ class Pdf
                 "BT 0.392 0.455 0.545 rg /F1 8 Tf %.2F %.2F Td (%s) Tj ET\n",
                 self::WIDTH - self::MARGIN - 60,
                 self::MARGIN - 14,
-                $this->escape($this->encode('Sida ' . ($i + 1) . ' av ' . $total))
+                $this->escape($this->encode(t('Sida {page} av {total}', ['page' => $i + 1, 'total' => $total])))
             );
 
             $pageId    = 5 + $i * 2;

@@ -238,7 +238,7 @@ function csrf_check(): void
 
     if (!is_string($sent) || !hash_equals(csrf_token(), $sent)) {
         http_response_code(419);
-        exit('Ogiltig säkerhetstoken. Ladda om sidan och försök igen.');
+        exit(t('Ogiltig säkerhetstoken. Ladda om sidan och försök igen.'));
     }
 }
 
@@ -280,17 +280,18 @@ function time_ago(?string $value): string
     $diff = time() - strtotime($value);
 
     if ($diff < 60) {
-        return 'nyss';
+        return t('nyss');
     }
     if ($diff < 3600) {
-        return 'för ' . floor($diff / 60) . ' min sedan';
+        return t('för {count} min sedan', ['count' => (int) floor($diff / 60)]);
     }
     if ($diff < 86400) {
-        return 'för ' . floor($diff / 3600) . ' tim sedan';
+        return t('för {count} tim sedan', ['count' => (int) floor($diff / 3600)]);
     }
     if ($diff < 86400 * 7) {
         $days = (int) floor($diff / 86400);
-        return 'för ' . $days . ($days === 1 ? ' dag' : ' dagar') . ' sedan';
+
+        return $days === 1 ? t('för 1 dag sedan') : t('för {count} dagar sedan', ['count' => $days]);
     }
 
     return format_datetime($value);
@@ -331,38 +332,38 @@ function format_body(string $text): string
 function status_labels(): array
 {
     return [
-        'new'      => 'Ny',
-        'open'     => 'Pågående',
-        'pending'  => 'Väntar på svar',
-        'resolved' => 'Löst',
-        'closed'   => 'Stängd',
+        'new'      => t('Ny'),
+        'open'     => t('Pågående'),
+        'pending'  => t('Väntar på svar'),
+        'resolved' => t('Löst'),
+        'closed'   => t('Stängd'),
     ];
 }
 
 function priority_labels(): array
 {
     return [
-        'low'    => 'Låg',
-        'normal' => 'Normal',
-        'high'   => 'Hög',
-        'urgent' => 'Akut',
+        'low'    => t('Låg'),
+        'normal' => t('Normal'),
+        'high'   => t('Hög'),
+        'urgent' => t('Akut'),
     ];
 }
 
 function role_labels(): array
 {
     return [
-        'user'     => 'Användare',
-        'operator' => 'Operatör',
-        'admin'    => 'Administratör',
+        'user'     => t('Användare'),
+        'operator' => t('Operatör'),
+        'admin'    => t('Administratör'),
     ];
 }
 
 function type_labels(): array
 {
     return [
-        'incident' => 'Ärende',
-        'order'    => 'Beställning',
+        'incident' => t('Ärende'),
+        'order'    => t('Beställning'),
     ];
 }
 
@@ -372,13 +373,13 @@ function type_labels(): array
 function resolution_labels(): array
 {
     return [
-        'solved'      => 'Åtgärdat',
-        'workaround'  => 'Tillfällig lösning',
-        'user_solved' => 'Användaren löste själv',
-        'duplicate'   => 'Dubblett',
-        'wont_fix'    => 'Åtgärdas inte',
-        'no_response' => 'Inget svar från användaren',
-        'not_it'      => 'Inte ett IT-ärende',
+        'solved'      => t('Åtgärdat'),
+        'workaround'  => t('Tillfällig lösning'),
+        'user_solved' => t('Användaren löste själv'),
+        'duplicate'   => t('Dubblett'),
+        'wont_fix'    => t('Åtgärdas inte'),
+        'no_response' => t('Inget svar från användaren'),
+        'not_it'      => t('Inte ett IT-ärende'),
     ];
 }
 

@@ -13,21 +13,21 @@ if (is_post()) {
     $days = max(0, min(365, (int) ($_POST['auto_close_days'] ?? 7)));
     DB::setSetting('tickets_auto_close_days', (string) $days);
 
-    flash('success', 'Inställningarna är sparade.');
+    flash('success', t('Inställningarna är sparade.'));
     redirect('admin/tickets.php');
 }
 
 $days    = Tickets::autoCloseDays();
 $pending = (int) DB::value("SELECT COUNT(*) FROM tickets WHERE status = 'resolved'");
 
-layout_header('Ärenden', 'admin');
+layout_header(t('Ärenden'), 'admin');
 admin_nav('tickets');
 ?>
 
 <div class="page-head">
     <div>
-        <h1>Ärenden</h1>
-        <p class="muted">Hur lösta och stängda ärenden hanteras.</p>
+        <h1><?= t('Ärenden') ?></h1>
+        <p class="muted"><?= t('Hur lösta och stängda ärenden hanteras.') ?></p>
     </div>
 </div>
 
@@ -35,37 +35,37 @@ admin_nav('tickets');
     <form method="post" class="card form">
         <?= csrf_field() ?>
 
-        <h3>Automatisk stängning</h3>
+        <h3><?= t('Automatisk stängning') ?></h3>
 
-        <label for="auto_close_days">Stäng lösta ärenden efter (dagar utan svar)</label>
+        <label for="auto_close_days"><?= t('Stäng lösta ärenden efter (dagar utan svar)') ?></label>
         <input type="number" id="auto_close_days" name="auto_close_days" min="0" max="365" value="<?= $days ?>" class="input-small">
         <p class="hint">
-            0 = stäng aldrig automatiskt. Svarar användaren innan dess öppnas ärendet igen.
-            Just nu finns <?= $pending ?> lösta ärenden som väntar.
+            <?= t('0 = stäng aldrig automatiskt. Svarar användaren innan dess öppnas ärendet igen.
+            Just nu finns') ?> <?= $pending ?> <?= t('lösta ärenden som väntar.') ?>
         </p>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Spara</button>
+            <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
         </div>
     </form>
 
     <div class="card">
-        <h3>Löst och stängt</h3>
+        <h3><?= t('Löst och stängt') ?></h3>
         <dl class="details">
-            <dt>Löst</dt>
+            <dt><?= t('Löst') ?></dt>
             <dd>
-                En lösning är levererad och väntar på bekräftelse. Användaren kan svara,
-                då öppnas ärendet igen. Stängs automatiskt efter antalet dagar till vänster.
+                <?= t('En lösning är levererad och väntar på bekräftelse. Användaren kan svara,
+                då öppnas ärendet igen. Stängs automatiskt efter antalet dagar till vänster.') ?>
             </dd>
-            <dt>Stängt</dt>
+            <dt><?= t('Stängt') ?></dt>
             <dd>
-                Slutgiltigt. Användaren kan inte kommentera, och ett mailsvar blir ett nytt ärende
-                med hänvisning till det gamla. Operatörer kan öppna det igen genom att byta status.
+                <?= t('Slutgiltigt. Användaren kan inte kommentera, och ett mailsvar blir ett nytt ärende
+                med hänvisning till det gamla. Operatörer kan öppna det igen genom att byta status.') ?>
             </dd>
-            <dt>Orsak</dt>
+            <dt><?= t('Orsak') ?></dt>
             <dd><?= h(implode(', ', resolution_labels())) ?></dd>
         </dl>
-        <p class="hint">Både Löst och Stängd kräver orsak och lösning. Lösningen mailas till användaren.</p>
+        <p class="hint"><?= t('Både Löst och Stängd kräver orsak och lösning. Lösningen mailas till användaren.') ?></p>
     </div>
 </div>
 

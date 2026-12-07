@@ -222,7 +222,7 @@ class M365Roles
             $value = (string) ($user['id'] ?? '');
 
             if ($value === '') {
-                throw new RuntimeException('Användaren hittades inte i Entra ID.');
+                throw new RuntimeException(t('Användaren hittades inte i Entra ID.'));
             }
         }
 

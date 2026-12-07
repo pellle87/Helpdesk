@@ -9,14 +9,14 @@ $attachment = Attachments::find((int) ($_GET['id'] ?? 0));
 
 if (!$attachment) {
     http_response_code(404);
-    exit('Bilagan hittades inte.');
+    exit(t('Bilagan hittades inte.'));
 }
 
 $ticket = Tickets::find((int) $attachment['ticket_id']);
 
 if (!$ticket || !Tickets::canView($ticket, $user)) {
     http_response_code(404);
-    exit('Bilagan hittades inte.');
+    exit(t('Bilagan hittades inte.'));
 }
 
 // Bilagor på interna anteckningar visas bara för operatörer
@@ -25,7 +25,7 @@ if ($attachment['comment_id'] && !Auth::isOperator($user)) {
 
     if ($internal) {
         http_response_code(404);
-        exit('Bilagan hittades inte.');
+        exit(t('Bilagan hittades inte.'));
     }
 }
 
@@ -33,7 +33,7 @@ $path = Attachments::fullPath($attachment);
 
 if (!is_file($path)) {
     http_response_code(404);
-    exit('Filen saknas på disken.');
+    exit(t('Filen saknas på disken.'));
 }
 
 // Visa bara bilder inline, allt annat laddas ner

@@ -7,7 +7,7 @@ require __DIR__ . '/../src/bootstrap.php';
 $user = Auth::user();
 
 if (!$user) {
-    json_response(['ok' => false, 'error' => 'Du är inte inloggad.'], 401);
+    json_response(['ok' => false, 'error' => t('Du är inte inloggad.')], 401);
 }
 
 $action = $_GET['action'] ?? '';
@@ -15,7 +15,7 @@ $action = $_GET['action'] ?? '';
 // Sökning är GET, allt annat kräver POST + CSRF
 if ($action !== 'search_users') {
     if (!is_post()) {
-        json_response(['ok' => false, 'error' => 'Fel metod.'], 405);
+        json_response(['ok' => false, 'error' => t('Fel metod.')], 405);
     }
     csrf_check();
 }
@@ -31,7 +31,7 @@ function api_ticket(array $user): array
     $ticket   = Tickets::find($ticketId);
 
     if (!$ticket || !Tickets::canView($ticket, $user)) {
-        json_response(['ok' => false, 'error' => 'Ärendet hittades inte.'], 404);
+        json_response(['ok' => false, 'error' => t('Ärendet hittades inte.')], 404);
     }
 
     return $ticket;
@@ -40,7 +40,7 @@ function api_ticket(array $user): array
 function api_require_operator(bool $isOperator): void
 {
     if (!$isOperator) {
-        json_response(['ok' => false, 'error' => 'Behörighet saknas.'], 403);
+        json_response(['ok' => false, 'error' => t('Behörighet saknas.')], 403);
     }
 }
 
@@ -58,7 +58,7 @@ try {
 
             // Stängda ärenden är låsta för användare
             if ($ticket['status'] === 'closed' && !$isOperator) {
-                json_response(['ok' => false, 'error' => 'Ärendet är stängt. Skapa ett nytt ärende om du behöver mer hjälp.'], 403);
+                json_response(['ok' => false, 'error' => t('Ärendet är stängt. Skapa ett nytt ärende om du behöver mer hjälp.')], 403);
             }
 
             // Svar som samtidigt löser eller stänger ärendet: texten är lösningen
@@ -67,22 +67,22 @@ try {
 
             if ($resolving) {
                 if ($internal) {
-                    json_response(['ok' => false, 'error' => 'Lösningen ska synas för användaren. Avmarkera intern anteckning.'], 422);
+                    json_response(['ok' => false, 'error' => t('Lösningen ska synas för användaren. Avmarkera intern anteckning.')], 422);
                 }
 
                 if (!array_key_exists((string) ($_POST['resolution_code'] ?? ''), resolution_labels())) {
-                    json_response(['ok' => false, 'error' => 'Välj en orsak.'], 422);
+                    json_response(['ok' => false, 'error' => t('Välj en orsak.')], 422);
                 }
 
                 if ($body === '') {
-                    json_response(['ok' => false, 'error' => 'Beskriv lösningen i svaret.'], 422);
+                    json_response(['ok' => false, 'error' => t('Beskriv lösningen i svaret.')], 422);
                 }
             }
             $files    = Attachments::normalizeFiles($_FILES['files'] ?? null);
             $hasFiles = (bool) array_filter($files, fn ($f) => $f['error'] !== UPLOAD_ERR_NO_FILE);
 
             if ($body === '' && !$hasFiles) {
-                json_response(['ok' => false, 'error' => 'Skriv något eller bifoga en fil.'], 422);
+                json_response(['ok' => false, 'error' => t('Skriv något eller bifoga en fil.')], 422);
             }
 
             $errors = Attachments::validateUploads($files);
@@ -92,7 +92,7 @@ try {
             }
 
             if ($body === '') {
-                $body = '(bifogade filer)';
+                $body = t('(bifogade filer)');
             }
 
             $commentId = Tickets::addComment($ticketId, (int) $user['id'], $body, $internal, 'web');
@@ -141,11 +141,11 @@ try {
             };
 
             if (!$valid) {
-                json_response(['ok' => false, 'error' => 'Ogiltigt värde.'], 422);
+                json_response(['ok' => false, 'error' => t('Ogiltigt värde.')], 422);
             }
 
             if ($field === 'status' && in_array($value, ['resolved', 'closed'], true)) {
-                json_response(['ok' => false, 'error' => 'Ange orsak och lösning.', 'needs_resolution' => true], 422);
+                json_response(['ok' => false, 'error' => t('Ange orsak och lösning.'), 'needs_resolution' => true], 422);
             }
 
             $changed = Tickets::setField($ticketId, $field, $value === '' ? null : $value, (int) $user['id']);
@@ -210,7 +210,7 @@ try {
             $email  = trim((string) ($_POST['email'] ?? ''));
 
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                json_response(['ok' => false, 'error' => 'Ogiltig e-postadress.'], 422);
+                json_response(['ok' => false, 'error' => t('Ogiltig e-postadress.')], 422);
             }
 
             $participant = Users::findOrCreate($email, '', 'email');
@@ -227,7 +227,7 @@ try {
             $ticket = api_ticket($user);
             $ok     = Tickets::removeParticipant((int) $ticket['id'], (int) ($_POST['user_id'] ?? 0), (int) $user['id']);
 
-            json_response(['ok' => $ok, 'error' => $ok ? null : 'Kunde inte ta bort deltagaren.']);
+            json_response(['ok' => $ok, 'error' => $ok ? null : t('Kunde inte ta bort deltagaren.')]);
 
         // -------------------------------------------------
         // Att göra (operatörer)
@@ -238,7 +238,7 @@ try {
             $list = Todos::findForUser((int) ($_POST['list_id'] ?? 0), (int) $user['id']);
 
             if (!$list) {
-                json_response(['ok' => false, 'error' => 'Listan hittades inte.'], 404);
+                json_response(['ok' => false, 'error' => t('Listan hittades inte.')], 404);
             }
 
             try {
@@ -262,7 +262,7 @@ try {
             $item = Todos::findItemForUser((int) ($_POST['id'] ?? 0), (int) $user['id']);
 
             if (!$item) {
-                json_response(['ok' => false, 'error' => 'Punkten hittades inte.'], 404);
+                json_response(['ok' => false, 'error' => t('Punkten hittades inte.')], 404);
             }
 
             if ($action === 'todo_toggle') {
@@ -314,13 +314,13 @@ try {
         // -------------------------------------------------
         case 'm365_groups':
             if (!Auth::isAdmin($user)) {
-                json_response(['ok' => false, 'error' => 'Behörighet saknas.'], 403);
+                json_response(['ok' => false, 'error' => t('Behörighet saknas.')], 403);
             }
 
             try {
                 $groups = M365Roles::searchGroups((string) ($_POST['q'] ?? ''));
             } catch (Throwable $e) {
-                json_response(['ok' => false, 'error' => 'Kunde inte söka i Entra ID. Saknas behörigheten GroupMember.Read.All?'], 502);
+                json_response(['ok' => false, 'error' => t('Kunde inte söka i Entra ID. Saknas behörigheten GroupMember.Read.All?')], 502);
             }
 
             json_response(['ok' => true, 'groups' => $groups]);
@@ -349,11 +349,11 @@ try {
             json_response(['ok' => true, 'users' => Users::search($term)]);
 
         default:
-            json_response(['ok' => false, 'error' => 'Okänd åtgärd.'], 400);
+            json_response(['ok' => false, 'error' => t('Okänd åtgärd.')], 400);
     }
 } catch (Throwable $e) {
     error_log('Helpdesk API: ' . $e->getMessage());
 
-    $message = config('app.debug', false) ? $e->getMessage() : 'Ett fel uppstod.';
+    $message = config('app.debug', false) ? $e->getMessage() : t('Ett fel uppstod.');
     json_response(['ok' => false, 'error' => $message], 500);
 }

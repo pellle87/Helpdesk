@@ -24,7 +24,7 @@ class Users
         $email = mb_strtolower(trim($email));
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new InvalidArgumentException('Ogiltig e-postadress: ' . $email);
+            throw new InvalidArgumentException(t('Ogiltig e-postadress: ') . $email);
         }
 
         $name = trim($name);

@@ -188,31 +188,31 @@ class Kb
     public static function storeImage(array $file, int $userId): int
     {
         if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-            throw new InvalidArgumentException('Bilden kunde inte laddas upp.');
+            throw new InvalidArgumentException(t('Bilden kunde inte laddas upp.'));
         }
 
         if ($file['size'] > self::MAX_IMAGE_BYTES) {
-            throw new InvalidArgumentException('Bilden är för stor (max 10 MB).');
+            throw new InvalidArgumentException(t('Bilden är för stor (max 10 MB).'));
         }
 
         // Kontrollera innehållet, inte filnamnet
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) ?: '';
 
         if (!isset(self::IMAGE_TYPES[$mime]) || @getimagesize($file['tmp_name']) === false) {
-            throw new InvalidArgumentException('Filen är ingen bild (PNG, JPG, GIF eller WebP).');
+            throw new InvalidArgumentException(t('Filen är ingen bild (PNG, JPG, GIF eller WebP).'));
         }
 
         $subDir = 'kb/' . date('Y/m');
         $dir    = APP_ROOT . '/storage/' . $subDir;
 
         if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) {
-            throw new RuntimeException('Kan inte skapa mappen för bilder.');
+            throw new RuntimeException(t('Kan inte skapa mappen för bilder.'));
         }
 
         $stored = $subDir . '/' . bin2hex(random_bytes(16)) . '.' . self::IMAGE_TYPES[$mime];
 
         if (!move_uploaded_file($file['tmp_name'], APP_ROOT . '/storage/' . $stored)) {
-            throw new RuntimeException('Kunde inte spara bilden.');
+            throw new RuntimeException(t('Kunde inte spara bilden.'));
         }
 
         return DB::insert('kb_images', [
@@ -315,14 +315,14 @@ class Kb
         $image = DB::one('SELECT * FROM kb_images WHERE id = ?', [$id]);
 
         if (!$image) {
-            throw new InvalidArgumentException('Bilden finns inte.');
+            throw new InvalidArgumentException(t('Bilden finns inte.'));
         }
 
         $usedIn = self::imageUsage()[$id] ?? [];
 
         if ($usedIn) {
             throw new InvalidArgumentException(
-                'Bilden används i ' . implode(', ', array_column($usedIn, 'title')) . '. Ta bort den ur texten först.'
+                t('Bilden används i ') . implode(', ', array_column($usedIn, 'title')) . t('. Ta bort den ur texten först.')
             );
         }
 

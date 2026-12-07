@@ -15,7 +15,7 @@ function layout_header(string $title, string $active = ''): void
     $theme   = $user['theme'] ?? 'auto';
     ?>
 <!DOCTYPE html>
-<html lang="sv" data-theme="<?= h($theme) ?>">
+<html lang="<?= h(I18n::locale()) ?>" data-theme="<?= h($theme) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -39,23 +39,23 @@ function layout_header(string $title, string $active = ''): void
             <?= h($appName) ?>
         </a>
 
-        <button class="menu-toggle" type="button" aria-label="Meny">&#9776;</button>
+        <button class="menu-toggle" type="button" aria-label="<?= t('Meny') ?>">&#9776;</button>
 
         <nav class="mainnav">
-            <a href="<?= h(url('index.php')) ?>" class="<?= $active === 'tickets' ? 'active' : '' ?>">Ärenden</a>
-            <a href="<?= h(url('ticket_new.php')) ?>" class="<?= $active === 'new' ? 'active' : '' ?>">Nytt ärende</a>
-            <a href="<?= h(url('order.php')) ?>" class="<?= $active === 'order' ? 'active' : '' ?>">Beställ</a>
+            <a href="<?= h(url('index.php')) ?>" class="<?= $active === 'tickets' ? 'active' : '' ?>"><?= t('Ärenden') ?></a>
+            <a href="<?= h(url('ticket_new.php')) ?>" class="<?= $active === 'new' ? 'active' : '' ?>"><?= t('Nytt ärende') ?></a>
+            <a href="<?= h(url('order.php')) ?>" class="<?= $active === 'order' ? 'active' : '' ?>"><?= t('Beställ') ?></a>
 
-            <a href="<?= h(url('kb.php')) ?>" class="<?= $active === 'kb' ? 'active' : '' ?>">Instruktioner</a>
+            <a href="<?= h(url('kb.php')) ?>" class="<?= $active === 'kb' ? 'active' : '' ?>"><?= t('Instruktioner') ?></a>
 
             <?php if (Auth::isOperator()): ?>
-                <a href="<?= h(url('reports.php')) ?>" class="<?= $active === 'reports' ? 'active' : '' ?>">Rapporter</a>
+                <a href="<?= h(url('reports.php')) ?>" class="<?= $active === 'reports' ? 'active' : '' ?>"><?= t('Rapporter') ?></a>
             <?php endif; ?>
 
             <?php if (Auth::isOperator()): ?>
                 <?php $todoCount = Todos::openCount((int) $user['id']); ?>
                 <a href="<?= h(url('todo.php')) ?>" class="<?= $active === 'todo' ? 'active' : '' ?>">
-                    Att göra
+                    <?= t('Att göra') ?>
                     <?php if ($todoCount > 0): ?>
                         <span class="nav-count"><?= $todoCount ?></span>
                     <?php endif; ?>
@@ -63,20 +63,20 @@ function layout_header(string $title, string $active = ''): void
             <?php endif; ?>
 
             <?php if (Auth::isAdmin()): ?>
-                <a href="<?= h(url('admin/users.php')) ?>" class="<?= $active === 'admin' ? 'active' : '' ?>">Administration</a>
+                <a href="<?= h(url('admin/users.php')) ?>" class="<?= $active === 'admin' ? 'active' : '' ?>"><?= t('Administration') ?></a>
             <?php endif; ?>
         </nav>
 
         <div class="usermenu">
-            <button type="button" class="theme-toggle" title="Byt tema (följ systemet / ljust / mörkt)" data-theme="<?= h($theme) ?>">
+            <button type="button" class="theme-toggle" title="<?= t('Byt tema (följ systemet / ljust / mörkt)') ?>" data-theme="<?= h($theme) ?>">
                 <span class="theme-icon"></span>
-                <span class="theme-label"><?= h(['auto' => 'Tema: följ systemet', 'light' => 'Tema: ljust', 'dark' => 'Tema: mörkt'][$theme] ?? '') ?></span>
+                <span class="theme-label"><?= h(['auto' => t('Tema: följ systemet'), 'light' => 'Tema: ljust', 'dark' => t('Tema: mörkt')][$theme] ?? '') ?></span>
             </button>
             <a href="<?= h(url('profile.php')) ?>" class="<?= $active === 'profile' ? 'active' : '' ?>">
                 <?= h($user['name']) ?>
                 <span class="role-tag"><?= h(role_labels()[$user['role']] ?? '') ?></span>
             </a>
-            <a href="<?= h(url('logout.php')) ?>">Logga ut</a>
+            <a href="<?= h(url('logout.php')) ?>"><?= t('Logga ut') ?></a>
         </div>
     </header>
 <?php endif; ?>
@@ -89,10 +89,10 @@ function layout_header(string $title, string $active = ''): void
     ?>
     <?php if ($showUrlWarning && ($detected = base_url_mismatch())): ?>
         <div class="alert alert-error">
-            <strong>Fel adress i config.php:</strong>
-            <code>app.base_url</code> är <code><?= h(config('app.base_url')) ?></code>,
-            men sidan nås på <code><?= h($detected) ?></code>.
-            Länkar och omdirigeringar blir fel tills du ändrar den.
+            <strong><?= t('Fel adress i config.php:') ?></strong>
+            <code>app.base_url</code> <?= t('är') ?> <code><?= h(config('app.base_url')) ?></code><?= t(',
+            men sidan nås på') ?> <code><?= h($detected) ?></code><?= t('.
+            Länkar och omdirigeringar blir fel tills du ändrar den.') ?>
         </div>
     <?php endif; ?>
 
@@ -109,11 +109,14 @@ function layout_footer(): void
 </main>
 
 <footer class="footer">
-    <?= h(config('app.name', 'Helpdesk')) ?> &middot; version <?= APP_VERSION ?>
+    <?= h(config('app.name', 'Helpdesk')) ?> <?= t('&middot; version') ?> <?= APP_VERSION ?>
 </footer>
 
 <!-- jQuery skickas med lokalt så att systemet fungerar utan internet -->
 <script src="<?= h($base) ?>/assets/vendor/jquery-3.6.1.min.js"></script>
+<?php if ($i18n = I18n::jsDictionary()): ?>
+    <script type="application/json" id="i18n"><?= json_encode($i18n, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+<?php endif; ?>
 <script src="<?= h($base) ?>/assets/js/app.js?v=<?= APP_VERSION ?>"></script>
 </body>
 </html>

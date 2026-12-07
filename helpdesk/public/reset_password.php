@@ -20,9 +20,9 @@ if ($valid && is_post()) {
     $repeat = (string) ($_POST['repeat_password'] ?? '');
 
     if (mb_strlen($new) < $minLen) {
-        $errors[] = "Lösenordet måste vara minst {$minLen} tecken.";
+        $errors[] = t('Lösenordet måste vara minst {count} tecken.', ['count' => $minLen]);
     } elseif ($new !== $repeat) {
-        $errors[] = 'Lösenorden matchar inte.';
+        $errors[] = t('Lösenorden matchar inte.');
     } else {
         DB::transaction(function () use ($row, $new) {
             DB::update('users', [
@@ -39,7 +39,7 @@ if ($valid && is_post()) {
 
         Auth::login(Users::find((int) $row['user_id']));
 
-        flash('success', 'Ditt lösenord är sparat och du är inloggad.');
+        flash('success', t('Ditt lösenord är sparat och du är inloggad.'));
         redirect('index.php');
     }
 }
@@ -49,21 +49,21 @@ if ($valid && Auth::check() && Auth::id() !== (int) $row['user_id']) {
     Auth::logout();
 }
 
-layout_header('Välj lösenord');
+layout_header(t('Välj lösenord'));
 ?>
 
 <div class="login-box card">
     <?php if (!$valid): ?>
-        <h1>Länken fungerar inte</h1>
-        <p class="muted">Länken har gått ut eller redan använts. Be om en ny.</p>
+        <h1><?= t('Länken fungerar inte') ?></h1>
+        <p class="muted"><?= t('Länken har gått ut eller redan använts. Be om en ny.') ?></p>
         <?php if (config('auth.password_reset_enabled', true)): ?>
-            <a href="<?= h(url('forgot_password.php')) ?>" class="btn btn-primary btn-block">Skicka ny länk</a>
+            <a href="<?= h(url('forgot_password.php')) ?>" class="btn btn-primary btn-block"><?= t('Skicka ny länk') ?></a>
         <?php endif; ?>
-        <a href="<?= h(url('login.php')) ?>" class="btn btn-block">Till inloggningen</a>
+        <a href="<?= h(url('login.php')) ?>" class="btn btn-block"><?= t('Till inloggningen') ?></a>
     <?php else: ?>
-        <h1><?= $row['purpose'] === 'invite' ? 'Välkommen!' : 'Välj nytt lösenord' ?></h1>
+        <h1><?= $row['purpose'] === 'invite' ? t('Välkommen!') : t('Välj nytt lösenord') ?></h1>
         <p class="muted">
-            Konto: <strong><?= h($row['email']) ?></strong>
+            <?= t('Konto:') ?> <strong><?= h($row['email']) ?></strong>
         </p>
 
         <?php foreach ($errors as $error): ?>
@@ -75,13 +75,13 @@ layout_header('Välj lösenord');
             <input type="hidden" name="token" value="<?= h($token) ?>">
             <input type="email" value="<?= h($row['email']) ?>" autocomplete="username" hidden>
 
-            <label for="new_password">Nytt lösenord (minst <?= $minLen ?> tecken)</label>
+            <label for="new_password"><?= t('Nytt lösenord (minst') ?> <?= $minLen ?> <?= t('tecken)') ?></label>
             <input type="password" id="new_password" name="new_password" required minlength="<?= $minLen ?>" autocomplete="new-password" autofocus>
 
-            <label for="repeat_password">Upprepa lösenordet</label>
+            <label for="repeat_password"><?= t('Upprepa lösenordet') ?></label>
             <input type="password" id="repeat_password" name="repeat_password" required autocomplete="new-password">
 
-            <button type="submit" class="btn btn-primary btn-block">Spara och logga in</button>
+            <button type="submit" class="btn btn-primary btn-block"><?= t('Spara och logga in') ?></button>
         </form>
     <?php endif; ?>
 </div>

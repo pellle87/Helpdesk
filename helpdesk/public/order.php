@@ -33,18 +33,18 @@ if (is_post()) {
 
         Notifier::ticketCreated($result['ticket_id'], $result['comment_id']);
 
-        flash('success', 'Tack! Din beställning är registrerad som ärende #' . $result['ticket_id'] . '.');
+        flash('success', t('Tack! Din beställning är registrerad som ärende #') . $result['ticket_id'] . '.');
         redirect('ticket.php', ['id' => $result['ticket_id']]);
     }
 }
 
-layout_header('Beställ', 'order');
+layout_header(t('Beställ'), 'order');
 ?>
 
 <div class="page-head">
     <div>
-        <h1>Beställ</h1>
-        <p class="muted">Välj det du behöver. Beställningen skickas till supporten som ett ärende.</p>
+        <h1><?= t('Beställ') ?></h1>
+        <p class="muted"><?= t('Välj det du behöver. Beställningen skickas till supporten som ett ärende.') ?></p>
     </div>
 </div>
 
@@ -53,7 +53,7 @@ layout_header('Beställ', 'order');
 <?php endforeach; ?>
 
 <?php if (!$groups): ?>
-    <div class="card empty"><p>Det finns inga artiklar att beställa just nu.</p></div>
+    <div class="card empty"><p><?= t('Det finns inga artiklar att beställa just nu.') ?></p></div>
 <?php else: ?>
     <form method="post" class="order-form" id="order-form">
         <?= csrf_field() ?>
@@ -79,15 +79,15 @@ layout_header('Beställ', 'order');
                                 </div>
 
                                 <div class="qty-control">
-                                    <button type="button" class="qty-btn" data-step="-1" aria-label="Minska">&minus;</button>
+                                    <button type="button" class="qty-btn" data-step="-1" aria-label="<?= t('Minska') ?>">&minus;</button>
                                     <input type="number" name="qty[<?= $id ?>]" value="<?= $current ?>"
                                            min="0" max="<?= (int) $item['max_qty'] ?>" class="qty-input">
-                                    <button type="button" class="qty-btn" data-step="1" aria-label="Öka">+</button>
+                                    <button type="button" class="qty-btn" data-step="1" aria-label="<?= t('Öka') ?>">+</button>
                                 </div>
 
                                 <?php if ($item['needs_note']): ?>
                                     <div class="item-note" <?= $selected ? '' : 'hidden' ?>>
-                                        <label><?= h($item['note_label'] ?: 'Kommentar') ?> *</label>
+                                        <label><?= h($item['note_label'] ?: t('Kommentar')) ?> *</label>
                                         <input type="text" name="note[<?= $id ?>]" value="<?= h($notes[$id] ?? '') ?>" maxlength="500">
                                     </div>
                                 <?php endif; ?>
@@ -99,19 +99,19 @@ layout_header('Beställ', 'order');
 
             <aside class="order-side">
                 <div class="card sticky form" id="order-summary">
-                    <h3>Din beställning</h3>
+                    <h3><?= t('Din beställning') ?></h3>
                     <ul class="cart-list" id="cart-list">
-                        <li class="muted">Inget valt ännu.</li>
+                        <li class="muted"><?= t('Inget valt ännu.') ?></li>
                     </ul>
 
-                    <label for="for_whom">Beställs till</label>
+                    <label for="for_whom"><?= t('Beställs till') ?></label>
                     <input type="text" id="for_whom" name="for_whom" value="<?= h($info['for_whom']) ?>"
                            placeholder="<?= h($user['name']) ?> (lämna tomt om det gäller dig)">
 
-                    <label for="message">Övrigt</label>
+                    <label for="message"><?= t('Övrigt') ?></label>
                     <textarea id="message" name="message" rows="3"><?= h($info['message']) ?></textarea>
 
-                    <button type="submit" class="btn btn-primary btn-block">Skicka beställning</button>
+                    <button type="submit" class="btn btn-primary btn-block"><?= t('Skicka beställning') ?></button>
                 </div>
             </aside>
         </div>
@@ -119,7 +119,7 @@ layout_header('Beställ', 'order');
         <!-- Mobil: fast rad längst ner som leder till beställningen -->
         <div class="order-mobile-bar" hidden>
             <span id="order-mobile-count"></span>
-            <a href="#order-summary" class="btn btn-primary">Till beställningen</a>
+            <a href="#order-summary" class="btn btn-primary"><?= t('Till beställningen') ?></a>
         </div>
     </form>
 <?php endif; ?>

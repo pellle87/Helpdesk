@@ -22,15 +22,15 @@ if (is_post()) {
     $repeat        = (string) ($_POST['repeat_password'] ?? '');
 
     if ($form['name'] === '') {
-        $errors[] = 'Ange ditt namn.';
+        $errors[] = t('Ange ditt namn.');
     }
     if (!filter_var($form['email'], FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'Ogiltig e-postadress.';
+        $errors[] = t('Ogiltig e-postadress.');
     }
     if (mb_strlen($password) < $minLen) {
-        $errors[] = "Lösenordet måste vara minst {$minLen} tecken.";
+        $errors[] = t('Lösenordet måste vara minst {count} tecken.', ['count' => $minLen]);
     } elseif ($password !== $repeat) {
-        $errors[] = 'Lösenorden matchar inte.';
+        $errors[] = t('Lösenorden matchar inte.');
     }
 
     if (!$errors) {
@@ -58,17 +58,17 @@ if (is_post()) {
         remember_trusted_base_url();
         Auth::login(Users::find($userId));
 
-        flash('success', 'Välkommen! Ditt administratörskonto är skapat. Fortsätt gärna i Administration.');
+        flash('success', t('Välkommen! Ditt administratörskonto är skapat. Fortsätt gärna i Administration.'));
         redirect('index.php');
     }
 }
 
-layout_header('Kom igång');
+layout_header(t('Kom igång'));
 ?>
 
 <div class="login-box card">
-    <h1>Kom igång</h1>
-    <p class="muted">Skapa administratörskontot för <?= h(config('app.name', 'Helpdesk')) ?>.</p>
+    <h1><?= t('Kom igång') ?></h1>
+    <p class="muted"><?= t('Skapa administratörskontot för') ?> <?= h(config('app.name', 'Helpdesk')) ?>.</p>
 
     <?php foreach ($errors as $error): ?>
         <div class="alert alert-error"><?= h($error) ?></div>
@@ -77,19 +77,19 @@ layout_header('Kom igång');
     <form method="post" class="form">
         <?= csrf_field() ?>
 
-        <label for="name">Namn</label>
+        <label for="name"><?= t('Namn') ?></label>
         <input type="text" id="name" name="name" value="<?= h($form['name']) ?>" required autofocus>
 
-        <label for="email">E-post</label>
+        <label for="email"><?= t('E-post') ?></label>
         <input type="email" id="email" name="email" value="<?= h($form['email']) ?>" required autocomplete="username">
 
-        <label for="password">Lösenord (minst <?= $minLen ?> tecken)</label>
+        <label for="password"><?= t('Lösenord (minst') ?> <?= $minLen ?> <?= t('tecken)') ?></label>
         <input type="password" id="password" name="password" required minlength="<?= $minLen ?>" autocomplete="new-password">
 
-        <label for="repeat_password">Upprepa lösenordet</label>
+        <label for="repeat_password"><?= t('Upprepa lösenordet') ?></label>
         <input type="password" id="repeat_password" name="repeat_password" required autocomplete="new-password">
 
-        <button type="submit" class="btn btn-primary btn-block">Skapa administratör</button>
+        <button type="submit" class="btn btn-primary btn-block"><?= t('Skapa administratör') ?></button>
     </form>
 </div>
 

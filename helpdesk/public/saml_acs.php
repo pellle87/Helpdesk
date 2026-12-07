@@ -4,12 +4,12 @@
  */
 require __DIR__ . '/../src/bootstrap.php';
 
-if (!Saml::enabled() || !is_post() || empty($_POST['SAMLResponse'])) {
+if (!Saml::enabled() || !is_post() || empty($_POST[t('SAMLResponse')])) {
     redirect('login.php');
 }
 
 try {
-    $result = Saml::validateResponse((string) $_POST['SAMLResponse']);
+    $result = Saml::validateResponse((string) $_POST[t('SAMLResponse')]);
 
     // InResponseTo måste matcha en AuthnRequest vi skickat (inom en timme)
     if ($result['in_response_to'] !== null) {
@@ -19,10 +19,10 @@ try {
         )->rowCount();
 
         if ($deleted !== 1) {
-            throw new RuntimeException('Inloggningen hör inte till en förfrågan härifrån. Försök igen.');
+            throw new RuntimeException(t('Inloggningen hör inte till en förfrågan härifrån. Försök igen.'));
         }
     } elseif (!config('saml.allow_idp_initiated', false)) {
-        throw new RuntimeException('Inloggning som startas från IdP:n är inte tillåten. Logga in härifrån i stället.');
+        throw new RuntimeException(t('Inloggning som startas från IdP:n är inte tillåten. Logga in härifrån i stället.'));
     }
 
     // Samma assertion får bara användas en gång
@@ -34,21 +34,21 @@ try {
     )->rowCount();
 
     if ($inserted !== 1) {
-        throw new RuntimeException('Svaret har redan använts.');
+        throw new RuntimeException(t('Svaret har redan använts.'));
     }
 
     // Hitta eller skapa användaren
     $mapped = Saml::mapUser($result);
 
     if (!filter_var($mapped['email'], FILTER_VALIDATE_EMAIL)) {
-        throw new RuntimeException('Identitetsleverantören skickade ingen giltig e-postadress.');
+        throw new RuntimeException(t('Identitetsleverantören skickade ingen giltig e-postadress.'));
     }
 
     $user = Users::findByEmail($mapped['email']);
 
     if ($user) {
         if (!$user['is_active']) {
-            throw new RuntimeException('Ditt konto är inaktiverat.');
+            throw new RuntimeException(t('Ditt konto är inaktiverat.'));
         }
 
         $update = ['name' => $mapped['name']];
@@ -62,7 +62,7 @@ try {
         $user = Users::find((int) $user['id']);
     } else {
         if (!config('saml.auto_provision', true)) {
-            throw new RuntimeException('Det finns inget konto för ' . $mapped['email'] . '. Kontakta supporten.');
+            throw new RuntimeException(t('Det finns inget konto för ') . $mapped['email'] . t('. Kontakta supporten.'));
         }
 
         $role = (string) config('saml.default_role', 'user');
@@ -79,16 +79,16 @@ try {
 
     Auth::login($user);
 
-    $relay = safe_local_path($_POST['RelayState'] ?? '/');
+    $relay = safe_local_path($_POST[t('RelayState')] ?? '/');
 
     header('Location: ' . ($relay === '/' ? url('index.php') : $relay));
     exit;
 } catch (RuntimeException $e) {
     error_log('SAML: ' . $e->getMessage());
-    flash('error', 'SSO-inloggningen misslyckades: ' . $e->getMessage());
+    flash('error', t('SSO-inloggningen misslyckades: ') . $e->getMessage());
     redirect('login.php');
 } catch (Throwable $e) {
     error_log('SAML (oväntat fel): ' . $e->getMessage());
-    flash('error', 'SSO-inloggningen misslyckades. Kontakta supporten.');
+    flash('error', t('SSO-inloggningen misslyckades. Kontakta supporten.'));
     redirect('login.php');
 }

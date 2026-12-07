@@ -85,7 +85,7 @@ class Auth
 
         if (!self::isOperator($user)) {
             http_response_code(403);
-            exit('Du saknar behörighet till denna sida.');
+            exit(t('Du saknar behörighet till denna sida.'));
         }
 
         return $user;
@@ -97,7 +97,7 @@ class Auth
 
         if (!self::isAdmin($user)) {
             http_response_code(403);
-            exit('Du saknar behörighet till denna sida.');
+            exit(t('Du saknar behörighet till denna sida.'));
         }
 
         return $user;

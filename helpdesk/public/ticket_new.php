@@ -22,8 +22,8 @@ if (!empty($_GET['followup'])) {
 }
 
 $form   = [
-    'subject'         => $followup ? 'Uppföljning: ' . $followup['subject'] : '',
-    'body'            => $followup ? 'Uppföljning av ärende #' . $followup['id'] . "\n\n" : '',
+    'subject'         => $followup ? t('Uppföljning: ') . $followup['subject'] : '',
+    'body'            => $followup ? t('Uppföljning av ärende #') . $followup['id'] . "\n\n" : '',
     'category_id'     => '',
     'priority'        => 'normal',
     'requester_email' => '',
@@ -39,11 +39,11 @@ if (is_post()) {
     $files = Attachments::normalizeFiles($_FILES['files'] ?? null);
 
     if ($form['subject'] === '') {
-        $errors[] = 'Ange ett ämne.';
+        $errors[] = t('Ange ett ämne.');
     }
 
     if ($form['body'] === '') {
-        $errors[] = 'Beskriv ärendet.';
+        $errors[] = t('Beskriv ärendet.');
     }
 
     if ($form['category_id'] !== '' && !DB::value('SELECT 1 FROM categories WHERE id = ? AND is_active = 1', [(int) $form['category_id']])) {
@@ -59,7 +59,7 @@ if (is_post()) {
 
     if ($isOperator && $form['requester_email'] !== '') {
         if (!filter_var($form['requester_email'], FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Ogiltig e-postadress för rapportören.';
+            $errors[] = t('Ogiltig e-postadress för rapportören.');
         }
     }
 
@@ -90,18 +90,18 @@ if (is_post()) {
 
         Notifier::ticketCreated($result['ticket_id'], $result['comment_id']);
 
-        flash('success', 'Ärende #' . $result['ticket_id'] . ' har skapats.');
+        flash('success', t('Ärende #') . $result['ticket_id'] . t(' har skapats.'));
         redirect('ticket.php', ['id' => $result['ticket_id']]);
     }
 }
 
-layout_header('Nytt ärende', 'new');
+layout_header(t('Nytt ärende'), 'new');
 ?>
 
 <div class="narrow-page">
 
 <div class="page-head">
-    <h1>Nytt ärende</h1>
+    <h1><?= t('Nytt ärende') ?></h1>
 </div>
 
 <?php foreach ($errors as $error): ?>
@@ -110,7 +110,7 @@ layout_header('Nytt ärende', 'new');
 
 <?php if (!$isOperator && Kb::countVisible($user) > 0): ?>
     <div class="alert alert-info form-narrow">
-        Tips: kolla <a href="<?= h(url('kb.php')) ?>">Instruktioner</a>, det kanske redan finns en lösning.
+        <?= t('Tips: kolla') ?> <a href="<?= h(url('kb.php')) ?>"><?= t('Instruktioner') ?></a><?= t(', det kanske redan finns en lösning.') ?>
     </div>
 <?php endif; ?>
 
@@ -118,22 +118,22 @@ layout_header('Nytt ärende', 'new');
     <?= csrf_field() ?>
 
     <?php if ($isOperator): ?>
-        <label for="requester_email">Rapportör</label>
+        <label for="requester_email"><?= t('Rapportör') ?></label>
         <input type="email" id="requester_email" name="requester_email"
                value="<?= h($form['requester_email']) ?>"
                class="user-autocomplete" autocomplete="off"
-               placeholder="Börja skriva namn eller e-post (tomt = du själv)">
-        <p class="hint">Finns inte adressen skapas användaren automatiskt och får mail om ärendet.</p>
+               placeholder="<?= t('Börja skriva namn eller e-post (tomt = du själv)') ?>">
+        <p class="hint"><?= t('Finns inte adressen skapas användaren automatiskt och får mail om ärendet.') ?></p>
     <?php endif; ?>
 
-    <label for="subject">Ämne</label>
+    <label for="subject"><?= t('Ämne') ?></label>
     <input type="text" id="subject" name="subject" value="<?= h($form['subject']) ?>" maxlength="255" required>
 
     <div class="row">
         <div>
-            <label for="category_id">Kategori</label>
+            <label for="category_id"><?= t('Kategori') ?></label>
             <select id="category_id" name="category_id">
-                <option value="">Välj kategori</option>
+                <option value=""><?= t('Välj kategori') ?></option>
                 <?php foreach ($categories as $category): ?>
                     <option value="<?= (int) $category['id'] ?>" <?= (string) $category['id'] === $form['category_id'] ? 'selected' : '' ?>>
                         <?= h($category['name']) ?>
@@ -143,7 +143,7 @@ layout_header('Nytt ärende', 'new');
         </div>
 
         <div>
-            <label for="priority">Prioritet</label>
+            <label for="priority"><?= t('Prioritet') ?></label>
             <select id="priority" name="priority">
                 <?php foreach (priority_labels() as $key => $label): ?>
                     <option value="<?= h($key) ?>" <?= $form['priority'] === $key ? 'selected' : '' ?>><?= h($label) ?></option>
@@ -152,21 +152,21 @@ layout_header('Nytt ärende', 'new');
         </div>
     </div>
 
-    <label for="body">Beskrivning</label>
+    <label for="body"><?= t('Beskrivning') ?></label>
     <textarea id="body" name="body" rows="8" required class="paste-target"
-              placeholder="Beskriv vad som har hänt. Du kan klistra in skärmdumpar direkt här."><?= h($form['body']) ?></textarea>
+              placeholder="<?= t('Beskriv vad som har hänt. Du kan klistra in skärmdumpar direkt här.') ?>"><?= h($form['body']) ?></textarea>
 
-    <label>Bilagor</label>
+    <label><?= t('Bilagor') ?></label>
     <div class="dropzone" data-input="files">
         <input type="file" name="files[]" id="files" multiple>
-        <p>Dra filer hit, klicka för att välja eller klistra in en bild i textfältet.</p>
+        <p><?= t('Dra filer hit, klicka för att välja eller klistra in en bild i textfältet.') ?></p>
         <ul class="file-list"></ul>
     </div>
-    <p class="hint">Max <?= (int) config('uploads.max_size_mb') ?> MB per fil.</p>
+    <p class="hint"><?= t('Max') ?> <?= (int) config('uploads.max_size_mb') ?> <?= t('MB per fil.') ?></p>
 
     <div class="form-actions">
-        <a href="<?= h(url('index.php')) ?>" class="btn">Avbryt</a>
-        <button type="submit" class="btn btn-primary">Skapa ärende</button>
+        <a href="<?= h(url('index.php')) ?>" class="btn"><?= t('Avbryt') ?></a>
+        <button type="submit" class="btn btn-primary"><?= t('Skapa ärende') ?></button>
     </div>
 </form>
 

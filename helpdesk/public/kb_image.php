@@ -12,7 +12,7 @@ $allowed = $image && Kb::canViewImage($image, $user);
 
 if (!$allowed || !is_file(Kb::imagePath($image))) {
     http_response_code(404);
-    exit('Bilden hittades inte.');
+    exit(t('Bilden hittades inte.'));
 }
 
 $path = Kb::imagePath($image);
