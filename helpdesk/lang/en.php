@@ -411,6 +411,8 @@ return [
         => 'Your password has been saved and you are signed in.',
     'Dra filer hit, klicka för att välja eller klistra in en bild i textfältet.'
         => 'Drag files here, click to choose, or paste an image into the text field.',
+    'Dra för att ändra ordning. Sparas på ditt konto.'
+        => 'Drag to change the order. Saved to your account.',
     'Du förblir inloggad tills webbläsaren stängs, eller i'
         => 'You stay signed in until the browser is closed, or for',
     'Du har bjudits in av {name} till {app}. Där kan du se och skapa ärenden och beställningar.'
@@ -522,6 +524,10 @@ return [
         => 'Most tickets',
     'Flytta hanterade mail till mappen'
         => 'Move processed emails to the folder',
+    'Flytta ner'
+        => 'Move down',
+    'Flytta upp'
+        => 'Move up',
     'Från'
         => 'From',
     'Fyll i "'
@@ -1620,8 +1626,6 @@ return [
         => 'Choose a password here',
     'Välj kategori'
         => 'Choose category',
-    'Välj kolumner'
-        => 'Choose columns',
     'Välj lösenord'
         => 'Choose password',
     'Välj lösenord och aktivera kontot'
@@ -1632,6 +1636,8 @@ return [
         => 'Choose at least one item.',
     'Välj nytt lösenord'
         => 'Choose a new password',
+    'Välj och ordna kolumner'
+        => 'Choose and arrange columns',
     'Välj orsak'
         => 'Choose reason',
     'Välkommen till {app}! Välj ett lösenord för att aktivera ditt konto. Därefter kan du skapa och följa dina ärenden och beställningar.'

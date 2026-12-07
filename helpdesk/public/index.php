@@ -115,26 +115,42 @@ layout_header(t('Ärenden'), 'tickets');
 
     <button type="submit" class="btn"><?= t('Filtrera') ?></button>
 
+    <?php
+    // Kolumner i användarens ordning (sparas per användare)
+    $columns      = TicketColumns::forUser($user, $isOperator);
+    $columnLabels = [
+        'id'        => '#',
+        'subject'   => t('Ämne'),
+        'status'    => t('Status'),
+        'priority'  => t('Prioritet'),
+        'category'  => t('Kategori'),
+        'requester' => t('Rapportör'),
+        'assignee'  => t('Handläggare'),
+        'created'   => t('Inskickat'),
+        'updated'   => $isDone ? t('Klarmarkerat') : t('Uppdaterad'),
+    ];
+    $columnSort = ['updated' => $isDone ? 'done' : 'updated'];
+    ?>
     <details class="column-menu">
-        <summary class="btn" title="<?= t('Välj kolumner') ?>">&#9776; <?= t('Kolumner') ?></summary>
+        <summary class="btn" title="<?= t('Välj och ordna kolumner') ?>">&#9776; <?= t('Kolumner') ?></summary>
         <div class="column-options">
-            <?php
-            $optionalColumns = ['category' => [t('Kategori'), true]];
-
-            if ($isOperator) {
-                $optionalColumns['requester'] = [t('Rapportör'), false];
-                $optionalColumns['assignee']  = [t('Handläggare'), false];
-            }
-
-            $optionalColumns['created'] = [t('Inskickat'), false];
-            $optionalColumns['updated'] = [$isDone ? t('Klarmarkerat') : t('Uppdaterad'), false];
-            ?>
-            <?php foreach ($optionalColumns as $key => [$label, $hiddenByDefault]): ?>
-                <label class="checkbox">
-                    <input type="checkbox" value="<?= h($key) ?>" <?= $hiddenByDefault ? 'data-default-hidden' : 'checked' ?>>
-                    <?= h($label) ?>
-                </label>
-            <?php endforeach; ?>
+            <p class="hint"><?= t('Dra för att ändra ordning. Sparas på ditt konto.') ?></p>
+            <ul class="column-order">
+                <?php foreach ($columns as $column): ?>
+                    <li draggable="true" data-col="<?= h($column['key']) ?>">
+                        <span class="drag-handle" aria-hidden="true">&#8942;&#8942;</span>
+                        <label class="checkbox">
+                            <input type="checkbox" value="<?= h($column['key']) ?>"
+                                   <?= $column['visible'] ? 'checked' : '' ?> <?= $column['locked'] ? 'disabled' : '' ?>>
+                            <?= h($columnLabels[$column['key']]) ?>
+                        </label>
+                        <span class="column-move">
+                            <button type="button" class="icon-btn move-up" title="<?= t('Flytta upp') ?>">&#8593;</button>
+                            <button type="button" class="icon-btn move-down" title="<?= t('Flytta ner') ?>">&#8595;</button>
+                        </span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
         </div>
     </details>
 </form>
@@ -148,72 +164,83 @@ layout_header(t('Ärenden'), 'tickets');
         <table class="table tickets-table">
             <thead>
                 <tr>
-                    <?= sort_header('#', 'id', $filters) ?>
-                    <?= sort_header(t('Ämne'), 'subject', $filters) ?>
-                    <?= sort_header(t('Status'), 'status', $filters) ?>
-                    <?= sort_header(t('Prioritet'), 'priority', $filters) ?>
-                    <?= sort_header(t('Kategori'), 'category', $filters, '', 'category') ?>
-                    <?php if ($isOperator): ?>
-                        <?= sort_header(t('Rapportör'), 'requester', $filters, '', 'requester') ?>
-                        <?= sort_header(t('Handläggare'), 'assignee', $filters, '', 'assignee') ?>
-                    <?php endif; ?>
-                    <?= sort_header(t('Inskickat'), 'created', $filters, '', 'created') ?>
-                    <?= $isDone ? sort_header(t('Klarmarkerat'), 'done', $filters, '', 'updated') : sort_header(t('Uppdaterad'), 'updated', $filters, '', 'updated') ?>
+                    <?php foreach ($columns as $column): ?>
+                        <?php $key = $column['key']; ?>
+                        <?= sort_header(
+                            $columnLabels[$key],
+                            $columnSort[$key] ?? $key,
+                            $filters,
+                            $column['visible'] ? '' : 'col-hidden',
+                            $key
+                        ) ?>
+                    <?php endforeach; ?>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($result['rows'] as $row): ?>
                     <tr class="clickable" data-href="<?= h(url('ticket.php', ['id' => $row['id']])) ?>">
-                        <td class="muted col-id">#<?= (int) $row['id'] ?></td>
-                        <td class="col-subject">
-                            <a href="<?= h(url('ticket.php', ['id' => $row['id']])) ?>" class="ticket-subject">
-                                <?= h($row['subject']) ?>
-                            </a>
-                            <div class="small muted">
-                                <?php if ($row['ticket_type'] === 'order'): ?>
-                                    <span class="badge badge-order"><?= t('Beställning') ?></span>
-                                <?php endif; ?>
-                                <?= h($row['category_names'] ?? '') ?>
-                                &middot; <?= (int) $row['comment_count'] === 1 ? t('1 inlägg') : t('{count} inlägg', ['count' => (int) $row['comment_count']]) ?>
-                            </div>
-                        </td>
-                        <td class="col-badge">
-                            <?= status_badge($row['status']) ?>
-                            <?php if ($row['resolution_code'] && in_array($row['status'], ['resolved', 'closed'], true)): ?>
-                                <div class="small muted resolution-label"><?= h(resolution_label($row['resolution_code'])) ?></div>
+                        <?php foreach ($columns as $column): ?>
+                            <?php
+                            $key    = $column['key'];
+                            $hidden = $column['visible'] ? '' : ' col-hidden';
+                            ?>
+                            <?php if ($key === 'id'): ?>
+                                <td class="muted col-id<?= $hidden ?>" data-col="id">#<?= (int) $row['id'] ?></td>
+                            <?php elseif ($key === 'subject'): ?>
+                                <td class="col-subject<?= $hidden ?>" data-col="subject">
+                                    <a href="<?= h(url('ticket.php', ['id' => $row['id']])) ?>" class="ticket-subject">
+                                        <?= h($row['subject']) ?>
+                                    </a>
+                                    <div class="small muted">
+                                        <?php if ($row['ticket_type'] === 'order'): ?>
+                                            <span class="badge badge-order"><?= t('Beställning') ?></span>
+                                        <?php endif; ?>
+                                        <?= h($row['category_names'] ?? '') ?>
+                                        &middot; <?= (int) $row['comment_count'] === 1 ? t('1 inlägg') : t('{count} inlägg', ['count' => (int) $row['comment_count']]) ?>
+                                    </div>
+                                </td>
+                            <?php elseif ($key === 'status'): ?>
+                                <td class="col-badge<?= $hidden ?>" data-col="status">
+                                    <?= status_badge($row['status']) ?>
+                                    <?php if ($row['resolution_code'] && in_array($row['status'], ['resolved', 'closed'], true)): ?>
+                                        <div class="small muted resolution-label"><?= h(resolution_label($row['resolution_code'])) ?></div>
+                                    <?php endif; ?>
+                                </td>
+                            <?php elseif ($key === 'priority'): ?>
+                                <td class="col-badge<?= $hidden ?>" data-col="priority"><?= priority_badge($row['priority']) ?></td>
+                            <?php elseif ($key === 'category'): ?>
+                                <td class="col-meta<?= $hidden ?>" data-col="category" data-label="<?= t('Kategori') ?>">
+                                    <?php if ($row['category_names']): ?>
+                                        <?php foreach (explode(', ', $row['category_names']) as $categoryName): ?>
+                                            <span class="tag"><?= h($categoryName) ?></span>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <span class="muted">-</span>
+                                    <?php endif; ?>
+                                </td>
+                            <?php elseif ($key === 'requester'): ?>
+                                <td class="col-meta nowrap<?= $hidden ?>" data-col="requester" data-label="<?= t('Rapportör') ?>"><?= h($row['requester_name']) ?></td>
+                            <?php elseif ($key === 'assignee'): ?>
+                                <td class="col-meta nowrap<?= $hidden ?>" data-col="assignee" data-label="<?= t('Handläggare') ?>">
+                                    <?php if ((int) $row['assigned_to'] === (int) $user['id']): ?>
+                                        <strong title="<?= h($row['assignee_name']) ?>"><?= t('Jag') ?></strong>
+                                    <?php elseif ($row['assignee_name']): ?>
+                                        <?= h($row['assignee_name']) ?>
+                                    <?php else: ?>
+                                        <span class="muted">-</span>
+                                    <?php endif; ?>
+                                </td>
+                            <?php elseif ($key === 'created'): ?>
+                                <td class="nowrap small col-meta<?= $hidden ?>" data-col="created" data-label="<?= t('Inskickat') ?>"><?= h(format_datetime($row['created_at'])) ?></td>
+                            <?php elseif ($key === 'updated' && $isDone): ?>
+                                <?php $doneAt = $row['resolved_at'] ?: $row['closed_at']; ?>
+                                <td class="nowrap small col-meta<?= $hidden ?>" data-col="updated" data-label="<?= t('Klar') ?>"><?= h(format_datetime($doneAt)) ?></td>
+                            <?php elseif ($key === 'updated'): ?>
+                                <td class="nowrap col-meta<?= $hidden ?>" data-col="updated" data-label="<?= t('Uppdaterad') ?>" title="<?= h(format_datetime($row['last_activity_at'])) ?>">
+                                    <?= h(time_ago($row['last_activity_at'])) ?>
+                                </td>
                             <?php endif; ?>
-                        </td>
-                        <td class="col-badge"><?= priority_badge($row['priority']) ?></td>
-                        <td class="col-meta" data-col="category" data-label="<?= t('Kategori') ?>">
-                            <?php if ($row['category_names']): ?>
-                                <?php foreach (explode(', ', $row['category_names']) as $categoryName): ?>
-                                    <span class="tag"><?= h($categoryName) ?></span>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <span class="muted">-</span>
-                            <?php endif; ?>
-                        </td>
-                        <?php if ($isOperator): ?>
-                            <td class="col-meta nowrap" data-col="requester" data-label="<?= t('Rapportör') ?>"><?= h($row['requester_name']) ?></td>
-                            <td class="col-meta nowrap" data-col="assignee" data-label="<?= t('Handläggare') ?>">
-                                <?php if ((int) $row['assigned_to'] === (int) $user['id']): ?>
-                                    <strong title="<?= h($row['assignee_name']) ?>"><?= t('Jag') ?></strong>
-                                <?php elseif ($row['assignee_name']): ?>
-                                    <?= h($row['assignee_name']) ?>
-                                <?php else: ?>
-                                    <span class="muted">-</span>
-                                <?php endif; ?>
-                            </td>
-                        <?php endif; ?>
-                        <td class="nowrap small col-meta" data-col="created" data-label="<?= t('Inskickat') ?>"><?= h(format_datetime($row['created_at'])) ?></td>
-                        <?php if ($isDone): ?>
-                            <?php $doneAt = $row['resolved_at'] ?: $row['closed_at']; ?>
-                            <td class="nowrap small col-meta" data-col="updated" data-label="<?= t('Klar') ?>"><?= h(format_datetime($doneAt)) ?></td>
-                        <?php else: ?>
-                            <td class="nowrap col-meta" data-col="updated" data-label="<?= t('Uppdaterad') ?>" title="<?= h(format_datetime($row['last_activity_at'])) ?>">
-                                <?= h(time_ago($row['last_activity_at'])) ?>
-                            </td>
-                        <?php endif; ?>
+                        <?php endforeach; ?>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

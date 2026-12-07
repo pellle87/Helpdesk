@@ -1,6 +1,6 @@
 -- ============================================================
 -- Helpdesk - databasschema
--- Version 0.27
+-- Version 0.29
 -- MariaDB 10.4+ / MySQL 8+
 -- ============================================================
 
@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS users (
     notify_email    TINYINT(1) NOT NULL DEFAULT 1,
     theme           ENUM('auto', 'light', 'dark') NOT NULL DEFAULT 'auto',
     language        VARCHAR(5) NULL DEFAULT NULL,
+    list_columns    TEXT NULL,
     session_epoch   INT UNSIGNED NOT NULL DEFAULT 0,
     last_login_at   DATETIME NULL,
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -458,4 +459,4 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
     ('Behörighet',  'Distributionslista / grupp', 'Medlemskap i mail- eller säkerhetsgrupp', 1, 'Gruppens namn',              1, 110),
     ('Programvara', 'Programvara / licens',   'Ange vilken programvara',                   1, 'Programvara',                 1, 120);
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.27');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.29');

@@ -1,5 +1,13 @@
 # Ändringslogg
 
+## 0.29 - 2026-12-07
+
+- **Kolumnordning i ärendelistan.** Under "Kolumner" drar man kolumnerna i den ordning man vill,
+  eller flyttar dem med pilarna. Kryssa för vilka som ska synas (Ämne visas alltid)
+- Ordning och synliga kolumner sparas **på användarens konto** och följer med till andra datorer
+  och webbläsare (tidigare bara i webbläsaren)
+- Databasen uppgraderas (install/upgrade_0.29.sql): kolumnen list_columns på användare
+
 ## 0.28 - 2026-12-07
 
 - @-taggning: förslagslistan visas raden under markören i stället för under hela textfältet,

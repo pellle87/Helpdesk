@@ -1520,54 +1520,112 @@
     });
 
     // ------------------------------------------------------------------
-    // Valbara kolumner i ärendelistan. Valet sparas i webbläsaren.
+    // Kolumner i ärendelistan: dra eller använd pilarna för att ändra
+    // ordning, kryssa för att visa. Sparas på användarens konto.
     // ------------------------------------------------------------------
 
     var $ticketTable = $('.tickets-table');
     var $columnMenu  = $('.column-menu');
+    var $columnList  = $columnMenu.find('.column-order');
 
-    if ($ticketTable.length && $columnMenu.length) {
-        var storageKey = 'helpdesk.columns';
-        var hidden     = null;
+    if ($columnList.length) {
+        var saveTimer = null;
 
-        try {
-            hidden = JSON.parse(window.localStorage.getItem(storageKey) || 'null');
-        } catch (e) {
-            hidden = null;
-        }
+        var columnState = function () {
+            var order  = [];
+            var hidden = [];
 
-        // Standard: kategori dold, övriga synliga
-        if (!Array.isArray(hidden)) {
-            hidden = $columnMenu.find('input[data-default-hidden]').map(function () {
-                return this.value;
-            }).get();
-        }
+            $columnList.children('li').each(function () {
+                var key = $(this).data('col');
 
-        function applyColumns() {
-            $columnMenu.find('input[type=checkbox]').each(function () {
-                var show = hidden.indexOf(this.value) === -1;
+                order.push(key);
 
-                this.checked = show;
-                $ticketTable.find('[data-col="' + this.value + '"]').toggle(show);
+                if (!$(this).find('input[type=checkbox]').is(':checked')) {
+                    hidden.push(key);
+                }
             });
-        }
 
-        $columnMenu.on('change', 'input[type=checkbox]', function () {
-            var key = this.value;
+            return { order: order, hidden: hidden };
+        };
 
-            hidden = hidden.filter(function (item) { return item !== key; });
+        // Flytta cellerna i tabellen och visa/dölj enligt menyn
+        var applyColumnState = function (state) {
+            $ticketTable.find('tr').each(function () {
+                var row = this;
 
-            if (!this.checked) {
-                hidden.push(key);
+                state.order.forEach(function (key) {
+                    var cell = row.querySelector('[data-col="' + key + '"]');
+
+                    if (cell) {
+                        row.appendChild(cell);
+                    }
+                });
+            });
+
+            $ticketTable.find('[data-col]').each(function () {
+                $(this).toggleClass('col-hidden', state.hidden.indexOf($(this).data('col')) !== -1);
+            });
+        };
+
+        var columnsChanged = function () {
+            var state = columnState();
+
+            applyColumnState(state);
+
+            // Vänta lite så att flera snabba ändringar blir en sparning
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(function () {
+                api('save_columns', { order: state.order, hidden: state.hidden });
+            }, 400);
+        };
+
+        $columnList.on('change', 'input[type=checkbox]', columnsChanged);
+
+        $columnList.on('click', '.move-up, .move-down', function (e) {
+            e.preventDefault();
+
+            var $item = $(this).closest('li');
+
+            if ($(this).hasClass('move-up')) {
+                $item.prev().before($item);
+            } else {
+                $item.next().after($item);
             }
 
-            try {
-                window.localStorage.setItem(storageKey, JSON.stringify(hidden));
-            } catch (e) {
-                // Privat läge eller full lagring: valet gäller bara den här sidan
+            columnsChanged();
+        });
+
+        // Dra och släpp i listan
+        var dragged = null;
+
+        $columnList.on('dragstart', 'li', function (e) {
+            dragged = this;
+            $(this).addClass('dragging');
+            e.originalEvent.dataTransfer.effectAllowed = 'move';
+            e.originalEvent.dataTransfer.setData('text/plain', $(this).data('col'));
+        });
+
+        $columnList.on('dragover', 'li', function (e) {
+            if (!dragged || dragged === this) {
+                return;
             }
 
-            applyColumns();
+            e.preventDefault();
+
+            var rect  = this.getBoundingClientRect();
+            var after = e.originalEvent.clientY > rect.top + rect.height / 2;
+
+            if (after) {
+                $(this).after(dragged);
+            } else {
+                $(this).before(dragged);
+            }
+        });
+
+        $columnList.on('dragend', 'li', function () {
+            $(this).removeClass('dragging');
+            dragged = null;
+            columnsChanged();
         });
 
         $(document).on('click', function (e) {
@@ -1575,8 +1633,6 @@
                 $columnMenu.prop('open', false);
             }
         });
-
-        applyColumns();
     }
 
     // ------------------------------------------------------------------

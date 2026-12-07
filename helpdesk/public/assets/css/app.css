@@ -2921,3 +2921,65 @@ th.sortable:focus-visible {
 .order-lines tr.is-ordered td:not(.col-ordered) {
     color: var(--text-muted);
 }
+
+/* Kolumner i ärendelistan: dolda och ordning i menyn */
+.tickets-table .col-hidden {
+    display: none;
+}
+
+.column-options .hint {
+    margin: 0 0 6px;
+    white-space: normal;
+}
+
+.column-order {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 240px;
+}
+
+.column-order li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 4px;
+    border-radius: 6px;
+    cursor: grab;
+}
+
+.column-order li:hover {
+    background: var(--surface-2);
+}
+
+.column-order li.dragging {
+    opacity: 0.5;
+}
+
+.column-order .checkbox {
+    flex: 1;
+    margin: 4px 0;
+}
+
+.column-order .drag-handle {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    letter-spacing: -2px;
+}
+
+.column-move {
+    display: inline-flex;
+    gap: 2px;
+}
+
+.column-move .icon-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font-size: 0.8rem;
+}
+
+.column-order li:first-child .move-up,
+.column-order li:last-child .move-down {
+    visibility: hidden;
+}

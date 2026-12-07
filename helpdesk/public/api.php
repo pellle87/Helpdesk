@@ -385,6 +385,18 @@ try {
             json_response(['ok' => true, 'theme' => $theme]);
 
         // -------------------------------------------------
+        // Kolumner i ärendelistan (ordning och synlighet per användare)
+        // -------------------------------------------------
+        case 'save_columns':
+            TicketColumns::save(
+                (int) $user['id'],
+                (array) ($_POST['order'] ?? []),
+                (array) ($_POST['hidden'] ?? [])
+            );
+
+            json_response(['ok' => true]);
+
+        // -------------------------------------------------
         // Notiser i webben
         // -------------------------------------------------
         case 'notifications':
