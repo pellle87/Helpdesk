@@ -3695,3 +3695,115 @@ body.has-bg .footer {
         display: none;
     }
 }
+
+/* Checklista på ärenden */
+.checklist-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.checklist-head h3 {
+    margin: 0;
+}
+
+.checklist-head .checklist-start {
+    display: none;
+}
+
+.checklist {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+}
+
+.checklist li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.checklist li:last-child {
+    border-bottom: none;
+}
+
+.checklist label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    margin: 0;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.checklist .checklist-check {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.checklist .checklist-check:disabled {
+    cursor: default;
+}
+
+.checklist li.is-done .checklist-title {
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
+
+.checklist-delete {
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 2px 6px;
+    cursor: pointer;
+    opacity: 0;
+}
+
+.checklist li:hover .checklist-delete,
+.checklist-delete:focus {
+    opacity: 1;
+}
+
+.checklist-delete:hover {
+    color: var(--danger, #dc2626);
+}
+
+.checklist-add {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.checklist-add input {
+    flex: 1;
+}
+
+.checklist-note {
+    margin: 8px 0 0;
+}
+
+/* Tom checklista: bara en länk att börja med */
+.checklist-card.is-empty {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.checklist-card.is-empty .checklist-head h3,
+.checklist-card.is-empty .checklist-progress,
+.checklist-card.is-empty .checklist,
+.checklist-card.is-empty .checklist-add,
+.checklist-card.is-empty .checklist-note {
+    display: none;
+}
+
+.checklist-card.is-empty .checklist-start {
+    display: inline-block;
+    padding-left: 0;
+}

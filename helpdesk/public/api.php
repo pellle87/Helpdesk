@@ -68,6 +68,10 @@ try {
             $resolving = $isOperator && in_array($newStatus, ['resolved', 'closed'], true);
 
             if ($resolving) {
+                if (!Checklist::isComplete($ticketId)) {
+                    json_response(['ok' => false, 'error' => Checklist::blockedMessage(Checklist::openCount($ticketId))], 422);
+                }
+
                 if ($internal) {
                     json_response(['ok' => false, 'error' => t('Lösningen ska synas för användaren. Avmarkera intern anteckning.')], 422);
                 }
@@ -150,6 +154,10 @@ try {
                 json_response(['ok' => false, 'error' => t('Ogiltigt värde.')], 422);
             }
 
+            if ($field === 'status' && in_array($value, ['resolved', 'closed'], true) && !Checklist::isComplete($ticketId)) {
+                json_response(['ok' => false, 'error' => Checklist::blockedMessage(Checklist::openCount($ticketId))], 422);
+            }
+
             if ($field === 'status' && in_array($value, ['resolved', 'closed'], true)) {
                 json_response(['ok' => false, 'error' => t('Ange orsak och lösning.'), 'needs_resolution' => true], 422);
             }
@@ -225,6 +233,30 @@ try {
                 'ordered' => $line['ordered_at'] !== null,
                 'when'    => $line['ordered_at'] ? format_datetime($line['ordered_at']) : '',
             ]);
+
+        // -------------------------------------------------
+        // Checklista (operatörer)
+        // -------------------------------------------------
+        case 'checklist_add':
+        case 'checklist_toggle':
+        case 'checklist_delete':
+            api_require_operator($isOperator);
+
+            $ticket   = api_ticket($user);
+            $ticketId = (int) $ticket['id'];
+            $itemId   = (int) ($_POST['item_id'] ?? 0);
+
+            if ($action === 'checklist_add') {
+                if (Checklist::add($ticketId, (string) ($_POST['title'] ?? ''), (int) $user['id']) === null) {
+                    json_response(['ok' => false, 'error' => t('Skriv vad som ska göras.')], 422);
+                }
+            } elseif ($action === 'checklist_toggle') {
+                Checklist::setDone($ticketId, $itemId, !empty($_POST['done']), (int) $user['id']);
+            } else {
+                Checklist::delete($ticketId, $itemId, (int) $user['id']);
+            }
+
+            json_response(['ok' => true, 'items' => Checklist::forClient($ticketId)]);
 
         // -------------------------------------------------
         // Kategorier på ett ärende (flera)

@@ -14,6 +14,8 @@ return [
     'Används inte',
     'Bilden kunde inte laddas upp.',
     'Blå',
+    'Checklistan måste vara klar innan ärendet kan lösas. 1 punkt återstår.',
+    'Checklistan måste vara klar innan ärendet kan lösas. {count} punkter återstår.',
     'Fetstil (Ctrl+B)',
     'Genomstruken',
     'Grå',

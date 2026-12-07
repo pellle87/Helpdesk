@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '0.37');
+define('APP_VERSION', '0.38');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -23,6 +23,7 @@ require APP_ROOT . '/src/Database.php';
 require APP_ROOT . '/src/Secrets.php';
 require APP_ROOT . '/src/AppSettings.php';
 require APP_ROOT . '/src/Auth.php';
+require APP_ROOT . '/src/Checklist.php';
 require APP_ROOT . '/src/LoginThrottle.php';
 require APP_ROOT . '/src/Http.php';
 require APP_ROOT . '/src/Graph.php';

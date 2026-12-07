@@ -79,6 +79,8 @@ return [
         => '). Email and password are managed there.',
     '). Så länge ärendet är öppet läggs nya händelser som kommentarer i det, i stället för nya ärenden.'
         => '). While the ticket is open, new events are added to it as comments instead of creating new tickets.',
+    '+ Lägg till checklista'
+        => '+ Add checklist',
     '+ Ny gemensam lista'
         => '+ New shared list',
     '+ Ny instruktion'
@@ -183,6 +185,8 @@ return [
         => 'All passkeys for the user have been removed.',
     'Alla planerade tider.'
         => 'All scheduled times.',
+    'Alla punkter måste vara klara innan ärendet kan få status Löst.'
+        => 'All items must be done before the ticket can be set to Resolved.',
     'Alla roller'
         => 'All roles',
     'Alla statusar'
@@ -410,6 +414,12 @@ return [
         => 'Starts',
     'Börjar med'
         => 'Starts with',
+    'Checklista'
+        => 'Checklist',
+    'Checklistan måste vara klar innan ärendet kan lösas. 1 punkt återstår.'
+        => 'The checklist must be completed before the ticket can be resolved. 1 item remains.',
+    'Checklistan måste vara klar innan ärendet kan lösas. {count} punkter återstår.'
+        => 'The checklist must be completed before the ticket can be resolved. {count} items remain.',
     'Credential-id stämmer inte.'
         => 'Credential id does not match.',
     'Databas'
@@ -854,6 +864,8 @@ return [
         => 'The category has been created.',
     'Klar'
         => 'Done',
+    'Klar {date} av {name}'
+        => 'Done {date} by {name}',
     'Klara'
         => 'Done',
     'Klara ('
@@ -1167,6 +1179,8 @@ return [
         => 'New list',
     'Ny lokal användare'
         => 'New local user',
+    'Ny punkt, tryck Enter för att lägga till'
+        => 'New item, press Enter to add',
     'Ny token'
         => 'New token',
     'Ny version av Helpdesk: '
@@ -1502,7 +1516,7 @@ return [
     'Skriv steg för steg. Klistra in eller dra hit skärmdumpar så läggs de in automatiskt.'
         => 'Write step by step. Paste or drag screenshots here and they are inserted automatically.',
     'Skriv vad som ska göras.'
-        => 'Write what needs to be done.',
+        => 'Enter what needs to be done.',
     'Slutar'
         => 'Ends',
     'Slutet måste vara efter starten.'
@@ -1963,6 +1977,8 @@ return [
         => '{created} submitted, {done} done',
     '{done} av {total} beställda'
         => '{done} of {total} ordered',
+    '{done} av {total} klara'
+        => '{done} of {total} done',
     '{name} har lagt till dig i ärendet.'
         => '{name} has added you to the ticket.',
     '{name} har planerat in dig: {title}, {when}.'
@@ -1983,6 +1999,10 @@ return [
         => '{name} assigned ticket #{id} to you',
     '{who} angav orsak: {new}'
         => '{who} set the reason: {new}',
+    '{who} bockade av "{new}"'
+        => '{who} checked off "{new}"',
+    '{who} lade till "{new}" i checklistan'
+        => '{who} added "{new}" to the checklist',
     '{who} lade till {new} i ärendet'
         => '{who} added {new} to the ticket',
     '{who} markerade {new} som beställd'
@@ -1993,6 +2013,8 @@ return [
         => '{who} edited the description',
     '{who} tilldelade ärendet till {new}'
         => '{who} assigned the ticket to {new}',
+    '{who} tog bort "{old}" från checklistan'
+        => '{who} removed "{old}" from the checklist',
     '{who} tog bort planerad tid {old}'
         => '{who} removed the scheduled time {old}',
     '{who} tog bort tilldelningen'
@@ -2011,6 +2033,8 @@ return [
         => '{who} changed the status from {old} to {new}',
     '{who} ändrade ämnet till "{new}"'
         => '{who} changed the subject to "{new}"',
+    '{who} ångrade "{new}" i checklistan'
+        => '{who} unchecked "{new}" in the checklist',
     '{who} ångrade beställd för {new}'
         => '{who} unmarked {new} as ordered',
     'Ämne'

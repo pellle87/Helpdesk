@@ -29,6 +29,7 @@ $mentionNames = Mentions::namesForComments(array_map(
 $participants = Tickets::participants($ticketId);
 $orderLines   = $ticket['ticket_type'] === 'order' ? Catalog::orderLines($ticketId) : [];
 $isClosed     = in_array($ticket['status'], ['resolved', 'closed'], true);
+$checklist    = Checklist::forClient($ticketId);
 $doneAt       = $isClosed ? ($ticket['resolved_at'] ?: $ticket['closed_at']) : null;
 
 if ($isOperator) {
@@ -158,6 +159,45 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($checklist || $isOperator): ?>
+                <?php $checklistDone = count(array_filter($checklist, fn ($item) => $item['done'])); ?>
+                <div class="card checklist-card <?= $checklist ? '' : 'is-empty' ?>"
+                     data-ticket="<?= $ticketId ?>" data-editable="<?= $isOperator ? '1' : '0' ?>">
+                    <div class="checklist-head">
+                        <h3><?= t('Checklista') ?></h3>
+                        <span class="checklist-progress muted small">
+                            <?= t('{done} av {total} klara', ['done' => '<span class="checklist-done">' . $checklistDone . '</span>', 'total' => '<span class="checklist-total">' . count($checklist) . '</span>']) ?>
+                        </span>
+                        <?php if ($isOperator): ?>
+                            <button type="button" class="btn btn-small btn-link checklist-start"><?= t('+ Lägg till checklista') ?></button>
+                        <?php endif; ?>
+                    </div>
+
+                    <ul class="checklist">
+                        <?php foreach ($checklist as $item): ?>
+                            <li class="<?= $item['done'] ? 'is-done' : '' ?>" data-id="<?= $item['id'] ?>">
+                                <label title="<?= h($item['info']) ?>">
+                                    <input type="checkbox" class="checklist-check" <?= $item['done'] ? 'checked' : '' ?> <?= $isOperator ? '' : 'disabled' ?>>
+                                    <span class="checklist-title"><?= h($item['title']) ?></span>
+                                </label>
+                                <?php if ($isOperator): ?>
+                                    <button type="button" class="checklist-delete" title="<?= h(t('Ta bort')) ?>" aria-label="<?= h(t('Ta bort')) ?>">&times;</button>
+                                <?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+
+                    <?php if ($isOperator): ?>
+                        <form class="checklist-add">
+                            <input type="text" name="title" maxlength="255" autocomplete="off" placeholder="<?= t('Ny punkt, tryck Enter för att lägga till') ?>">
+                            <button type="submit" class="btn btn-small"><?= t('Lägg till') ?></button>
+                        </form>
+                    <?php endif; ?>
+
+                    <p class="hint checklist-note"><?= t('Alla punkter måste vara klara innan ärendet kan få status Löst.') ?></p>
                 </div>
             <?php endif; ?>
 

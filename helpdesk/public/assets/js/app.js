@@ -282,8 +282,32 @@
     var $statusSelect  = $('.ticket-field[data-field="status"]');
     var previousStatus = $statusSelect.val();
 
+    // Ej avbockade punkter på checklistan
+    function checklistOpenCount() {
+        return $('.checklist-card .checklist-check').not(':checked').length;
+    }
+
+    function checklistBlocked() {
+        var open = checklistOpenCount();
+
+        if (open === 0) {
+            return false;
+        }
+
+        alert(open === 1
+            ? t('Checklistan måste vara klar innan ärendet kan lösas. 1 punkt återstår.')
+            : t('Checklistan måste vara klar innan ärendet kan lösas. {count} punkter återstår.', { count: open }));
+
+        return true;
+    }
+
     function openResolveDialog(status) {
         if (!resolveDialog) {
+            return;
+        }
+
+        if (checklistBlocked()) {
+            $statusSelect.val(previousStatus);
             return;
         }
 
@@ -2768,6 +2792,101 @@
             box.checked = !box.checked;
         }).always(function () {
             box.disabled = false;
+        });
+    });
+
+    // ------------------------------------------------------------------
+    // Checklista på ärendet
+    // ------------------------------------------------------------------
+
+    function renderChecklist($card, items) {
+        var editable = $card.data('editable') === 1 || $card.data('editable') === '1';
+        var $list    = $card.find('.checklist').empty();
+        var done     = 0;
+
+        items.forEach(function (item) {
+            if (item.done) {
+                done++;
+            }
+
+            var $li = $('<li>').attr('data-id', item.id).toggleClass('is-done', item.done);
+            var $label = $('<label>').attr('title', item.info);
+
+            $('<input type="checkbox" class="checklist-check">')
+                .prop('checked', item.done)
+                .prop('disabled', !editable)
+                .appendTo($label);
+            $('<span class="checklist-title">').text(item.title).appendTo($label);
+            $li.append($label);
+
+            if (editable) {
+                $('<button type="button" class="checklist-delete">')
+                    .attr({ title: t('Ta bort'), 'aria-label': t('Ta bort') })
+                    .html('&times;')
+                    .appendTo($li);
+            }
+
+            $list.append($li);
+        });
+
+        $card.find('.checklist-done').text(done);
+        $card.find('.checklist-total').text(items.length);
+        $card.toggleClass('is-empty', items.length === 0 && !$card.hasClass('is-adding'));
+    }
+
+    $(document).on('click', '.checklist-start', function () {
+        var $card = $(this).closest('.checklist-card');
+
+        $card.addClass('is-adding').removeClass('is-empty');
+        $card.find('.checklist-add input').trigger('focus');
+    });
+
+    $(document).on('submit', '.checklist-add', function (e) {
+        e.preventDefault();
+
+        var $form  = $(this);
+        var $card  = $form.closest('.checklist-card');
+        var $input = $form.find('input[name=title]');
+        var title  = $.trim($input.val());
+
+        if (!title) {
+            return;
+        }
+
+        $input.prop('disabled', true);
+
+        api('checklist_add', { ticket_id: $card.data('ticket'), title: title }).done(function (res) {
+            $input.val('');
+            renderChecklist($card, res.items);
+        }).always(function () {
+            $input.prop('disabled', false).trigger('focus');
+        });
+    });
+
+    $(document).on('change', '.checklist-check', function () {
+        var box   = this;
+        var $card = $(box).closest('.checklist-card');
+
+        box.disabled = true;
+
+        api('checklist_toggle', {
+            ticket_id: $card.data('ticket'),
+            item_id: $(box).closest('li').data('id'),
+            done: box.checked ? 1 : 0
+        }).done(function (res) {
+            renderChecklist($card, res.items);
+        }).fail(function () {
+            box.checked = !box.checked;
+            box.disabled = false;
+        });
+    });
+
+    $(document).on('click', '.checklist-delete', function () {
+        var $li   = $(this).closest('li');
+        var $card = $li.closest('.checklist-card');
+
+        api('checklist_delete', { ticket_id: $card.data('ticket'), item_id: $li.data('id') }).done(function (res) {
+            renderChecklist($card, res.items);
         });
     });
 

@@ -578,6 +578,8 @@ class Tickets
             throw new InvalidArgumentException(t('Beskriv lösningen.'));
         }
 
+        Checklist::assertComplete($ticketId);
+
         DB::transaction(function () use ($ticketId, $status, $code, $text, $userId, $addComment) {
             if ($addComment) {
                 DB::insert('comments', [
@@ -772,6 +774,10 @@ class Tickets
             },
             'subject'             => t('{who} ändrade ämnet till "{new}"', $vars),
             'edited'              => t('{who} redigerade beskrivningen', $vars),
+            'checklist_added'     => t('{who} lade till "{new}" i checklistan', $vars),
+            'checklist_done'      => t('{who} bockade av "{new}"', $vars),
+            'checklist_undone'    => t('{who} ångrade "{new}" i checklistan', $vars),
+            'checklist_removed'   => t('{who} tog bort "{old}" från checklistan', $vars),
             'participant_added'   => t('{who} lade till {new} i ärendet', $vars),
             'participant_removed' => t('{who} tog bort {old} från ärendet', $vars),
             'resolution'          => t('{who} angav orsak: {new}', ['new' => $label($new)] + $vars),

@@ -126,7 +126,7 @@ try {
         $ticketId = (int) $open['id'];
         $text     = $body !== '' ? $body : t('Larmet är åtgärdat.');
 
-        if ($token['auto_resolve']) {
+        if ($token['auto_resolve'] && Checklist::isComplete($ticketId)) {
             Tickets::resolve($ticketId, 'resolved', 'solved', $text, $userId, true);
             Notifier::resolved($ticketId, $userId);
             $result('resolved', $ticketId);

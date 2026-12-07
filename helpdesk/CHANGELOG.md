@@ -1,5 +1,12 @@
 # Ändringslogg
 
+## 0.38
+
+- Checklista på ärenden. Operatörer lägger till, bockar av och tar bort punkter. Användaren ser listan.
+- Ärendet kan inte få status Löst eller Stängt förrän alla punkter är avbockade. Spärren gäller statuslistan, svar med statusbyte, "Markera som löst" och API:t.
+- Larm från integrationen löser inte ärendet automatiskt om checklistan inte är klar. Larmet läggs i stället som en kommentar.
+- Allt som görs med checklistan syns i ärendets historik.
+
 ## 0.37
 
 - Radbrytningar i nya ärenden fungerar. Tidigare hamnade första och andra raden ihop.
