@@ -248,7 +248,7 @@
         var $button = $form.find('button[type="submit"]');
         var data    = new FormData(this);
 
-        $button.prop('disabled', true).text('Skickar...');
+        $button.prop('disabled', true).text(t('Skickar...'));
 
         $.ajax({
             url: baseUrl + '/api.php?action=add_comment',
@@ -262,7 +262,7 @@
             window.location.reload();
         }).fail(function (xhr) {
             alert((xhr.responseJSON && xhr.responseJSON.error) || t('Kunde inte spara kommentaren.'));
-            $button.prop('disabled', false).text('Skicka');
+            $button.prop('disabled', false).text(t('Skicka'));
         });
     });
 
@@ -601,7 +601,7 @@
             }
 
             if (!$list.children().length) {
-                $('<li class="ac-empty"></li>').text('Ingen träff. Skriv hela e-postadressen för att skapa en ny användare.').appendTo($list);
+                $('<li class="ac-empty"></li>').text(t('Ingen träff. Skriv hela e-postadressen för att skapa en ny användare.')).appendTo($list);
             }
 
             position();
@@ -1257,7 +1257,7 @@
 
         var done = function () {
             var label = $btn.text();
-            $btn.text('Kopierat!');
+            $btn.text(t('Kopierat!'));
             setTimeout(function () {
                 $btn.text(label);
             }, 1500);
@@ -1578,5 +1578,141 @@
 
         applyColumns();
     }
+
+    // ------------------------------------------------------------------
+    // @-taggning i textfält (nytt ärende och kommentarer).
+    // Skriv @ och början av ett namn, välj med pil/Enter eller klick.
+    // Valda personer läggs i dolda fält mentions[] i formuläret.
+    // ------------------------------------------------------------------
+
+    $('textarea.mention-input').each(function () {
+        var textarea = this;
+        var $form    = $(textarea).closest('form');
+        var $list    = $('<ul class="mention-list" role="listbox" hidden></ul>');
+        var users    = [];
+        var active   = 0;
+        var query    = null;
+        var request  = null;
+        var timer    = null;
+
+        $(textarea).after($list);
+        $(textarea).parent().addClass('mention-wrap');
+
+        // Texten mellan @ och markören, eller null om man inte håller på att tagga
+        function currentQuery() {
+            var before = textarea.value.slice(0, textarea.selectionStart);
+            var match  = before.match(/(^|[\s(])@([^\s@]{0,30}(?: [^\s@]{0,30})?)$/);
+
+            return match ? match[2] : null;
+        }
+
+        function close() {
+            $list.prop('hidden', true).empty();
+            users = [];
+            query = null;
+        }
+
+        function render() {
+            $list.empty();
+
+            if (!users.length) {
+                close();
+                return;
+            }
+
+            users.forEach(function (user, index) {
+                var $item = $('<li class="mention-item" role="option">')
+                    .toggleClass('active', index === active)
+                    .attr('data-index', index);
+
+                $item.append($('<strong>').text(user.name));
+
+                if (user.operator) {
+                    $item.append(' ', $('<span class="role-tag">').text(t('Support')));
+                }
+
+                $item.append($('<span class="muted small">').text(user.email));
+                $list.append($item);
+            });
+
+            $list.prop('hidden', false);
+        }
+
+        function search() {
+            var q = currentQuery();
+
+            if (q === null) {
+                close();
+                return;
+            }
+
+            query = q;
+
+            if (request) {
+                request.abort();
+            }
+
+            var internal = $form.find('input[name=internal]').is(':checked') ? 1 : 0;
+
+            request = $.getJSON(baseUrl + '/api.php', { action: 'mention_users', q: q, internal: internal })
+                .done(function (res) {
+                    users  = res.users || [];
+                    active = 0;
+                    render();
+                });
+        }
+
+        function choose(user) {
+            var caret  = textarea.selectionStart;
+            var before = textarea.value.slice(0, caret);
+            var after  = textarea.value.slice(caret);
+            var start  = before.lastIndexOf('@');
+            var insert = '@' + user.name + ' ';
+
+            textarea.value = before.slice(0, start) + insert + after;
+            textarea.selectionStart = textarea.selectionEnd = start + insert.length;
+
+            if (!$form.find('input[name="mentions[]"][value="' + user.id + '"]').length) {
+                $form.append($('<input type="hidden" name="mentions[]">').val(user.id));
+            }
+
+            close();
+            textarea.focus();
+        }
+
+        $(textarea).on('input click', function () {
+            clearTimeout(timer);
+            timer = setTimeout(search, 150);
+        });
+
+        $(textarea).on('keydown', function (e) {
+            if ($list.prop('hidden') || !users.length) {
+                return;
+            }
+
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                active = (active + (e.key === 'ArrowDown' ? 1 : -1) + users.length) % users.length;
+                render();
+            } else if (e.key === 'Enter' || e.key === 'Tab') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                choose(users[active]);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                close();
+            }
+        });
+
+        // mousedown i stället för click så att textfältet inte hinner tappa fokus
+        $list.on('mousedown', '.mention-item', function (e) {
+            e.preventDefault();
+            choose(users[Number($(this).data('index'))]);
+        });
+
+        $(textarea).on('blur', function () {
+            setTimeout(close, 150);
+        });
+    });
 
 })(jQuery);

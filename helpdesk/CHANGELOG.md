@@ -1,5 +1,15 @@
 # Ändringslogg
 
+## 0.25 - 2026-12-07
+
+- **@-taggning** när man skapar ärenden och skriver kommentarer. Skriv @ och början av ett namn,
+  välj med piltangenterna och Enter eller med musen. Fungerar för både användare och operatörer
+- Den som taggas blir deltagare i ärendet och får ett mail ("Anna Lind nämnde dig i ärendet") på sitt språk.
+  Taggningen markeras i kommentaren
+- I interna anteckningar kan bara operatörer taggas, så att inget syns för användare
+- Taggningen gäller bara om "@Namn" står kvar i texten när den skickas. API-konton kan inte taggas
+- Databasen uppgraderas (install/upgrade_0.25.sql): tabellen comment_mentions
+
 ## 0.24 - 2026-12-07
 
 - **Flera kategorier per ärende.** På ärendet väljer operatören kategorier med kryssrutor ("Ändra kategorier"),

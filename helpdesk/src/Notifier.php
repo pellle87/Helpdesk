@@ -16,7 +16,7 @@ class Notifier
     /**
      * Nytt ärende: bekräftelse till beställaren och notis till operatörer.
      */
-    public static function ticketCreated(int $ticketId, int $commentId): void
+    public static function ticketCreated(int $ticketId, int $commentId, array $skipUserIds = []): void
     {
         $ticket  = Tickets::find($ticketId);
         $comment = DB::one('SELECT * FROM comments WHERE id = ?', [$commentId]);
@@ -41,7 +41,8 @@ class Notifier
 
         if (config('notify.operators_on_new_ticket', true)) {
             foreach (Users::operators() as $operator) {
-                if (!$operator['notify_email'] || (int) $operator['id'] === (int) $comment['user_id']) {
+                if (!$operator['notify_email'] || (int) $operator['id'] === (int) $comment['user_id']
+                    || in_array((int) $operator['id'], $skipUserIds, true)) {
                     continue;
                 }
 
@@ -58,7 +59,7 @@ class Notifier
      *  - Publik: alla deltagare + handläggare, utom den som skrev.
      *  - Intern: bara handläggaren (om det inte var hen som skrev).
      */
-    public static function commentAdded(int $ticketId, int $commentId): void
+    public static function commentAdded(int $ticketId, int $commentId, array $skipUserIds = []): void
     {
         $ticket  = Tickets::find($ticketId);
         $comment = DB::one(
@@ -86,6 +87,11 @@ class Notifier
 
         unset($recipients[$authorId]);
 
+        // Taggade personer får ett eget mail (mentioned) i stället
+        foreach ($skipUserIds as $skipId) {
+            unset($recipients[(int) $skipId]);
+        }
+
         $attachmentCount = (int) DB::value('SELECT COUNT(*) FROM attachments WHERE comment_id = ?', [$commentId]);
 
         $intro = function () use ($comment, $authorName, $attachmentCount) {
@@ -109,6 +115,37 @@ class Notifier
             if ($user && $user['notify_email'] && $user['is_active']) {
                 self::send($user, $ticket, $intro, $comment['body']);
             }
+        }
+    }
+
+    /**
+     * Någon @-taggades i en kommentar eller ett nytt ärende.
+     *
+     * @param int[] $userIds
+     */
+    public static function mentioned(int $ticketId, int $commentId, array $userIds, int $byUserId): void
+    {
+        $ticket  = Tickets::find($ticketId);
+        $comment = DB::one('SELECT * FROM comments WHERE id = ?', [$commentId]);
+        $by      = Users::find($byUserId);
+
+        if (!$ticket || !$comment) {
+            return;
+        }
+
+        foreach ($userIds as $userId) {
+            $user = Users::find((int) $userId);
+
+            if (!$user || !$user['notify_email'] || !$user['is_active']) {
+                continue;
+            }
+
+            self::send(
+                $user,
+                $ticket,
+                fn () => t('{name} nämnde dig i ärendet.', ['name' => $by['name'] ?? t('Någon')]),
+                $comment['body']
+            );
         }
     }
 

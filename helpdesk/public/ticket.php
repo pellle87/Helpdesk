@@ -19,6 +19,10 @@ if (!$ticket || !Tickets::canView($ticket, $user)) {
 
 $timeline     = Tickets::timeline($ticketId, $isOperator);
 $attachments  = Attachments::forTicketGrouped($ticketId);
+$mentionNames = Mentions::namesForComments(array_map(
+    fn ($item) => (int) $item['data']['id'],
+    array_filter($timeline, fn ($item) => $item['kind'] === 'comment')
+));
 $participants = Tickets::participants($ticketId);
 $orderLines   = $ticket['ticket_type'] === 'order' ? Catalog::orderLines($ticketId) : [];
 $isClosed     = in_array($ticket['status'], ['resolved', 'closed'], true);
@@ -174,7 +178,7 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                                     <?= h(time_ago($comment['created_at'])) ?>
                                 </span>
                             </header>
-                            <div class="comment-body"><?= format_body($comment['body']) ?></div>
+                            <div class="comment-body"><?= format_body($comment['body'], $mentionNames[(int) $comment['id']] ?? []) ?></div>
                             <?php render_attachments($attachments[(int) $comment['id']] ?? []); ?>
                         </article>
                     <?php endif; ?>
@@ -198,7 +202,7 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                     <p class="hint"><?= t('Ärendet är stängt. Användaren kan inte svara. Byt status för att öppna det igen.') ?></p>
                 <?php endif; ?>
 
-                <textarea name="body" rows="5" class="paste-target" placeholder="<?= t('Skriv ett svar... (klistra in bilder direkt)') ?>"></textarea>
+                <textarea name="body" rows="5" class="paste-target mention-input" placeholder="<?= t('Skriv ett svar... (klistra in bilder direkt)') ?>"></textarea>
 
                 <div class="dropzone small-dropzone" data-input="comment-files">
                     <input type="file" name="files[]" id="comment-files" multiple>

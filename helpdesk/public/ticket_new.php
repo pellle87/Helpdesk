@@ -90,7 +90,18 @@ if (is_post()) {
             Tickets::setField($result['ticket_id'], 'assigned_to', (int) $user['id'], (int) $user['id']);
         }
 
-        Notifier::ticketCreated($result['ticket_id'], $result['comment_id']);
+        // @-taggade personer blir deltagare och får ett eget mail
+        $mentioned = Mentions::process(
+            (int) $result['ticket_id'],
+            (int) $result['comment_id'],
+            $form['body'],
+            (array) ($_POST['mentions'] ?? []),
+            false,
+            (int) $user['id']
+        );
+
+        Notifier::ticketCreated($result['ticket_id'], $result['comment_id'], $mentioned);
+        Notifier::mentioned((int) $result['ticket_id'], (int) $result['comment_id'], $mentioned, (int) $user['id']);
 
         flash('success', t('Ärende #') . $result['ticket_id'] . t(' har skapats.'));
         redirect('ticket.php', ['id' => $result['ticket_id']]);
@@ -155,7 +166,7 @@ layout_header(t('Nytt ärende'), 'new');
     </div>
 
     <label for="body"><?= t('Beskrivning') ?></label>
-    <textarea id="body" name="body" rows="8" required class="paste-target"
+    <textarea id="body" name="body" rows="8" required class="paste-target mention-input"
               placeholder="<?= t('Beskriv vad som har hänt. Du kan klistra in skärmdumpar direkt här.') ?>"><?= h($form['body']) ?></textarea>
 
     <label><?= t('Bilagor') ?></label>

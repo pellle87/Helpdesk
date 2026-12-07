@@ -648,6 +648,8 @@ return [
         => 'No category',
     'Ingen kod mottogs från Microsoft.'
         => 'No code was received from Microsoft.',
+    'Ingen träff. Skriv hela e-postadressen för att skapa en ny användare.'
+        => 'No match. Type the full email address to create a new user.',
     'Inget att göra här. &#127881;'
         => 'Nothing to do here. &#127881;',
     'Inget att visa.'
@@ -805,6 +807,8 @@ return [
         => 'Checked ',
     'Kopiera'
         => 'Copy',
+    'Kopierat!'
+        => 'Copied!',
     'Korta guider för att lösa vanliga problem själv.'
         => 'Short guides for solving common problems yourself.',
     'Krav i Entra ID'
@@ -1333,6 +1337,8 @@ return [
         => 'Send reset link',
     'Skickade'
         => 'Sent',
+    'Skickar...'
+        => 'Sending...',
     'Skriv'
         => 'Write',
     'Skriv ett svar... (klistra in bilder direkt)'
@@ -1715,6 +1721,8 @@ return [
         => '{name} has added you to the ticket.',
     '{name} har skrivit i ärendet.'
         => '{name} has written in the ticket.',
+    '{name} nämnde dig i ärendet.'
+        => '{name} mentioned you in the ticket.',
     '{name} skrev en intern anteckning.'
         => '{name} wrote an internal note.',
     '{who} angav orsak: {new}'

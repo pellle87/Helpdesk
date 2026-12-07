@@ -2708,3 +2708,53 @@ th.sortable:focus-visible {
     flex: 0 0 auto;
     width: auto;
 }
+
+/* ------------------------------------------------------------
+   @-taggning
+   ------------------------------------------------------------ */
+
+.mention-wrap {
+    position: relative;
+}
+
+.mention-list {
+    position: absolute;
+    left: 0;
+    z-index: 30;
+    min-width: 280px;
+    max-width: 100%;
+    margin: 4px 0 0;
+    padding: 4px;
+    list-style: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.mention-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.mention-item .muted {
+    flex-basis: 100%;
+}
+
+.mention-item.active,
+.mention-item:hover {
+    background: var(--surface-2);
+}
+
+.mention {
+    padding: 0 3px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+    color: var(--primary);
+    font-weight: 600;
+}

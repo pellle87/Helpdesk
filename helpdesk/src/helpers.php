@@ -312,7 +312,7 @@ function format_bytes(int $bytes): string
 /**
  * Gör om text till säker HTML: escapar, gör länkar klickbara och radbryter.
  */
-function format_body(string $text): string
+function format_body(string $text, array $mentions = []): string
 {
     $html = h($text);
 
@@ -321,6 +321,9 @@ function format_body(string $text): string
         '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>',
         $html
     );
+
+    // @Namn för personer som taggats i kommentaren
+    $html = Mentions::highlight($html, $mentions);
 
     return nl2br($html);
 }

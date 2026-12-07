@@ -12,8 +12,8 @@ if (!$user) {
 
 $action = $_GET['action'] ?? '';
 
-// Sökning är GET, allt annat kräver POST + CSRF
-if ($action !== 'search_users') {
+// Sökningar är GET (läser bara), allt annat kräver POST + CSRF
+if (!in_array($action, ['search_users', 'mention_users'], true)) {
     if (!is_post()) {
         json_response(['ok' => false, 'error' => t('Fel metod.')], 405);
     }
@@ -98,6 +98,10 @@ try {
             $commentId = Tickets::addComment($ticketId, (int) $user['id'], $body, $internal, 'web');
             Attachments::saveUploads($files, $ticketId, $commentId, (int) $user['id']);
 
+            // @-taggade personer blir deltagare och får ett eget mail
+            $mentioned = Mentions::process($ticketId, $commentId, $body, (array) ($_POST['mentions'] ?? []), $internal, (int) $user['id']);
+            Notifier::mentioned($ticketId, $commentId, $mentioned, (int) $user['id']);
+
             if ($resolving) {
                 Tickets::resolve($ticketId, $newStatus, (string) $_POST['resolution_code'], $body, (int) $user['id'], false);
                 Notifier::resolved($ticketId, (int) $user['id']);
@@ -105,7 +109,7 @@ try {
                 json_response(['ok' => true, 'comment_id' => $commentId]);
             }
 
-            Notifier::commentAdded($ticketId, $commentId);
+            Notifier::commentAdded($ticketId, $commentId, $mentioned);
 
             if ($isOperator && array_key_exists($newStatus, status_labels())) {
                 $changed = Tickets::setField($ticketId, 'status', $newStatus, (int) $user['id']);
@@ -355,6 +359,28 @@ try {
 
             DB::update('users', ['theme' => $theme], 'id = :id', ['id' => $user['id']]);
             json_response(['ok' => true, 'theme' => $theme]);
+
+        // -------------------------------------------------
+        // Förslag när man @-taggar (alla inloggade)
+        // -------------------------------------------------
+        case 'mention_users':
+            $term  = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
+            $users = array_values(array_filter(
+                Users::search($term, 8),
+                fn ($candidate) => (int) $candidate['id'] !== (int) $user['id']
+            ));
+
+            // I interna anteckningar går det bara att tagga operatörer
+            if (!empty($_GET['internal'])) {
+                $users = array_values(array_filter($users, fn ($candidate) => in_array($candidate['role'], ['operator', 'admin'], true)));
+            }
+
+            json_response(['ok' => true, 'users' => array_map(fn ($candidate) => [
+                'id'       => (int) $candidate['id'],
+                'name'     => $candidate['name'],
+                'email'    => $candidate['email'],
+                'operator' => in_array($candidate['role'], ['operator', 'admin'], true),
+            ], $users)]);
 
         // -------------------------------------------------
         // Autocomplete för användare (bara operatörer)
