@@ -3055,3 +3055,9 @@ th.sortable:focus-visible {
     border-radius: 6px;
     font-size: 0.9rem;
 }
+
+/* Antal ärenden per sida i filterraden */
+.filters select.per-page {
+    flex: 0 0 auto;
+    width: auto;
+}

@@ -17,6 +17,10 @@ class TicketColumns
     /** Bara för operatörer (användare ser bara sina egna ärenden) */
     public const OPERATOR_ONLY = ['requester', 'assignee'];
 
+    /** Antal ärenden per sida som går att välja, och standard */
+    public const PER_PAGE_OPTIONS = [20, 50, 100, 150, 200];
+    public const PER_PAGE_DEFAULT = 20;
+
     /**
      * Kolumnerna för användaren i vald ordning: [['key' => 'id', 'visible' => true], ...]
      */
@@ -55,9 +59,39 @@ class TicketColumns
             self::LOCKED
         )));
 
+        self::store($userId, ['order' => $order, 'hidden' => $hidden]);
+    }
+
+    /**
+     * Antal ärenden per sida för användaren.
+     */
+    public static function perPage(array $user): int
+    {
+        $saved   = json_decode((string) ($user['list_columns'] ?? ''), true);
+        $perPage = (int) ($saved['per_page'] ?? 0);
+
+        return in_array($perPage, self::PER_PAGE_OPTIONS, true) ? $perPage : self::PER_PAGE_DEFAULT;
+    }
+
+    public static function savePerPage(int $userId, int $perPage): void
+    {
+        if (in_array($perPage, self::PER_PAGE_OPTIONS, true)) {
+            self::store($userId, ['per_page' => $perPage]);
+        }
+    }
+
+    /**
+     * Slå ihop med det som redan är sparat, så att kolumner och antal per sida
+     * inte skriver över varandra.
+     */
+    private static function store(int $userId, array $values): void
+    {
+        $current = json_decode((string) DB::value('SELECT list_columns FROM users WHERE id = ?', [$userId]), true);
+        $current = is_array($current) ? $current : [];
+
         DB::update(
             'users',
-            ['list_columns' => json_encode(['order' => $order, 'hidden' => $hidden])],
+            ['list_columns' => json_encode(array_merge($current, $values))],
             'id = :id',
             ['id' => $userId]
         );

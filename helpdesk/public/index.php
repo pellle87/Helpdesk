@@ -23,7 +23,16 @@ $filters = array_filter($filters, fn ($value) => $value !== '' && $value !== 0) 
     'status' => 'active', 'view' => '', 'type' => '', 'q' => '', 'resolution' => '', 'sort' => '', 'dir' => 'desc', 'page' => 1,
 ];
 
-$result   = Tickets::listFor($user, $filters);
+// Antal per sida: ett nytt val sparas på kontot, annars används det sparade
+$requestedPerPage = (int) ($_GET['per_page'] ?? 0);
+
+if (in_array($requestedPerPage, TicketColumns::PER_PAGE_OPTIONS, true) && $requestedPerPage !== TicketColumns::perPage($user)) {
+    TicketColumns::savePerPage((int) $user['id'], $requestedPerPage);
+    $user = Users::find((int) $user['id']);
+}
+
+$perPage  = TicketColumns::perPage($user);
+$result   = Tickets::listFor($user, $filters + ['per_page' => $perPage]);
 $counters = $isOperator ? Tickets::counters($user) : [];
 
 layout_header(t('Ärenden'), 'tickets');
@@ -112,6 +121,12 @@ layout_header(t('Ärenden'), 'tickets');
         <input type="hidden" name="sort" value="<?= h($filters['sort']) ?>">
         <input type="hidden" name="dir" value="<?= h($filters['dir']) ?>">
     <?php endif; ?>
+
+    <select name="per_page" class="per-page" title="<?= t('Ärenden per sida') ?>" aria-label="<?= t('Ärenden per sida') ?>">
+        <?php foreach (TicketColumns::PER_PAGE_OPTIONS as $option): ?>
+            <option value="<?= $option ?>" <?= $option === $perPage ? 'selected' : '' ?>><?= t('{count} per sida', ['count' => $option]) ?></option>
+        <?php endforeach; ?>
+    </select>
 
     <!-- Listan filtreras direkt när ett val ändras (app.js), knappen behövs bara utan JavaScript -->
     <noscript><button type="submit" class="btn"><?= t('Filtrera') ?></button></noscript>
@@ -248,7 +263,7 @@ layout_header(t('Ärenden'), 'tickets');
         </table>
     </div>
 
-    <?= pagination($result['total'], Tickets::PER_PAGE, max(1, $filters['page']), $filters) ?>
+    <?= pagination($result['total'], $perPage, max(1, $filters['page']), $filters) ?>
 <?php endif; ?>
 
 <?php layout_footer(); ?>

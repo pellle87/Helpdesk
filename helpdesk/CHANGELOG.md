@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 0.32 - 2026-12-07
+
+- Ärendelistan visar 20 ärenden per sida som standard. Välj 50, 100, 150 eller 200 i filterraden.
+  Valet sparas på kontot och gäller tills man ändrar det
+
 ## 0.31 - 2026-12-07
 
 - **Redigera katalog** (Administration → Beställningskatalog, under Redigera artikel): ändra ordningen på

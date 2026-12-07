@@ -5,7 +5,7 @@
 
 class Tickets
 {
-    public const PER_PAGE = 30;
+    public const PER_PAGE = 20;
 
     /**
      * Alla kategorinamn för ärendet t, kommaseparerade och sorterade.
@@ -133,7 +133,9 @@ class Tickets
         );
 
         $page   = max(1, (int) ($filters['page'] ?? 1));
-        $offset = ($page - 1) * self::PER_PAGE;
+        $perPage = (int) ($filters['per_page'] ?? self::PER_PAGE);
+        $perPage = $perPage > 0 ? min($perPage, 500) : self::PER_PAGE;
+        $offset  = ($page - 1) * $perPage;
 
         $rows = DB::all(
             "SELECT t.*,
@@ -148,7 +150,7 @@ class Tickets
              LEFT JOIN categories c ON c.id = t.category_id
              {$whereSql}
              ORDER BY {$orderBy}
-             LIMIT " . self::PER_PAGE . " OFFSET " . $offset,
+             LIMIT " . $perPage . " OFFSET " . $offset,
             $params
         );
 

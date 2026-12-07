@@ -1753,6 +1753,8 @@ return [
         => '{count} files replaced (config.php and storage/ were not touched).',
     '{count} inlägg'
         => '{count} posts',
+    '{count} per sida'
+        => '{count} per page',
     '{count} visningar'
         => '{count} views',
     '{created} inskickade, {done} klara'
@@ -1825,6 +1827,8 @@ return [
         => 'Tickets from a Microsoft 365 mailbox and email notifications to users.',
     'Ärenden och beställningar'
         => 'Tickets and orders',
+    'Ärenden per sida'
+        => 'Tickets per page',
     'Ärendena skapas av ett eget konto med tokens namn. Kontot har inget lösenord och får inga mail.'
         => 'The tickets are created by a dedicated account with the token\'s name. The account has no password and gets no emails.',
     'Ärendet finns inte eller så saknar du behörighet.'
