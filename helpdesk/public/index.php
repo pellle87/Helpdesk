@@ -70,7 +70,7 @@ layout_header(t('Ärenden'), 'tickets');
     <a href="<?= h($tabUrl('all')) ?>" class="<?= $filters['status'] === 'all' ? 'active' : '' ?>"><?= t('Alla') ?></a>
 </nav>
 
-<form method="get" class="filters card">
+<form method="get" class="filters card auto-filter">
     <?php if ($isOperator): ?>
         <select name="view">
             <option value="all"         <?= $filters['view'] === 'all' ? 'selected' : '' ?>><?= t('Alla ärenden') ?></option>
@@ -113,7 +113,8 @@ layout_header(t('Ärenden'), 'tickets');
         <input type="hidden" name="dir" value="<?= h($filters['dir']) ?>">
     <?php endif; ?>
 
-    <button type="submit" class="btn"><?= t('Filtrera') ?></button>
+    <!-- Listan filtreras direkt när ett val ändras (app.js), knappen behövs bara utan JavaScript -->
+    <noscript><button type="submit" class="btn"><?= t('Filtrera') ?></button></noscript>
 
     <?php
     // Kolumner i användarens ordning (sparas per användare)

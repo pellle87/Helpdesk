@@ -1,5 +1,11 @@
 # Ändringslogg
 
+## 0.30 - 2026-12-07
+
+- Ärendelistan filtreras direkt när man ändrar ett val (t.ex. Tilldelade mig, Ej tilldelade, Aktiva),
+  och knappen Filtrera är borttagen. Sökfältet söker en kort stund efter att man slutat skriva
+  eller när man trycker Enter, och markören står kvar i fältet
+
 ## 0.29 - 2026-12-07
 
 - **Kolumnordning i ärendelistan.** Under "Kolumner" drar man kolumnerna i den ordning man vill,

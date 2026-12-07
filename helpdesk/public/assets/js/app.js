@@ -1975,4 +1975,62 @@
         });
     });
 
+    // ------------------------------------------------------------------
+    // Ärendelistan filtreras direkt när man ändrar ett val.
+    // Sökfältet filtrerar en stund efter att man slutat skriva (eller vid Enter),
+    // och markören står kvar i fältet efter omladdningen.
+    // ------------------------------------------------------------------
+
+    var $autoFilter = $('form.auto-filter');
+
+    if ($autoFilter.length) {
+        var filterTimer = null;
+        var $search     = $autoFilter.find('input[type=search]');
+        var lastSearch  = $search.val();
+
+        var submitFilters = function (fromSearch) {
+            try {
+                window.sessionStorage.setItem('helpdesk.refocusSearch', fromSearch ? '1' : '');
+            } catch (e) {
+                // Utan sessionStorage tappar sökfältet bara fokus
+            }
+
+            $autoFilter.trigger('submit');
+        };
+
+        $autoFilter.on('change', 'select', function () {
+            submitFilters(false);
+        });
+
+        $search.on('input', function () {
+            clearTimeout(filterTimer);
+            filterTimer = setTimeout(function () {
+                if ($search.val() !== lastSearch) {
+                    submitFilters(true);
+                }
+            }, 600);
+        });
+
+        // Rensa-krysset i sökfältet
+        $search.on('search', function () {
+            if ($search.val() === '' && lastSearch !== '') {
+                submitFilters(true);
+            }
+        });
+
+        try {
+            if (window.sessionStorage.getItem('helpdesk.refocusSearch') === '1') {
+                window.sessionStorage.removeItem('helpdesk.refocusSearch');
+
+                var input = $search.get(0);
+                var end   = input.value.length;
+
+                input.focus();
+                input.setSelectionRange(end, end);
+            }
+        } catch (e) {
+            // Ignorera
+        }
+    }
+
 })(jQuery);
