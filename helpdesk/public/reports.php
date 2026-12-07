@@ -52,7 +52,7 @@ if ($export === 'xlsx') {
             (int) $t['id'],
             $t['subject'],
             type_labels()[$t['ticket_type']] ?? $t['ticket_type'],
-            $t['category_name'] ?? '',
+            $t['category_names'] ?? '',
             priority_label($t['priority']),
             status_label($t['status']),
             $t['requester_name'],
@@ -162,7 +162,7 @@ if ($export === 'pdf') {
         array_map(fn ($t) => [
             $t['id'],
             $t['subject'],
-            $t['category_name'] ?? '',
+            $t['category_names'] ?? '',
             priority_label($t['priority']),
             status_label($t['status']),
             $t['requester_name'],

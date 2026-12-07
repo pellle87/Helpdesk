@@ -2626,3 +2626,85 @@ th.sortable:focus-visible {
 .inline-row select {
     flex: 1;
 }
+
+/* ------------------------------------------------------------
+   Kategorier som taggar, kategorival och kolumnväljare
+   ------------------------------------------------------------ */
+
+.tag {
+    display: inline-block;
+    margin: 1px 4px 1px 0;
+    padding: 1px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.category-picker {
+    position: relative;
+}
+
+.category-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-height: 24px;
+    align-items: center;
+}
+
+.category-menu > summary,
+.column-menu > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.category-menu > summary::-webkit-details-marker,
+.column-menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.category-menu > summary {
+    padding-left: 0;
+}
+
+.category-options,
+.column-options {
+    position: absolute;
+    z-index: 20;
+    min-width: 220px;
+    max-height: 320px;
+    overflow-y: auto;
+    margin-top: 4px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.category-options .checkbox,
+.column-options .checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+    white-space: nowrap;
+}
+
+.column-menu {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.column-options {
+    right: 0;
+}
+
+.filters .column-options input[type=checkbox] {
+    flex: 0 0 auto;
+    width: auto;
+}

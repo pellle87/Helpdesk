@@ -7,6 +7,14 @@ class Tickets
 {
     public const PER_PAGE = 30;
 
+    /**
+     * Alla kategorinamn för ärendet t, kommaseparerade och sorterade.
+     */
+    public const CATEGORY_NAMES_SQL = "(SELECT GROUP_CONCAT(cx.name ORDER BY cx.name SEPARATOR ', ')
+                                          FROM ticket_categories tcx
+                                          JOIN categories cx ON cx.id = tcx.category_id
+                                         WHERE tcx.ticket_id = t.id)";
+
     public static function find(int $id): ?array
     {
         return DB::one(
@@ -14,7 +22,8 @@ class Tickets
                     r.name  AS requester_name,
                     r.email AS requester_email,
                     a.name  AS assignee_name,
-                    c.name  AS category_name
+                    c.name  AS category_name,
+                    ' . self::CATEGORY_NAMES_SQL . ' AS category_names
              FROM tickets t
              JOIN users r           ON r.id = t.requester_id
              LEFT JOIN users a      ON a.id = t.assigned_to
@@ -131,6 +140,7 @@ class Tickets
                     r.name AS requester_name,
                     a.name AS assignee_name,
                     c.name AS category_name,
+                    " . self::CATEGORY_NAMES_SQL . " AS category_names,
                     (SELECT COUNT(*) FROM comments cm WHERE cm.ticket_id = t.id) AS comment_count
              FROM tickets t
              JOIN users r           ON r.id = t.requester_id
@@ -156,6 +166,7 @@ class Tickets
         'priority'  => "FIELD(t.priority, 'low', 'normal', 'high', 'urgent')",
         'requester' => 'r.name',
         'assignee'  => "COALESCE(a.name, '')",
+        'category'  => 'COALESCE(' . self::CATEGORY_NAMES_SQL . ", '')",
         'created'   => 't.created_at',
         'updated'   => 't.last_activity_at',
         'done'      => 'COALESCE(t.resolved_at, t.closed_at, t.last_activity_at)',
@@ -203,7 +214,7 @@ class Tickets
                 'subject'      => mb_substr(trim($data['subject']), 0, 255),
                 'status'       => 'new',
                 'priority'     => $data['priority'] ?? 'normal',
-                'category_id'  => $data['category_id'] ?: null,
+                'category_id'  => ($data['category_id'] ?? null) ?: null,
                 'requester_id' => $data['requester_id'],
                 'ticket_type'  => $data['ticket_type'] ?? 'incident',
                 'source'       => $data['source'] ?? 'web',
@@ -223,6 +234,18 @@ class Tickets
             ]);
 
             self::logEvent($ticketId, $data['created_by'] ?? $data['requester_id'], 'created', null, $data['source'] ?? 'web');
+
+            // Kategorier: category_ids (flera) eller category_id (en)
+            $categoryIds = $data['category_ids'] ?? (!empty($data['category_id']) ? [$data['category_id']] : []);
+
+            foreach (self::validCategoryIds($categoryIds) as $categoryId) {
+                DB::insert('ticket_categories', ['ticket_id' => $ticketId, 'category_id' => $categoryId]);
+            }
+
+            if ($categoryIds && empty($data['category_id'])) {
+                $first = self::validCategoryIds($categoryIds)[0] ?? null;
+                DB::update('tickets', ['category_id' => $first], 'id = :id', ['id' => $ticketId]);
+            }
 
             return ['ticket_id' => $ticketId, 'comment_id' => $commentId];
         });
@@ -272,6 +295,11 @@ class Tickets
             throw new InvalidArgumentException(t('Fältet kan inte ändras: ') . $field);
         }
 
+        // En enda kategori är samma sak som att sätta listan till den kategorin
+        if ($field === 'category_id') {
+            return self::setCategories($ticketId, $value === '' || $value === null ? [] : [(int) $value], $userId);
+        }
+
         $ticket = DB::one('SELECT * FROM tickets WHERE id = ?', [$ticketId]);
 
         if (!$ticket) {
@@ -312,6 +340,95 @@ class Tickets
         );
 
         return true;
+    }
+
+    /**
+     * Ärendets kategorier: [['id' => 1, 'name' => 'Nätverk'], ...]
+     */
+    public static function categories(int $ticketId): array
+    {
+        return DB::all(
+            'SELECT c.id, c.name
+             FROM ticket_categories tc
+             JOIN categories c ON c.id = tc.category_id
+             WHERE tc.ticket_id = ?
+             ORDER BY c.name',
+            [$ticketId]
+        );
+    }
+
+    /**
+     * Sätt ärendets kategorier. Den första blir huvudkategori (tickets.category_id).
+     * Returnerar true om något ändrades.
+     */
+    public static function setCategories(int $ticketId, array $categoryIds, ?int $userId): bool
+    {
+        $ids = self::validCategoryIds($categoryIds);
+        $old = array_map('intval', array_column(self::categories($ticketId), 'id'));
+
+        $sortedOld = $old;
+        $sortedNew = $ids;
+        sort($sortedOld);
+        sort($sortedNew);
+
+        if ($sortedOld === $sortedNew) {
+            return false;
+        }
+
+        $oldNames = self::categoryNames($old);
+
+        DB::transaction(function () use ($ticketId, $ids) {
+            DB::query('DELETE FROM ticket_categories WHERE ticket_id = ?', [$ticketId]);
+
+            foreach ($ids as $categoryId) {
+                DB::insert('ticket_categories', ['ticket_id' => $ticketId, 'category_id' => $categoryId]);
+            }
+
+            DB::update('tickets', [
+                'category_id'      => $ids[0] ?? null,
+                'last_activity_at' => date('Y-m-d H:i:s'),
+            ], 'id = :id', ['id' => $ticketId]);
+        });
+
+        self::logEvent($ticketId, $userId, 'categories', $oldNames, self::categoryNames($ids));
+
+        return true;
+    }
+
+    /**
+     * Behåll bara id:n för kategorier som finns, i angiven ordning och utan dubbletter.
+     *
+     * @return int[]
+     */
+    private static function validCategoryIds(array $categoryIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $categoryIds), fn ($id) => $id > 0)));
+
+        if (!$ids) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $existing     = array_map('intval', array_column(
+            DB::all("SELECT id FROM categories WHERE id IN ({$placeholders})", $ids),
+            'id'
+        ));
+
+        return array_values(array_filter($ids, fn ($id) => in_array($id, $existing, true)));
+    }
+
+    private static function categoryNames(array $ids): ?string
+    {
+        if (!$ids) {
+            return null;
+        }
+
+        $names = array_column(DB::all(
+            'SELECT name FROM categories WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY name',
+            array_values($ids)
+        ), 'name');
+
+        return mb_substr(implode(', ', $names), 0, 255);
     }
 
     /**
@@ -551,6 +668,7 @@ class Tickets
             'status'              => t('{who} ändrade status från {old} till {new}', ['old' => $label($old), 'new' => $label($new)] + $vars),
             'priority'            => t('{who} ändrade prioritet från {old} till {new}', ['old' => $label($old), 'new' => $label($new)] + $vars),
             'category_id'         => t('{who} ändrade kategori till {new}', ['new' => $new ?? t('ingen')] + $vars),
+            'categories'          => t('{who} ändrade kategorier till {new}', ['new' => $new ?? t('ingen')] + $vars),
             'assigned_to'         => match (true) {
                 $new === null => t('{who} tog bort tilldelningen', $vars),
                 $new === $who => t('{who} tog ärendet', $vars),

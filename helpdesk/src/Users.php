@@ -5,6 +5,23 @@
 
 class Users
 {
+    /**
+     * Tjänstekonton för API-tokens har adresser på den här domänen
+     * (.invalid är reserverad och kan aldrig ta emot mail).
+     */
+    public const SERVICE_DOMAIN = 'helpdesk.invalid';
+
+    /**
+     * Är det ett tjänstekonto för API? Sådana konton kan bara skapa ärenden
+     * via integration.php och ska inte gå att välja i formulären.
+     */
+    public static function isServiceAccount(array|string $userOrEmail): bool
+    {
+        $email = is_array($userOrEmail) ? (string) ($userOrEmail['email'] ?? '') : $userOrEmail;
+
+        return str_ends_with(mb_strtolower(trim($email)), '@' . self::SERVICE_DOMAIN);
+    }
+
     public static function find(int $id): ?array
     {
         return DB::one('SELECT * FROM users WHERE id = ?', [$id]);
@@ -178,9 +195,10 @@ class Users
         if ($term === '') {
             return DB::all(
                 'SELECT id, name, email, role FROM users
-                 WHERE is_active = 1
+                 WHERE is_active = 1 AND email NOT LIKE ?
                  ORDER BY name
-                 LIMIT ' . (int) $limit
+                 LIMIT ' . (int) $limit,
+                ['%@' . self::SERVICE_DOMAIN]
             );
         }
 
@@ -190,10 +208,10 @@ class Users
         // Träffar i början av namn eller e-post visas först
         return DB::all(
             'SELECT id, name, email, role FROM users
-             WHERE is_active = 1 AND (name LIKE ? OR email LIKE ?)
+             WHERE is_active = 1 AND email NOT LIKE ? AND (name LIKE ? OR email LIKE ?)
              ORDER BY CASE WHEN name LIKE ? OR email LIKE ? THEN 0 ELSE 1 END, name
              LIMIT ' . (int) $limit,
-            [$like, $like, $prefix, $prefix]
+            ['%@' . self::SERVICE_DOMAIN, $like, $like, $prefix, $prefix]
         );
     }
 

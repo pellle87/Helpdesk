@@ -1,6 +1,6 @@
 -- ============================================================
 -- Helpdesk - databasschema
--- Version 0.22
+-- Version 0.24
 -- MariaDB 10.4+ / MySQL 8+
 -- ============================================================
 
@@ -159,6 +159,19 @@ CREATE TABLE IF NOT EXISTS ticket_users (
     KEY idx_ticket_users_user (user_id),
     CONSTRAINT fk_tu_ticket FOREIGN KEY (ticket_id) REFERENCES tickets (id) ON DELETE CASCADE,
     CONSTRAINT fk_tu_user   FOREIGN KEY (user_id)   REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Kategorier på ärenden (ett ärende kan ha flera).
+-- tickets.category_id är huvudkategorin, den första som valdes.
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS ticket_categories (
+    ticket_id    INT UNSIGNED NOT NULL,
+    category_id  INT UNSIGNED NOT NULL,
+    PRIMARY KEY (ticket_id, category_id),
+    KEY idx_ticket_categories_category (category_id),
+    CONSTRAINT fk_tc_ticket   FOREIGN KEY (ticket_id)   REFERENCES tickets (id)    ON DELETE CASCADE,
+    CONSTRAINT fk_tc_category FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
@@ -410,4 +423,4 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
     ('Behörighet',  'Distributionslista / grupp', 'Medlemskap i mail- eller säkerhetsgrupp', 1, 'Gruppens namn',              1, 110),
     ('Programvara', 'Programvara / licens',   'Ange vilken programvara',                   1, 'Programvara',                 1, 120);
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.22');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.24');

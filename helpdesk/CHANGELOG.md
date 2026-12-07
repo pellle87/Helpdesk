@@ -1,5 +1,17 @@
 # Ändringslogg
 
+## 0.24 - 2026-12-07
+
+- **Flera kategorier per ärende.** På ärendet väljer operatören kategorier med kryssrutor ("Ändra kategorier"),
+  och de visas som taggar. Den första blir huvudkategori. Ändringar syns i tidslinjen
+- **Kolumnen Kategori** i ärendelistan kan slås på under "Kolumner". Där kan även Rapportör, Handläggare,
+  Inskickat och Uppdaterad döljas. Valet sparas i webbläsaren. Kategorikolumnen går att sortera
+- Rapporter: ett ärende med flera kategorier räknas i varje kategori, och kategorifiltret hittar alla
+  ärenden som har kategorin
+- **API-konton** (tjänstekonton för tokens) syns inte i sökningen när man väljer rapportör eller deltagare,
+  och kan inte väljas genom att skriva adressen. De skapar bara ärenden via API:t
+- Databasen uppgraderas (install/upgrade_0.24.sql): tabellen ticket_categories. Befintliga kategorier flyttas dit
+
 ## 0.23 - 2026-12-07
 
 - Rapporter (sidan och export till Excel/PDF) är bara tillgängliga för administratörer.

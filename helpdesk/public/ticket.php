@@ -274,15 +274,31 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                             <button type="button" class="btn btn-small btn-link take-ticket" data-user="<?= (int) $user['id'] ?>"><?= t('Ta ärendet') ?></button>
                         <?php endif; ?>
 
-                        <label><?= t('Kategori') ?></label>
-                        <select class="ticket-field" data-field="category_id">
-                            <option value=""><?= t('Ingen') ?></option>
-                            <?php foreach ($categories as $category): ?>
-                                <option value="<?= (int) $category['id'] ?>" <?= (int) $ticket['category_id'] === (int) $category['id'] ? 'selected' : '' ?>>
-                                    <?= h($category['name']) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
+                        <?php $ticketCategoryIds = array_map('intval', array_column(Tickets::categories((int) $ticket['id']), 'id')); ?>
+                        <label><?= t('Kategorier') ?></label>
+                        <div class="category-picker" data-ticket="<?= (int) $ticket['id'] ?>" data-empty="<?= h(t('Ingen kategori')) ?>">
+                            <div class="category-chips">
+                                <?php foreach ($categories as $category): ?>
+                                    <?php if (in_array((int) $category['id'], $ticketCategoryIds, true)): ?>
+                                        <span class="tag"><?= h($category['name']) ?></span>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                                <?php if (!$ticketCategoryIds): ?>
+                                    <span class="muted small"><?= t('Ingen kategori') ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <details class="category-menu">
+                                <summary class="btn btn-small btn-link"><?= t('Ändra kategorier') ?></summary>
+                                <div class="category-options">
+                                    <?php foreach ($categories as $category): ?>
+                                        <label class="checkbox">
+                                            <input type="checkbox" value="<?= (int) $category['id'] ?>" <?= in_array((int) $category['id'], $ticketCategoryIds, true) ? 'checked' : '' ?>>
+                                            <?= h($category['name']) ?>
+                                        </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </details>
+                        </div>
                     </div>
                 <?php else: ?>
                     <dl class="details">
@@ -290,8 +306,8 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                         <dd><?= status_badge($ticket['status']) ?></dd>
                         <dt><?= t('Prioritet') ?></dt>
                         <dd><?= priority_badge($ticket['priority']) ?></dd>
-                        <dt><?= t('Kategori') ?></dt>
-                        <dd><?= h($ticket['category_name'] ?? '-') ?></dd>
+                        <dt><?= t('Kategorier') ?></dt>
+                        <dd><?= h($ticket['category_names'] ?: '-') ?></dd>
                         <dt><?= t('Handläggare') ?></dt>
                         <dd><?= h($ticket['assignee_name'] ?? t('Ej tilldelad ännu')) ?></dd>
                     </dl>

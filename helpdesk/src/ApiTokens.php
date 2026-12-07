@@ -37,7 +37,7 @@ class ApiTokens
         return DB::transaction(function () use ($name, $categoryId, $priority, $autoResolve) {
             // Tjänstekontot saknar lösenord och får inga mail
             $userId = DB::insert('users', [
-                'email'         => 'api-' . bin2hex(random_bytes(6)) . '@helpdesk.invalid',
+                'email'         => 'api-' . bin2hex(random_bytes(6)) . '@' . Users::SERVICE_DOMAIN,
                 'name'          => $name,
                 'password_hash' => null,
                 'role'          => 'user',

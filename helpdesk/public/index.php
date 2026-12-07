@@ -114,6 +114,29 @@ layout_header(t('Ärenden'), 'tickets');
     <?php endif; ?>
 
     <button type="submit" class="btn"><?= t('Filtrera') ?></button>
+
+    <details class="column-menu">
+        <summary class="btn" title="<?= t('Välj kolumner') ?>">&#9776; <?= t('Kolumner') ?></summary>
+        <div class="column-options">
+            <?php
+            $optionalColumns = ['category' => [t('Kategori'), true]];
+
+            if ($isOperator) {
+                $optionalColumns['requester'] = [t('Rapportör'), false];
+                $optionalColumns['assignee']  = [t('Handläggare'), false];
+            }
+
+            $optionalColumns['created'] = [t('Inskickat'), false];
+            $optionalColumns['updated'] = [$isDone ? t('Klarmarkerat') : t('Uppdaterad'), false];
+            ?>
+            <?php foreach ($optionalColumns as $key => [$label, $hiddenByDefault]): ?>
+                <label class="checkbox">
+                    <input type="checkbox" value="<?= h($key) ?>" <?= $hiddenByDefault ? 'data-default-hidden' : 'checked' ?>>
+                    <?= h($label) ?>
+                </label>
+            <?php endforeach; ?>
+        </div>
+    </details>
 </form>
 
 <?php if (!$result['rows']): ?>
@@ -129,12 +152,13 @@ layout_header(t('Ärenden'), 'tickets');
                     <?= sort_header(t('Ämne'), 'subject', $filters) ?>
                     <?= sort_header(t('Status'), 'status', $filters) ?>
                     <?= sort_header(t('Prioritet'), 'priority', $filters) ?>
+                    <?= sort_header(t('Kategori'), 'category', $filters, '', 'category') ?>
                     <?php if ($isOperator): ?>
-                        <?= sort_header(t('Rapportör'), 'requester', $filters) ?>
-                        <?= sort_header(t('Handläggare'), 'assignee', $filters) ?>
+                        <?= sort_header(t('Rapportör'), 'requester', $filters, '', 'requester') ?>
+                        <?= sort_header(t('Handläggare'), 'assignee', $filters, '', 'assignee') ?>
                     <?php endif; ?>
-                    <?= sort_header(t('Inskickat'), 'created', $filters) ?>
-                    <?= $isDone ? sort_header(t('Klarmarkerat'), 'done', $filters) : sort_header(t('Uppdaterad'), 'updated', $filters) ?>
+                    <?= sort_header(t('Inskickat'), 'created', $filters, '', 'created') ?>
+                    <?= $isDone ? sort_header(t('Klarmarkerat'), 'done', $filters, '', 'updated') : sort_header(t('Uppdaterad'), 'updated', $filters, '', 'updated') ?>
                 </tr>
             </thead>
             <tbody>
@@ -149,7 +173,7 @@ layout_header(t('Ärenden'), 'tickets');
                                 <?php if ($row['ticket_type'] === 'order'): ?>
                                     <span class="badge badge-order"><?= t('Beställning') ?></span>
                                 <?php endif; ?>
-                                <?= h($row['category_name'] ?? '') ?>
+                                <?= h($row['category_names'] ?? '') ?>
                                 &middot; <?= (int) $row['comment_count'] === 1 ? t('1 inlägg') : t('{count} inlägg', ['count' => (int) $row['comment_count']]) ?>
                             </div>
                         </td>
@@ -160,9 +184,18 @@ layout_header(t('Ärenden'), 'tickets');
                             <?php endif; ?>
                         </td>
                         <td class="col-badge"><?= priority_badge($row['priority']) ?></td>
+                        <td class="col-meta" data-col="category" data-label="<?= t('Kategori') ?>">
+                            <?php if ($row['category_names']): ?>
+                                <?php foreach (explode(', ', $row['category_names']) as $categoryName): ?>
+                                    <span class="tag"><?= h($categoryName) ?></span>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <span class="muted">-</span>
+                            <?php endif; ?>
+                        </td>
                         <?php if ($isOperator): ?>
-                            <td class="col-meta nowrap" data-label="<?= t('Rapportör') ?>"><?= h($row['requester_name']) ?></td>
-                            <td class="col-meta nowrap" data-label="<?= t('Handläggare') ?>">
+                            <td class="col-meta nowrap" data-col="requester" data-label="<?= t('Rapportör') ?>"><?= h($row['requester_name']) ?></td>
+                            <td class="col-meta nowrap" data-col="assignee" data-label="<?= t('Handläggare') ?>">
                                 <?php if ((int) $row['assigned_to'] === (int) $user['id']): ?>
                                     <strong title="<?= h($row['assignee_name']) ?>"><?= t('Jag') ?></strong>
                                 <?php elseif ($row['assignee_name']): ?>
@@ -172,12 +205,12 @@ layout_header(t('Ärenden'), 'tickets');
                                 <?php endif; ?>
                             </td>
                         <?php endif; ?>
-                        <td class="nowrap small col-meta" data-label="<?= t('Inskickat') ?>"><?= h(format_datetime($row['created_at'])) ?></td>
+                        <td class="nowrap small col-meta" data-col="created" data-label="<?= t('Inskickat') ?>"><?= h(format_datetime($row['created_at'])) ?></td>
                         <?php if ($isDone): ?>
                             <?php $doneAt = $row['resolved_at'] ?: $row['closed_at']; ?>
-                            <td class="nowrap small col-meta" data-label="<?= t('Klar') ?>"><?= h(format_datetime($doneAt)) ?></td>
+                            <td class="nowrap small col-meta" data-col="updated" data-label="<?= t('Klar') ?>"><?= h(format_datetime($doneAt)) ?></td>
                         <?php else: ?>
-                            <td class="nowrap col-meta" data-label="<?= t('Uppdaterad') ?>" title="<?= h(format_datetime($row['last_activity_at'])) ?>">
+                            <td class="nowrap col-meta" data-col="updated" data-label="<?= t('Uppdaterad') ?>" title="<?= h(format_datetime($row['last_activity_at'])) ?>">
                                 <?= h(time_ago($row['last_activity_at'])) ?>
                             </td>
                         <?php endif; ?>

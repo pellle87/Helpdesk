@@ -60,6 +60,8 @@ if (is_post()) {
     if ($isOperator && $form['requester_email'] !== '') {
         if (!filter_var($form['requester_email'], FILTER_VALIDATE_EMAIL)) {
             $errors[] = t('Ogiltig e-postadress för rapportören.');
+        } elseif (Users::isServiceAccount($form['requester_email'])) {
+            $errors[] = t('API-konton kan bara skapa ärenden via API:t.');
         }
     }
 

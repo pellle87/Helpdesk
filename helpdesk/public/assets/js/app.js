@@ -1474,4 +1474,109 @@
         });
     });
 
+    // ------------------------------------------------------------------
+    // Flera kategorier på ett ärende (ärendesidan, operatörer)
+    // ------------------------------------------------------------------
+
+    $('.category-picker').each(function () {
+        var $picker = $(this);
+        var $chips  = $picker.find('.category-chips');
+        var saving  = null;
+
+        function renderChips(categories) {
+            $chips.empty();
+
+            if (!categories.length) {
+                $chips.append($('<span class="muted small">').text($picker.data('empty')));
+                return;
+            }
+
+            categories.forEach(function (category) {
+                $chips.append($('<span class="tag">').text(category.name));
+            });
+        }
+
+        $picker.on('change', 'input[type=checkbox]', function () {
+            var ids = $picker.find('input[type=checkbox]:checked').map(function () {
+                return this.value;
+            }).get();
+
+            // Vänta in föregående sparning så att ordningen blir rätt
+            var send = function () {
+                return api('set_categories', { ticket_id: $picker.data('ticket'), ids: ids }).done(function (res) {
+                    renderChips(res.categories || []);
+                });
+            };
+
+            saving = saving ? saving.then(send, send) : send();
+        });
+
+        // Stäng menyn vid klick utanför
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest($picker).length) {
+                $picker.find('details.category-menu').prop('open', false);
+            }
+        });
+    });
+
+    // ------------------------------------------------------------------
+    // Valbara kolumner i ärendelistan. Valet sparas i webbläsaren.
+    // ------------------------------------------------------------------
+
+    var $ticketTable = $('.tickets-table');
+    var $columnMenu  = $('.column-menu');
+
+    if ($ticketTable.length && $columnMenu.length) {
+        var storageKey = 'helpdesk.columns';
+        var hidden     = null;
+
+        try {
+            hidden = JSON.parse(window.localStorage.getItem(storageKey) || 'null');
+        } catch (e) {
+            hidden = null;
+        }
+
+        // Standard: kategori dold, övriga synliga
+        if (!Array.isArray(hidden)) {
+            hidden = $columnMenu.find('input[data-default-hidden]').map(function () {
+                return this.value;
+            }).get();
+        }
+
+        function applyColumns() {
+            $columnMenu.find('input[type=checkbox]').each(function () {
+                var show = hidden.indexOf(this.value) === -1;
+
+                this.checked = show;
+                $ticketTable.find('[data-col="' + this.value + '"]').toggle(show);
+            });
+        }
+
+        $columnMenu.on('change', 'input[type=checkbox]', function () {
+            var key = this.value;
+
+            hidden = hidden.filter(function (item) { return item !== key; });
+
+            if (!this.checked) {
+                hidden.push(key);
+            }
+
+            try {
+                window.localStorage.setItem(storageKey, JSON.stringify(hidden));
+            } catch (e) {
+                // Privat läge eller full lagring: valet gäller bara den här sidan
+            }
+
+            applyColumns();
+        });
+
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest($columnMenu).length) {
+                $columnMenu.prop('open', false);
+            }
+        });
+
+        applyColumns();
+    }
+
 })(jQuery);

@@ -126,7 +126,7 @@ class Reports
             $params[] = $f['priority'];
         }
         if ($f['category_id']) {
-            $where[]  = 't.category_id = ?';
+            $where[]  = 'EXISTS (SELECT 1 FROM ticket_categories tcf WHERE tcf.ticket_id = t.id AND tcf.category_id = ?)';
             $params[] = $f['category_id'];
         }
         if ($f['assigned_to']) {
@@ -155,6 +155,7 @@ class Reports
             "SELECT t.id, t.subject, t.status, t.priority, t.ticket_type, t.source,
                     t.created_at, t.resolved_at, t.closed_at, t.resolution_code, t.resolution_text,
                     c.name AS category_name,
+                    " . Tickets::CATEGORY_NAMES_SQL . " AS category_names,
                     r.name AS requester_name, r.email AS requester_email,
                     a.name AS assignee_name,
                     (SELECT MIN(cm.created_at)
@@ -237,7 +238,10 @@ class Reports
                 'orders'          => count(array_filter($tickets, fn ($t) => $t['ticket_type'] === 'order')),
                 'via_email'       => count(array_filter($tickets, fn ($t) => $t['source'] === 'email')),
             ],
-            'by_category'   => self::group($tickets, fn ($t) => $t['category_name'] ?: t('Ingen kategori')),
+            // Ett ärende med flera kategorier räknas i varje kategori
+            'by_category'   => self::group($tickets, fn ($t) => $t['category_names'] !== null && $t['category_names'] !== ''
+                ? explode(', ', $t['category_names'])
+                : t('Ingen kategori')),
             'by_assignee'   => self::group($tickets, fn ($t) => $t['assignee_name'] ?: t('Ej tilldelad')),
             'by_priority'   => self::group($tickets, fn ($t) => priority_label($t['priority']), array_values(priority_labels())),
             'by_status'     => self::group($tickets, fn ($t) => status_label($t['status']), array_values(status_labels())),
@@ -257,11 +261,14 @@ class Reports
         $groups = [];
 
         foreach ($tickets as $t) {
-            $name = (string) $key($t);
-            $groups[$name]['name']    = $name;
-            $groups[$name]['count']   = ($groups[$name]['count'] ?? 0) + 1;
-            $groups[$name]['done']    = ($groups[$name]['done'] ?? 0) + ($t['done_at'] ? 1 : 0);
-            $groups[$name]['hours'][] = $t['hours_to_done'];
+            // Nyckeln kan vara en lista, t.ex. flera kategorier
+            foreach ((array) $key($t) as $name) {
+                $name = (string) $name;
+                $groups[$name]['name']    = $name;
+                $groups[$name]['count']   = ($groups[$name]['count'] ?? 0) + 1;
+                $groups[$name]['done']    = ($groups[$name]['done'] ?? 0) + ($t['done_at'] ? 1 : 0);
+                $groups[$name]['hours'][] = $t['hours_to_done'];
+            }
         }
 
         foreach ($groups as &$g) {

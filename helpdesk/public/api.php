@@ -161,6 +161,20 @@ try {
             json_response(['ok' => true, 'changed' => $changed]);
 
         // -------------------------------------------------
+        // Kategorier på ett ärende (flera)
+        // -------------------------------------------------
+        case 'set_categories':
+            api_require_operator($isOperator);
+
+            $ticket   = api_ticket($user);
+            $ticketId = (int) $ticket['id'];
+            $ids      = array_map('intval', (array) ($_POST['ids'] ?? []));
+
+            $changed = Tickets::setCategories($ticketId, $ids, (int) $user['id']);
+
+            json_response(['ok' => true, 'changed' => $changed, 'categories' => Tickets::categories($ticketId)]);
+
+        // -------------------------------------------------
         // Användaren markerar sitt eget ärende som löst
         // -------------------------------------------------
         case 'resolve':
@@ -211,6 +225,10 @@ try {
 
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 json_response(['ok' => false, 'error' => t('Ogiltig e-postadress.')], 422);
+            }
+
+            if (Users::isServiceAccount($email)) {
+                json_response(['ok' => false, 'error' => t('API-konton kan inte läggas till som deltagare.')], 422);
             }
 
             $participant = Users::findOrCreate($email, '', 'email');

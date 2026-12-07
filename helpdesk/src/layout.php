@@ -130,7 +130,7 @@ function layout_footer(): void
  * Klickbar kolumnrubrik som sorterar listan på servern.
  * Första klicket sorterar stigande, nästa fallande.
  */
-function sort_header(string $label, string $key, array $filters, string $class = ''): string
+function sort_header(string $label, string $key, array $filters, string $class = '', string $column = ''): string
 {
     $active = ($filters['sort'] ?? '') === $key;
     $dir    = $active && ($filters['dir'] ?? '') === 'asc' ? 'desc' : 'asc';
@@ -142,7 +142,9 @@ function sort_header(string $label, string $key, array $filters, string $class =
     $aria  = $active ? (($filters['dir'] ?? '') === 'asc' ? 'ascending' : 'descending') : 'none';
     $arrow = $active ? (($filters['dir'] ?? '') === 'asc' ? ' ▲' : ' ▼') : '';
 
-    return '<th class="sortable' . ($active ? ' sorted' : '') . ($class !== '' ? ' ' . h($class) : '') . '" aria-sort="' . $aria . '">'
+    $data = $column !== '' ? ' data-col="' . h($column) . '"' : '';
+
+    return '<th class="sortable' . ($active ? ' sorted' : '') . ($class !== '' ? ' ' . h($class) : '') . '"' . $data . ' aria-sort="' . $aria . '">'
         . '<a href="?' . h($query) . '">' . h($label) . '<span class="sort-arrow">' . $arrow . '</span></a></th>';
 }
 

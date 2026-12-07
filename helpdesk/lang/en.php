@@ -127,6 +127,10 @@ return [
         => '1 post',
     '1. Steg'
         => '1. Step',
+    'API-konton kan bara skapa ärenden via API:t.'
+        => 'API accounts can only create tickets through the API.',
+    'API-konton kan inte läggas till som deltagare.'
+        => 'API accounts cannot be added as participants.',
     'Administratör'
         => 'Administrator',
     'Adress'
@@ -781,6 +785,8 @@ return [
         => 'Paste the secret\'s Value',
     'Kod'
         => 'Code',
+    'Kolumner'
+        => 'Columns',
     'Kom igång'
         => 'Getting started',
     'Kommentar'
@@ -1598,6 +1604,8 @@ return [
         => 'Choose a password here',
     'Välj kategori'
         => 'Choose category',
+    'Välj kolumner'
+        => 'Choose columns',
     'Välj lösenord'
         => 'Choose password',
     'Välj lösenord och aktivera kontot'
@@ -1723,6 +1731,8 @@ return [
         => '{who} took the ticket',
     '{who} ändrade kategori till {new}'
         => '{who} changed the category to {new}',
+    '{who} ändrade kategorier till {new}'
+        => '{who} changed the categories to {new}',
     '{who} ändrade prioritet från {old} till {new}'
         => '{who} changed the priority from {old} to {new}',
     '{who} ändrade status från {old} till {new}'
@@ -1731,6 +1741,8 @@ return [
         => '{who} changed the subject to "{new}"',
     'Ämne'
         => 'Subject',
+    'Ändra kategorier'
+        => 'Change categories',
     'Ändra status samtidigt'
         => 'Change status at the same time',
     'Är du säker?'
