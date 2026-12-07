@@ -66,8 +66,13 @@ layout_header('Instruktioner', 'kb');
         <?php endif; ?>
     </div>
 <?php else: ?>
+    <div class="kb-categories">
     <?php foreach ($grouped as $groupName => $items): ?>
-        <h2 class="catalog-group"><?= h($groupName) ?></h2>
+        <section class="kb-category">
+        <h2 class="kb-category-title">
+            <?= h($groupName) ?>
+            <span class="kb-category-count"><?= count($items) ?></span>
+        </h2>
 
         <div class="kb-grid">
             <?php foreach ($items as $article): ?>
@@ -87,7 +92,9 @@ layout_header('Instruktioner', 'kb');
                 </a>
             <?php endforeach; ?>
         </div>
+        </section>
     <?php endforeach; ?>
+    </div>
 <?php endif; ?>
 
 <?php layout_footer(); ?>

@@ -1,5 +1,11 @@
 # Ändringslogg
 
+## 0.19 - 2026-12-07
+
+- Nytt ärende: formuläret är centrerat på sidan tillsammans med rubriken
+- Instruktioner: tre kategorier per rad med instruktionerna under varje kategori
+  (två på mellanstora skärmar, en på mobil). Antal instruktioner visas vid kategorinamnet
+
 ## 0.18 - 2026-12-07
 
 - **Självregistrering** (Administration → Registrering): välj vilka domäner som får skapa konto själva,

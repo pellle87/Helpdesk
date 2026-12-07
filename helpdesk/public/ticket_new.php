@@ -98,6 +98,8 @@ if (is_post()) {
 layout_header('Nytt ärende', 'new');
 ?>
 
+<div class="narrow-page">
+
 <div class="page-head">
     <h1>Nytt ärende</h1>
 </div>
@@ -167,5 +169,7 @@ layout_header('Nytt ärende', 'new');
         <button type="submit" class="btn btn-primary">Skapa ärende</button>
     </div>
 </form>
+
+</div>
 
 <?php layout_footer(); ?>
