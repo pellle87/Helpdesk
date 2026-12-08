@@ -181,6 +181,8 @@ return [
         => 'All images',
     'Alla bilder som laddats upp till instruktionerna. Bilder som inte används i någon instruktion kan tas bort.'
         => 'All images uploaded to the guides. Images that are not used in any guide can be deleted.',
+    'Alla chefer'
+        => 'All managers',
     'Alla kategorier'
         => 'All categories',
     'Alla operatörer får en notis. Ärendet skapas och användaren får sin bekräftelse först när en operatör tar emot det.
@@ -341,14 +343,14 @@ return [
         => 'Completed only',
     'Bara du ser den här listan.'
         => 'Only you can see this list.',
-    'Bara för grupperna'
-        => 'Only for the groups',
     'Bara operatörer'
         => 'Operators only',
     'Bara öppna'
         => 'Open only',
     'Befintliga'
         => 'Existing',
+    'Begränsad'
+        => 'Restricted',
     'Behåll status'
         => 'Keep status',
     'Behörighet saknas.'
@@ -645,6 +647,8 @@ return [
         => 'File',
     'Filen '
         => 'The file ',
+    'Filen finns inte eller så saknar du behörighet.'
+        => 'The file does not exist or you do not have access.',
     'Filen saknas på disken.'
         => 'The file is missing on disk.',
     'Filen är ingen bild (PNG, JPG, GIF eller WebP).'
@@ -653,6 +657,8 @@ return [
         => 'The file is not a valid zip file.',
     'Filen är inte en bild (PNG, JPG, GIF eller WebP).'
         => 'The file is not an image (PNG, JPG, GIF or WebP).',
+    'Filer som användarna kan ladda ner, t.ex. PDF, Word eller Excel. Högst {size} per fil.'
+        => 'Files users can download, e.g. PDF, Word or Excel. At most {size} per file.',
     'Filerna återställdes från backupen.'
         => 'The files were restored from the backup.',
     'Filtrera'
@@ -951,6 +957,8 @@ return [
         => 'Cannot create the folder',
     'Kan inte skapa mappen '
         => 'Cannot create the folder ',
+    'Kan inte skapa mappen för bilagor.'
+        => 'Cannot create the folder for attachments.',
     'Kan inte skapa mappen för bilder.'
         => 'Cannot create the folder for images.',
     'Kan inte skriva '
@@ -1975,6 +1983,8 @@ return [
         => 'What solved the problem?',
     'Varav klara'
         => 'Of which done',
+    'Vem får se instruktionen'
+        => 'Who may see the instruction',
     'Version {version} finns'
         => 'Version {version} available',
     'Versionen i filen ({new}) är inte nyare än den installerade ({old}).'
@@ -2017,8 +2027,6 @@ return [
         => 'Choose a reason.',
     'Välj ett lösenord här'
         => 'Choose a password here',
-    'Välj inga grupper för att alla användare ska se instruktionen.'
-        => 'Select no groups for all users to see the instruction.',
     'Välj kategori'
         => 'Choose category',
     'Välj lösenord'
@@ -2035,6 +2043,8 @@ return [
         => 'Choose and arrange columns',
     'Välj orsak'
         => 'Choose reason',
+    'Väljer du inget ser alla användare instruktionen. Annars bara de du väljer här, plus operatörer.'
+        => 'If you select nothing, all users see the instruction. Otherwise only those you select here, plus operators.',
     'Välkommen till {app}! Välj ett lösenord för att aktivera ditt konto. Därefter kan du skapa och följa dina ärenden och beställningar.'
         => 'Welcome to {app}! Choose a password to activate your account. Then you can create and follow your tickets and orders.',
     'Välkommen!'
@@ -2202,6 +2212,10 @@ return [
         => '{name} has written in the ticket.',
     '{name} har tilldelat dig ärendet. Beskrivning:'
         => '{name} has assigned the ticket to you. Description:',
+    '{name} kunde inte laddas upp.'
+        => '{name} could not be uploaded.',
+    '{name} kunde inte sparas.'
+        => '{name} could not be saved.',
     '{name} nämnde dig i ärende #{id}'
         => '{name} mentioned you in ticket #{id}',
     '{name} nämnde dig i ärendet och skrev:'
@@ -2214,6 +2228,8 @@ return [
         => '{name} wrote an internal note.',
     '{name} tilldelade dig ärende #{id}'
         => '{name} assigned ticket #{id} to you',
+    '{name} är för stor (max {size}).'
+        => '{name} is too large (max {size}).',
     '{who} angav orsak: {new}'
         => '{who} set the reason: {new}',
     '{who} avvisade ärendet'

@@ -515,6 +515,7 @@ CREATE TABLE IF NOT EXISTS kb_articles (
     category    VARCHAR(100) NULL,
     body        MEDIUMTEXT NOT NULL,
     is_public   TINYINT(1) NOT NULL DEFAULT 1,
+    for_managers TINYINT(1) NOT NULL DEFAULT 0,
     views       INT UNSIGNED NOT NULL DEFAULT 0,
     created_by  INT UNSIGNED NULL,
     updated_by  INT UNSIGNED NULL,
@@ -592,4 +593,29 @@ CREATE TABLE IF NOT EXISTS kb_article_groups (
     CONSTRAINT fk_kb_groups_group   FOREIGN KEY (group_id)   REFERENCES user_groups (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.50');
+-- Enskilda personer som får se instruktionen
+CREATE TABLE IF NOT EXISTS kb_article_users (
+    article_id INT UNSIGNED NOT NULL,
+    user_id    INT UNSIGNED NOT NULL,
+    PRIMARY KEY (article_id, user_id),
+    CONSTRAINT fk_kb_users_article FOREIGN KEY (article_id) REFERENCES kb_articles (id) ON DELETE CASCADE,
+    CONSTRAINT fk_kb_users_user    FOREIGN KEY (user_id)    REFERENCES users (id)       ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Filer att ladda ner (PDF, Word, Excel ...)
+CREATE TABLE IF NOT EXISTS kb_attachments (
+    id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    article_id    INT UNSIGNED NOT NULL,
+    original_name VARCHAR(255) NOT NULL,
+    stored_name   VARCHAR(100) NOT NULL,
+    mime_type     VARCHAR(100) NOT NULL,
+    size_bytes    INT UNSIGNED NOT NULL,
+    uploaded_by   INT UNSIGNED NULL,
+    created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_kb_attachments_article (article_id),
+    CONSTRAINT fk_kb_attachments_article FOREIGN KEY (article_id) REFERENCES kb_articles (id) ON DELETE CASCADE,
+    CONSTRAINT fk_kb_attachments_user    FOREIGN KEY (uploaded_by) REFERENCES users (id)      ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.55');

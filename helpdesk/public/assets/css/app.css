@@ -4105,3 +4105,35 @@ fieldset.group-checks .hint {
     align-items: center;
     gap: 6px;
 }
+
+/* Bilagor på instruktioner */
+.kb-attachments {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.kb-attachments h3 {
+    margin: 0 0 8px;
+}
+
+.kb-attachments ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.kb-attachments li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 0;
+}
+
+.kb-attachments-edit .checkbox {
+    font-weight: normal;
+}
+
+.kb-attachments-edit input[type=file] {
+    margin-top: 6px;
+}

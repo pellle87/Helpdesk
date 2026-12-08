@@ -51,26 +51,174 @@ class Kb
             return false;
         }
 
-        $groups = self::groupIds((int) $article['id']);
+        $params = [];
 
-        return !$groups || (bool) array_intersect($groups, Groups::idsFor((int) $user['id']));
+        return (bool) DB::value(
+            'SELECT 1 FROM kb_articles a WHERE a.id = ? AND ' . self::groupSql($user, $params),
+            array_merge([(int) $article['id']], $params)
+        );
     }
 
     /**
-     * SQL-villkor: instruktionen saknar gruppbegränsning eller användaren är med i en av grupperna.
+     * Räknas användaren som chef för instruktioner "för chefer"?
+     * Rollen Chef, eller chef för någon grupp eller medarbetare.
+     */
+    public static function isManager(array $user): bool
+    {
+        return $user['role'] === 'manager' || (bool) Groups::employeesOf((int) $user['id']);
+    }
+
+    /**
+     * SQL-villkor för vem som ser en instruktion. Utan begränsning ser alla den.
+     * Med begränsning: valda grupper, valda personer och (om ikryssat) alla chefer.
      */
     private static function groupSql(array $user, array &$params, string $alias = 'a'): string
     {
         $groupIds = Groups::idsFor((int) $user['id']);
-        $sql      = "(NOT EXISTS (SELECT 1 FROM kb_article_groups kg WHERE kg.article_id = {$alias}.id)";
+
+        $restricted = "({$alias}.for_managers = 1"
+            . " OR EXISTS (SELECT 1 FROM kb_article_groups kg WHERE kg.article_id = {$alias}.id)"
+            . " OR EXISTS (SELECT 1 FROM kb_article_users ku WHERE ku.article_id = {$alias}.id))";
+
+        $allowed = ["EXISTS (SELECT 1 FROM kb_article_users ku WHERE ku.article_id = {$alias}.id AND ku.user_id = ?)"];
+        $params[] = (int) $user['id'];
 
         if ($groupIds) {
-            $sql   .= " OR EXISTS (SELECT 1 FROM kb_article_groups kg WHERE kg.article_id = {$alias}.id AND kg.group_id IN ("
+            $allowed[] = "EXISTS (SELECT 1 FROM kb_article_groups kg WHERE kg.article_id = {$alias}.id AND kg.group_id IN ("
                 . implode(',', array_fill(0, count($groupIds), '?')) . '))';
-            $params = array_merge($params, $groupIds);
+            $params    = array_merge($params, $groupIds);
         }
 
-        return $sql . ')';
+        if (self::isManager($user)) {
+            $allowed[] = "{$alias}.for_managers = 1";
+        }
+
+        return '(NOT ' . $restricted . ' OR ' . implode(' OR ', $allowed) . ')';
+    }
+
+    /**
+     * Personer som får se instruktionen.
+     */
+    public static function accessUsers(int $articleId): array
+    {
+        return DB::all(
+            'SELECT u.id, u.name, u.email FROM kb_article_users ku JOIN users u ON u.id = ku.user_id
+             WHERE ku.article_id = ? ORDER BY u.name',
+            [$articleId]
+        );
+    }
+
+    /**
+     * Spara vem som får se instruktionen.
+     */
+    public static function setAccess(int $articleId, bool $forManagers, array $groupIds, array $userIds): void
+    {
+        DB::update('kb_articles', ['for_managers' => $forManagers ? 1 : 0], 'id = :id', ['id' => $articleId]);
+
+        self::setGroups($articleId, $groupIds);
+
+        DB::query('DELETE FROM kb_article_users WHERE article_id = ?', [$articleId]);
+
+        foreach (array_unique(array_filter(array_map('intval', $userIds))) as $userId) {
+            DB::insert('kb_article_users', ['article_id' => $articleId, 'user_id' => $userId]);
+        }
+    }
+
+    /**
+     * Är instruktionen begränsad till vissa grupper, personer eller chefer?
+     */
+    public static function isRestricted(array $article): bool
+    {
+        return !empty($article['for_managers'])
+            || self::groupIds((int) $article['id'])
+            || DB::value('SELECT 1 FROM kb_article_users WHERE article_id = ? LIMIT 1', [(int) $article['id']]);
+    }
+
+    // ---------------------------------------------------------
+    // Bilagor (filer att ladda ner)
+    // ---------------------------------------------------------
+
+    public static function attachments(int $articleId): array
+    {
+        return DB::all('SELECT * FROM kb_attachments WHERE article_id = ? ORDER BY original_name', [$articleId]);
+    }
+
+    public static function findAttachment(int $id): ?array
+    {
+        return DB::one('SELECT * FROM kb_attachments WHERE id = ?', [$id]);
+    }
+
+    public static function attachmentPath(array $attachment): string
+    {
+        return APP_ROOT . '/storage/kb_files/' . $attachment['stored_name'];
+    }
+
+    /**
+     * Spara uppladdade filer (från <input type="file" multiple>).
+     *
+     * @return string[] Felmeddelanden för filer som inte kunde sparas
+     */
+    public static function addAttachments(int $articleId, array $files, int $userId): array
+    {
+        $errors = [];
+        $dir    = APP_ROOT . '/storage/kb_files';
+
+        if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) {
+            return [t('Kan inte skapa mappen för bilagor.')];
+        }
+
+        foreach ((array) ($files['name'] ?? []) as $index => $name) {
+            $error = $files['error'][$index] ?? UPLOAD_ERR_NO_FILE;
+
+            if ($error === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+
+            // Webbläsare skickar citattecken och radbrytningar i filnamn som %22, %0A och %0D
+            $name = str_replace(['%22', '%0A', '%0D'], ['"', '', ''], (string) $name);
+            $name = mb_substr(basename(str_replace('\\', '/', $name)), 0, 255);
+
+            if ($error !== UPLOAD_ERR_OK || !is_uploaded_file($files['tmp_name'][$index])) {
+                $errors[] = in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+                    ? t('{name} är för stor (max {size}).', ['name' => $name, 'size' => format_megabytes(image_upload_limit())])
+                    : t('{name} kunde inte laddas upp.', ['name' => $name]);
+                continue;
+            }
+
+            if ($files['size'][$index] > image_upload_limit()) {
+                $errors[] = t('{name} är för stor (max {size}).', ['name' => $name, 'size' => format_megabytes(image_upload_limit())]);
+                continue;
+            }
+
+            $stored = bin2hex(random_bytes(16));
+            $mime   = (new finfo(FILEINFO_MIME_TYPE))->file($files['tmp_name'][$index]) ?: 'application/octet-stream';
+
+            if (!move_uploaded_file($files['tmp_name'][$index], $dir . '/' . $stored)) {
+                $errors[] = t('{name} kunde inte sparas.', ['name' => $name]);
+                continue;
+            }
+
+            DB::insert('kb_attachments', [
+                'article_id'    => $articleId,
+                'original_name' => $name,
+                'stored_name'   => $stored,
+                'mime_type'     => mb_substr($mime, 0, 100),
+                'size_bytes'    => (int) $files['size'][$index],
+                'uploaded_by'   => $userId,
+            ]);
+        }
+
+        return $errors;
+    }
+
+    public static function deleteAttachment(int $articleId, int $attachmentId): void
+    {
+        $attachment = DB::one('SELECT * FROM kb_attachments WHERE id = ? AND article_id = ?', [$attachmentId, $articleId]);
+
+        if ($attachment) {
+            @unlink(self::attachmentPath($attachment));
+            DB::query('DELETE FROM kb_attachments WHERE id = ?', [$attachmentId]);
+        }
     }
 
     /**
@@ -222,6 +370,10 @@ class Kb
                 @unlink(self::imagePath($image));
                 DB::query('DELETE FROM kb_images WHERE id = ?', [$image['id']]);
             }
+        }
+
+        foreach (self::attachments($id) as $attachment) {
+            @unlink(self::attachmentPath($attachment));
         }
 
         DB::query('DELETE FROM kb_articles WHERE id = ?', [$id]);

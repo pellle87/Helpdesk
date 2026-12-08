@@ -1,5 +1,11 @@
 # Ändringslogg
 
+## 0.55
+
+- Bilagor på instruktioner, t.ex. PDF, Word och Excel, som användarna kan ladda ner. Upp till 15 MB per fil. PDF och bilder öppnas i webbläsaren, andra filer laddas ner.
+- "Vem får se instruktionen" kan begränsas till alla chefer, vissa grupper och vissa personer, i valfri kombination. Väljer man inget ser alla användare instruktionen som tidigare. Operatörer ser alltid allt.
+- Bilagorna har samma behörighet som instruktionen.
+
 ## 0.54
 
 - En operatör som är chef ser beställningar som väntar på hens godkännande i ärendelistan. Valet "Väntar på mitt godkännande" visar bara dem. Andra operatörer ser dem inte förrän de är godkända.

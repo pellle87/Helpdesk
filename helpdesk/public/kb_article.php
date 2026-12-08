@@ -49,6 +49,8 @@ layout_header($article['title'], 'kb');
                 <div class="button-row" style="margin: 0;">
                     <?php if (!$article['is_public']): ?>
                         <span class="badge badge-internal"><?= t('Bara operatörer') ?></span>
+                    <?php elseif (Kb::isRestricted($article)): ?>
+                        <span class="badge badge-internal"><?= t('Begränsad') ?></span>
                     <?php endif; ?>
                     <a class="btn btn-small" href="<?= h(url('kb_edit.php', ['id' => $article['id']])) ?>"><?= t('Redigera') ?></a>
                 </div>
@@ -58,6 +60,24 @@ layout_header($article['title'], 'kb');
         <div class="kb-body">
             <?= Kb::render($article['body']) ?>
         </div>
+
+        <?php $attachments = Kb::attachments((int) $article['id']); ?>
+        <?php if ($attachments): ?>
+            <div class="kb-attachments">
+                <h3><?= t('Bilagor') ?></h3>
+                <ul>
+                    <?php foreach ($attachments as $attachment): ?>
+                        <li>
+                            <a href="<?= h(url('kb_file.php', ['id' => (int) $attachment['id']])) ?>">
+                                <span aria-hidden="true">&#128206;</span>
+                                <?= h($attachment['original_name']) ?>
+                            </a>
+                            <span class="muted small"><?= h(format_bytes((int) $attachment['size_bytes'])) ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endif; ?>
     </article>
 
     <div class="card kb-help">

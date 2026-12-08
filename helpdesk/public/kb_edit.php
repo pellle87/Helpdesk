@@ -20,7 +20,9 @@ $form = [
     'body'      => $article['body'] ?? '',
     'is_public' => $article ? (bool) $article['is_public'] : true,
 ];
-$groupIds = $article ? Kb::groupIds((int) $article['id']) : [];
+$groupIds    = $article ? Kb::groupIds((int) $article['id']) : [];
+$accessUsers = $article ? Kb::accessUsers((int) $article['id']) : [];
+$forManagers = $article ? (bool) $article['for_managers'] : false;
 
 if (is_post()) {
     csrf_check();
@@ -47,10 +49,24 @@ if (is_post()) {
     }
 
     if (!$errors) {
-        $savedId  = Kb::save($article ? (int) $article['id'] : null, $form, (int) $user['id']);
-        $groupIds = array_map('intval', (array) ($_POST['group_ids'] ?? []));
+        $savedId = Kb::save($article ? (int) $article['id'] : null, $form, (int) $user['id']);
 
-        Kb::setGroups($savedId, $groupIds);
+        // Vem som får se instruktionen
+        Kb::setAccess(
+            $savedId,
+            !empty($_POST['for_managers']),
+            (array) ($_POST['group_ids'] ?? []),
+            (array) ($_POST['access_user_ids'] ?? [])
+        );
+
+        // Bilagor: ta bort markerade, spara nya
+        foreach ((array) ($_POST['remove_attachments'] ?? []) as $attachmentId) {
+            Kb::deleteAttachment($savedId, (int) $attachmentId);
+        }
+
+        foreach (Kb::addAttachments($savedId, $_FILES['attachments'] ?? [], (int) $user['id']) as $uploadError) {
+            flash('error', $uploadError);
+        }
 
         flash('success', t('Instruktionen är sparad.'));
         redirect('kb_article.php', ['id' => $savedId]);
@@ -73,7 +89,7 @@ layout_header($article ? t('Redigera instruktion') : t('Ny instruktion'), 'kb');
     <div class="alert alert-error"><?= h($error) ?></div>
 <?php endforeach; ?>
 
-<form method="post" class="card form kb-editor">
+<form method="post" class="card form kb-editor" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= (int) ($article['id'] ?? 0) ?>">
 
@@ -96,19 +112,31 @@ layout_header($article ? t('Redigera instruktion') : t('Ny instruktion'), 'kb');
         <?= t('Synlig för användare (annars bara för operatörer)') ?>
     </label>
 
-    <?php $groupOptions = Groups::options(); ?>
-    <?php if ($groupOptions): ?>
-        <fieldset class="group-checks">
-            <legend><?= t('Bara för grupperna') ?></legend>
-            <p class="hint"><?= t('Välj inga grupper för att alla användare ska se instruktionen.') ?></p>
-            <?php foreach ($groupOptions as $groupId => $groupName): ?>
-                <label class="checkbox">
-                    <input type="checkbox" name="group_ids[]" value="<?= $groupId ?>" <?= in_array($groupId, $groupIds, true) ? 'checked' : '' ?>>
-                    <?= h($groupName) ?>
-                </label>
-            <?php endforeach; ?>
-        </fieldset>
-    <?php endif; ?>
+    <fieldset class="access-block">
+        <legend><?= t('Vem får se instruktionen') ?></legend>
+        <p class="hint"><?= t('Väljer du inget ser alla användare instruktionen. Annars bara de du väljer här, plus operatörer.') ?></p>
+
+        <label class="checkbox">
+            <input type="checkbox" name="for_managers" value="1" <?= $forManagers ? 'checked' : '' ?>>
+            <?= t('Alla chefer') ?>
+        </label>
+
+        <?php $groupOptions = Groups::options(); ?>
+        <?php if ($groupOptions): ?>
+            <label><?= t('Grupper') ?></label>
+            <div class="group-checks">
+                <?php foreach ($groupOptions as $groupId => $groupName): ?>
+                    <label class="checkbox">
+                        <input type="checkbox" name="group_ids[]" value="<?= $groupId ?>" <?= in_array($groupId, $groupIds, true) ? 'checked' : '' ?>>
+                        <?= h($groupName) ?>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
+        <label><?= t('Enskilda personer') ?></label>
+        <?php user_select('access_user_ids[]', $accessUsers, t('Sök namn eller e-post')); ?>
+    </fieldset>
 
     <label for="kb-body"><?= t('Instruktion') ?></label>
 
@@ -136,6 +164,22 @@ layout_header($article ? t('Redigera instruktion') : t('Ny instruktion'), 'kb');
         <code>**fet**</code> &middot; <code>`kod`</code> &middot; <code>```</code> <?= t('för kodblock &middot;
         bilder läggs in som') ?> <code>[bild:12]</code>
     </p>
+
+    <fieldset class="access-block kb-attachments-edit">
+        <legend><?= t('Bilagor') ?></legend>
+        <p class="hint"><?= t('Filer som användarna kan ladda ner, t.ex. PDF, Word eller Excel. Högst {size} per fil.', ['size' => format_megabytes(image_upload_limit())]) ?></p>
+
+        <?php foreach ($article ? Kb::attachments((int) $article['id']) : [] as $attachment): ?>
+            <label class="checkbox">
+                <input type="checkbox" name="remove_attachments[]" value="<?= (int) $attachment['id'] ?>">
+                <?= t('Ta bort') ?>
+                <strong><?= h($attachment['original_name']) ?></strong>
+                <span class="muted small">(<?= h(format_bytes((int) $attachment['size_bytes'])) ?>)</span>
+            </label>
+        <?php endforeach; ?>
+
+        <input type="file" name="attachments[]" multiple>
+    </fieldset>
 
     <div class="form-actions">
         <a href="<?= h($article ? url('kb_article.php', ['id' => $article['id']]) : url('kb.php')) ?>" class="btn"><?= t('Avbryt') ?></a>
