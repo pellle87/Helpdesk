@@ -100,16 +100,16 @@ admin_nav('groups');
             <table class="table">
                 <thead>
                     <tr>
-                        <th><?= t('Grupp') ?></th>
-                        <th class="num"><?= t('Chefer') ?></th>
-                        <th class="num"><?= t('Medlemmar') ?></th>
-                        <th><?= t('Chefen') ?></th>
+                        <th><?= t('Grupp eller bolag') ?></th>
+                        <th class="num"><?= t('Antal chefer') ?></th>
+                        <th class="num"><?= t('Antal medlemmar') ?></th>
+                        <th><?= t('Cheferna får') ?></th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (!$groups): ?>
                         <tr>
-                            <td colspan="4" class="muted"><?= t('Inga grupper ännu.') ?></td>
+                            <td colspan="4" class="muted"><?= t('Inga grupper ännu. Skapa t.ex. en grupp per bolag med bolagets chefer och anställda.') ?></td>
                         </tr>
                     <?php endif; ?>
                     <?php foreach ($groups as $row): ?>
@@ -127,10 +127,14 @@ admin_nav('groups');
                                 $rights = [];
 
                                 if ($row['managers_see_tickets']) {
-                                    $rights[] = t('ser ärenden');
+                                    $rights[] = t('se medlemmarnas ärenden');
                                 }
                                 if ($row['order_approval']) {
-                                    $rights[] = t('godkänner beställningar');
+                                    $rights[] = t('godkänna beställningar');
+                                }
+
+                                if (!$rights) {
+                                    $rights[] = '–';
                                 }
                                 ?>
                                 <?= h(implode(', ', $rights)) ?>
@@ -192,15 +196,18 @@ admin_nav('groups');
             <h3><?= $form['id'] ? t('Redigera grupp') : t('Ny grupp') ?></h3>
 
             <label for="name"><?= t('Namn') ?></label>
+            <p class="hint"><?= t('T.ex. ett bolag, en avdelning eller ett team.') ?></p>
             <input type="text" id="name" name="name" value="<?= h($_POST['name'] ?? $form['name']) ?>" maxlength="100" required>
 
             <label for="description"><?= t('Beskrivning') ?></label>
             <input type="text" id="description" name="description" value="<?= h($_POST['description'] ?? (string) $form['description']) ?>" maxlength="255">
 
             <label><?= t('Chefer') ?></label>
+            <p class="hint"><?= t('En eller flera. Inställningarna nedan gäller alla gruppens chefer.') ?></p>
             <?php user_select('manager_ids[]', $form['id'] ? Groups::people((int) $form['id'], true) : [], t('Sök namn eller e-post')); ?>
 
             <label><?= t('Medlemmar') ?></label>
+            <p class="hint"><?= t('De anställda som cheferna ansvarar för.') ?></p>
             <?php user_select('member_ids[]', $form['id'] ? Groups::people((int) $form['id'], false) : [], t('Sök namn eller e-post')); ?>
 
             <label class="checkbox">

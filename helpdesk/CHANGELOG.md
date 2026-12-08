@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 0.52
+
+- Tydligare rubriker och hjälptexter under Administration > Grupper: Grupp eller bolag, Antal chefer, Antal medlemmar och Cheferna får.
+
 ## 0.51
 
 - Bilder i Utseende och Beställningskatalogen får vara upp till 15 MB, eller mindre om PHP:s upload_max_filesize eller post_max_size är lägre. Den gräns som gäller visas i formuläret.

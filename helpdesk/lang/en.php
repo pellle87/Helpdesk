@@ -233,6 +233,10 @@ return [
         => 'Quantity',
     'Antal artiklar'
         => 'Number of items',
+    'Antal chefer'
+        => 'Managers',
+    'Antal medlemmar'
+        => 'Members',
     'Anteckning'
         => 'Note',
     'Använd din adress på'
@@ -465,12 +469,12 @@ return [
         => 'The checklist must be completed before the ticket can be resolved. {count} items remain.',
     'Chef'
         => 'Manager',
-    'Chefen'
-        => 'Manager',
     'Chefen ser sina medarbetares ärenden'
         => 'The manager sees their employees\' tickets',
     'Chefer'
         => 'Managers',
+    'Cheferna får'
+        => 'Managers may',
     'Cheferna ser medlemmarnas ärenden'
         => 'The managers see the members\' tickets',
     'Credential-id stämmer inte.'
@@ -482,6 +486,8 @@ return [
         => 'The database is migrated automatically when the container starts. Here you can still see whether there is a new version and take backups.',
     'Databasen återställd ({count} SQL-satser).'
         => 'Database restored ({count} SQL statements).',
+    'De anställda som cheferna ansvarar för.'
+        => 'The employees the managers are responsible for.',
     'Deltagare'
         => 'Participants',
     'Deltagare ser ärendet och får mail när något skrivs.'
@@ -594,6 +600,8 @@ return [
         => 'A user cannot be their own manager.',
     'En domän per rad.'
         => 'One domain per line.',
+    'En eller flera. Inställningarna nedan gäller alla gruppens chefer.'
+        => 'One or more. The settings below apply to all the group\'s managers.',
     'En inbjudan har skickats till '
         => 'An invitation has been sent to ',
     'En lösning är levererad och väntar på bekräftelse. Användaren kan svara,
@@ -719,6 +727,8 @@ return [
         => 'Decline the order',
     'Grupp'
         => 'Group',
+    'Grupp eller bolag'
+        => 'Group or company',
     'Grupp och namn måste fyllas i.'
         => 'Group and name are required.',
     'Grupp-id (Object ID)'
@@ -807,8 +817,8 @@ return [
         => 'No groups found.',
     'Inga grupper tillagda. Rollerna sätts för hand.'
         => 'No groups added. Roles are set manually.',
-    'Inga grupper ännu.'
-        => 'No groups yet.',
+    'Inga grupper ännu. Skapa t.ex. en grupp per bolag med bolagets chefer och anställda.'
+        => 'No groups yet. Create, for example, one group per company with the company\'s managers and employees.',
     'Inga grupper är tillagda, så rollen ändras inte vid inloggning.'
         => 'No groups are added, so the role is not changed at sign-in.',
     'Inga instruktioner matchar sökningen.'
@@ -1785,6 +1795,8 @@ return [
         => 'The search failed.',
     'T.ex. Namn och Domän för en e-postadress. Lämna tomt om inget behövs.'
         => 'E.g. Name and Domain for an email address. Leave empty if nothing is needed.',
+    'T.ex. ett bolag, en avdelning eller ett team.'
+        => 'E.g. a company, a department or a team.',
     'Ta backup nu'
         => 'Back up now',
     'Ta bort'
@@ -2077,8 +2089,8 @@ return [
         => '{count} min ago',
     'för {count} tim sedan'
         => '{count} h ago',
-    'godkänner beställningar'
-        => 'approves orders',
+    'godkänna beställningar'
+        => 'approve orders',
     'i config.php), så registrering fungerar inte.'
         => 'in config.php), so registration does not work.',
     'ingen'
@@ -2120,10 +2132,10 @@ return [
         => 'reporter',
     'redigerad {date}'
         => 'edited {date}',
+    'se medlemmarnas ärenden'
+        => 'see the members\' tickets',
     'september'
         => 'September',
-    'ser ärenden'
-        => 'sees tickets',
     'sön'
         => 'Sun',
     't.ex. Det fungerade efter omstart.'
