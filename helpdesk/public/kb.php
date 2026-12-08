@@ -24,7 +24,6 @@ layout_header(t('Instruktioner'), 'kb');
 <div class="page-head">
     <div>
         <h1><?= t('Instruktioner') ?></h1>
-        <p class="muted"><?= t('Korta guider för att lösa vanliga problem själv.') ?></p>
     </div>
 
     <?php if ($isOperator): ?>

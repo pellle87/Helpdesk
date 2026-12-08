@@ -44,7 +44,6 @@ layout_header(t('Beställ'), 'order');
 <div class="page-head">
     <div>
         <h1><?= t('Beställ') ?></h1>
-        <p class="muted"><?= t('Välj det du behöver. Beställningen skickas till supporten som ett ärende.') ?></p>
     </div>
 </div>
 

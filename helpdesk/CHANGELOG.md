@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 0.41
+
+- Tog bort förklarande underrubriker på Inkorg, Beställ, Instruktioner och Kalender.
+
 ## 0.40
 
 - Notiser om nya ärenden i inkorgen räknas som olästa tills ärendet tas emot eller avvisas. Att öppna ärendet, klicka på notisen eller välja "Markera alla som lästa" ändrar dem inte.

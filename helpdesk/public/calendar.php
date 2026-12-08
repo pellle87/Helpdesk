@@ -51,7 +51,6 @@ layout_header(t('Kalender'), 'calendar');
 <div class="page-head">
     <div>
         <h1><?= t('Kalender') ?></h1>
-        <p class="muted"><?= $showAll ? t('Alla planerade tider.') : t('Planerade tider där du är med.') ?></p>
     </div>
     <?php if ($isOperator): ?>
         <div class="tabs">

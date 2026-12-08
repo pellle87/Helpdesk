@@ -14,7 +14,6 @@ layout_header(t('Inkorg'), 'inbox');
 <div class="page-head">
     <div>
         <h1><?= t('Inkorg') ?></h1>
-        <p class="muted"><?= t('Nya ärenden från användare. Ta emot ärendet för att skapa det, då får användaren en bekräftelse.') ?></p>
     </div>
 </div>
 

@@ -186,8 +186,6 @@ return [
         => 'All reasons',
     'Alla passkeys för användaren är borttagna.'
         => 'All passkeys for the user have been removed.',
-    'Alla planerade tider.'
-        => 'All scheduled times.',
     'Alla punkter måste vara klara innan ärendet kan få status Löst.'
         => 'All items must be done before the ticket can be set to Resolved.',
     'Alla roller'
@@ -938,8 +936,6 @@ return [
         => 'Copy',
     'Kopierat!'
         => 'Copied!',
-    'Korta guider för att lösa vanliga problem själv.'
-        => 'Short guides for solving common problems yourself.',
     'Krav i Entra ID'
         => 'Requirements in Entra ID',
     'Kryptering'
@@ -1212,8 +1208,6 @@ return [
         => 'New accounts become regular users. Change the role under Users.',
     'Nya ärenden från användare hamnar i inkorgen'
         => 'New tickets from users go to the inbox',
-    'Nya ärenden från användare. Ta emot ärendet för att skapa det, då får användaren en bekräftelse.'
-        => 'New tickets from users. Accept a ticket to create it, and the user receives a confirmation.',
     'Nyckeldata saknas i svaret.'
         => 'Key data is missing in the response.',
     'Nyckeltal'
@@ -1328,8 +1322,6 @@ return [
         => 'Schedule',
     'Planera en tid från ett ärende med knappen "+ Planera".'
         => 'Schedule a time from a ticket with the "+ Schedule" button.',
-    'Planerade tider där du är med.'
-        => 'Scheduled times you are part of.',
     'Planerat'
         => 'Scheduled',
     'Prioritet'
@@ -1835,8 +1827,6 @@ return [
         => 'Shown on the order page',
     'Vissa värden kommer från config.php. När du sparar här gäller värdena i webbgränssnittet.'
         => 'Some values come from config.php. When you save here, the values in the web interface apply.',
-    'Välj det du behöver. Beställningen skickas till supporten som ett ärende.'
-        => 'Choose what you need. The order is sent to support as a ticket.',
     'Välj eller skriv en ny grupp'
         => 'Choose or type a new group',
     'Välj eller skriv en ny, t.ex. Nätverk'
