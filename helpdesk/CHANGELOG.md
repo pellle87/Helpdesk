@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 0.40
+
+- Notiser om nya ärenden i inkorgen räknas som olästa tills ärendet tas emot eller avvisas. Att öppna ärendet, klicka på notisen eller välja "Markera alla som lästa" ändrar dem inte.
+
 ## 0.39
 
 - Inkorg: ärenden som användare skapar (via webben, beställningar och mail) hamnar i en inkorg. Alla operatörer får en notis.

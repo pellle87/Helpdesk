@@ -66,8 +66,12 @@ class Notifications
     {
         $now = date('Y-m-d H:i:s');
 
+        // Inkorgsnotiser är olästa tills ärendet tas emot eller avvisas (Inbox::leave)
         if ($ids === null) {
-            DB::query('UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL', [$now, $userId]);
+            DB::query(
+                "UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL AND type <> 'inbox'",
+                [$now, $userId]
+            );
             return;
         }
 
@@ -79,7 +83,7 @@ class Notifications
 
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
         DB::query(
-            "UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL AND id IN ({$placeholders})",
+            "UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL AND type <> 'inbox' AND id IN ({$placeholders})",
             array_merge([$now, $userId], $ids)
         );
     }
@@ -90,7 +94,7 @@ class Notifications
     public static function markTicketRead(int $userId, int $ticketId): void
     {
         DB::query(
-            'UPDATE notifications SET read_at = ? WHERE user_id = ? AND ticket_id = ? AND read_at IS NULL',
+            "UPDATE notifications SET read_at = ? WHERE user_id = ? AND ticket_id = ? AND read_at IS NULL AND type <> 'inbox'",
             [date('Y-m-d H:i:s'), $userId, $ticketId]
         );
     }

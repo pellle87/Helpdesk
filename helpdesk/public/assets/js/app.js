@@ -2685,6 +2685,7 @@
                 var $link = $('<a class="notif-item">')
                     .attr('href', item.url)
                     .attr('data-id', item.id)
+                    .attr('data-type', item.type)
                     .toggleClass('unread', item.unread);
 
                 $link.append($('<span class="notif-text">').text(item.text));
@@ -2727,7 +2728,7 @@
             var href = this.href;
             var id   = $(this).data('id');
 
-            if (!$(this).hasClass('unread')) {
+            if (!$(this).hasClass('unread') || $(this).data('type') === 'inbox') {
                 return;
             }
 
@@ -2742,7 +2743,8 @@
 
             api('notifications_read', {}).done(function (res) {
                 setCount(res.unread);
-                $list.find('.notif-item').removeClass('unread');
+                // Inkorgsnotiser är olästa tills ärendet tas emot eller avvisas
+                $list.find('.notif-item').not('[data-type="inbox"]').removeClass('unread');
             });
         });
 
