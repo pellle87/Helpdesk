@@ -4088,3 +4088,20 @@ fieldset.group-checks .hint {
     flex-basis: 100%;
     margin: 0 0 4px;
 }
+
+/* TeamViewer-länk: i menyn och uppe till höger på inloggningssidan */
+.nav-remote {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.guest-remote {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}

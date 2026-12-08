@@ -1086,6 +1086,8 @@ return [
         => 'Running {file}',
     'Ladda ner'
         => 'Download',
+    'Ladda ner TeamViewer QuickSupport så att supporten kan hjälpa dig på din dator'
+        => 'Download TeamViewer QuickSupport so support can help you on your computer',
     'Ladda upp och installera'
         => 'Upload and install',
     'Lagras krypterad och visas aldrig igen. Kom ihåg att förnya den innan den går ut i Entra.'

@@ -34,6 +34,10 @@ function layout_header(string $title, string $active = ''): void
 </head>
 <body class="<?= Branding::hasBackground($user !== null) ? 'has-bg' : '' ?><?= $user ? '' : ' guest' ?>">
 
+<?php if (!$user): ?>
+    <?= remote_support_link('btn btn-small guest-remote') ?>
+<?php endif; ?>
+
 <?php if ($user): ?>
     <header class="topbar">
         <a class="brand" href="<?= h(url('index.php')) ?>">
@@ -77,6 +81,8 @@ function layout_header(string $title, string $active = ''): void
                     <?php endif; ?>
                 </a>
             <?php endif; ?>
+
+            <?= remote_support_link('nav-remote') ?>
 
             <?php if (Auth::isAdmin()): ?>
                 <a href="<?= h(url('admin/users.php')) ?>" class="<?= $active === 'admin' ? 'active' : '' ?>"><?= t('Administration') ?></a>

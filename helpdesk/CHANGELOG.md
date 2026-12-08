@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 0.53
+
+- Länk till TeamViewer QuickSupport i menyn och uppe till höger på inloggningssidan.
+
 ## 0.52
 
 - Tydligare rubriker och hjälptexter under Administration > Grupper: Grupp eller bolag, Antal chefer, Antal medlemmar och Cheferna får.
