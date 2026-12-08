@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 0.54
+
+- En operatör som är chef ser beställningar som väntar på hens godkännande i ärendelistan. Valet "Väntar på mitt godkännande" visar bara dem. Andra operatörer ser dem inte förrän de är godkända.
+
 ## 0.53
 
 - Länk till TeamViewer QuickSupport i menyn och uppe till höger på inloggningssidan.

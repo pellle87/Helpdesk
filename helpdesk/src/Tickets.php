@@ -111,7 +111,21 @@ class Tickets
             // Ärenden i inkorgen visas i inkorgen, och beställningar som väntar
             // på godkännande visas inte alls, i ärendelistan
             $where[] = 't.inbox_at IS NULL';
-            $where[] = self::NOT_PENDING_SQL;
+
+            // En operatör som också är chef ser beställningar som väntar på hens godkännande
+            $approvees = Groups::employeesOf((int) $user['id'], 'order_approval');
+
+            if (($filters['view'] ?? '') === 'approvals') {
+                $where[]   = "t.approval_status = 'pending'";
+                $approvees = $approvees ?: [0];
+                $where[]   = 't.requester_id IN (' . implode(',', array_fill(0, count($approvees), '?')) . ')';
+                $params    = array_merge($params, $approvees);
+            } elseif ($approvees) {
+                $where[] = '(' . self::NOT_PENDING_SQL . ' OR t.requester_id IN (' . implode(',', array_fill(0, count($approvees), '?')) . '))';
+                $params  = array_merge($params, $approvees);
+            } else {
+                $where[] = self::NOT_PENDING_SQL;
+            }
 
             switch ($filters['view'] ?? 'all') {
                 case 'mine':

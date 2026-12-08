@@ -2043,6 +2043,8 @@ return [
         => 'Welcome! Your administrator account has been created. Feel free to continue in Administration.',
     'Väntar'
         => 'Waiting',
+    'Väntar på mitt godkännande'
+        => 'Waiting for my approval',
     'Väntar på svar'
         => 'Waiting for reply',
     'Värde'

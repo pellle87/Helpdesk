@@ -86,6 +86,9 @@ layout_header(t('Ärenden'), 'tickets');
             <option value="mine"        <?= $filters['view'] === 'mine' ? 'selected' : '' ?>><?= t('Tilldelade mig') ?></option>
             <option value="unassigned"  <?= $filters['view'] === 'unassigned' ? 'selected' : '' ?>><?= t('Ej tilldelade') ?></option>
             <option value="my_requests" <?= $filters['view'] === 'my_requests' ? 'selected' : '' ?>><?= t('Där jag deltar') ?></option>
+            <?php if (Groups::employeesOf((int) $user['id'], 'order_approval')): ?>
+                <option value="approvals" <?= $filters['view'] === 'approvals' ? 'selected' : '' ?>><?= t('Väntar på mitt godkännande') ?></option>
+            <?php endif; ?>
         </select>
     <?php elseif (Groups::employeesOf((int) $user['id'])): ?>
         <select name="view">
