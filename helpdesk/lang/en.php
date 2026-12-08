@@ -81,6 +81,8 @@ return [
         => '). While the ticket is open, new events are added to it as comments instead of creating new tickets.',
     '+ Lägg till checklista'
         => '+ Add checklist',
+    '+ Lägg till textfält'
+        => '+ Add text field',
     '+ Ny gemensam lista'
         => '+ New shared list',
     '+ Ny instruktion'
@@ -249,6 +251,8 @@ return [
         => 'Solved by the user',
     'Användaren är sparad.'
         => 'The user has been saved.',
+    'Användarna kan klicka på länken för att läsa om artikeln. Produktbilden hämtas automatiskt från sidan.'
+        => 'Users can click the link to read about the item. The product image is fetched automatically from the page.',
     'Användarnamn'
         => 'Username',
     'Används för knappar, länkar och markeringar.'
@@ -269,10 +273,14 @@ return [
         => 'The app registration has been saved. The client secret is stored encrypted.',
     'Artikel'
         => 'Item',
+    'Artikeln har ingen länk.'
+        => 'The item has no link.',
     'Artikeln hittades inte.'
         => 'The item was not found.',
     'Artikeln är skapad.'
         => 'The item has been created.',
+    'Artikeln är sparad men bilden kunde inte hämtas: {error}'
+        => 'The item was saved, but the image could not be fetched: {error}',
     'Artikeln är sparad.'
         => 'The item has been saved.',
     'Att göra'
@@ -353,8 +361,6 @@ return [
         => 'Requester',
     'Beställare: '
         => 'Requester: ',
-    'Beställaren måste fylla i en text'
-        => 'The requester must enter a text',
     'Beställd'
         => 'Ordered',
     'Beställd {date} av {name}'
@@ -379,6 +385,8 @@ return [
         => 'The attachment was not found.',
     'Bilagor'
         => 'Attachments',
+    'Bild'
+        => 'Image',
     'Bilden används i '
         => 'The image is used in ',
     'Bilden finns inte.'
@@ -601,8 +609,8 @@ return [
         => 'Move up',
     'Från'
         => 'From',
-    'Fyll i "'
-        => 'Fill in "',
+    'Fyll i "{field}" för {item}.'
+        => 'Fill in "{field}" for {item}.',
     'Fyll i katalog-id, program-id och klienthemlighet innan inloggningen slås på.'
         => 'Fill in tenant ID, application ID and client secret before enabling sign-in.',
     'Fältet kan inte ändras: '
@@ -619,6 +627,8 @@ return [
         => 'Too many attempts. Wait a moment and try again.',
     'För många misslyckade försök. Vänta 15 minuter, eller logga in med passkey eller Microsoft 365.'
         => 'Too many failed attempts. Wait 15 minutes, or sign in with a passkey or Microsoft 365.',
+    'För många omdirigeringar.'
+        => 'Too many redirects.',
     'För stor begäran.'
         => 'Request too large.',
     'För- och efternamn'
@@ -671,12 +681,18 @@ return [
         => 'Helpdesk is running in a container',
     'Helpdesk är uppdaterad från {old} till {new}.'
         => 'Helpdesk has been updated from {old} to {new}.',
+    'Hittade ingen produktbild på sidan.'
+        => 'No product image was found on the page.',
+    'Hittade inte servern {host}.'
+        => 'Could not find the server {host}.',
     'Hittades inte'
         => 'Not found',
     'Hur lösta och stängda ärenden hanteras.'
         => 'How resolved and closed tickets are handled.',
     'Huvudfärg'
         => 'Main colour',
+    'Hämta bilden från länken igen'
+        => 'Fetch the image from the link again',
     'Hämta mail nu'
         => 'Fetch email now',
     'Hämta mail till ärenden'
@@ -956,6 +972,8 @@ return [
         => 'Could not get the latest release from GitHub: ',
     'Kunde inte hämta token från Microsoft.'
         => 'Could not get a token from Microsoft.',
+    'Kunde inte hämta {url}: {error}'
+        => 'Could not fetch {url}: {error}',
     'Kunde inte läsa versionen i zip-filen.'
         => 'Could not read the version in the zip file.',
     'Kunde inte skapa bilagemappen: '
@@ -1056,6 +1074,8 @@ return [
         => 'Leave empty if the server does not require authentication',
     'Länk'
         => 'Link',
+    'Länk till produktsida'
+        => 'Link to product page',
     'Länken fungerar inte'
         => 'The link does not work',
     'Länken gäller i {count} dagar och kan bara användas en gång.'
@@ -1066,6 +1086,14 @@ return [
         => 'The link is valid for {count} hours and can only be used once. If you did not request this, you can ignore this email.',
     'Länken har gått ut eller redan använts. Be om en ny.'
         => 'The link has expired or has already been used. Request a new one.',
+    'Länken måste börja med http:// eller https://.'
+        => 'The link must start with http:// or https://.',
+    'Länken pekar på ett internt nätverk och kan inte hämtas.'
+        => 'The link points to an internal network and cannot be fetched.',
+    'Länken ser inte ut som en webbadress.'
+        => 'The link does not look like a web address.',
+    'Läs mer'
+        => 'Read more',
     'Låg'
         => 'Low',
     'Låt andra system skapa ärenden, till exempel larm från VM Monitor.'
@@ -1238,6 +1266,8 @@ return [
         => 'Something went wrong. Please try again.',
     'Oanvända'
         => 'Unused',
+    'Obligatoriskt'
+        => 'Required',
     'Ogiltig authenticatorData.'
         => 'Invalid authenticatorData.',
     'Ogiltig clientData.'
@@ -1332,6 +1362,10 @@ return [
         => 'Priority',
     'Prioritet: '
         => 'Priority: ',
+    'Produktbilden kunde inte läsas.'
+        => 'The product image could not be read.',
+    'Produktbilden är hämtad från länken.'
+        => 'The product image has been fetched from the link.',
     'Profilen är sparad.'
         => 'Your profile has been saved.',
     'Program-id (client)'
@@ -1406,8 +1440,8 @@ return [
         => 'Pink',
     'Rubrik'
         => 'Heading',
-    'Rubrik för texten'
-        => 'Heading for the text',
+    'Rubrik, t.ex. Namn'
+        => 'Label, e.g. Name',
     'Rubriken'
         => 'Heading',
     'Röd'
@@ -1449,6 +1483,10 @@ return [
         => 'Server error.',
     'Sida {page} av {total}'
         => 'Page {page} of {total}',
+    'Sidan svarade med felkod {status}. Butiken kan blockera automatisk hämtning, ladda då upp bilden själv.'
+        => 'The page responded with error code {status}. The store may block automatic fetching; upload the image yourself instead.',
+    'Sidan är för stor.'
+        => 'The page is too large.',
     'Signaturen kunde inte verifieras.'
         => 'The signature could not be verified.',
     'Självregistrering'
@@ -1641,6 +1679,8 @@ return [
         => 'Searching requires the GroupMember.Read.All permission. Otherwise: copy the group\'s Object ID from the Entra admin center.',
     'Sökningen misslyckades.'
         => 'The search failed.',
+    'T.ex. Namn och Domän för en e-postadress. Lämna tomt om inget behövs.'
+        => 'E.g. Name and Domain for an email address. Leave empty if nothing is needed.',
     'Ta backup nu'
         => 'Back up now',
     'Ta bort'
@@ -1655,6 +1695,8 @@ return [
         => 'Remove all passkeys for the user?',
     'Ta bort backupen?'
         => 'Delete the backup?',
+    'Ta bort bilden'
+        => 'Remove image',
     'Ta bort bilden?'
         => 'Remove the image?',
     'Ta bort bilden? Det går inte att ångra.'
@@ -1715,6 +1757,8 @@ return [
         => 'Test email from ',
     'Testmail skickat till '
         => 'Test email sent to ',
+    'Textfält att fylla i'
+        => 'Text fields to fill in',
     'Textfärg'
         => 'Text colour',
     'Tid'
@@ -1966,8 +2010,6 @@ return [
         => 'e.g. Office move',
     't.ex. Mobiltelefoni'
         => 'e.g. Mobile phones',
-    't.ex. System och roll'
-        => 'e.g. System and role',
     't.ex. Så ansluter du till VPN hemifrån'
         => 'e.g. How to connect to the VPN from home',
     'tecken)'

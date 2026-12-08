@@ -45,28 +45,61 @@ if (is_post()) {
         'group_name'  => mb_substr(trim((string) ($_POST['group_name'] ?? '')), 0, 100),
         'name'        => mb_substr(trim((string) ($_POST['name'] ?? '')), 0, 150),
         'description' => mb_substr(trim((string) ($_POST['description'] ?? '')), 0, 500) ?: null,
-        'needs_note'  => !empty($_POST['needs_note']) ? 1 : 0,
-        'note_label'  => mb_substr(trim((string) ($_POST['note_label'] ?? '')), 0, 150) ?: null,
+        'fields'      => Catalog::fieldsFromRequest(
+            (array) ($_POST['field_label'] ?? []),
+            (array) ($_POST['field_required'] ?? [])
+        ),
+        'needs_note'  => 0,
+        'note_label'  => null,
         'max_qty'     => max(1, (int) ($_POST['max_qty'] ?? 1)),
         'sort_order'  => (int) ($_POST['sort_order'] ?? 0),
         'is_active'   => !empty($_POST['is_active']) ? 1 : 0,
     ];
 
+    try {
+        $data['product_url'] = Catalog::cleanUrl((string) ($_POST['product_url'] ?? ''));
+    } catch (InvalidArgumentException $e) {
+        $errors[] = $e->getMessage();
+    }
+
     if ($data['group_name'] === '' || $data['name'] === '') {
         $errors[] = t('Grupp och namn måste fyllas i.');
-        $item     = array_merge($item ?? [], $data, ['id' => $id]);
+    }
+
+    if ($errors) {
+        $item = array_merge($item ?? [], $data, ['id' => $id, 'product_url' => (string) ($_POST['product_url'] ?? '')]);
     } else {
         Catalog::ensureGroup($data['group_name']);
+
+        $previous = $id > 0 ? Catalog::find($id) : null;
 
         if ($id > 0) {
             DB::update('catalog_items', $data, 'id = :id', ['id' => $id]);
             flash('success', t('Artikeln är sparad.'));
         } else {
-            DB::insert('catalog_items', $data);
+            $id = (int) DB::insert('catalog_items', $data);
             flash('success', t('Artikeln är skapad.'));
         }
 
-        redirect('admin/catalog.php');
+        // Bild: uppladdad fil går före, annars hämtas den från länken när länken är ny eller ändrad
+        try {
+            if (!empty($_FILES['image']) && ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                Catalog::uploadImage($id, $_FILES['image']);
+            } elseif (!empty($_POST['remove_image'])) {
+                Catalog::removeImage($id);
+            } elseif ($data['product_url'] !== null) {
+                $changed = !$previous || $previous['product_url'] !== $data['product_url'];
+
+                if ($changed || empty($previous['image_file']) || !empty($_POST['refetch_image'])) {
+                    Catalog::fetchImage($id);
+                    flash('success', t('Produktbilden är hämtad från länken.'));
+                }
+            }
+        } catch (Throwable $e) {
+            flash('error', t('Artikeln är sparad men bilden kunde inte hämtas: {error}', ['error' => $e->getMessage()]));
+        }
+
+        redirect('admin/catalog.php', ['edit' => $id]);
     }
 }
 
@@ -76,6 +109,7 @@ $groups = array_column(Catalog::groupNames(), 'group_name');
 $item   = $item ?? [
     'id' => 0, 'group_name' => '', 'name' => '', 'description' => '', 'needs_note' => 0,
     'note_label' => '', 'max_qty' => 5, 'sort_order' => 100, 'is_active' => 1,
+    'product_url' => '', 'image_file' => null,
 ];
 
 layout_header(t('Beställningskatalog'), 'admin');
@@ -107,11 +141,14 @@ admin_nav('catalog');
                     <tr class="clickable <?= $row['is_active'] ? '' : 'inactive' ?>" data-href="<?= h(url('admin/catalog.php', ['edit' => $row['id']])) ?>">
                         <td class="muted"><?= h($row['group_name']) ?></td>
                         <td>
+                            <?php if (!empty($row['image_file'])): ?>
+                                <img src="<?= h(Catalog::imageUrl($row)) ?>" alt="" class="catalog-thumb-small">
+                            <?php endif; ?>
                             <a href="<?= h(url('admin/catalog.php', ['edit' => $row['id']])) ?>"><?= h($row['name']) ?></a>
                             <div class="small muted"><?= h($row['description'] ?? '') ?></div>
                         </td>
                         <td class="num"><?= (int) $row['max_qty'] ?></td>
-                        <td><?= $row['needs_note'] ? h($row['note_label'] ?: t('Ja')) : '' ?></td>
+                        <td><?= h(implode(', ', array_column(Catalog::fields($row), 'label'))) ?></td>
                         <td><?= $row['is_active'] ? t('Ja') : t('Nej') ?></td>
                     </tr>
                 <?php endforeach; ?>
@@ -120,7 +157,7 @@ admin_nav('catalog');
     </div>
 
     <div class="stack">
-    <form method="post" class="card form" action="<?= h(url('admin/catalog.php', $item['id'] ? ['edit' => $item['id']] : [])) ?>">
+    <form method="post" class="card form" enctype="multipart/form-data" action="<?= h(url('admin/catalog.php', $item['id'] ? ['edit' => $item['id']] : [])) ?>">
         <?= csrf_field() ?>
         <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
 
@@ -137,6 +174,33 @@ admin_nav('catalog');
         <label for="description"><?= t('Beskrivning') ?></label>
         <input type="text" id="description" name="description" value="<?= h($item['description'] ?? '') ?>">
 
+        <label for="product_url"><?= t('Länk till produktsida') ?></label>
+        <input type="text" inputmode="url" id="product_url" name="product_url" value="<?= h($item['product_url'] ?? '') ?>"
+               placeholder="https://www.atea.se/eshop/product/...">
+        <p class="hint"><?= t('Användarna kan klicka på länken för att läsa om artikeln. Produktbilden hämtas automatiskt från sidan.') ?></p>
+
+        <label><?= t('Bild') ?></label>
+        <div class="catalog-image-edit">
+            <?php if (!empty($item['image_file'])): ?>
+                <img src="<?= h(Catalog::imageUrl($item)) ?>" alt="" class="catalog-thumb">
+            <?php endif; ?>
+            <div class="stack-small">
+                <input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp">
+                <?php if (!empty($item['product_url'])): ?>
+                    <label class="checkbox">
+                        <input type="checkbox" name="refetch_image" value="1">
+                        <?= t('Hämta bilden från länken igen') ?>
+                    </label>
+                <?php endif; ?>
+                <?php if (!empty($item['image_file'])): ?>
+                    <label class="checkbox">
+                        <input type="checkbox" name="remove_image" value="1">
+                        <?= t('Ta bort bilden') ?>
+                    </label>
+                <?php endif; ?>
+            </div>
+        </div>
+
         <div class="row">
             <div>
                 <label for="max_qty"><?= t('Max antal') ?></label>
@@ -148,13 +212,22 @@ admin_nav('catalog');
             </div>
         </div>
 
-        <label class="checkbox">
-            <input type="checkbox" name="needs_note" value="1" <?= $item['needs_note'] ? 'checked' : '' ?>>
-            <?= t('Beställaren måste fylla i en text') ?>
-        </label>
-
-        <label for="note_label"><?= t('Rubrik för texten') ?></label>
-        <input type="text" id="note_label" name="note_label" value="<?= h($item['note_label'] ?? '') ?>" placeholder="<?= t('t.ex. System och roll') ?>">
+        <label><?= t('Textfält att fylla i') ?></label>
+        <p class="hint"><?= t('T.ex. Namn och Domän för en e-postadress. Lämna tomt om inget behövs.') ?></p>
+        <div class="catalog-fields">
+            <?php $fieldRows = Catalog::fields($item) ?: [['label' => '', 'required' => true]]; ?>
+            <?php foreach ($fieldRows as $index => $field): ?>
+                <div class="catalog-field">
+                    <input type="text" name="field_label[]" value="<?= h($field['label']) ?>" maxlength="100" placeholder="<?= t('Rubrik, t.ex. Namn') ?>">
+                    <label class="checkbox">
+                        <input type="checkbox" name="field_required[<?= $index ?>]" value="1" <?= $field['required'] ? 'checked' : '' ?>>
+                        <?= t('Obligatoriskt') ?>
+                    </label>
+                    <button type="button" class="icon-btn catalog-field-remove" title="<?= t('Ta bort') ?>" aria-label="<?= t('Ta bort') ?>">&times;</button>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <button type="button" class="btn btn-small catalog-field-add"><?= t('+ Lägg till textfält') ?></button>
 
         <label class="checkbox">
             <input type="checkbox" name="is_active" value="1" <?= $item['is_active'] ? 'checked' : '' ?>>

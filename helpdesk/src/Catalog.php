@@ -140,6 +140,163 @@ class Catalog
         return DB::one('SELECT * FROM catalog_items WHERE id = ?', [$id]);
     }
 
+    // ------------------------------------------------------------------
+    // Produktbild och länk
+    // ------------------------------------------------------------------
+
+    private const IMAGE_TYPES = [
+        'image/png'  => 'png',
+        'image/jpeg' => 'jpg',
+        'image/gif'  => 'gif',
+        'image/webp' => 'webp',
+    ];
+
+    public static function imagePath(array $item): ?string
+    {
+        return !empty($item['image_file']) ? APP_ROOT . '/storage/' . $item['image_file'] : null;
+    }
+
+    public static function imageUrl(array $item): ?string
+    {
+        if (empty($item['image_file'])) {
+            return null;
+        }
+
+        // Versionen gör att en ny bild visas direkt trots cache
+        return url('catalog_image.php', ['id' => (int) $item['id'], 'v' => substr(md5((string) $item['image_file']), 0, 8)]);
+    }
+
+    /**
+     * Hämta produktbilden från artikelns länk och spara den.
+     */
+    public static function fetchImage(int $itemId): void
+    {
+        $item = self::find($itemId);
+
+        if (!$item || empty($item['product_url'])) {
+            throw new InvalidArgumentException(t('Artikeln har ingen länk.'));
+        }
+
+        $image = ProductImage::fetch($item['product_url']);
+
+        self::storeImage($itemId, $image['data'], $image['mime'], $image['ext']);
+    }
+
+    /**
+     * Spara en bild som administratören laddat upp.
+     */
+    public static function uploadImage(int $itemId, array $file): void
+    {
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            throw new InvalidArgumentException(t('Bilden kunde inte laddas upp.'));
+        }
+
+        if ($file['size'] > 8 * 1024 * 1024) {
+            throw new InvalidArgumentException(t('Bilden är för stor (max 8 MB).'));
+        }
+
+        $data = (string) file_get_contents($file['tmp_name']);
+        $info = @getimagesizefromstring($data);
+
+        if ($info === false || !isset(self::IMAGE_TYPES[$info['mime']])) {
+            throw new InvalidArgumentException(t('Filen är ingen bild (PNG, JPG, GIF eller WebP).'));
+        }
+
+        self::storeImage($itemId, $data, $info['mime'], self::IMAGE_TYPES[$info['mime']]);
+    }
+
+    public static function removeImage(int $itemId): void
+    {
+        $item = self::find($itemId);
+
+        if ($item && ($path = self::imagePath($item)) && is_file($path)) {
+            @unlink($path);
+        }
+
+        DB::update('catalog_items', ['image_file' => null, 'image_mime' => null], 'id = :id', ['id' => $itemId]);
+    }
+
+    private static function storeImage(int $itemId, string $data, string $mime, string $ext): void
+    {
+        $dir = APP_ROOT . '/storage/catalog';
+
+        if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) {
+            throw new RuntimeException(t('Kan inte skapa mappen för bilder.'));
+        }
+
+        $stored = 'catalog/item-' . $itemId . '-' . bin2hex(random_bytes(6)) . '.' . $ext;
+
+        if (file_put_contents(APP_ROOT . '/storage/' . $stored, $data) === false) {
+            throw new RuntimeException(t('Kunde inte spara bilden.'));
+        }
+
+        // Den gamla bilden tas bort först när den nya är sparad
+        self::removeImage($itemId);
+
+        DB::update('catalog_items', ['image_file' => $stored, 'image_mime' => $mime], 'id = :id', ['id' => $itemId]);
+    }
+
+    /**
+     * Rimlig produktlänk, eller null.
+     */
+    public static function cleanUrl(string $url): ?string
+    {
+        $url = trim($url);
+
+        if ($url === '') {
+            return null;
+        }
+
+        if (!preg_match('~^https?://~i', $url)) {
+            $url = 'https://' . $url;
+        }
+
+        if (!filter_var($url, FILTER_VALIDATE_URL)) {
+            throw new InvalidArgumentException(t('Länken ser inte ut som en webbadress.'));
+        }
+
+        return mb_substr($url, 0, 1000);
+    }
+
+    /**
+     * Textfälten som beställaren fyller i: [['label' => 'Namn', 'required' => true], ...]
+     * Artiklar från före 0.45 har bara needs_note och note_label.
+     */
+    public static function fields(array $item): array
+    {
+        if (isset($item['fields']) && $item['fields'] !== null && $item['fields'] !== '') {
+            $fields = json_decode((string) $item['fields'], true);
+
+            return is_array($fields) ? array_values($fields) : [];
+        }
+
+        if (!empty($item['needs_note'])) {
+            return [['label' => $item['note_label'] ?: t('Kommentar'), 'required' => true]];
+        }
+
+        return [];
+    }
+
+    /**
+     * Textfälten från administrationens formulär, som JSON.
+     */
+    public static function fieldsFromRequest(array $labels, array $required): string
+    {
+        $fields = [];
+
+        foreach (array_values($labels) as $index => $label) {
+            $label = mb_substr(trim((string) $label), 0, 100);
+
+            if ($label === '') {
+                continue;
+            }
+
+            $fields[] = ['label' => $label, 'required' => !empty($required[$index])];
+        }
+
+        return json_encode(array_slice($fields, 0, 10), JSON_UNESCAPED_UNICODE);
+    }
+
     public static function groupNames(): array
     {
         self::syncGroups();
@@ -150,9 +307,10 @@ class Catalog
     public static function orderLines(int $ticketId): array
     {
         return DB::all(
-            'SELECT ol.*, u.name AS ordered_by_name
+            'SELECT ol.*, u.name AS ordered_by_name, ci.product_url
              FROM order_lines ol
              LEFT JOIN users u ON u.id = ol.ordered_by
+             LEFT JOIN catalog_items ci ON ci.id = ol.item_id
              WHERE ol.ticket_id = ?
              ORDER BY ol.id',
             [$ticketId]
@@ -219,17 +377,35 @@ class Catalog
                 continue;
             }
 
-            $note = trim((string) ($notes[$itemId] ?? ''));
+            // Textfälten sparas som "Rubrik: värde", en rad per fält
+            $values  = $notes[$itemId] ?? [];
+            $values  = is_array($values) ? $values : [$values];
+            $rows    = [];
+            $missing = false;
 
-            if ($item['needs_note'] && $note === '') {
-                $errors[] = t('Fyll i "') . ($item['note_label'] ?: 'kommentar') . '" för ' . $item['name'] . '.';
+            foreach (self::fields($item) as $index => $field) {
+                $value = trim(preg_replace('/\s+/u', ' ', (string) ($values[$index] ?? '')));
+
+                if ($value === '') {
+                    if ($field['required']) {
+                        $errors[] = t('Fyll i "{field}" för {item}.', ['field' => $field['label'], 'item' => $item['name']]);
+                        $missing  = true;
+                    }
+
+                    continue;
+                }
+
+                $rows[] = $field['label'] . ': ' . mb_substr($value, 0, 255);
+            }
+
+            if ($missing) {
                 continue;
             }
 
             $lines[] = [
                 'item'     => $item,
                 'quantity' => $quantity,
-                'note'     => mb_substr($note, 0, 500),
+                'note'     => implode("\n", $rows),
             ];
         }
 
@@ -298,7 +474,7 @@ class Catalog
             $row = '- ' . $line['quantity'] . ' st ' . $line['item']['name'] . ' (' . $line['item']['group_name'] . ')';
 
             if ($line['note'] !== '') {
-                $row .= "\n    " . ($line['item']['note_label'] ?: t('Kommentar')) . ': ' . $line['note'];
+                $row .= "\n    " . str_replace("\n", "\n    ", $line['note']);
             }
 
             $rows[] = $row;

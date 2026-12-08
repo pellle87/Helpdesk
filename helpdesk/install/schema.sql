@@ -385,6 +385,10 @@ CREATE TABLE IF NOT EXISTS catalog_items (
     group_name   VARCHAR(100) NOT NULL,
     name         VARCHAR(150) NOT NULL,
     description  VARCHAR(500) NULL,
+    product_url  VARCHAR(1000) NULL,
+    image_file   VARCHAR(255) NULL,
+    image_mime   VARCHAR(50) NULL,
+    fields       TEXT NULL,
     needs_note   TINYINT(1) NOT NULL DEFAULT 0,
     note_label   VARCHAR(150) NULL,
     max_qty      INT UNSIGNED NOT NULL DEFAULT 10,
@@ -404,7 +408,7 @@ CREATE TABLE IF NOT EXISTS order_lines (
     item_name   VARCHAR(150) NOT NULL,
     group_name  VARCHAR(100) NOT NULL,
     quantity    INT UNSIGNED NOT NULL DEFAULT 1,
-    note        VARCHAR(500) NULL,
+    note        TEXT NULL,
     ordered_at  DATETIME NULL,
     ordered_by  INT UNSIGNED NULL,
     PRIMARY KEY (id),
@@ -535,4 +539,4 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
 INSERT INTO catalog_groups (name, sort_order)
     SELECT group_name, MIN(sort_order) FROM catalog_items GROUP BY group_name;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.42');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.45');

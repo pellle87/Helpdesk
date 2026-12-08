@@ -1,5 +1,12 @@
 # Ändringslogg
 
+## 0.45
+
+- Artiklar i beställningskatalogen kan ha en länk till produktsidan. Produktbilden hämtas automatiskt från sidan, eller laddas upp för hand om butiken blockerar hämtningen.
+- På Beställ visas produktbilden och "Läs mer", som öppnar produktsidan i en ny flik. I ärendet länkar artikelnamnet till produktsidan.
+- En artikel kan ha flera textfält, var och ett obligatoriskt eller frivilligt (t.ex. Namn och Domän för en e-postadress). Befintliga artiklar med "kräver text" behåller sitt fält.
+- Räknaren vid Inkorg visades som 0 när inkorgen var tom. Det är rättat.
+
 ## 0.44
 
 - Ärendelistan kan sorteras på mobil och andra smala skärmar. En Sortera-meny visas ovanför korten, eftersom rubrikraden är dold där.

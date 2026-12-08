@@ -2882,6 +2882,42 @@
     });
 
     // ------------------------------------------------------------------
+    // Administration: textfält på en artikel i beställningskatalogen
+    // ------------------------------------------------------------------
+
+    // Kryssrutornas index måste följa raderna
+    function renumberCatalogFields() {
+        $('.catalog-field').each(function (index) {
+            $(this).find('input[type=checkbox]').attr('name', 'field_required[' + index + ']');
+        });
+    }
+
+    $(document).on('click', '.catalog-field-add', function () {
+        var $list  = $('.catalog-fields');
+        var $first = $list.find('.catalog-field').first();
+        var $row   = $first.clone();
+
+        $row.find('input[type=text]').val('');
+        $row.find('input[type=checkbox]').prop('checked', true);
+        $list.append($row);
+        renumberCatalogFields();
+        $row.find('input[type=text]').trigger('focus');
+    });
+
+    $(document).on('click', '.catalog-field-remove', function () {
+        var $row = $(this).closest('.catalog-field');
+
+        // Sista raden töms i stället för att tas bort
+        if ($('.catalog-field').length === 1) {
+            $row.find('input[type=text]').val('');
+            return;
+        }
+
+        $row.remove();
+        renumberCatalogFields();
+    });
+
+    // ------------------------------------------------------------------
     // Redigera en egen kommentar på plats
     // ------------------------------------------------------------------
 

@@ -166,10 +166,16 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                                             <span class="order-mark" aria-label="<?= h(t('Inte beställd ännu')) ?>">&ndash;</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td><?= h($line['item_name']) ?></td>
+                                    <td>
+                                        <?php if (!empty($line['product_url'])): ?>
+                                            <a href="<?= h($line['product_url']) ?>" target="_blank" rel="noopener noreferrer"><?= h($line['item_name']) ?> &#8599;</a>
+                                        <?php else: ?>
+                                            <?= h($line['item_name']) ?>
+                                        <?php endif; ?>
+                                    </td>
                                     <td class="muted"><?= h($line['group_name']) ?></td>
                                     <td class="num"><?= (int) $line['quantity'] ?></td>
-                                    <td><?= h($line['note'] ?? '') ?></td>
+                                    <td><?= nl2br(h($line['note'] ?? '')) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

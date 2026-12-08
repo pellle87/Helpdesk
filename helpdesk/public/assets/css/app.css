@@ -3931,3 +3931,95 @@ body.has-bg .footer {
         display: flex;
     }
 }
+
+/* Produktbilder i beställningskatalogen */
+.catalog-item-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 140px;
+    margin: -4px 0 10px;
+    padding: 8px;
+    background: #fff;
+    border-radius: var(--radius, 8px);
+}
+
+.catalog-item-image img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.catalog-link {
+    display: inline-block;
+    margin-top: 4px;
+}
+
+.catalog-image-edit {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.catalog-thumb {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.catalog-thumb-small {
+    float: left;
+    margin-right: 10px;
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.stack-small {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+/* Dold räknare (t.ex. tom inkorg) ska inte synas trots display ovan */
+.nav-count[hidden] {
+    display: none;
+}
+
+/* Textfält på artiklar (administration) */
+.catalog-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.catalog-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.catalog-field input[type=text] {
+    flex: 1;
+    min-width: 0;
+}
+
+.catalog-field .checkbox {
+    margin: 0;
+    white-space: nowrap;
+    font-weight: normal;
+}
+
+/* Flera textfält på beställningssidan */
+.item-note input + label {
+    margin-top: 8px !important;
+}

@@ -70,10 +70,21 @@ layout_header(t('Beställ'), 'order');
                                 $selected = $current > 0;
                             ?>
                             <div class="catalog-item card <?= $selected ? 'selected' : '' ?>" data-item="<?= $id ?>" data-name="<?= h($item['name']) ?>">
+                                <?php if (!empty($item['image_file'])): ?>
+                                    <div class="catalog-item-image">
+                                        <img src="<?= h(Catalog::imageUrl($item)) ?>" alt="<?= h($item['name']) ?>" loading="lazy">
+                                    </div>
+                                <?php endif; ?>
+
                                 <div class="catalog-item-head">
                                     <strong><?= h($item['name']) ?></strong>
                                     <?php if ($item['description']): ?>
                                         <p class="muted small"><?= h($item['description']) ?></p>
+                                    <?php endif; ?>
+                                    <?php if (!empty($item['product_url'])): ?>
+                                        <a href="<?= h($item['product_url']) ?>" target="_blank" rel="noopener noreferrer" class="small catalog-link">
+                                            <?= t('Läs mer') ?> &#8599;
+                                        </a>
                                     <?php endif; ?>
                                 </div>
 
@@ -84,10 +95,16 @@ layout_header(t('Beställ'), 'order');
                                     <button type="button" class="qty-btn" data-step="1" aria-label="<?= t('Öka') ?>">+</button>
                                 </div>
 
-                                <?php if ($item['needs_note']): ?>
+                                <?php $fields = Catalog::fields($item); ?>
+                                <?php if ($fields): ?>
                                     <div class="item-note" <?= $selected ? '' : 'hidden' ?>>
-                                        <label><?= h($item['note_label'] ?: t('Kommentar')) ?> *</label>
-                                        <input type="text" name="note[<?= $id ?>]" value="<?= h($notes[$id] ?? '') ?>" maxlength="500">
+                                        <?php foreach ($fields as $index => $field): ?>
+                                            <label for="note-<?= $id ?>-<?= $index ?>">
+                                                <?= h($field['label']) ?><?= $field['required'] ? ' *' : '' ?>
+                                            </label>
+                                            <input type="text" id="note-<?= $id ?>-<?= $index ?>" name="note[<?= $id ?>][<?= $index ?>]"
+                                                   value="<?= h(is_array($notes[$id] ?? null) ? ($notes[$id][$index] ?? '') : '') ?>" maxlength="255">
+                                        <?php endforeach; ?>
                                     </div>
                                 <?php endif; ?>
                             </div>
