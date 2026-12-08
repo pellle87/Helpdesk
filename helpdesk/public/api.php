@@ -235,6 +235,28 @@ try {
             ]);
 
         // -------------------------------------------------
+        // Redigera en egen kommentar
+        // -------------------------------------------------
+        case 'edit_comment':
+            $ticket  = api_ticket($user);
+            $comment = DB::one('SELECT * FROM comments WHERE id = ?', [(int) ($_POST['comment_id'] ?? 0)]);
+
+            if (!$comment || !Tickets::canEditComment($ticket, $comment, $user)) {
+                json_response(['ok' => false, 'error' => t('Du kan inte redigera den här kommentaren.')], 403);
+            }
+
+            $rich = RichText::fromRequest('body');
+
+            if ($rich['text'] === '' && !RichText::imageIds((string) $rich['html'])) {
+                json_response(['ok' => false, 'error' => t('Kommentaren kan inte vara tom.')], 422);
+            }
+
+            $mentioned = Tickets::editComment($comment, (int) $user['id'], $rich['text'], $rich['html'], (array) ($_POST['mentions'] ?? []));
+            Notifier::mentioned((int) $ticket['id'], (int) $comment['id'], $mentioned, (int) $user['id']);
+
+            json_response(['ok' => true]);
+
+        // -------------------------------------------------
         // Inkorgen: ta emot eller avvisa ett nytt ärende (operatörer)
         // -------------------------------------------------
         case 'inbox_accept':

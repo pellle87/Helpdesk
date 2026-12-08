@@ -188,6 +188,7 @@ CREATE TABLE IF NOT EXISTS comments (
     user_id      INT UNSIGNED NULL,
     body         MEDIUMTEXT NOT NULL,
     body_html    MEDIUMTEXT NULL,
+    edited_at    DATETIME NULL,
     is_internal  TINYINT(1) NOT NULL DEFAULT 0,
     source       ENUM('web', 'email') NOT NULL DEFAULT 'web',
     created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -534,4 +535,4 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
 INSERT INTO catalog_groups (name, sort_order)
     SELECT group_name, MIN(sort_order) FROM catalog_items GROUP BY group_name;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.39');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.42');

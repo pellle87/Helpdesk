@@ -2007,7 +2007,8 @@
         return $('<div>').text(text).html();
     }
 
-    $('textarea.rich-input').each(function () {
+    // Kan även anropas för textfält som skapas senare: initRichEditor.call(textarea)
+    function initRichEditor() {
         var textarea = this;
         var $form    = $(textarea).closest('form');
         var $html    = $('<input type="hidden" name="body_html">');
@@ -2654,7 +2655,9 @@
         });
 
         sync();
-    });
+    }
+
+    $('textarea.rich-input').each(initRichEditor);
 
     // ------------------------------------------------------------------
     // Notiser i menyn: klockan visar olästa, listan hämtas när den öppnas.
@@ -2861,6 +2864,73 @@
             oscillator.stop(start + 0.5);
         });
     }
+
+    // ------------------------------------------------------------------
+    // Redigera en egen kommentar på plats
+    // ------------------------------------------------------------------
+
+    $(document).on('click', '.comment-edit', function () {
+        var $article = $(this).closest('article');
+
+        if ($article.find('.comment-edit-form').length) {
+            return;
+        }
+
+        var $body     = $article.children('.comment-body');
+        var $form     = $('<form class="form comment-edit-form"></form>');
+        var $textarea = $('<textarea name="body" class="rich-input" rows="4" data-required="1"></textarea>');
+
+        $textarea.val($article.attr('data-edit-text') || '');
+
+        if ($article.attr('data-edit-html')) {
+            $textarea.attr('data-html', $article.attr('data-edit-html'));
+        }
+
+        $form.append($textarea);
+        $form.append(
+            $('<div class="form-actions"></div>')
+                .append($('<button type="button" class="btn comment-edit-cancel"></button>').text(t('Avbryt')))
+                .append($('<button type="submit" class="btn btn-primary"></button>').text(t('Spara')))
+        );
+
+        $body.prop('hidden', true).after($form);
+        $(this).prop('hidden', true);
+
+        initRichEditor.call($textarea.get(0));
+        $form.find('.rte-content').trigger('focus');
+    });
+
+    $(document).on('click', '.comment-edit-cancel', function () {
+        var $article = $(this).closest('article');
+
+        $article.find('.comment-edit-form').remove();
+        $article.children('.comment-body').prop('hidden', false);
+        $article.find('.comment-edit').prop('hidden', false);
+    });
+
+    $(document).on('submit', '.comment-edit-form', function (e) {
+        e.preventDefault();
+
+        // Redigeraren stoppar tomma kommentarer i sin egen kontroll
+        if (e.isImmediatePropagationStopped()) {
+            return;
+        }
+
+        var $form    = $(this);
+        var $article = $form.closest('article');
+        var data     = $form.serialize()
+            + '&ticket_id=' + encodeURIComponent($('.ticket-page').data('ticket-id'))
+            + '&comment_id=' + encodeURIComponent($article.data('comment'));
+
+        $form.find('button').prop('disabled', true);
+
+        api('edit_comment', data).done(function () {
+            window.location.hash = 'comment-' + $article.data('comment');
+            window.location.reload();
+        }).fail(function () {
+            $form.find('button').prop('disabled', false);
+        });
+    });
 
     // ------------------------------------------------------------------
     // Inkorgen: ta emot eller avvisa nya ärenden

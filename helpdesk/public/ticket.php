@@ -239,12 +239,18 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                             $comment   = $item['data'];
                             $isStaff   = in_array($comment['author_role'], ['operator', 'admin'], true);
                             $isOwn     = (int) $comment['user_id'] === (int) $user['id'];
+                            $canEdit   = Tickets::canEditComment($ticket, $comment, $user);
 
                             // Egna kommentarer har alltid samma färg. Övriga får en fast färg per person.
                             $classes   = ['comment', 'person-' . ((int) $comment['user_id'] % 8)];
                             $classes[] = $comment['is_internal'] ? 'comment-internal' : ($isOwn ? 'comment-own' : 'comment-other');
                         ?>
-                        <article class="<?= h(implode(' ', $classes)) ?>" id="comment-<?= (int) $comment['id'] ?>">
+                        <article class="<?= h(implode(' ', $classes)) ?>" id="comment-<?= (int) $comment['id'] ?>"
+                            <?php if ($canEdit): ?>
+                                data-comment="<?= (int) $comment['id'] ?>"
+                                data-edit-html="<?= h(RichText::forEditor($comment['body_html'])) ?>"
+                                data-edit-text="<?= h($comment['body']) ?>"
+                            <?php endif; ?>>
                             <header class="comment-head">
                                 <span class="avatar"><?= h(mb_strtoupper(mb_substr($comment['author_name'] ?? '?', 0, 1))) ?></span>
                                 <strong><?= h($comment['author_name'] ?? t('Okänd')) ?></strong>
@@ -260,8 +266,18 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                                 <?php if ($comment['source'] === 'email'): ?>
                                     <span class="muted small"><?= t('via mail') ?></span>
                                 <?php endif; ?>
-                                <span class="muted small right" title="<?= h(format_datetime($comment['created_at'])) ?>">
-                                    <?= h(time_ago($comment['created_at'])) ?>
+                                <span class="comment-meta right">
+                                    <?php if (!empty($comment['edited_at'])): ?>
+                                        <span class="muted small comment-edited" title="<?= h(t('Redigerad {date}', ['date' => format_datetime($comment['edited_at'])])) ?>">
+                                            <?= h(t('redigerad {date}', ['date' => format_datetime($comment['edited_at'])])) ?> &middot;
+                                        </span>
+                                    <?php endif; ?>
+                                    <span class="muted small" title="<?= h(format_datetime($comment['created_at'])) ?>">
+                                        <?= h(time_ago($comment['created_at'])) ?>
+                                    </span>
+                                    <?php if ($canEdit): ?>
+                                        <button type="button" class="btn-link comment-edit small"><?= t('Redigera') ?></button>
+                                    <?php endif; ?>
                                 </span>
                             </header>
                             <div class="comment-body">

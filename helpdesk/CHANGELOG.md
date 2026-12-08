@@ -1,5 +1,12 @@
 # Ändringslogg
 
+## 0.42
+
+- Egna kommentarer kan redigeras på plats via Redigera, som visas när man håller musen över kommentaren. Samma redigerare används, med formatering, bilder och @-taggning.
+- Redigerade kommentarer visar "redigerad" med datum och tid. Det gäller även en redigerad ärendebeskrivning.
+- Den som taggas först vid redigeringen får notis. Den som redan var taggad meddelas inte igen.
+- Användare kan inte redigera i stängda ärenden. Beskrivningen redigeras som tidigare via Redigera ärende.
+
 ## 0.41
 
 - Tog bort förklarande underrubriker på Inkorg, Beställ, Instruktioner och Kalender.

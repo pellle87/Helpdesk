@@ -3874,3 +3874,36 @@ body.has-bg .footer {
         justify-content: flex-start;
     }
 }
+
+/* Redigera kommentar */
+.comment-meta {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.comment-edit {
+    border: none;
+    background: none;
+    padding: 0;
+    color: var(--primary);
+    cursor: pointer;
+    opacity: 0;
+}
+
+.comment:hover .comment-edit,
+.comment-edit:focus {
+    opacity: 1;
+}
+
+.comment-edit:hover {
+    text-decoration: underline;
+}
+
+.comment-edit-form {
+    margin-top: 8px;
+}
+
+.comment-edit-form .form-actions {
+    margin-top: 8px;
+}

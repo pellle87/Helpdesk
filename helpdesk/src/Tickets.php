@@ -346,6 +346,7 @@ class Tickets
             DB::update('comments', [
                 'body'      => $body,
                 'body_html' => $bodyHtml,
+                'edited_at' => date('Y-m-d H:i:s'),
             ], 'id = :id', ['id' => (int) $description['id']]);
 
             self::attachInlineImages($ticketId, (int) $description['id'], $userId, $bodyHtml);
@@ -353,6 +354,56 @@ class Tickets
 
             DB::update('tickets', ['last_activity_at' => date('Y-m-d H:i:s')], 'id = :id', ['id' => $ticketId]);
         });
+    }
+
+    /**
+     * Får användaren redigera kommentaren? Bara egna kommentarer.
+     * Beskrivningen (första kommentaren) redigeras via Redigera ärende.
+     * Användare kan inte redigera i stängda ärenden.
+     */
+    public static function canEditComment(array $ticket, array $comment, array $user): bool
+    {
+        if ((int) $comment['user_id'] !== (int) $user['id'] || (int) $comment['ticket_id'] !== (int) $ticket['id']) {
+            return false;
+        }
+
+        $description = self::description((int) $ticket['id']);
+
+        if ($description && (int) $description['id'] === (int) $comment['id']) {
+            return false;
+        }
+
+        return $ticket['status'] !== 'closed' || Auth::isOperator($user);
+    }
+
+    /**
+     * Spara en redigerad kommentar. Returnerar id:n för nya @-taggningar.
+     */
+    public static function editComment(array $comment, int $userId, string $body, ?string $bodyHtml, array $mentionIds): array
+    {
+        $commentId = (int) $comment['id'];
+        $ticketId  = (int) $comment['ticket_id'];
+
+        if ($body === (string) $comment['body'] && (string) $bodyHtml === (string) $comment['body_html']) {
+            return [];
+        }
+
+        DB::update('comments', [
+            'body'      => $body,
+            'body_html' => $bodyHtml,
+            'edited_at' => date('Y-m-d H:i:s'),
+        ], 'id = :id', ['id' => $commentId]);
+
+        self::attachInlineImages($ticketId, $commentId, $userId, $bodyHtml);
+
+        // Bara personer som inte redan var taggade i kommentaren meddelas
+        $already    = array_map('intval', array_column(
+            DB::all('SELECT user_id FROM comment_mentions WHERE comment_id = ?', [$commentId]),
+            'user_id'
+        ));
+        $mentionIds = array_values(array_diff(array_map('intval', $mentionIds), $already));
+
+        return Mentions::process($ticketId, $commentId, $body, $mentionIds, (bool) $comment['is_internal'], $userId);
     }
 
     /**

@@ -482,6 +482,8 @@ return [
         => 'You have been invited to {app}. There you can view and create tickets and orders.',
     'Du har senaste versionen ('
         => 'You have the latest version (',
+    'Du kan inte redigera den här kommentaren.'
+        => 'You cannot edit this comment.',
     'Du kan inte ta bort din egen administratörsbehörighet eller inaktivera dig själv.'
         => 'You cannot remove your own administrator rights or deactivate yourself.',
     'Du kan redigera ärendet tills någon har svarat eller kommenterat.'
@@ -920,6 +922,8 @@ return [
         => 'Next two weeks',
     'Kommentar'
         => 'Comment',
+    'Kommentaren kan inte vara tom.'
+        => 'The comment cannot be empty.',
     'Konto från M365/SSO: namn skrivs över vid nästa inloggning.'
         => 'Account from M365/SSO: the name is overwritten at the next sign-in.',
     'Konto:'
@@ -1372,6 +1376,8 @@ return [
         => 'Edit list',
     'Redigera ärende'
         => 'Edit ticket',
+    'Redigerad {date}'
+        => 'Edited {date}',
     'Registrering'
         => 'Registration',
     'Releasen saknar en zip-fil.'
@@ -1944,6 +1950,8 @@ return [
         => 'the application permission',
     'rapportör'
         => 'reporter',
+    'redigerad {date}'
+        => 'edited {date}',
     'september'
         => 'September',
     'sön'
