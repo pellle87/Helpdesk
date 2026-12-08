@@ -409,6 +409,12 @@ return [
         => 'Images in guides',
     'Blå'
         => 'Blue',
+    'Bolag'
+        => 'Company',
+    'Bolag:'
+        => 'Company:',
+    'Bolagen är sparade.'
+        => 'The companies have been saved.',
     'Brevlåda'
         => 'Mailbox',
     'Brevlådan ska vara en e-postadress.'
@@ -551,6 +557,8 @@ return [
         => 'An operator',
     'En återställningslänk har skickats till '
         => 'A reset link has been sent to ',
+    'Ett bolag per rad. Finns det bolag här måste beställaren välja ett. Är listan tom visas inget val.'
+        => 'One company per line. If companies are listed here, the person ordering must choose one. If the list is empty, no choice is shown.',
     'Ett fel uppstod.'
         => 'An error occurred.',
     'Ett ok-meddelande löser ärendet (om det är valt på token) eller lägger en kommentar.'
@@ -1609,6 +1617,8 @@ return [
         => 'Sort order',
     'Spara'
         => 'Save',
+    'Spara bolag'
+        => 'Save companies',
     'Spara de senaste'
         => 'Keep the latest',
     'Spara katalog'
@@ -1887,6 +1897,10 @@ return [
         => 'Shown on the order page',
     'Vissa värden kommer från config.php. När du sparar här gäller värdena i webbgränssnittet.'
         => 'Some values come from config.php. When you save here, the values in the web interface apply.',
+    'Välj bolag'
+        => 'Choose company',
+    'Välj bolag.'
+        => 'Choose a company.',
     'Välj eller skriv en ny grupp'
         => 'Choose or type a new group',
     'Välj eller skriv en ny, t.ex. Nätverk'
@@ -2014,6 +2028,8 @@ return [
         => 'e.g. It worked after a restart.',
     't.ex. Flytt av kontoret'
         => 'e.g. Office move',
+    't.ex. Företaget AB'
+        => 'e.g. Company Ltd',
     't.ex. Mobiltelefoni'
         => 'e.g. Mobile phones',
     't.ex. Så ansluter du till VPN hemifrån'

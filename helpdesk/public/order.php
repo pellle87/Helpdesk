@@ -10,7 +10,9 @@ $groups = Catalog::grouped();
 $errors = [];
 $qty    = [];
 $notes  = [];
-$info   = [
+$companies = Catalog::companies();
+$info      = [
+    'company'  => (string) ($user['order_company'] ?? ''),
     'for_whom' => '',
     'delivery' => (string) ($user['delivery_address'] ?? ''),
     'message'  => '',
@@ -29,12 +31,31 @@ if (is_post()) {
     $validated = Catalog::validateLines($qty, $notes);
     $errors    = array_merge($errors, $validated['errors']);
 
+    // Finns bolag konfigurerade måste ett av dem väljas
+    if ($companies && !in_array($info['company'], $companies, true)) {
+        $errors[] = t('Välj bolag.');
+    }
+
+    if (!$companies) {
+        $info['company'] = '';
+    }
+
     if (!$errors) {
         $result = Catalog::createOrder($user, $validated['lines'], $info);
 
-        // Adressen fylls i automatiskt nästa gång
+        // Adress och bolag fylls i automatiskt nästa gång
+        $remember = [];
+
         if ($info['delivery'] !== '' && $info['delivery'] !== (string) ($user['delivery_address'] ?? '')) {
-            DB::update('users', ['delivery_address' => mb_substr($info['delivery'], 0, 500)], 'id = :id', ['id' => (int) $user['id']]);
+            $remember['delivery_address'] = mb_substr($info['delivery'], 0, 500);
+        }
+
+        if ($info['company'] !== '' && $info['company'] !== (string) ($user['order_company'] ?? '')) {
+            $remember['order_company'] = $info['company'];
+        }
+
+        if ($remember) {
+            DB::update('users', $remember, 'id = :id', ['id' => (int) $user['id']]);
         }
 
         Inbox::afterCreate((int) $result['ticket_id'], (int) $result['comment_id'], $user);
@@ -125,6 +146,16 @@ layout_header(t('Beställ'), 'order');
                     <ul class="cart-list" id="cart-list">
                         <li class="muted"><?= t('Inget valt ännu.') ?></li>
                     </ul>
+
+                    <?php if ($companies): ?>
+                        <label for="company"><?= t('Bolag') ?> *</label>
+                        <select id="company" name="company" required>
+                            <option value=""><?= t('Välj bolag') ?></option>
+                            <?php foreach ($companies as $company): ?>
+                                <option value="<?= h($company) ?>" <?= $info['company'] === $company ? 'selected' : '' ?>><?= h($company) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    <?php endif; ?>
 
                     <label for="for_whom"><?= t('Beställs till') ?></label>
                     <input type="text" id="for_whom" name="for_whom" value="<?= h($info['for_whom']) ?>"

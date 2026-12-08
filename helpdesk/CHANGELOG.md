@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 0.48
+
+- Bolag vid beställning. Bolagen anges under Administration > Beställningskatalog, ett per rad. Finns det bolag måste beställaren välja ett i en lista. Är listan tom visas inget val.
+- Bolaget syns i ärendet och mailen. Senast valda bolaget förväljs vid nästa beställning.
+
 ## 0.47
 
 - Beställningsrutan på Beställ börjar i höjd med första raden artiklar, inte uppe vid gruppens rubrik.

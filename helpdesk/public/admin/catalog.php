@@ -11,6 +11,15 @@ $editId = (int) ($_GET['edit'] ?? 0);
 $item   = $editId ? Catalog::find($editId) : null;
 $errors = [];
 
+if (is_post() && ($_POST['action'] ?? '') === 'companies') {
+    csrf_check();
+
+    Catalog::saveCompanies((string) ($_POST['companies'] ?? ''));
+    flash('success', t('Bolagen är sparade.'));
+
+    redirect('admin/catalog.php');
+}
+
 if (is_post() && ($_POST['action'] ?? '') === 'groups') {
     csrf_check();
 
@@ -283,6 +292,22 @@ admin_nav('catalog');
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary"><?= t('Spara katalog') ?></button>
+        </div>
+    </form>
+
+    <form method="post" class="card form">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="companies">
+
+        <h3><?= t('Bolag') ?></h3>
+        <p class="hint">
+            <?= t('Ett bolag per rad. Finns det bolag här måste beställaren välja ett. Är listan tom visas inget val.') ?>
+        </p>
+
+        <textarea name="companies" rows="5" placeholder="<?= t('t.ex. Företaget AB') ?>"><?= h(implode("\n", Catalog::companies())) ?></textarea>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><?= t('Spara bolag') ?></button>
         </div>
     </form>
     </div>

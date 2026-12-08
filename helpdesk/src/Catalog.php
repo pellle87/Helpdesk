@@ -259,6 +259,34 @@ class Catalog
     }
 
     /**
+     * Bolag att välja mellan vid beställning. Tom lista = inget val visas.
+     */
+    public static function companies(): array
+    {
+        $companies = json_decode((string) DB::getSetting('order_companies'), true);
+
+        return is_array($companies) ? array_values(array_filter($companies, 'is_string')) : [];
+    }
+
+    /**
+     * Spara bolagen, ett per rad. Dubbletter och tomma rader tas bort.
+     */
+    public static function saveCompanies(string $text): void
+    {
+        $companies = [];
+
+        foreach (preg_split('/\R/u', $text) as $line) {
+            $line = mb_substr(trim($line), 0, 150);
+
+            if ($line !== '' && !in_array(mb_strtolower($line), array_map('mb_strtolower', $companies), true)) {
+                $companies[] = $line;
+            }
+        }
+
+        DB::setSetting('order_companies', json_encode($companies, JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
      * Textfälten som beställaren fyller i: [['label' => 'Namn', 'required' => true], ...]
      * Artiklar från före 0.45 har bara needs_note och note_label.
      */
@@ -483,6 +511,10 @@ class Catalog
         $text  = "Beställda artiklar:\n" . implode("\n", $rows) . "\n\n";
         $text .= t('Beställare: ') . $user['name'] . ' <' . $user['email'] . ">\n";
         $text .= t('Beställs till: ') . (trim($info['for_whom'] ?? '') !== '' ? trim($info['for_whom']) : $user['name']) . "\n";
+
+        if (trim($info['company'] ?? '') !== '') {
+            $text .= t('Bolag:') . ' ' . trim($info['company']) . "\n";
+        }
 
         if (trim($info['delivery'] ?? '') !== '') {
             $text .= "\n" . t('Leveransadress:') . "\n" . trim($info['delivery']) . "\n";
