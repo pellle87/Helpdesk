@@ -2877,6 +2877,10 @@
         }
     });
 
+    $('#mobile-sort').on('change', function () {
+        window.location.href = this.value;
+    });
+
     // ------------------------------------------------------------------
     // Redigera en egen kommentar på plats
     // ------------------------------------------------------------------

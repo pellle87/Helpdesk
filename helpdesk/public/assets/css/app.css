@@ -3908,3 +3908,26 @@ body.has-bg .footer {
 .comment-edit-form .form-actions {
     margin-top: 8px;
 }
+
+/* Sortering när ärendelistan visas som kort (rubrikraden är dold) */
+.mobile-sort {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.mobile-sort label {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.mobile-sort select {
+    flex: 1;
+}
+
+@media (max-width: 700px) {
+    .mobile-sort {
+        display: flex;
+    }
+}

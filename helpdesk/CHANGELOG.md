@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 0.44
+
+- Ärendelistan kan sorteras på mobil och andra smala skärmar. En Sortera-meny visas ovanför korten, eftersom rubrikraden är dold där.
+
 ## 0.43
 
 - Hela rubrikcellen sorterar i ärendelistan och andra sorterbara tabeller, inte bara texten. Tidigare var det svårt att träffa den smala kolumnen #.

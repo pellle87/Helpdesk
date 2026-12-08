@@ -1559,6 +1559,8 @@ return [
         => 'Average time to done',
     'Snittid till klart (timmar)'
         => 'Average time to done (hours)',
+    'Sortera'
+        => 'Sort',
     'Sortering'
         => 'Sort order',
     'Spara'
@@ -1579,6 +1581,8 @@ return [
         => 'Save changes',
     'Språk'
         => 'Language',
+    'Standard'
+        => 'Default',
     'Standard ({language})'
         => 'Default ({language})',
     'Standardfärg'
@@ -2102,6 +2106,8 @@ return [
         => 'Tickets per page',
     'Ärendena skapas av ett eget konto med tokens namn. Kontot har inget lösenord och får inga mail.'
         => 'The tickets are created by a dedicated account with the token\'s name. The account has no password and gets no emails.',
+    'Ärendenummer'
+        => 'Ticket number',
     'Ärendet finns inte eller så saknar du behörighet.'
         => 'The ticket does not exist or you don\'t have access to it.',
     'Ärendet har markerats som löst ({reason}). Svara på detta mail om problemet kvarstår så öppnas ärendet igen.'

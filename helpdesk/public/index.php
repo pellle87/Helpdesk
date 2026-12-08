@@ -176,6 +176,35 @@ layout_header(t('Ärenden'), 'tickets');
         <p><?= $isDone ? t('Inga avklarade ärenden hittades.') : t('Inga ärenden hittades.') ?></p>
     </div>
 <?php else: ?>
+    <?php
+    // På smala skärmar visas listan som kort utan rubrikrad, då sorterar man här
+    $sortUrl = function (string $sort, string $dir) use ($filters): string {
+        return '?' . http_build_query(array_filter(
+            array_merge($filters, ['sort' => $sort, 'dir' => $dir, 'page' => 1]),
+            fn ($value) => $value !== '' && $value !== null
+        ));
+    };
+    $currentSort = $filters['sort'] !== '' ? $filters['sort'] . ':' . $filters['dir'] : '';
+    ?>
+    <div class="mobile-sort">
+        <label for="mobile-sort"><?= t('Sortera') ?></label>
+        <select id="mobile-sort">
+            <option value="<?= h($sortUrl('', '')) ?>"><?= t('Standard') ?></option>
+            <?php foreach ($columns as $column): ?>
+                <?php
+                $key   = $column['key'];
+                $sort  = $columnSort[$key] ?? $key;
+                $label = $key === 'id' ? t('Ärendenummer') : $columnLabels[$key];
+                ?>
+                <?php foreach (['desc' => '&darr;', 'asc' => '&uarr;'] as $dir => $arrow): ?>
+                    <option value="<?= h($sortUrl($sort, $dir)) ?>" <?= $currentSort === $sort . ':' . $dir ? 'selected' : '' ?>>
+                        <?= h($label) ?> <?= $arrow ?>
+                    </option>
+                <?php endforeach; ?>
+            <?php endforeach; ?>
+        </select>
+    </div>
+
     <div class="card table-wrap">
         <table class="table tickets-table">
             <thead>
