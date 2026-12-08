@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 0.43
+
+- Hela rubrikcellen sorterar i ärendelistan och andra sorterbara tabeller, inte bara texten. Tidigare var det svårt att träffa den smala kolumnen #.
+
 ## 0.42
 
 - Egna kommentarer kan redigeras på plats via Redigera, som visas när man håller musen över kommentaren. Samma redigerare används, med formatering, bilder och @-taggning.

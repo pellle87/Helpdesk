@@ -2866,6 +2866,18 @@
     }
 
     // ------------------------------------------------------------------
+    // Sorterbara rubriker: hela cellen är klickbar, inte bara texten
+    // ------------------------------------------------------------------
+
+    $(document).on('click', 'th.sortable', function (e) {
+        var link = $(this).find('a[href]').get(0);
+
+        if (link && !$(e.target).closest('a').length) {
+            window.location.href = link.href;
+        }
+    });
+
+    // ------------------------------------------------------------------
     // Redigera en egen kommentar på plats
     // ------------------------------------------------------------------
 
