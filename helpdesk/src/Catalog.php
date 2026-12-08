@@ -484,6 +484,10 @@ class Catalog
         $text .= t('Beställare: ') . $user['name'] . ' <' . $user['email'] . ">\n";
         $text .= t('Beställs till: ') . (trim($info['for_whom'] ?? '') !== '' ? trim($info['for_whom']) : $user['name']) . "\n";
 
+        if (trim($info['delivery'] ?? '') !== '') {
+            $text .= "\n" . t('Leveransadress:') . "\n" . trim($info['delivery']) . "\n";
+        }
+
         if (trim($info['message'] ?? '') !== '') {
             $text .= "\nÖvrigt:\n" . trim($info['message']) . "\n";
         }

@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 0.47
+
+- Beställningsrutan på Beställ börjar i höjd med första raden artiklar, inte uppe vid gruppens rubrik.
+- Nytt fält "Leveransadress" i beställningen. Adressen syns i ärendet och fylls i automatiskt vid nästa beställning.
+
 ## 0.46
 
 - Förslagslistan i fält där man väljer eller skriver en ny grupp eller kategori (Beställningskatalog och Instruktioner) visade den markerade bokstaven på en egen rad. Det är rättat.

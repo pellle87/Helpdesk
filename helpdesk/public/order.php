@@ -12,6 +12,7 @@ $qty    = [];
 $notes  = [];
 $info   = [
     'for_whom' => '',
+    'delivery' => (string) ($user['delivery_address'] ?? ''),
     'message'  => '',
 ];
 
@@ -30,6 +31,11 @@ if (is_post()) {
 
     if (!$errors) {
         $result = Catalog::createOrder($user, $validated['lines'], $info);
+
+        // Adressen fylls i automatiskt nästa gång
+        if ($info['delivery'] !== '' && $info['delivery'] !== (string) ($user['delivery_address'] ?? '')) {
+            DB::update('users', ['delivery_address' => mb_substr($info['delivery'], 0, 500)], 'id = :id', ['id' => (int) $user['id']]);
+        }
 
         Inbox::afterCreate((int) $result['ticket_id'], (int) $result['comment_id'], $user);
 
@@ -123,6 +129,10 @@ layout_header(t('Beställ'), 'order');
                     <label for="for_whom"><?= t('Beställs till') ?></label>
                     <input type="text" id="for_whom" name="for_whom" value="<?= h($info['for_whom']) ?>"
                            placeholder="<?= h($user['name']) ?> (lämna tomt om det gäller dig)">
+
+                    <label for="delivery"><?= t('Leveransadress') ?></label>
+                    <textarea id="delivery" name="delivery" rows="3" maxlength="500"
+                              placeholder="<?= t('Gata, postnummer och ort. Lämna tomt för vanlig arbetsplats.') ?>"><?= h($info['delivery']) ?></textarea>
 
                     <label for="message"><?= t('Övrigt') ?></label>
                     <textarea id="message" name="message" rows="3"><?= h($info['message']) ?></textarea>

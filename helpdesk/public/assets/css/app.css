@@ -1031,6 +1031,13 @@ textarea {
     top: 16px;
 }
 
+/* Beställningsrutan börjar i höjd med första raden kort (under gruppens rubrik) */
+@media (min-width: 901px) {
+    .order-side {
+        margin-top: calc(8px + 1.2rem * 1.5 + 12px);
+    }
+}
+
 .cart-list {
     list-style: none;
     padding: 0;
@@ -1146,6 +1153,7 @@ textarea {
     .sticky {
         position: static;
     }
+
 }
 
 .center {

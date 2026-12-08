@@ -647,6 +647,8 @@ return [
         => 'First response',
     'Försök igen med misslyckade'
         => 'Retry failed',
+    'Gata, postnummer och ort. Lämna tomt för vanlig arbetsplats.'
+        => 'Street, postcode and city. Leave empty for your usual workplace.',
     'Genomstruken'
         => 'Strikethrough',
     'Glömt lösenord'
@@ -1008,6 +1010,10 @@ return [
         => 'The alert has an id (',
     'Larmet är åtgärdat.'
         => 'The alert has been resolved.',
+    'Leveransadress'
+        => 'Delivery address',
+    'Leveransadress:'
+        => 'Delivery address:',
     'Lila'
         => 'Purple',
     'Listan hittades inte.'

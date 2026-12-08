@@ -43,6 +43,7 @@ return [
     'Lös ärendet',
     'Markera som löst',
     'Numrerad lista',
+    'Ny',
     'Något gick fel. Försök igen.',
     'Orange',
     'Passkey',
