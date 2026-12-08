@@ -353,6 +353,46 @@ function priority_labels(): array
     ];
 }
 
+/**
+ * Största bild som går att ladda upp: 15 MB, eller mindre om PHP:s
+ * upload_max_filesize eller post_max_size är lägre (fristående installation).
+ */
+function image_upload_limit(): int
+{
+    $limit = 15 * 1024 * 1024;
+
+    foreach (['upload_max_filesize', 'post_max_size'] as $key) {
+        $value = ini_bytes((string) ini_get($key));
+
+        if ($value > 0) {
+            $limit = min($limit, $value);
+        }
+    }
+
+    return $limit;
+}
+
+/**
+ * PHP-storlek som "20M" i byte.
+ */
+function ini_bytes(string $value): int
+{
+    $value  = trim($value);
+    $number = (int) $value;
+
+    return match (strtolower(substr($value, -1))) {
+        'g'     => $number * 1024 * 1024 * 1024,
+        'm'     => $number * 1024 * 1024,
+        'k'     => $number * 1024,
+        default => $number,
+    };
+}
+
+function format_megabytes(int $bytes): string
+{
+    return rtrim(rtrim(number_format($bytes / 1024 / 1024, 1, ',', ''), '0'), ',') . ' MB';
+}
+
 function role_labels(): array
 {
     return [

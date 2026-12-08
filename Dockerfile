@@ -9,11 +9,15 @@ RUN apt-get update \
         nginx \
         tini \
         libzip-dev \
+        libpng-dev \
+        libjpeg62-turbo-dev \
+        libwebp-dev \
         curl \
         mariadb-client \
         ca-certificates \
         util-linux \
- && docker-php-ext-install -j"$(nproc)" pdo_mysql zip opcache \
+ && docker-php-ext-configure gd --with-jpeg --with-webp \
+ && docker-php-ext-install -j"$(nproc)" pdo_mysql zip opcache gd \
  && rm -rf /var/lib/apt/lists/* \
  && ln -sf /dev/stdout /var/log/nginx/access.log \
  && ln -sf /dev/stderr /var/log/nginx/error.log

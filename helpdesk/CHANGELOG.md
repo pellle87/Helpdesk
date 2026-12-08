@@ -1,5 +1,12 @@
 # Ändringslogg
 
+## 0.51
+
+- Bilder i Utseende och Beställningskatalogen får vara upp till 15 MB, eller mindre om PHP:s upload_max_filesize eller post_max_size är lägre. Den gräns som gäller visas i formuläret.
+- Bakgrundsbilder skalas ned till högst 2560 pixlar och sparas som JPEG, och loggan till högst 1000 pixlar. Produktbilder skalas ned till 800 pixlar. Bilder som redan är uppladdade krymps när man öppnar Administration > Utseende.
+- Bakgrundsbilden förladdas, så att den visas samtidigt som resten av sidan.
+- Containern har bildbiblioteket GD och 512 MB minne för PHP, så att stora bilder kan skalas ned.
+
 ## 0.50
 
 - Ny roll: Chef. Användare kan få en närmaste chef på sin användarsida.

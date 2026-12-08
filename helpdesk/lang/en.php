@@ -425,8 +425,8 @@ return [
         => 'The image has been removed.',
     'Bilden är för stor (max 10 MB).'
         => 'The image is too large (max 10 MB).',
-    'Bilden är för stor (max 8 MB).'
-        => 'The image is too large (max 8 MB).',
+    'Bilden är för stor (max {size}).'
+        => 'The image is too large (max {size}).',
     'Bilder'
         => 'Images',
     'Bilder i instruktioner'
@@ -1420,8 +1420,8 @@ return [
         => 'The PHP extension zip (ZipArchive) is missing.',
     'PHP-tillägget zip saknas. Installera php-zip för att kunna uppdatera härifrån.'
         => 'The PHP extension zip is missing. Install php-zip to be able to update from here.',
-    'PNG, JPG, WebP eller GIF, högst 8 MB.'
-        => 'PNG, JPG, WebP or GIF, at most 8 MB.',
+    'PNG, JPG, WebP eller GIF, högst {size}. Bakgrunder krymps automatiskt så att sidorna laddar snabbt.'
+        => 'PNG, JPG, WebP or GIF, at most {size}. Backgrounds are shrunk automatically so pages load quickly.',
     'Passkey-åtgärden misslyckades.'
         => 'The passkey action failed.',
     'Passkeyn hör inte till denna webbplats.'

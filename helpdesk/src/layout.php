@@ -27,6 +27,7 @@ function layout_header(string $title, string $active = ''): void
     <link rel="icon" href="<?= h($base) ?>/assets/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="<?= h($base) ?>/assets/apple-touch-icon.png">
     <link rel="manifest" href="<?= h($base) ?>/assets/site.webmanifest">
+    <?= Branding::preload($user !== null) ?>
     <meta name="theme-color" content="<?= h(Branding::color() ?? '#2563eb') ?>">
     <link rel="stylesheet" href="<?= h($base) ?>/assets/css/app.css?v=<?= APP_VERSION ?>">
     <?= Branding::style($user !== null) ?>

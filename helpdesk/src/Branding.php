@@ -23,7 +23,9 @@ class Branding
         'image/gif'  => 'gif',
     ];
 
-    private const MAX_BYTES = 8 * 1024 * 1024;
+    // Bakgrunder skalas ned till den här bredden och sparas som JPEG, loggan till LOGO_MAX
+    private const BACKGROUND_MAX = 2560;
+    private const LOGO_MAX       = 1000;
 
     public static function dir(): string
     {
@@ -67,8 +69,8 @@ class Branding
             throw new InvalidArgumentException(t('Bilden kunde inte laddas upp.'));
         }
 
-        if ($file['size'] > self::MAX_BYTES) {
-            throw new InvalidArgumentException(t('Bilden är för stor (max 8 MB).'));
+        if ($file['size'] > image_upload_limit()) {
+            throw new InvalidArgumentException(t('Bilden är för stor (max {size}).', ['size' => format_megabytes(image_upload_limit())]));
         }
 
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) ?: '';
@@ -87,8 +89,122 @@ class Branding
             throw new RuntimeException(t('Bilden kunde inte sparas.'));
         }
 
+        // Mindre fil laddar snabbare. Misslyckas det behålls originalet.
+        $name = self::optimize($key, $name);
+
         self::remove($key);
         DB::setSetting(self::IMAGES[$key], $name);
+    }
+
+    /**
+     * Skala ned en bild så att sidorna laddar snabbt (kräver GD).
+     * Bakgrunder: högst BACKGROUND_MAX px bred, JPEG. Loggan: högst LOGO_MAX px, samma format.
+     * Returnerar det nya filnamnet, eller det gamla om inget behövde göras.
+     */
+    public static function optimize(string $key, string $name): string
+    {
+        $path = self::dir() . '/' . $name;
+        $info = @getimagesize($path);
+
+        if (!function_exists('imagecreatetruecolor') || $info === false || $info['mime'] === 'image/gif') {
+            return $name;
+        }
+
+        $isLogo   = $key === 'logo';
+        $max      = $isLogo ? self::LOGO_MAX : self::BACKGROUND_MAX;
+        [$width, $height] = $info;
+        $tooLarge = max($width, $height) > $max;
+
+        // En bakgrund som redan är liten och i JPEG behöver inte göras om
+        if (!$tooLarge && ($isLogo || ($info['mime'] === 'image/jpeg' && filesize($path) < 1024 * 1024))) {
+            return $name;
+        }
+
+        // Stora bilder kräver mycket minne när de packas upp
+        @ini_set('memory_limit', '512M');
+
+        $source = match ($info['mime']) {
+            'image/png'  => @imagecreatefrompng($path),
+            'image/jpeg' => @imagecreatefromjpeg($path),
+            'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : false,
+            default      => false,
+        };
+
+        if (!$source) {
+            return $name;
+        }
+
+        $scale     = $tooLarge ? $max / max($width, $height) : 1;
+        $newWidth  = max(1, (int) round($width * $scale));
+        $newHeight = max(1, (int) round($height * $scale));
+        $target    = imagecreatetruecolor($newWidth, $newHeight);
+
+        // Loggan behåller genomskinlighet
+        if ($isLogo) {
+            imagealphablending($target, false);
+            imagesavealpha($target, true);
+        }
+
+        imagecopyresampled($target, $source, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+        imagedestroy($source);
+
+        $ext     = $isLogo ? (self::MIME[$info['mime']] ?? 'png') : 'jpg';
+        $newName = $key . '-' . bin2hex(random_bytes(6)) . '.' . $ext;
+        $newPath = self::dir() . '/' . $newName;
+
+        $saved = match ($ext) {
+            'jpg'   => imagejpeg($target, $newPath, 82),
+            'webp'  => function_exists('imagewebp') && imagewebp($target, $newPath, 85),
+            default => imagepng($target, $newPath, 8),
+        };
+
+        imagedestroy($target);
+
+        if (!$saved || !is_file($newPath)) {
+            @unlink($newPath);
+            return $name;
+        }
+
+        // Blev den inte mindre behålls originalet
+        if (!$tooLarge && filesize($newPath) >= filesize($path)) {
+            @unlink($newPath);
+            return $name;
+        }
+
+        @unlink($path);
+
+        return $newName;
+    }
+
+    /**
+     * Gör om bilder som laddades upp innan de krympdes automatiskt.
+     */
+    public static function optimizeExisting(): void
+    {
+        foreach (array_keys(self::IMAGES) as $key) {
+            $file = self::image($key);
+
+            if ($file === null) {
+                continue;
+            }
+
+            $optimized = self::optimize($key, $file);
+
+            if ($optimized !== $file) {
+                DB::setSetting(self::IMAGES[$key], $optimized);
+            }
+        }
+    }
+
+    /**
+     * Förladdning av bakgrunden, så att webbläsaren hämtar den direkt
+     * i stället för först när stilarna är inlästa.
+     */
+    public static function preload(bool $loggedIn): string
+    {
+        $background = $loggedIn ? self::imageUrl('app_bg') : (self::imageUrl('login_bg') ?? self::imageUrl('app_bg'));
+
+        return $background ? '<link rel="preload" as="image" href="' . h($background) . '" fetchpriority="high">' : '';
     }
 
     public static function remove(string $key): void

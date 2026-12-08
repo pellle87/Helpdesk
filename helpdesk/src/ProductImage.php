@@ -9,7 +9,7 @@
 class ProductImage
 {
     private const MAX_PAGE_BYTES  = 3 * 1024 * 1024;
-    private const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+    private const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
     private const IMAGE_TYPES = [
         'image/png'  => 'png',

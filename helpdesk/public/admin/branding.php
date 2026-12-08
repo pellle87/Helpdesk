@@ -7,6 +7,15 @@ require APP_ROOT . '/src/admin_nav.php';
 
 Auth::requireAdmin();
 
+// Bilder från före 0.51 krymps en gång, så att sidorna laddar snabbare
+if (!is_post()) {
+    try {
+        Branding::optimizeExisting();
+    } catch (Throwable $e) {
+        error_log('Helpdesk branding: ' . $e->getMessage());
+    }
+}
+
 if (is_post()) {
     csrf_check();
 
@@ -128,7 +137,7 @@ admin_nav('branding');
                 </div>
             <?php endforeach; ?>
 
-            <p class="hint"><?= t('PNG, JPG, WebP eller GIF, högst 8 MB.') ?></p>
+            <p class="hint"><?= t('PNG, JPG, WebP eller GIF, högst {size}. Bakgrunder krymps automatiskt så att sidorna laddar snabbt.', ['size' => format_megabytes(image_upload_limit())]) ?></p>
         </div>
     </div>
 

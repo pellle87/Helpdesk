@@ -191,8 +191,8 @@ class Catalog
             throw new InvalidArgumentException(t('Bilden kunde inte laddas upp.'));
         }
 
-        if ($file['size'] > 8 * 1024 * 1024) {
-            throw new InvalidArgumentException(t('Bilden är för stor (max 8 MB).'));
+        if ($file['size'] > image_upload_limit()) {
+            throw new InvalidArgumentException(t('Bilden är för stor (max {size}).', ['size' => format_megabytes(image_upload_limit())]));
         }
 
         $data = (string) file_get_contents($file['tmp_name']);
@@ -216,8 +216,50 @@ class Catalog
         DB::update('catalog_items', ['image_file' => null, 'image_mime' => null], 'id = :id', ['id' => $itemId]);
     }
 
+    /**
+     * Produktbilder visas små, så stora bilder skalas ned till högst 800 px (kräver GD).
+     *
+     * @return array{0:string, 1:string, 2:string} data, mime, ändelse
+     */
+    private static function shrink(string $data, string $mime, string $ext): array
+    {
+        $info = @getimagesizefromstring($data);
+
+        if (!function_exists('imagecreatefromstring') || $info === false || $mime === 'image/gif' || max($info[0], $info[1]) <= 800) {
+            return [$data, $mime, $ext];
+        }
+
+        @ini_set('memory_limit', '512M');
+
+        $source = @imagecreatefromstring($data);
+
+        if (!$source) {
+            return [$data, $mime, $ext];
+        }
+
+        $scale  = 800 / max($info[0], $info[1]);
+        $width  = max(1, (int) round($info[0] * $scale));
+        $height = max(1, (int) round($info[1] * $scale));
+        $target = imagecreatetruecolor($width, $height);
+
+        // Vit bakgrund, som på produktkorten
+        imagefill($target, 0, 0, imagecolorallocate($target, 255, 255, 255));
+        imagecopyresampled($target, $source, 0, 0, 0, 0, $width, $height, $info[0], $info[1]);
+
+        ob_start();
+        imagejpeg($target, null, 85);
+        $jpeg = (string) ob_get_clean();
+
+        imagedestroy($source);
+        imagedestroy($target);
+
+        return $jpeg !== '' ? [$jpeg, 'image/jpeg', 'jpg'] : [$data, $mime, $ext];
+    }
+
     private static function storeImage(int $itemId, string $data, string $mime, string $ext): void
     {
+        [$data, $mime, $ext] = self::shrink($data, $mime, $ext);
+
         $dir = APP_ROOT . '/storage/catalog';
 
         if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) {
