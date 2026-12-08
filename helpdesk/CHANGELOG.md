@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 0.49
+
+- Artikellistan i Beställningskatalogen har en kolumn med artikelns sorteringsnummer.
+
 ## 0.48
 
 - Bolag vid beställning. Bolagen anges under Administration > Beställningskatalog, ett per rad. Finns det bolag måste beställaren välja ett i en lista. Är listan tom visas inget val.

@@ -140,6 +140,7 @@ admin_nav('catalog');
                 <tr>
                     <th><?= t('Grupp') ?></th>
                     <th><?= t('Artikel') ?></th>
+                    <th class="num"><?= t('Sortering') ?></th>
                     <th class="num"><?= t('Max') ?></th>
                     <th><?= t('Kräver text') ?></th>
                     <th><?= t('Aktiv') ?></th>
@@ -156,6 +157,7 @@ admin_nav('catalog');
                             <a href="<?= h(url('admin/catalog.php', ['edit' => $row['id']])) ?>"><?= h($row['name']) ?></a>
                             <div class="small muted"><?= h($row['description'] ?? '') ?></div>
                         </td>
+                        <td class="num"><?= (int) $row['sort_order'] ?></td>
                         <td class="num"><?= (int) $row['max_qty'] ?></td>
                         <td><?= h(implode(', ', array_column(Catalog::fields($row), 'label'))) ?></td>
                         <td><?= $row['is_active'] ? t('Ja') : t('Nej') ?></td>
