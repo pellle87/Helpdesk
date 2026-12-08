@@ -12,6 +12,7 @@ if (is_post()) {
 
     $days = max(0, min(365, (int) ($_POST['auto_close_days'] ?? 7)));
     DB::setSetting('tickets_auto_close_days', (string) $days);
+    DB::setSetting('tickets_inbox', empty($_POST['inbox']) ? '0' : '1');
 
     flash('success', t('Inställningarna är sparade.'));
     redirect('admin/tickets.php');
@@ -34,6 +35,17 @@ admin_nav('tickets');
 <div class="grid-2">
     <form method="post" class="card form">
         <?= csrf_field() ?>
+
+        <h3><?= t('Inkorg') ?></h3>
+
+        <label class="checkbox">
+            <input type="checkbox" name="inbox" value="1" <?= Inbox::enabled() ? 'checked' : '' ?>>
+            <?= t('Nya ärenden från användare hamnar i inkorgen') ?>
+        </label>
+        <p class="hint">
+            <?= t('Alla operatörer får en notis. Ärendet skapas och användaren får sin bekräftelse först när en operatör tar emot det.
+            Ärenden som operatörer skapar och ärenden via API:t hamnar aldrig i inkorgen.') ?>
+        </p>
 
         <h3><?= t('Automatisk stängning') ?></h3>
 

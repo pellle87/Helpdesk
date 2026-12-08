@@ -108,10 +108,14 @@ if (is_post()) {
             (int) $user['id']
         );
 
-        Notifier::ticketCreated($result['ticket_id'], $result['comment_id'], $mentioned);
+        // Ärenden från användare går via inkorgen, operatörers skapas direkt
+        Inbox::afterCreate((int) $result['ticket_id'], (int) $result['comment_id'], $user, $mentioned);
         Notifier::mentioned((int) $result['ticket_id'], (int) $result['comment_id'], $mentioned, (int) $user['id']);
 
-        flash('success', t('Ärende #') . $result['ticket_id'] . t(' har skapats.'));
+        // I inkorgen förklarar ärendesidan själv att ärendet väntar på att tas emot
+        if (!Inbox::appliesTo($user)) {
+            flash('success', t('Ärende #') . $result['ticket_id'] . t(' har skapats.'));
+        }
         redirect('ticket.php', ['id' => $result['ticket_id']]);
     }
 }

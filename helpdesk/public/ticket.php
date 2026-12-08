@@ -108,6 +108,21 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
         <?php endif; ?>
     </div>
 
+    <?php if (Inbox::isInInbox($ticket)): ?>
+        <?php if ($isOperator): ?>
+            <div class="alert alert-info inbox-banner">
+                <span><?= t('Ärendet ligger i inkorgen. Användaren får sin bekräftelse när ärendet tas emot.') ?></span>
+                <span class="inbox-actions">
+                    <button type="button" class="btn btn-primary btn-small inbox-accept" data-ticket="<?= $ticketId ?>"><?= t('Skapa ärende') ?></button>
+                    <button type="button" class="btn btn-small inbox-accept" data-ticket="<?= $ticketId ?>" data-assign="1"><?= t('Skapa och ta ärendet') ?></button>
+                    <button type="button" class="btn btn-link btn-small inbox-reject" data-ticket="<?= $ticketId ?>"><?= t('Avvisa') ?></button>
+                </span>
+            </div>
+        <?php else: ?>
+            <div class="alert alert-info"><?= t('Ditt ärende är inskickat och väntar på att tas emot av supporten. Du får ett mail när det är mottaget.') ?></div>
+        <?php endif; ?>
+    <?php endif; ?>
+
     <div class="ticket-layout">
 
         <!-- Vänster: tidslinje och svar -->
@@ -583,6 +598,10 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
             </div>
         </form>
     </dialog>
+<?php endif; ?>
+
+<?php if ($isOperator && Inbox::isInInbox($ticket)): ?>
+    <?php require APP_ROOT . '/src/partials/inbox_reject_dialog.php'; ?>
 <?php endif; ?>
 
 <?php layout_footer(); ?>

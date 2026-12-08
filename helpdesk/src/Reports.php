@@ -170,7 +170,7 @@ class Reports
              JOIN users r           ON r.id = t.requester_id
              LEFT JOIN users a      ON a.id = t.assigned_to
              LEFT JOIN categories c ON c.id = t.category_id
-             WHERE t.created_at BETWEEN ? AND ? {$extra}
+             WHERE t.created_at BETWEEN ? AND ? AND t.inbox_at IS NULL {$extra}
              ORDER BY t.created_at",
             $params
         );
@@ -204,7 +204,7 @@ class Reports
 
         $doneInPeriod = (int) DB::value(
             "SELECT COUNT(*) FROM tickets t
-             WHERE t.status IN ('resolved', 'closed')
+             WHERE t.status IN ('resolved', 'closed') AND t.inbox_at IS NULL
                AND ((t.resolved_at BETWEEN ? AND ?) OR (t.resolved_at IS NULL AND t.closed_at BETWEEN ? AND ?)) {$extra}",
             $params
         );
@@ -216,7 +216,7 @@ class Reports
 
         $openAtEnd = (int) DB::value(
             "SELECT COUNT(*) FROM tickets t
-             WHERE t.created_at <= ?
+             WHERE t.inbox_at IS NULL AND t.created_at <= ?
                AND NOT (t.status IN ('resolved', 'closed') AND COALESCE(t.resolved_at, t.closed_at, ?) <= ?) {$extra}",
             $params
         );

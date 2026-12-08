@@ -116,8 +116,12 @@ CREATE TABLE IF NOT EXISTS tickets (
     last_activity_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     resolved_at       DATETIME NULL,
     closed_at         DATETIME NULL,
+    inbox_at          DATETIME NULL,
+    accepted_at       DATETIME NULL,
+    accepted_by       INT UNSIGNED NULL,
     PRIMARY KEY (id),
     KEY idx_tickets_status (status),
+    KEY idx_tickets_inbox (inbox_at),
     KEY idx_tickets_assigned (assigned_to),
     KEY idx_tickets_requester (requester_id),
     KEY idx_tickets_activity (last_activity_at),
@@ -530,4 +534,4 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
 INSERT INTO catalog_groups (name, sort_order)
     SELECT group_name, MIN(sort_order) FROM catalog_items GROUP BY group_name;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.35');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.39');

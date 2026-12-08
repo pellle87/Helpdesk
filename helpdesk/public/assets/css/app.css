@@ -3807,3 +3807,70 @@ body.has-bg .footer {
     display: inline-block;
     padding-left: 0;
 }
+
+/* Inkorgen */
+.inbox-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.inbox-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 0;
+}
+
+.inbox-item-main {
+    min-width: 0;
+    flex: 1;
+}
+
+.inbox-subject {
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.inbox-subject:hover {
+    text-decoration: underline;
+}
+
+.inbox-meta {
+    margin-top: 4px;
+}
+
+.inbox-preview {
+    margin: 8px 0 0;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.inbox-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+
+.inbox-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+@media (max-width: 700px) {
+    .inbox-item {
+        flex-direction: column;
+    }
+
+    .inbox-actions {
+        justify-content: flex-start;
+    }
+}

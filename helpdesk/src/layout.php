@@ -47,6 +47,13 @@ function layout_header(string $title, string $active = ''): void
         <button class="menu-toggle" type="button" aria-label="<?= t('Meny') ?>">&#9776;</button>
 
         <nav class="mainnav">
+            <?php if (Auth::isOperator() && Inbox::enabled()): ?>
+                <?php $inboxCount = Inbox::count(); ?>
+                <a href="<?= h(url('inbox.php')) ?>" class="<?= $active === 'inbox' ? 'active' : '' ?>">
+                    <?= t('Inkorg') ?>
+                    <span class="nav-count inbox-count"<?= $inboxCount > 0 ? '' : ' hidden' ?>><?= $inboxCount ?></span>
+                </a>
+            <?php endif; ?>
             <a href="<?= h(url('index.php')) ?>" class="<?= $active === 'tickets' ? 'active' : '' ?>"><?= t('Ärenden') ?></a>
             <a href="<?= h(url('ticket_new.php')) ?>" class="<?= $active === 'new' ? 'active' : '' ?>"><?= t('Nytt ärende') ?></a>
             <a href="<?= h(url('order.php')) ?>" class="<?= $active === 'order' ? 'active' : '' ?>"><?= t('Beställ') ?></a>

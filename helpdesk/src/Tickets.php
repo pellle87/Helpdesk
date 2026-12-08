@@ -69,6 +69,9 @@ class Tickets
             $where[]  = 't.id IN (SELECT ticket_id FROM ticket_users WHERE user_id = ?)';
             $params[] = $user['id'];
         } else {
+            // Ärenden i inkorgen visas i inkorgen, inte i ärendelistan
+            $where[] = 't.inbox_at IS NULL';
+
             switch ($filters['view'] ?? 'all') {
                 case 'mine':
                     $where[]  = 't.assigned_to = ?';
@@ -199,7 +202,8 @@ class Tickets
                 SUM(status NOT IN ('resolved', 'closed') AND assigned_to IS NULL) AS unassigned_count,
                 SUM(status NOT IN ('resolved', 'closed') AND assigned_to = ?)     AS mine_count,
                 SUM(status = 'pending')                                    AS pending_count
-             FROM tickets",
+             FROM tickets
+             WHERE inbox_at IS NULL",
             [$user['id']]
         ) ?? [];
     }
@@ -774,6 +778,8 @@ class Tickets
             },
             'subject'             => t('{who} ändrade ämnet till "{new}"', $vars),
             'edited'              => t('{who} redigerade beskrivningen', $vars),
+            'accepted'            => t('{who} tog emot ärendet', $vars),
+            'rejected'            => t('{who} avvisade ärendet', $vars),
             'checklist_added'     => t('{who} lade till "{new}" i checklistan', $vars),
             'checklist_done'      => t('{who} bockade av "{new}"', $vars),
             'checklist_undone'    => t('{who} ångrade "{new}" i checklistan', $vars),

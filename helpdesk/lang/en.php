@@ -179,6 +179,9 @@ return [
         => 'All images uploaded to the guides. Images that are not used in any guide can be deleted.',
     'Alla kategorier'
         => 'All categories',
+    'Alla operatörer får en notis. Ärendet skapas och användaren får sin bekräftelse först när en operatör tar emot det.
+            Ärenden som operatörer skapar och ärenden via API:t hamnar aldrig i inkorgen.'
+        => 'All operators get a notification. The ticket is created, and the user gets a confirmation, only when an operator accepts it. Tickets created by operators or via the API never go to the inbox.',
     'Alla orsaker'
         => 'All reasons',
     'Alla passkeys för användaren är borttagna.'
@@ -294,6 +297,10 @@ return [
         => 'The sender must be an email address.',
     'Avsändarnamn'
         => 'Sender name',
+    'Avvisa'
+        => 'Reject',
+    'Avvisa ärendet'
+        => 'Reject ticket',
     'Backup skapad: '
         => 'Backup created: ',
     'Backupen hittades inte.'
@@ -461,6 +468,10 @@ return [
         => 'Your account is disabled.',
     'Ditt lösenord är sparat och du är inloggad.'
         => 'Your password has been saved and you are signed in.',
+    'Ditt ärende #{id} är mottaget'
+        => 'Your ticket #{id} has been received',
+    'Ditt ärende är inskickat och väntar på att tas emot av supporten. Du får ett mail när det är mottaget.'
+        => 'Your ticket has been submitted and is waiting to be accepted by support. You will receive an email when it has been received.',
     'Dra filer hit, klicka för att välja eller klistra in en bild i textfältet.'
         => 'Drag files here, click to choose, or paste an image into the text field.',
     'Dra för att ändra ordning. Sparas på ditt konto.'
@@ -758,6 +769,12 @@ return [
         => 'Nothing selected yet.',
     'Inkomna via mail'
         => 'Received by email',
+    'Inkorg'
+        => 'Inbox',
+    'Inkorgen är avstängd. Nya ärenden skapas direkt.'
+        => 'The inbox is turned off. New tickets are created directly.',
+    'Inkorgen är tom.'
+        => 'The inbox is empty.',
     'Inloggning'
         => 'Sign-in',
     'Inloggning som startas från IdP:n är inte tillåten. Logga in härifrån i stället.'
@@ -1105,6 +1122,8 @@ return [
         => 'Max quantity',
     'Max antal mail per hämtning'
         => 'Max emails per fetch',
+    'Meddelande till användaren'
+        => 'Message to the user',
     'Median till klart'
         => 'Median to done',
     'Mediantid till klart (timmar)'
@@ -1191,6 +1210,10 @@ return [
         => 'New accounts',
     'Nya konton blir vanliga användare. Ändra roll under Användare.'
         => 'New accounts become regular users. Change the role under Users.',
+    'Nya ärenden från användare hamnar i inkorgen'
+        => 'New tickets from users go to the inbox',
+    'Nya ärenden från användare. Ta emot ärendet för att skapa det, då får användaren en bekräftelse.'
+        => 'New tickets from users. Accept a ticket to create it, and the user receives a confirmation.',
     'Nyckeldata saknas i svaret.'
         => 'Key data is missing in the response.',
     'Nyckeltal'
@@ -1457,6 +1480,8 @@ return [
         => 'Create list',
     'Skapa nytt ärende'
         => 'Create new ticket',
+    'Skapa och ta ärendet'
+        => 'Create and take ticket',
     'Skapa token'
         => 'Create token',
     'Skapa ärende'
@@ -1507,6 +1532,8 @@ return [
         => 'Sending...',
     'Skriv'
         => 'Write',
+    'Skriv ett meddelande till användaren.'
+        => 'Write a message to the user.',
     'Skriv ett svar... (klistra in bilder direkt)'
         => 'Write a reply... (paste images directly)',
     'Skriv instruktionen.'
@@ -1993,12 +2020,16 @@ return [
         => '{name} mentioned you in the ticket and wrote:',
     '{name} planerade in dig {when}'
         => '{name} scheduled you {when}',
+    '{name} skickade in ett nytt ärende #{id}'
+        => '{name} submitted a new ticket #{id}',
     '{name} skrev en intern anteckning.'
         => '{name} wrote an internal note.',
     '{name} tilldelade dig ärende #{id}'
         => '{name} assigned ticket #{id} to you',
     '{who} angav orsak: {new}'
         => '{who} set the reason: {new}',
+    '{who} avvisade ärendet'
+        => '{who} rejected the ticket',
     '{who} bockade av "{new}"'
         => '{who} checked off "{new}"',
     '{who} lade till "{new}" i checklistan'
@@ -2021,6 +2052,8 @@ return [
         => '{who} removed the assignment',
     '{who} tog bort {old} från ärendet'
         => '{who} removed {old} from the ticket',
+    '{who} tog emot ärendet'
+        => '{who} accepted the ticket',
     '{who} tog ärendet'
         => '{who} took the ticket',
     '{who} ändrade kategori till {new}'
@@ -2087,8 +2120,14 @@ return [
         => 'The ticket was not found.',
     'Ärendet kan inte redigeras längre eftersom någon har svarat eller kommenterat.'
         => 'The ticket can no longer be edited because someone has replied or commented.',
+    'Ärendet ligger i inkorgen. Användaren får sin bekräftelse när ärendet tas emot.'
+        => 'This ticket is in the inbox. The user receives a confirmation when it is accepted.',
+    'Ärendet ligger inte i inkorgen längre.'
+        => 'The ticket is no longer in the inbox.',
     'Ärendet stängdes automatiskt efter {new} dagar utan svar'
         => 'The ticket was closed automatically after {new} days without a reply',
+    'Ärendet stängs och användaren får ditt meddelande på mail.'
+        => 'The ticket is closed and the user receives your message by email.',
     'Ärendet väntar på svar från dig. Svara på detta mail eller logga in.'
         => 'The ticket is waiting for your reply. Reply to this email or sign in.',
     'Ärendet är löst. Skriver du en kommentar öppnas det igen.'

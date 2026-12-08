@@ -235,6 +235,42 @@ try {
             ]);
 
         // -------------------------------------------------
+        // Inkorgen: ta emot eller avvisa ett nytt ärende (operatörer)
+        // -------------------------------------------------
+        case 'inbox_accept':
+            api_require_operator($isOperator);
+
+            $ticket = api_ticket($user);
+
+            if (!Inbox::accept((int) $ticket['id'], (int) $user['id'], !empty($_POST['assign']))) {
+                json_response(['ok' => false, 'error' => t('Ärendet ligger inte i inkorgen längre.')], 409);
+            }
+
+            json_response(['ok' => true, 'inbox' => Inbox::count()]);
+
+        case 'inbox_reject':
+            api_require_operator($isOperator);
+
+            $ticket = api_ticket($user);
+
+            try {
+                $done = Inbox::reject(
+                    (int) $ticket['id'],
+                    (int) $user['id'],
+                    (string) ($_POST['resolution_code'] ?? ''),
+                    (string) ($_POST['resolution_text'] ?? '')
+                );
+            } catch (InvalidArgumentException $e) {
+                json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+            }
+
+            if (!$done) {
+                json_response(['ok' => false, 'error' => t('Ärendet ligger inte i inkorgen längre.')], 409);
+            }
+
+            json_response(['ok' => true, 'inbox' => Inbox::count()]);
+
+        // -------------------------------------------------
         // Checklista (operatörer)
         // -------------------------------------------------
         case 'checklist_add':
@@ -495,7 +531,11 @@ try {
             ]);
 
         case 'notification_count':
-            json_response(['ok' => true, 'unread' => Notifications::unreadCount((int) $user['id'])]);
+            json_response([
+                'ok'     => true,
+                'unread' => Notifications::unreadCount((int) $user['id']),
+                'inbox'  => $isOperator ? Inbox::count() : 0,
+            ]);
 
         case 'notifications_read':
             $ids = isset($_POST['ids']) ? (array) $_POST['ids'] : null;

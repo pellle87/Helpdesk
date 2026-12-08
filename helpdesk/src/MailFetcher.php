@@ -181,7 +181,7 @@ class MailFetcher
 
         $this->saveAttachments($message, $ticketId, $result['comment_id'], (int) $sender['id']);
 
-        Notifier::ticketCreated($ticketId, $result['comment_id']);
+        Inbox::afterCreate((int) $ticketId, (int) $result['comment_id'], $sender);
 
         $this->finish($message, $ticketId, 'ticket');
         $this->log[] = "Nytt ärende #{$ticketId}: {$subject} ({$sender['email']})";

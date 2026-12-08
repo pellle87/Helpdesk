@@ -1,5 +1,14 @@
 # Ändringslogg
 
+## 0.39
+
+- Inkorg: ärenden som användare skapar (via webben, beställningar och mail) hamnar i en inkorg. Alla operatörer får en notis.
+- En operatör tar emot ärendet med "Skapa ärende" eller "Skapa och ta ärendet". Först då får användaren bekräftelse, både på mail och som notis i webben.
+- "Avvisa" stänger ärendet med en orsak och ett meddelande, som mailas till användaren.
+- Ärenden i inkorgen visas inte i ärendelistan, räknarna eller rapporterna. Användaren ser sitt ärende med beskedet att det väntar på att tas emot.
+- Nya notiser i webben ger ett pling. Notiser kontrolleras var 30:e sekund.
+- Inkorgen kan stängas av under Administration > Ärenden. Ärenden som operatörer skapar och ärenden via API:t hamnar aldrig i inkorgen.
+
 ## 0.38
 
 - Checklista på ärenden. Operatörer lägger till, bockar av och tar bort punkter. Användaren ser listan.

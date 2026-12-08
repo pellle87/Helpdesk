@@ -2758,15 +2758,20 @@
             }
         });
 
-        setInterval(function () {
-            if (document.hidden) {
-                return;
-            }
+        // Hur många olästa det var senast, så att nya notiser ger ett pling
+        var lastUnread = parseInt($notif.find('.notif-count').text(), 10) || 0;
 
+        setInterval(function () {
             $.getJSON(baseUrl + '/api.php', { action: 'notification_count' }).done(function (res) {
+                if (res.unread > lastUnread) {
+                    playPling();
+                }
+
+                lastUnread = res.unread;
                 setCount(res.unread);
+                setInboxCount(res.inbox);
             });
-        }, 60000);
+        }, 30000);
     }
 
     // ------------------------------------------------------------------
@@ -2792,6 +2797,152 @@
             box.checked = !box.checked;
         }).always(function () {
             box.disabled = false;
+        });
+    });
+
+    // ------------------------------------------------------------------
+    // Pling vid nya notiser. Ljudet skapas i webbläsaren (ingen ljudfil).
+    // Webbläsare tillåter ljud först när man har klickat någonstans på sidan.
+    // ------------------------------------------------------------------
+
+    var audioContext = null;
+
+    function getAudioContext() {
+        var Context = window.AudioContext || window.webkitAudioContext;
+
+        if (!Context) {
+            return null;
+        }
+
+        if (!audioContext) {
+            audioContext = new Context();
+        }
+
+        return audioContext;
+    }
+
+    $(document).one('click keydown', function () {
+        var context = getAudioContext();
+
+        if (context && context.state === 'suspended') {
+            context.resume();
+        }
+    });
+
+    function playPling() {
+        var context = getAudioContext();
+
+        if (!context) {
+            return;
+        }
+
+        if (context.state === 'suspended') {
+            context.resume();
+        }
+
+        // Två korta toner, som en dörrklocka
+        [[880, 0], [1320, 0.12]].forEach(function (tone) {
+            var oscillator = context.createOscillator();
+            var gain       = context.createGain();
+            var start      = context.currentTime + tone[1];
+
+            oscillator.type = 'sine';
+            oscillator.frequency.value = tone[0];
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.25, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
+
+            oscillator.connect(gain);
+            gain.connect(context.destination);
+            oscillator.start(start);
+            oscillator.stop(start + 0.5);
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // Inkorgen: ta emot eller avvisa nya ärenden
+    // ------------------------------------------------------------------
+
+    function setInboxCount(count) {
+        var $badge = $('.inbox-count');
+
+        if (!$badge.length || count === undefined) {
+            return;
+        }
+
+        $badge.text(count).prop('hidden', !count);
+    }
+
+    // Efter mottagning: på inkorgen försvinner kortet, på ärendesidan laddas sidan om
+    function inboxDone($button, res) {
+        setInboxCount(res.inbox);
+
+        var $item = $button.closest('.inbox-item');
+
+        if (!$item.length) {
+            window.location.reload();
+            return;
+        }
+
+        $item.slideUp(150, function () {
+            $item.remove();
+
+            if (!$('.inbox-item').length) {
+                window.location.reload();
+            }
+        });
+    }
+
+    $(document).on('click', '.inbox-accept', function () {
+        var $button = $(this);
+
+        $button.closest('.inbox-actions').find('button').prop('disabled', true);
+
+        api('inbox_accept', {
+            ticket_id: $button.data('ticket'),
+            assign: $button.data('assign') ? 1 : 0
+        }).done(function (res) {
+            inboxDone($button, res);
+        }).fail(function () {
+            $button.closest('.inbox-actions').find('button').prop('disabled', false);
+        });
+    });
+
+    var inboxRejectDialog = document.getElementById('inbox-reject-dialog');
+    var $inboxRejectButton = null;
+
+    $(document).on('click', '.inbox-reject', function () {
+        if (!inboxRejectDialog) {
+            return;
+        }
+
+        $inboxRejectButton = $(this);
+
+        var $form = $('#inbox-reject-form');
+
+        $form[0].reset();
+        $form.find('input[name=ticket_id]').val($inboxRejectButton.data('ticket'));
+        inboxRejectDialog.showModal();
+        $form.find('textarea').trigger('focus');
+    });
+
+    $(document).on('click', '.inbox-reject-cancel', function () {
+        inboxRejectDialog.close();
+    });
+
+    $('#inbox-reject-form').on('submit', function (e) {
+        e.preventDefault();
+
+        var $form = $(this);
+
+        $form.find('button').prop('disabled', true);
+
+        api('inbox_reject', $form.serialize()).done(function (res) {
+            inboxRejectDialog.close();
+            inboxDone($inboxRejectButton, res);
+        }).always(function () {
+            $form.find('button').prop('disabled', false);
         });
     });
 

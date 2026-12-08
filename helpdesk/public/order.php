@@ -31,7 +31,7 @@ if (is_post()) {
     if (!$errors) {
         $result = Catalog::createOrder($user, $validated['lines'], $info);
 
-        Notifier::ticketCreated($result['ticket_id'], $result['comment_id']);
+        Inbox::afterCreate((int) $result['ticket_id'], (int) $result['comment_id'], $user);
 
         flash('success', t('Tack! Din beställning är registrerad som ärende #') . $result['ticket_id'] . '.');
         redirect('ticket.php', ['id' => $result['ticket_id']]);

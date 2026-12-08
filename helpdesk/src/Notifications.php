@@ -8,7 +8,7 @@
 
 class Notifications
 {
-    public const TYPES = ['assigned', 'mentioned', 'scheduled', 'reminder'];
+    public const TYPES = ['assigned', 'mentioned', 'scheduled', 'reminder', 'inbox', 'accepted'];
 
     /**
      * Skapa en notis. Ingen notis för det man gör själv.
@@ -120,6 +120,8 @@ class Notifications
             'mentioned' => t('{name} nämnde dig i ärende #{id}', $vars),
             'scheduled' => t('{name} planerade in dig {when}', $vars + ['when' => $when]),
             'reminder'  => t('Påminnelse: börjar {when}', ['when' => $when]),
+            'inbox'     => t('{name} skickade in ett nytt ärende #{id}', $vars),
+            'accepted'  => t('Ditt ärende #{id} är mottaget', $vars),
             default     => '#' . $vars['id'],
         };
 
