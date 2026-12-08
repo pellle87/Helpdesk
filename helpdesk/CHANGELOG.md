@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 0.46
+
+- Förslagslistan i fält där man väljer eller skriver en ny grupp eller kategori (Beställningskatalog och Instruktioner) visade den markerade bokstaven på en egen rad. Det är rättat.
+
 ## 0.45
 
 - Artiklar i beställningskatalogen kan ha en länk till produktsidan. Produktbilden hämtas automatiskt från sidan, eller laddas upp för hand om butiken blockerar hämtningen.

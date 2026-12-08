@@ -467,8 +467,9 @@
             var current = $input.val().trim().toLowerCase();
 
             $.each(matches, function (_, option) {
+                // Texten i ett eget element: raderna i listan staplar sina barn på höjden
                 $('<li></li>')
-                    .html(highlight(option, term))
+                    .html('<span>' + highlight(option, term) + '</span>')
                     .data('value', option)
                     .toggleClass('selected', option.toLowerCase() === current)
                     .appendTo($list);
@@ -480,7 +481,7 @@
 
             if (term !== '' && !exact) {
                 $('<li class="ac-create"></li>')
-                    .html('+ Ny: <strong>' + escapeHtml(term) + '</strong>')
+                    .html('<span>+ ' + escapeHtml(t('Ny')) + ': <strong>' + escapeHtml(term) + '</strong></span>')
                     .data('value', term)
                     .appendTo($list);
             }
