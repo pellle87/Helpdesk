@@ -87,6 +87,12 @@ layout_header(t('Ärenden'), 'tickets');
             <option value="unassigned"  <?= $filters['view'] === 'unassigned' ? 'selected' : '' ?>><?= t('Ej tilldelade') ?></option>
             <option value="my_requests" <?= $filters['view'] === 'my_requests' ? 'selected' : '' ?>><?= t('Där jag deltar') ?></option>
         </select>
+    <?php elseif (Groups::employeesOf((int) $user['id'])): ?>
+        <select name="view">
+            <option value=""     <?= $filters['view'] === '' ? 'selected' : '' ?>><?= t('Alla ärenden') ?></option>
+            <option value="own"  <?= $filters['view'] === 'own' ? 'selected' : '' ?>><?= t('Mina egna') ?></option>
+            <option value="team" <?= $filters['view'] === 'team' ? 'selected' : '' ?>><?= t('Mina medarbetares') ?></option>
+        </select>
     <?php endif; ?>
 
     <select name="status">

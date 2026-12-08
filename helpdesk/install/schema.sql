@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
     email           VARCHAR(255) NOT NULL,
     name            VARCHAR(255) NOT NULL,
     password_hash   VARCHAR(255) NULL,
-    role            ENUM('user', 'operator', 'admin') NOT NULL DEFAULT 'user',
+    role            ENUM('user', 'manager', 'operator', 'admin') NOT NULL DEFAULT 'user',
     auth_source     ENUM('local', 'm365', 'saml', 'email') NOT NULL DEFAULT 'local',
     m365_oid        VARCHAR(64) NULL,
     is_active       TINYINT(1) NOT NULL DEFAULT 1,
@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     delivery_address VARCHAR(500) NULL,
     order_company    VARCHAR(150) NULL,
+    manager_id       INT UNSIGNED NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_email (email),
     UNIQUE KEY uq_users_m365_oid (m365_oid)
@@ -121,6 +122,9 @@ CREATE TABLE IF NOT EXISTS tickets (
     inbox_at          DATETIME NULL,
     accepted_at       DATETIME NULL,
     accepted_by       INT UNSIGNED NULL,
+    approval_status   VARCHAR(20) NULL,
+    approval_by       INT UNSIGNED NULL,
+    approval_at       DATETIME NULL,
     PRIMARY KEY (id),
     KEY idx_tickets_status (status),
     KEY idx_tickets_inbox (inbox_at),
@@ -198,6 +202,44 @@ CREATE TABLE IF NOT EXISTS comments (
     KEY idx_comments_ticket (ticket_id),
     CONSTRAINT fk_comments_ticket FOREIGN KEY (ticket_id) REFERENCES tickets (id) ON DELETE CASCADE,
     CONSTRAINT fk_comments_user   FOREIGN KEY (user_id)   REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- Grupper och behörigheter
+-- ------------------------------------------------------------
+-- Grupper i helpdesken. Inställningarna gäller gruppens medlemmar och chefer.
+CREATE TABLE IF NOT EXISTS user_groups (
+    id                   INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name                 VARCHAR(100) NOT NULL,
+    description          VARCHAR(255) NULL,
+    order_approval       TINYINT(1) NOT NULL DEFAULT 0,
+    managers_see_tickets TINYINT(1) NOT NULL DEFAULT 0,
+    created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_user_groups_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Medlemmar. is_manager = gruppens chef.
+CREATE TABLE IF NOT EXISTS user_group_members (
+    group_id   INT UNSIGNED NOT NULL,
+    user_id    INT UNSIGNED NOT NULL,
+    is_manager TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (group_id, user_id),
+    KEY idx_group_members_user (user_id),
+    CONSTRAINT fk_group_members_group FOREIGN KEY (group_id) REFERENCES user_groups (id) ON DELETE CASCADE,
+    CONSTRAINT fk_group_members_user  FOREIGN KEY (user_id)  REFERENCES users (id)       ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Behörigheter (t.ex. order, reports) till grupper eller enskilda användare
+CREATE TABLE IF NOT EXISTS access_grants (
+    id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    permission VARCHAR(30) NOT NULL,
+    group_id   INT UNSIGNED NULL,
+    user_id    INT UNSIGNED NULL,
+    PRIMARY KEY (id),
+    KEY idx_access_permission (permission),
+    CONSTRAINT fk_access_group FOREIGN KEY (group_id) REFERENCES user_groups (id) ON DELETE CASCADE,
+    CONSTRAINT fk_access_user  FOREIGN KEY (user_id)  REFERENCES users (id)       ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
@@ -541,4 +583,13 @@ INSERT INTO catalog_items (group_name, name, description, needs_note, note_label
 INSERT INTO catalog_groups (name, sort_order)
     SELECT group_name, MIN(sort_order) FROM catalog_items GROUP BY group_name;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.48');
+-- Instruktioner som bara vissa grupper får se. Ingen rad = alla.
+CREATE TABLE IF NOT EXISTS kb_article_groups (
+    article_id INT UNSIGNED NOT NULL,
+    group_id   INT UNSIGNED NOT NULL,
+    PRIMARY KEY (article_id, group_id),
+    CONSTRAINT fk_kb_groups_article FOREIGN KEY (article_id) REFERENCES kb_articles (id) ON DELETE CASCADE,
+    CONSTRAINT fk_kb_groups_group   FOREIGN KEY (group_id)   REFERENCES user_groups (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.50');

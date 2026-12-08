@@ -13,12 +13,13 @@
 
 class M365Roles
 {
-    public const ROLES = ['user', 'operator', 'admin'];
+    public const ROLES = ['user', 'manager', 'operator', 'admin'];
 
     private const RANK = [
         'user'     => 0,
-        'operator' => 1,
-        'admin'    => 2,
+        'manager'  => 1,
+        'operator' => 2,
+        'admin'    => 3,
     ];
 
     // ---------------------------------------------------------

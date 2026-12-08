@@ -87,6 +87,10 @@ class Reports
     {
         $parts = [t('Period ') . $f['from'] . ' – ' . $f['to']];
 
+        if (isset($f['requesters']) && is_array($f['requesters'])) {
+            $parts[] = t('dina medarbetares ärenden');
+        }
+
         if ($f['type'] !== '') {
             $parts[] = type_labels()[$f['type']];
         }
@@ -115,7 +119,17 @@ class Reports
      */
     private static function filterSql(array $f, array &$params): string
     {
-        $where = [];
+        // Beställningar som väntar på chefens godkännande räknas inte
+        $where = [Tickets::NOT_PENDING_SQL];
+
+        // Chefer ser bara sina medarbetares ärenden (null = alla)
+        if (isset($f['requesters']) && is_array($f['requesters'])) {
+            if (!$f['requesters']) {
+                $where[] = '1 = 0';
+            } else {
+                $where[] = 't.requester_id IN (' . implode(',', array_map('intval', $f['requesters'])) . ')';
+            }
+        }
 
         if ($f['type'] !== '') {
             $where[]  = 't.ticket_type = ?';

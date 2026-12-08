@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '0.49');
+define('APP_VERSION', '0.50');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -26,6 +26,9 @@ require APP_ROOT . '/src/Auth.php';
 require APP_ROOT . '/src/Checklist.php';
 require APP_ROOT . '/src/Inbox.php';
 require APP_ROOT . '/src/ProductImage.php';
+require APP_ROOT . '/src/Groups.php';
+require APP_ROOT . '/src/Access.php';
+require APP_ROOT . '/src/Approvals.php';
 require APP_ROOT . '/src/LoginThrottle.php';
 require APP_ROOT . '/src/Http.php';
 require APP_ROOT . '/src/Graph.php';

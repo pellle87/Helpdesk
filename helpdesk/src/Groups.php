@@ -1,0 +1,234 @@
+<?php
+/**
+ * Grupper i helpdesken.
+ *
+ * En grupp har medlemmar och chefer. Grupper används för behörigheter
+ * (Beställ, Rapporter, instruktioner) och styr chefens möjligheter:
+ * - order_approval: medlemmarnas beställningar godkänns av gruppens chef
+ * - managers_see_tickets: gruppens chefer ser medlemmarnas ärenden
+ */
+class Groups
+{
+    public static function all(): array
+    {
+        return DB::all(
+            'SELECT g.*,
+                    (SELECT COUNT(*) FROM user_group_members m WHERE m.group_id = g.id AND m.is_manager = 0) AS member_count,
+                    (SELECT COUNT(*) FROM user_group_members m WHERE m.group_id = g.id AND m.is_manager = 1) AS manager_count
+             FROM user_groups g
+             ORDER BY g.name'
+        );
+    }
+
+    /**
+     * id => namn, till listor med kryssrutor.
+     */
+    public static function options(): array
+    {
+        $options = [];
+
+        foreach (DB::all('SELECT id, name FROM user_groups ORDER BY name') as $row) {
+            $options[(int) $row['id']] = $row['name'];
+        }
+
+        return $options;
+    }
+
+    public static function find(int $id): ?array
+    {
+        return DB::one('SELECT * FROM user_groups WHERE id = ?', [$id]);
+    }
+
+    /**
+     * Medlemmar eller chefer i en grupp.
+     */
+    public static function people(int $groupId, bool $managers): array
+    {
+        return DB::all(
+            'SELECT u.id, u.name, u.email, u.role
+             FROM user_group_members m
+             JOIN users u ON u.id = m.user_id
+             WHERE m.group_id = ? AND m.is_manager = ?
+             ORDER BY u.name',
+            [$groupId, $managers ? 1 : 0]
+        );
+    }
+
+    /**
+     * Spara en grupp med medlemmar och chefer. Returnerar gruppens id.
+     */
+    public static function save(?int $id, array $data, array $memberIds, array $managerIds): int
+    {
+        $name = mb_substr(trim((string) $data['name']), 0, 100);
+
+        if ($name === '') {
+            throw new InvalidArgumentException(t('Ange ett namn på gruppen.'));
+        }
+
+        $duplicate = DB::value('SELECT id FROM user_groups WHERE name = ? AND id <> ?', [$name, (int) $id]);
+
+        if ($duplicate) {
+            throw new InvalidArgumentException(t('Det finns redan en grupp med det namnet.'));
+        }
+
+        $row = [
+            'name'                 => $name,
+            'description'          => mb_substr(trim((string) ($data['description'] ?? '')), 0, 255) ?: null,
+            'order_approval'       => !empty($data['order_approval']) ? 1 : 0,
+            'managers_see_tickets' => !empty($data['managers_see_tickets']) ? 1 : 0,
+        ];
+
+        return DB::transaction(function () use ($id, $row, $memberIds, $managerIds) {
+            if ($id) {
+                DB::update('user_groups', $row, 'id = :id', ['id' => $id]);
+            } else {
+                $id = (int) DB::insert('user_groups', $row);
+            }
+
+            DB::query('DELETE FROM user_group_members WHERE group_id = ?', [$id]);
+
+            $managerIds = array_unique(array_filter(array_map('intval', $managerIds)));
+            $memberIds  = array_diff(array_unique(array_filter(array_map('intval', $memberIds))), $managerIds);
+
+            foreach ($managerIds as $userId) {
+                DB::insert('user_group_members', ['group_id' => $id, 'user_id' => $userId, 'is_manager' => 1]);
+            }
+
+            foreach ($memberIds as $userId) {
+                DB::insert('user_group_members', ['group_id' => $id, 'user_id' => $userId, 'is_manager' => 0]);
+            }
+
+            return $id;
+        });
+    }
+
+    public static function delete(int $id): void
+    {
+        DB::query('DELETE FROM user_groups WHERE id = ?', [$id]);
+    }
+
+    /**
+     * Id:n för grupperna som användaren är med i (som medlem eller chef).
+     */
+    public static function idsFor(int $userId): array
+    {
+        static $cache = [];
+
+        if (!isset($cache[$userId])) {
+            $cache[$userId] = array_map('intval', array_column(
+                DB::all('SELECT group_id FROM user_group_members WHERE user_id = ?', [$userId]),
+                'group_id'
+            ));
+        }
+
+        return $cache[$userId];
+    }
+
+    public static function namesFor(int $userId): array
+    {
+        return array_column(DB::all(
+            'SELECT g.name FROM user_group_members m JOIN user_groups g ON g.id = m.group_id
+             WHERE m.user_id = ? ORDER BY g.name',
+            [$userId]
+        ), 'name');
+    }
+
+    /**
+     * Medarbetare: medlemmar i grupper där användaren är chef.
+     *
+     * @param string|null $setting Bara grupper där inställningen är på, t.ex. managers_see_tickets
+     * @return int[]
+     */
+    public static function employeesOf(int $managerId, ?string $setting = null): array
+    {
+        if ($setting !== null && !in_array($setting, ['order_approval', 'managers_see_tickets'], true)) {
+            return [];
+        }
+
+        $sql = 'SELECT DISTINCT member.user_id
+                FROM user_group_members boss
+                JOIN user_groups g ON g.id = boss.group_id
+                JOIN user_group_members member ON member.group_id = boss.group_id AND member.is_manager = 0
+                WHERE boss.user_id = ? AND boss.is_manager = 1'
+            . ($setting !== null ? " AND g.{$setting} = 1" : '');
+
+        $ids = array_map('intval', array_column(DB::all($sql, [$managerId]), 'user_id'));
+
+        // Användare som har personen som närmaste chef (inställningen gäller globalt)
+        if ($setting === null || self::directSetting($setting)) {
+            $direct = array_map('intval', array_column(
+                DB::all('SELECT id FROM users WHERE manager_id = ?', [$managerId]),
+                'id'
+            ));
+            $ids = array_values(array_unique(array_merge($ids, $direct)));
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Inställningar för närmaste chef (Administration > Grupper):
+     * order_approval och managers_see_tickets.
+     */
+    public static function directSetting(string $setting): bool
+    {
+        return DB::getSetting('direct_manager_' . $setting) === '1';
+    }
+
+    public static function saveDirectSettings(bool $orderApproval, bool $seeTickets): void
+    {
+        DB::setSetting('direct_manager_order_approval', $orderApproval ? '1' : '0');
+        DB::setSetting('direct_manager_managers_see_tickets', $seeTickets ? '1' : '0');
+    }
+
+    /**
+     * Användare med rollen Chef (eller högre), till listan över chefer.
+     */
+    public static function managerOptions(): array
+    {
+        return DB::all(
+            "SELECT id, name, email FROM users
+             WHERE is_active = 1 AND role IN ('manager', 'operator', 'admin') AND email NOT LIKE ?
+             ORDER BY name",
+            ['%@' . Users::SERVICE_DOMAIN]
+        );
+    }
+
+    /**
+     * Chefer som ska godkänna användarens beställningar.
+     * Är användaren själv chef i gruppen behövs inget godkännande där.
+     *
+     * @return int[]
+     */
+    public static function approversFor(int $userId): array
+    {
+        $approvers = [];
+
+        // Närmaste chef
+        if (self::directSetting('order_approval')) {
+            $direct = DB::one(
+                'SELECT m.id FROM users u JOIN users m ON m.id = u.manager_id AND m.is_active = 1 WHERE u.id = ?',
+                [$userId]
+            );
+
+            if ($direct && (int) $direct['id'] !== $userId) {
+                $approvers[] = (int) $direct['id'];
+            }
+        }
+
+        return array_values(array_unique(array_merge($approvers, self::groupApproversFor($userId))));
+    }
+
+    private static function groupApproversFor(int $userId): array
+    {
+        return array_map('intval', array_column(DB::all(
+            'SELECT DISTINCT boss.user_id
+             FROM user_group_members member
+             JOIN user_groups g ON g.id = member.group_id AND g.order_approval = 1
+             JOIN user_group_members boss ON boss.group_id = member.group_id AND boss.is_manager = 1
+             JOIN users u ON u.id = boss.user_id AND u.is_active = 1
+             WHERE member.user_id = ? AND member.is_manager = 0 AND boss.user_id <> ?',
+            [$userId, $userId]
+        ), 'user_id'));
+    }
+}

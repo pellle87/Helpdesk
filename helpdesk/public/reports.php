@@ -4,8 +4,20 @@
  */
 require __DIR__ . '/../src/bootstrap.php';
 
-$user    = Auth::requireAdmin();
+$user = Auth::requireLogin();
+
+if (!Access::can($user, 'reports')) {
+    http_response_code(403);
+    layout_header(t('Rapporter'));
+    echo '<div class="card empty"><p>' . h(t('Du har inte behörighet till rapporterna.')) . '</p></div>';
+    layout_footer();
+    exit;
+}
+
 $filters = Reports::filters($_GET);
+
+// Chefer och andra utan supportroll ser bara sina medarbetares ärenden
+$filters['requesters'] = Access::reportScope($user);
 $export  = (string) ($_GET['export'] ?? '');
 $report  = Reports::build($filters);
 $s       = $report['summary'];

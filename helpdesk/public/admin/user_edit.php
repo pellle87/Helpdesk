@@ -28,6 +28,7 @@ if (is_post()) {
         $role     = (string) ($_POST['role'] ?? 'user');
         $isActive = !empty($_POST['is_active']) ? 1 : 0;
         $password = (string) ($_POST['password'] ?? '');
+        $manager  = (int) ($_POST['manager_id'] ?? 0);
         $minLen   = (int) config('auth.min_password_length', 10);
 
         if ($name === '') {
@@ -44,6 +45,9 @@ if (is_post()) {
         if ($isSelf && ($role !== 'admin' || !$isActive)) {
             $errors[] = t('Du kan inte ta bort din egen administratörsbehörighet eller inaktivera dig själv.');
         }
+        if ($manager === (int) $target['id']) {
+            $errors[] = t('En användare kan inte vara sin egen chef.');
+        }
         if ($password !== '' && mb_strlen($password) < $minLen) {
             $errors[] = t('Lösenordet måste vara minst {count} tecken.', ['count' => $minLen]);
         }
@@ -52,8 +56,9 @@ if (is_post()) {
             $data = [
                 'name'      => $name,
                 'email'     => $email,
-                'role'      => $role,
-                'is_active' => $isActive,
+                'role'       => $role,
+                'is_active'  => $isActive,
+                'manager_id' => $manager > 0 ? $manager : null,
             ];
 
             if ($password !== '') {
@@ -138,6 +143,24 @@ admin_nav('users');
                 <option value="<?= h($key) ?>" <?= $target['role'] === $key ? 'selected' : '' ?>><?= h($label) ?></option>
             <?php endforeach; ?>
         </select>
+
+        <label for="manager_id"><?= t('Chef') ?></label>
+        <select id="manager_id" name="manager_id">
+            <option value="0"><?= t('Ingen') ?></option>
+            <?php foreach (Groups::managerOptions() as $option): ?>
+                <?php if ((int) $option['id'] !== (int) $target['id']): ?>
+                    <option value="<?= (int) $option['id'] ?>" <?= (int) ($target['manager_id'] ?? 0) === (int) $option['id'] ? 'selected' : '' ?>>
+                        <?= h($option['name']) ?>
+                    </option>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </select>
+        <p class="hint"><?= t('Användare med rollen Chef, Operatör eller Administratör. Vad chefen får göra ställs in under Administration > Grupper.') ?></p>
+
+        <?php $userGroups = Groups::namesFor((int) $target['id']); ?>
+        <?php if ($userGroups): ?>
+            <p class="muted small"><?= t('Grupper:') ?> <?= h(implode(', ', $userGroups)) ?></p>
+        <?php endif; ?>
 
         <?php if (!$isM365): ?>
             <label for="password"><?= t('Nytt lösenord') ?></label>

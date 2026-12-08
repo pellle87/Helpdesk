@@ -4,7 +4,16 @@
  */
 require __DIR__ . '/../src/bootstrap.php';
 
-$user   = Auth::requireLogin();
+$user = Auth::requireLogin();
+
+if (!Access::can($user, 'order')) {
+    http_response_code(403);
+    layout_header(t('Beställ'), 'order');
+    echo '<div class="card empty"><p>' . h(t('Du har inte behörighet att beställa. Kontakta supporten om du behöver något.')) . '</p></div>';
+    layout_footer();
+    exit;
+}
+
 $groups = Catalog::grouped();
 
 $errors = [];
@@ -58,7 +67,10 @@ if (is_post()) {
             DB::update('users', $remember, 'id = :id', ['id' => (int) $user['id']]);
         }
 
-        Inbox::afterCreate((int) $result['ticket_id'], (int) $result['comment_id'], $user);
+        // Kräver beställningen chefens godkännande väntar den, annars går den till supporten
+        if (!Approvals::requestIfNeeded((int) $result['ticket_id'], $user)) {
+            Inbox::afterCreate((int) $result['ticket_id'], (int) $result['comment_id'], $user);
+        }
 
         flash('success', t('Tack! Din beställning är registrerad som ärende #') . $result['ticket_id'] . '.');
         redirect('ticket.php', ['id' => $result['ticket_id']]);

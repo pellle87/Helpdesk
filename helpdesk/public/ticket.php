@@ -108,7 +108,31 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
         <?php endif; ?>
     </div>
 
-    <?php if (Inbox::isInInbox($ticket)): ?>
+    <?php if (Approvals::isPending($ticket)): ?>
+        <?php if (Approvals::canDecide($ticket, $user)): ?>
+            <div class="alert alert-info inbox-banner approval-banner">
+                <span><?= t('Beställningen behöver ditt godkännande innan den skickas till supporten.') ?></span>
+                <span class="inbox-actions">
+                    <button type="button" class="btn btn-primary btn-small approval-approve" data-ticket="<?= $ticketId ?>"><?= t('Godkänn') ?></button>
+                    <button type="button" class="btn btn-small approval-reject" data-ticket="<?= $ticketId ?>"><?= t('Godkänn inte') ?></button>
+                </span>
+            </div>
+            <dialog id="approval-reject-dialog" class="dialog">
+                <form id="approval-reject-form" class="form">
+                    <h3><?= t('Godkänn inte beställningen') ?></h3>
+                    <p class="muted small"><?= t('Ärendet stängs och beställaren får ditt meddelande på mail.') ?></p>
+                    <label for="approval-message"><?= t('Meddelande till beställaren') ?></label>
+                    <textarea id="approval-message" name="message" rows="4" required></textarea>
+                    <div class="form-actions">
+                        <button type="button" class="btn approval-cancel"><?= t('Avbryt') ?></button>
+                        <button type="submit" class="btn btn-danger"><?= t('Godkänn inte') ?></button>
+                    </div>
+                </form>
+            </dialog>
+        <?php else: ?>
+            <div class="alert alert-info"><?= t('Beställningen väntar på godkännande av chef. Den skickas till supporten när den är godkänd.') ?></div>
+        <?php endif; ?>
+    <?php elseif (Inbox::isInInbox($ticket)): ?>
         <?php if ($isOperator): ?>
             <div class="alert alert-info inbox-banner">
                 <span><?= t('Ärendet ligger i inkorgen. Användaren får sin bekräftelse när ärendet tas emot.') ?></span>

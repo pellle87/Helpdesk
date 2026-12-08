@@ -257,6 +257,27 @@ try {
             json_response(['ok' => true]);
 
         // -------------------------------------------------
+        // Chefens godkännande av en beställning
+        // -------------------------------------------------
+        case 'approval_approve':
+        case 'approval_reject':
+            $ticket = api_ticket($user);
+
+            try {
+                $done = $action === 'approval_approve'
+                    ? Approvals::approve((int) $ticket['id'], $user)
+                    : Approvals::reject((int) $ticket['id'], $user, (string) ($_POST['message'] ?? ''));
+            } catch (InvalidArgumentException $e) {
+                json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+            }
+
+            if (!$done) {
+                json_response(['ok' => false, 'error' => t('Beställningen väntar inte längre på ditt godkännande.')], 409);
+            }
+
+            json_response(['ok' => true]);
+
+        // -------------------------------------------------
         // Inkorgen: ta emot eller avvisa ett nytt ärende (operatörer)
         // -------------------------------------------------
         case 'inbox_accept':

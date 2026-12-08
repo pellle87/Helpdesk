@@ -327,6 +327,33 @@ class Notifier
     }
 
     /**
+     * En chef ska godkänna en beställning: notis i webben och mail med beställningen.
+     */
+    public static function approvalRequested(int $ticketId, int $managerId, int $requesterId): void
+    {
+        $ticket  = Tickets::find($ticketId);
+        $manager = Users::find($managerId);
+
+        if (!$ticket || !$manager || !$manager['is_active']) {
+            return;
+        }
+
+        Notifications::add($managerId, 'approval', $ticketId, null, $requesterId);
+
+        if ($manager['notify_email']) {
+            $description = DB::one('SELECT body, body_html FROM comments WHERE ticket_id = ? ORDER BY id LIMIT 1', [$ticketId]);
+            $requester   = Users::find($requesterId);
+
+            self::send(
+                $manager,
+                $ticket,
+                fn () => t('{name} har gjort en beställning som behöver ditt godkännande. Öppna ärendet för att godkänna eller avslå.', ['name' => $requester['name'] ?? '-']),
+                $description
+            );
+        }
+    }
+
+    /**
      * Kort notis till handläggaren (om någon är tilldelad).
      */
     public static function notifyAssignee(int $ticketId, string $text, ?int $exceptUserId): void

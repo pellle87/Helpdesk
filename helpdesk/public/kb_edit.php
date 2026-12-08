@@ -20,6 +20,7 @@ $form = [
     'body'      => $article['body'] ?? '',
     'is_public' => $article ? (bool) $article['is_public'] : true,
 ];
+$groupIds = $article ? Kb::groupIds((int) $article['id']) : [];
 
 if (is_post()) {
     csrf_check();
@@ -46,7 +47,10 @@ if (is_post()) {
     }
 
     if (!$errors) {
-        $savedId = Kb::save($article ? (int) $article['id'] : null, $form, (int) $user['id']);
+        $savedId  = Kb::save($article ? (int) $article['id'] : null, $form, (int) $user['id']);
+        $groupIds = array_map('intval', (array) ($_POST['group_ids'] ?? []));
+
+        Kb::setGroups($savedId, $groupIds);
 
         flash('success', t('Instruktionen är sparad.'));
         redirect('kb_article.php', ['id' => $savedId]);
@@ -91,6 +95,20 @@ layout_header($article ? t('Redigera instruktion') : t('Ny instruktion'), 'kb');
         <input type="checkbox" name="is_public" value="1" <?= $form['is_public'] ? 'checked' : '' ?>>
         <?= t('Synlig för användare (annars bara för operatörer)') ?>
     </label>
+
+    <?php $groupOptions = Groups::options(); ?>
+    <?php if ($groupOptions): ?>
+        <fieldset class="group-checks">
+            <legend><?= t('Bara för grupperna') ?></legend>
+            <p class="hint"><?= t('Välj inga grupper för att alla användare ska se instruktionen.') ?></p>
+            <?php foreach ($groupOptions as $groupId => $groupName): ?>
+                <label class="checkbox">
+                    <input type="checkbox" name="group_ids[]" value="<?= $groupId ?>" <?= in_array($groupId, $groupIds, true) ? 'checked' : '' ?>>
+                    <?= h($groupName) ?>
+                </label>
+            <?php endforeach; ?>
+        </fieldset>
+    <?php endif; ?>
 
     <label for="kb-body"><?= t('Instruktion') ?></label>
 

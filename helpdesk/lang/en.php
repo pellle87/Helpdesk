@@ -151,6 +151,8 @@ return [
         => 'API accounts cannot be added as participants.',
     'Administratör'
         => 'Administrator',
+    'Administratörer ser alltid rapporterna. Chefer och användare som får tillgång ser bara sina medarbetares ärenden.'
+        => 'Administrators always see the reports. Managers and users given access only see their employees\' tickets.',
     'Adress'
         => 'Address',
     'Adress (base_url)'
@@ -205,6 +207,8 @@ return [
         => 'Enter a valid email address.',
     'Ange en rubrik.'
         => 'Enter a title.',
+    'Ange ett namn på gruppen.'
+        => 'Enter a name for the group.',
     'Ange ett namn.'
         => 'Enter a name.',
     'Ange ett ämne.'
@@ -237,6 +241,8 @@ return [
         => 'Use a Helpdesk_x.xx.zip from GitHub. A backup is taken before the files are replaced.',
     'Användare'
         => 'Users',
+    'Användare med rollen Chef, Operatör eller Administratör. Vad chefen får göra ställs in under Administration > Grupper.'
+        => 'Users with the role Manager, Operator or Administrator. What the manager may do is set under Administration > Groups.',
     'Användaren '
         => 'The user ',
     'Användaren anger namn och e-post och får ett mail med en länk där lösenordet väljs. Utan länken går kontot inte att använda.'
@@ -331,6 +337,8 @@ return [
         => 'Completed only',
     'Bara du ser den här listan.'
         => 'Only you can see this list.',
+    'Bara för grupperna'
+        => 'Only for the groups',
     'Bara operatörer'
         => 'Operators only',
     'Bara öppna'
@@ -341,6 +349,12 @@ return [
         => 'Keep status',
     'Behörighet saknas.'
         => 'Permission denied.',
+    'Behörigheter'
+        => 'Permissions',
+    'Behörigheter och instruktioner kopplade till gruppen tas också bort.'
+        => 'Permissions and instruction restrictions linked to the group are also removed.',
+    'Behörigheterna är sparade.'
+        => 'The permissions have been saved.',
     'Bekräfta med lösenord'
         => 'Confirm with password',
     'Beskriv lösningen i svaret.'
@@ -373,6 +387,16 @@ return [
         => 'Order: ',
     'Beställningar'
         => 'Orders',
+    'Beställningar måste godkännas av chefen'
+        => 'Orders must be approved by the manager',
+    'Beställningen behöver ditt godkännande innan den skickas till supporten.'
+        => 'The order needs your approval before it is sent to support.',
+    'Beställningen väntar inte längre på ditt godkännande.'
+        => 'The order is no longer waiting for your approval.',
+    'Beställningen väntar på chefens godkännande'
+        => 'The order is waiting for the manager\'s approval',
+    'Beställningen väntar på godkännande av chef. Den skickas till supporten när den är godkänd.'
+        => 'The order is waiting for a manager\'s approval. It is sent to support once approved.',
     'Beställningskatalog'
         => 'Order catalog',
     'Beställs till'
@@ -439,6 +463,16 @@ return [
         => 'The checklist must be completed before the ticket can be resolved. 1 item remains.',
     'Checklistan måste vara klar innan ärendet kan lösas. {count} punkter återstår.'
         => 'The checklist must be completed before the ticket can be resolved. {count} items remain.',
+    'Chef'
+        => 'Manager',
+    'Chefen'
+        => 'Manager',
+    'Chefen ser sina medarbetares ärenden'
+        => 'The manager sees their employees\' tickets',
+    'Chefer'
+        => 'Managers',
+    'Cheferna ser medlemmarnas ärenden'
+        => 'The managers see the members\' tickets',
     'Credential-id stämmer inte.'
         => 'Credential id does not match.',
     'Databas'
@@ -468,6 +502,8 @@ return [
         => 'There is no account for ',
     'Det finns redan en användare med den e-postadressen.'
         => 'A user with that email address already exists.',
+    'Det finns redan en grupp med det namnet.'
+        => 'A group with that name already exists.',
     'Detaljer'
         => 'Details',
     'Detaljer finns i PHP:s fellogg. Sätt {setting} till true i config.php för att visa dem här.'
@@ -476,6 +512,8 @@ return [
         => 'This quarter',
     'Din beställning'
         => 'Your order',
+    'Din beställning #{id} är godkänd av {name}'
+        => 'Your order #{id} has been approved by {name}',
     'Ditt konto är inaktiverat.'
         => 'Your account is disabled.',
     'Ditt lösenord är sparat och du är inloggad.'
@@ -494,6 +532,10 @@ return [
         => 'You have been invited by {name} to {app}. There you can view and create tickets and orders.',
     'Du har bjudits in till {app}. Där kan du se och skapa ärenden och beställningar.'
         => 'You have been invited to {app}. There you can view and create tickets and orders.',
+    'Du har inte behörighet att beställa. Kontakta supporten om du behöver något.'
+        => 'You do not have permission to order. Contact support if you need something.',
+    'Du har inte behörighet till rapporterna.'
+        => 'You do not have access to the reports.',
     'Du har senaste versionen ('
         => 'You have the latest version (',
     'Du kan inte redigera den här kommentaren.'
@@ -538,6 +580,8 @@ return [
         => 'The email address has been changed. Use the new address when you sign in.',
     'E-postinställningarna är sparade. Lösenord lagras krypterade.'
         => 'The email settings have been saved. Passwords are stored encrypted.',
+    'Ej godkänd av chef'
+        => 'Not approved by manager',
     'Ej tilldelad'
         => 'Unassigned',
     'Ej tilldelad ännu'
@@ -546,6 +590,8 @@ return [
         => 'Unassigned',
     'Eller'
         => 'Or',
+    'En användare kan inte vara sin egen chef.'
+        => 'A user cannot be their own manager.',
     'En domän per rad.'
         => 'One domain per line.',
     'En inbjudan har skickats till '
@@ -557,6 +603,8 @@ return [
         => 'An operator',
     'En återställningslänk har skickats till '
         => 'A reset link has been sent to ',
+    'Enskilda personer'
+        => 'Individual people',
     'Ett bolag per rad. Finns det bolag här måste beställaren välja ett. Är listan tom visas inget val.'
         => 'One company per line. If companies are listed here, the person ordering must choose one. If the list is empty, no choice is shown.',
     'Ett fel uppstod.'
@@ -663,6 +711,12 @@ return [
         => 'Forgot password',
     'Glömt lösenordet eller har inget?'
         => 'Forgot your password or don\'t have one?',
+    'Godkänn'
+        => 'Approve',
+    'Godkänn inte'
+        => 'Decline',
+    'Godkänn inte beställningen'
+        => 'Decline the order',
     'Grupp'
         => 'Group',
     'Grupp och namn måste fyllas i.'
@@ -671,12 +725,24 @@ return [
         => 'Group ID (Object ID)',
     'Gruppanspråk i token'
         => 'Groups claim in token',
+    'Gruppen är borttagen.'
+        => 'The group has been deleted.',
+    'Gruppen är sparad.'
+        => 'The group has been saved.',
+    'Grupper'
+        => 'Groups',
+    'Grupper och behörigheter'
+        => 'Groups and permissions',
+    'Grupper:'
+        => 'Groups:',
     'Grå'
         => 'Grey',
     'Grön'
         => 'Green',
     'Gul'
         => 'Yellow',
+    'Gäller användare som har en chef vald på sin användarsida (Administration > Användare).'
+        => 'Applies to users who have a manager selected on their user page (Administration > Users).',
     'Gäller både webben och mailen du får.'
         => 'Applies to both the web and the emails you receive.',
     'Gäller webben och mailen för alla som inte valt eget språk på sin profil.'
@@ -741,6 +807,8 @@ return [
         => 'No groups found.',
     'Inga grupper tillagda. Rollerna sätts för hand.'
         => 'No groups added. Roles are set manually.',
+    'Inga grupper ännu.'
+        => 'No groups yet.',
     'Inga grupper är tillagda, så rollen ändras inte vid inloggning.'
         => 'No groups are added, so the role is not changed at sign-in.',
     'Inga instruktioner matchar sökningen.'
@@ -1166,12 +1234,18 @@ return [
         => 'Max emails per fetch',
     'Meddelande till användaren'
         => 'Message to the user',
+    'Meddelande till beställaren'
+        => 'Message to the person who ordered',
     'Median till klart'
         => 'Median to done',
     'Mediantid till klart (timmar)'
         => 'Median time to done (hours)',
     'Medlem i:'
         => 'Member of:',
+    'Medlemmar'
+        => 'Members',
+    'Medlemmarnas beställningar måste godkännas av en chef'
+        => 'The members\' orders must be approved by a manager',
     'Meny'
         => 'Menu',
     'Microsoft Graph (rekommenderas)'
@@ -1188,6 +1262,10 @@ return [
         => 'Mine',
     'Mina att göra'
         => 'My to-dos',
+    'Mina egna'
+        => 'My own',
+    'Mina medarbetares'
+        => 'My employees\'',
     'Mina ärenden'
         => 'My tickets',
     'Minska'
@@ -1232,6 +1310,8 @@ return [
         => 'New item',
     'Ny beställning'
         => 'New order',
+    'Ny grupp'
+        => 'New group',
     'Ny instruktion'
         => 'New guide',
     'Ny kategori'
@@ -1268,6 +1348,8 @@ return [
         => 'New ticket',
     'När det börjar'
         => 'When it starts',
+    'Närmaste chef'
+        => 'Line manager',
     'Nästa månad'
         => 'Next month',
     'Någon'
@@ -1416,6 +1498,8 @@ return [
         => 'Edit user',
     'Redigera artikel'
         => 'Edit item',
+    'Redigera grupp'
+        => 'Edit group',
     'Redigera instruktion'
         => 'Edit guide',
     'Redigera katalog'
@@ -1594,6 +1678,8 @@ return [
         => 'Write step by step. Paste or drag screenshots here and they are inserted automatically.',
     'Skriv vad som ska göras.'
         => 'Enter what needs to be done.',
+    'Skriv varför beställningen inte godkänns.'
+        => 'Write why the order is not approved.',
     'Slutar'
         => 'Ends',
     'Slutet måste vara efter starten.'
@@ -1617,6 +1703,8 @@ return [
         => 'Sort order',
     'Spara'
         => 'Save',
+    'Spara behörigheter'
+        => 'Save permissions',
     'Spara bolag'
         => 'Save companies',
     'Spara de senaste'
@@ -1721,6 +1809,10 @@ return [
         => 'Remove the participant from the ticket?',
     'Ta bort den planerade tiden?'
         => 'Remove the scheduled time?',
+    'Ta bort gruppen'
+        => 'Delete group',
+    'Ta bort gruppen?'
+        => 'Delete the group?',
     'Ta bort instruktionen'
         => 'Delete guide',
     'Ta bort instruktionen och dess bilder?'
@@ -1855,6 +1947,8 @@ return [
         => 'Repeat new password',
     'Utan orsak'
         => 'No reason',
+    'Utan val ser alla Beställ. Väljer du grupper eller personer ser bara de sidan. Operatörer ser den alltid.'
+        => 'With nothing selected, everyone sees Order. If you select groups or people, only they see the page. Operators always see it.',
     'Utmaningen stämmer inte. Försök igen.'
         => 'The challenge does not match. Please try again.',
     'Utseende'
@@ -1909,6 +2003,8 @@ return [
         => 'Choose a reason.',
     'Välj ett lösenord här'
         => 'Choose a password here',
+    'Välj inga grupper för att alla användare ska se instruktionen.'
+        => 'Select no groups for all users to see the instruction.',
     'Välj kategori'
         => 'Choose category',
     'Välj lösenord'
@@ -1958,6 +2054,8 @@ return [
         => 'days without activity. Have you signed in on a computer you don\'t control? Sign out everywhere.',
     'december'
         => 'December',
+    'dina medarbetares ärenden'
+        => 'your employees\' tickets',
     'ditt Microsoft 365-konto'
         => 'your Microsoft 365 account',
     'eller'
@@ -1979,6 +2077,8 @@ return [
         => '{count} min ago',
     'för {count} tim sedan'
         => '{count} h ago',
+    'godkänner beställningar'
+        => 'approves orders',
     'i config.php), så registrering fungerar inte.'
         => 'in config.php), so registration does not work.',
     'ingen'
@@ -2022,6 +2122,8 @@ return [
         => 'edited {date}',
     'september'
         => 'September',
+    'ser ärenden'
+        => 'sees tickets',
     'sön'
         => 'Sun',
     't.ex. Det fungerade efter omstart.'
@@ -2072,6 +2174,10 @@ return [
         => '{done} of {total} ordered',
     '{done} av {total} klara'
         => '{done} of {total} done',
+    '{name} behöver ditt godkännande för beställning #{id}'
+        => '{name} needs your approval for order #{id}',
+    '{name} har gjort en beställning som behöver ditt godkännande. Öppna ärendet för att godkänna eller avslå.'
+        => '{name} has placed an order that needs your approval. Open the ticket to approve or decline it.',
     '{name} har lagt till dig i ärendet.'
         => '{name} has added you to the ticket.',
     '{name} har planerat in dig: {title}, {when}.'
@@ -2098,6 +2204,10 @@ return [
         => '{who} rejected the ticket',
     '{who} bockade av "{new}"'
         => '{who} checked off "{new}"',
+    '{who} godkände beställningen'
+        => '{who} approved the order',
+    '{who} godkände inte beställningen'
+        => '{who} did not approve the order',
     '{who} lade till "{new}" i checklistan'
         => '{who} added "{new}" to the checklist',
     '{who} lade till {new} i ärendet'
@@ -2196,6 +2306,8 @@ return [
         => 'The ticket was closed automatically after {new} days without a reply',
     'Ärendet stängs och användaren får ditt meddelande på mail.'
         => 'The ticket is closed and the user receives your message by email.',
+    'Ärendet stängs och beställaren får ditt meddelande på mail.'
+        => 'The ticket is closed and the person who ordered receives your message by email.',
     'Ärendet väntar på svar från dig. Svara på detta mail eller logga in.'
         => 'The ticket is waiting for your reply. Reply to this email or sign in.',
     'Ärendet är löst. Skriver du en kommentar öppnas det igen.'

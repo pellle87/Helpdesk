@@ -357,6 +357,7 @@ function role_labels(): array
 {
     return [
         'user'     => t('Användare'),
+        'manager'  => t('Chef'),
         'operator' => t('Operatör'),
         'admin'    => t('Administratör'),
     ];
@@ -383,6 +384,7 @@ function resolution_labels(): array
         'wont_fix'    => t('Åtgärdas inte'),
         'no_response' => t('Inget svar från användaren'),
         'not_it'      => t('Inte ett IT-ärende'),
+        'not_approved' => t('Ej godkänd av chef'),
     ];
 }
 

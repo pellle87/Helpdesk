@@ -1,5 +1,14 @@
 # Ändringslogg
 
+## 0.50
+
+- Ny roll: Chef. Användare kan få en närmaste chef på sin användarsida.
+- Grupper (Administration > Grupper) med chefer och medlemmar. Per grupp väljer man om cheferna ser medlemmarnas ärenden och om medlemmarnas beställningar måste godkännas av en chef. Samma val finns för närmaste chef.
+- Godkännande av beställningar: chefen får notis och mail, och godkänner eller avslår på ärendet. Supporten ser beställningen först när den är godkänd. Vid avslag stängs ärendet och beställaren får chefens meddelande.
+- Behörigheter till Beställ och Rapporter per grupp eller person. Utan val ser alla Beställ som tidigare. Chefer med tillgång till Rapporter ser bara sina medarbetares ärenden.
+- Instruktioner kan begränsas till vissa grupper.
+- Chefer kan filtrera ärendelistan på egna eller medarbetarnas ärenden.
+
 ## 0.49
 
 - Artikellistan i Beställningskatalogen har en kolumn med artikelns sorteringsnummer.

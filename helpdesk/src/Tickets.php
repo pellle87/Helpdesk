@@ -36,13 +36,27 @@ class Tickets
     /**
      * Får användaren se ärendet? Operatörer ser allt, övriga bara ärenden de deltar i.
      */
+    // Beställningar som väntar på chefens godkännande syns inte för supporten
+    public const NOT_PENDING_SQL = "(t.approval_status IS NULL OR t.approval_status <> 'pending')";
+
     public static function canView(array $ticket, array $user): bool
     {
         if (Auth::isOperator($user)) {
             return true;
         }
 
-        return self::isParticipant((int) $ticket['id'], (int) $user['id']);
+        if (self::isParticipant((int) $ticket['id'], (int) $user['id'])) {
+            return true;
+        }
+
+        // Chefer: medarbetarnas ärenden (om gruppen tillåter) och beställningar att godkänna
+        $requesterId = (int) $ticket['requester_id'];
+
+        if (in_array($requesterId, Groups::employeesOf((int) $user['id'], 'managers_see_tickets'), true)) {
+            return true;
+        }
+
+        return Approvals::canDecide($ticket, $user);
     }
 
     public static function isParticipant(int $ticketId, int $userId): bool
@@ -64,13 +78,40 @@ class Tickets
         $where  = [];
         $params = [];
 
-        // Vanliga användare ser bara sina egna ärenden
+        // Vanliga användare ser sina egna ärenden. Chefer även medarbetarnas
+        // (om gruppen tillåter) och beställningar som väntar på deras godkännande.
         if (!Auth::isOperator($user)) {
-            $where[]  = 't.id IN (SELECT ticket_id FROM ticket_users WHERE user_id = ?)';
-            $params[] = $user['id'];
+            $own       = ['t.id IN (SELECT ticket_id FROM ticket_users WHERE user_id = ?)'];
+            $params[]  = $user['id'];
+            $employees = Groups::employeesOf((int) $user['id'], 'managers_see_tickets');
+            $approvees = Groups::employeesOf((int) $user['id'], 'order_approval');
+
+            if ($employees) {
+                $own[]  = 't.requester_id IN (' . implode(',', array_fill(0, count($employees), '?')) . ')';
+                $params = array_merge($params, $employees);
+            }
+
+            if ($approvees) {
+                $own[]  = "(t.approval_status = 'pending' AND t.requester_id IN (" . implode(',', array_fill(0, count($approvees), '?')) . '))';
+                $params = array_merge($params, $approvees);
+            }
+
+            $where[] = '(' . implode(' OR ', $own) . ')';
+
+            if (($filters['view'] ?? '') === 'own') {
+                $where[]  = 't.requester_id = ?';
+                $params[] = $user['id'];
+            }
+
+            if (($filters['view'] ?? '') === 'team') {
+                $where[]  = 't.requester_id <> ?';
+                $params[] = $user['id'];
+            }
         } else {
-            // Ärenden i inkorgen visas i inkorgen, inte i ärendelistan
+            // Ärenden i inkorgen visas i inkorgen, och beställningar som väntar
+            // på godkännande visas inte alls, i ärendelistan
             $where[] = 't.inbox_at IS NULL';
+            $where[] = self::NOT_PENDING_SQL;
 
             switch ($filters['view'] ?? 'all') {
                 case 'mine':
@@ -202,8 +243,8 @@ class Tickets
                 SUM(status NOT IN ('resolved', 'closed') AND assigned_to IS NULL) AS unassigned_count,
                 SUM(status NOT IN ('resolved', 'closed') AND assigned_to = ?)     AS mine_count,
                 SUM(status = 'pending')                                    AS pending_count
-             FROM tickets
-             WHERE inbox_at IS NULL",
+             FROM tickets t
+             WHERE t.inbox_at IS NULL AND " . self::NOT_PENDING_SQL,
             [$user['id']]
         ) ?? [];
     }
@@ -830,6 +871,9 @@ class Tickets
             'subject'             => t('{who} ändrade ämnet till "{new}"', $vars),
             'edited'              => t('{who} redigerade beskrivningen', $vars),
             'accepted'            => t('{who} tog emot ärendet', $vars),
+            'approval_requested'  => t('Beställningen väntar på chefens godkännande', $vars),
+            'approved'            => t('{who} godkände beställningen', $vars),
+            'not_approved'        => t('{who} godkände inte beställningen', $vars),
             'rejected'            => t('{who} avvisade ärendet', $vars),
             'checklist_added'     => t('{who} lade till "{new}" i checklistan', $vars),
             'checklist_done'      => t('{who} bockade av "{new}"', $vars),

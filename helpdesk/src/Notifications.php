@@ -8,7 +8,7 @@
 
 class Notifications
 {
-    public const TYPES = ['assigned', 'mentioned', 'scheduled', 'reminder', 'inbox', 'accepted'];
+    public const TYPES = ['assigned', 'mentioned', 'scheduled', 'reminder', 'inbox', 'accepted', 'approval', 'approved'];
 
     /**
      * Skapa en notis. Ingen notis för det man gör själv.
@@ -69,7 +69,7 @@ class Notifications
         // Inkorgsnotiser är olästa tills ärendet tas emot eller avvisas (Inbox::leave)
         if ($ids === null) {
             DB::query(
-                "UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL AND type <> 'inbox'",
+                "UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL AND type NOT IN ('inbox', 'approval')",
                 [$now, $userId]
             );
             return;
@@ -83,7 +83,7 @@ class Notifications
 
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
         DB::query(
-            "UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL AND type <> 'inbox' AND id IN ({$placeholders})",
+            "UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL AND type NOT IN ('inbox', 'approval') AND id IN ({$placeholders})",
             array_merge([$now, $userId], $ids)
         );
     }
@@ -94,7 +94,7 @@ class Notifications
     public static function markTicketRead(int $userId, int $ticketId): void
     {
         DB::query(
-            "UPDATE notifications SET read_at = ? WHERE user_id = ? AND ticket_id = ? AND read_at IS NULL AND type <> 'inbox'",
+            "UPDATE notifications SET read_at = ? WHERE user_id = ? AND ticket_id = ? AND read_at IS NULL AND type NOT IN ('inbox', 'approval')",
             [date('Y-m-d H:i:s'), $userId, $ticketId]
         );
     }
@@ -126,6 +126,8 @@ class Notifications
             'reminder'  => t('Påminnelse: börjar {when}', ['when' => $when]),
             'inbox'     => t('{name} skickade in ett nytt ärende #{id}', $vars),
             'accepted'  => t('Ditt ärende #{id} är mottaget', $vars),
+            'approval'  => t('{name} behöver ditt godkännande för beställning #{id}', $vars),
+            'approved'  => t('Din beställning #{id} är godkänd av {name}', $vars),
             default     => '#' . $vars['id'],
         };
 

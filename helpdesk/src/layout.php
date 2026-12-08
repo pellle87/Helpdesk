@@ -56,12 +56,14 @@ function layout_header(string $title, string $active = ''): void
             <?php endif; ?>
             <a href="<?= h(url('index.php')) ?>" class="<?= $active === 'tickets' ? 'active' : '' ?>"><?= t('Ärenden') ?></a>
             <a href="<?= h(url('ticket_new.php')) ?>" class="<?= $active === 'new' ? 'active' : '' ?>"><?= t('Nytt ärende') ?></a>
-            <a href="<?= h(url('order.php')) ?>" class="<?= $active === 'order' ? 'active' : '' ?>"><?= t('Beställ') ?></a>
+            <?php if (Access::can($user, 'order')): ?>
+                <a href="<?= h(url('order.php')) ?>" class="<?= $active === 'order' ? 'active' : '' ?>"><?= t('Beställ') ?></a>
+            <?php endif; ?>
 
             <a href="<?= h(url('kb.php')) ?>" class="<?= $active === 'kb' ? 'active' : '' ?>"><?= t('Instruktioner') ?></a>
             <a href="<?= h(url('calendar.php')) ?>" class="<?= $active === 'calendar' ? 'active' : '' ?>"><?= t('Kalender') ?></a>
 
-            <?php if (Auth::isAdmin()): ?>
+            <?php if (Access::can($user, 'reports')): ?>
                 <a href="<?= h(url('reports.php')) ?>" class="<?= $active === 'reports' ? 'active' : '' ?>"><?= t('Rapporter') ?></a>
             <?php endif; ?>
 

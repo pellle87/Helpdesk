@@ -4031,3 +4031,60 @@ body.has-bg .footer {
 .item-note input + label {
     margin-top: 8px !important;
 }
+
+/* Personväljare och gruppval i administrationen */
+.user-select {
+    position: relative;
+}
+
+.user-select-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.user-select-chips:empty {
+    display: none;
+}
+
+.user-select-results {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+}
+
+.user-select-results[hidden] {
+    display: none;
+}
+
+.group-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin-bottom: 8px;
+}
+
+.group-checks .checkbox {
+    margin: 0;
+}
+
+fieldset.group-checks,
+fieldset.access-block {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px 14px;
+    margin: 12px 0;
+}
+
+fieldset.group-checks legend,
+fieldset.access-block legend {
+    font-weight: 600;
+    padding: 0 6px;
+}
+
+fieldset.group-checks .hint {
+    flex-basis: 100%;
+    margin: 0 0 4px;
+}

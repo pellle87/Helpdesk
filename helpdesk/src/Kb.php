@@ -43,7 +43,54 @@ class Kb
 
     public static function canRead(array $article, array $user): bool
     {
-        return $article['is_public'] || Auth::isOperator($user);
+        if (Auth::isOperator($user)) {
+            return true;
+        }
+
+        if (!$article['is_public']) {
+            return false;
+        }
+
+        $groups = self::groupIds((int) $article['id']);
+
+        return !$groups || (bool) array_intersect($groups, Groups::idsFor((int) $user['id']));
+    }
+
+    /**
+     * SQL-villkor: instruktionen saknar gruppbegränsning eller användaren är med i en av grupperna.
+     */
+    private static function groupSql(array $user, array &$params, string $alias = 'a'): string
+    {
+        $groupIds = Groups::idsFor((int) $user['id']);
+        $sql      = "(NOT EXISTS (SELECT 1 FROM kb_article_groups kg WHERE kg.article_id = {$alias}.id)";
+
+        if ($groupIds) {
+            $sql   .= " OR EXISTS (SELECT 1 FROM kb_article_groups kg WHERE kg.article_id = {$alias}.id AND kg.group_id IN ("
+                . implode(',', array_fill(0, count($groupIds), '?')) . '))';
+            $params = array_merge($params, $groupIds);
+        }
+
+        return $sql . ')';
+    }
+
+    /**
+     * Grupperna som får se instruktionen. Tom lista = alla.
+     */
+    public static function groupIds(int $articleId): array
+    {
+        return array_map('intval', array_column(
+            DB::all('SELECT group_id FROM kb_article_groups WHERE article_id = ?', [$articleId]),
+            'group_id'
+        ));
+    }
+
+    public static function setGroups(int $articleId, array $groupIds): void
+    {
+        DB::query('DELETE FROM kb_article_groups WHERE article_id = ?', [$articleId]);
+
+        foreach (array_unique(array_filter(array_map('intval', $groupIds))) as $groupId) {
+            DB::insert('kb_article_groups', ['article_id' => $articleId, 'group_id' => $groupId]);
+        }
     }
 
     /**
@@ -56,6 +103,7 @@ class Kb
 
         if (!Auth::isOperator($user)) {
             $where[] = 'a.is_public = 1';
+            $where[] = self::groupSql($user, $params);
         }
 
         if ($category !== '') {
@@ -85,21 +133,27 @@ class Kb
 
     public static function categories(array $user): array
     {
-        $sql = 'SELECT DISTINCT category FROM kb_articles WHERE category IS NOT NULL AND category <> ""';
+        $sql    = 'SELECT DISTINCT a.category FROM kb_articles a WHERE a.category IS NOT NULL AND a.category <> ""';
+        $params = [];
 
         if (!Auth::isOperator($user)) {
-            $sql .= ' AND is_public = 1';
+            $sql .= ' AND a.is_public = 1 AND ' . self::groupSql($user, $params);
         }
 
-        return array_column(DB::all($sql . ' ORDER BY category'), 'category');
+        return array_column(DB::all($sql . ' ORDER BY a.category', $params), 'category');
     }
 
     public static function countVisible(array $user): int
     {
+        if (Auth::isOperator($user)) {
+            return (int) DB::value('SELECT COUNT(*) FROM kb_articles');
+        }
+
+        $params = [];
+
         return (int) DB::value(
-            Auth::isOperator($user)
-                ? 'SELECT COUNT(*) FROM kb_articles'
-                : 'SELECT COUNT(*) FROM kb_articles WHERE is_public = 1'
+            'SELECT COUNT(*) FROM kb_articles a WHERE a.is_public = 1 AND ' . self::groupSql($user, $params),
+            $params
         );
     }
 
@@ -299,7 +353,7 @@ class Kb
         }
 
         foreach (self::imageUsage()[(int) $image['id']] ?? [] as $article) {
-            if ($article['is_public']) {
+            if ($article['is_public'] && self::canRead(['id' => $article['id'], 'is_public' => 1], $user)) {
                 return true;
             }
         }

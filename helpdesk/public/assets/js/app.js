@@ -2732,7 +2732,7 @@
             var href = this.href;
             var id   = $(this).data('id');
 
-            if (!$(this).hasClass('unread') || $(this).data('type') === 'inbox') {
+            if (!$(this).hasClass('unread') || ['inbox', 'approval'].indexOf($(this).data('type')) !== -1) {
                 return;
             }
 
@@ -2748,7 +2748,7 @@
             api('notifications_read', {}).done(function (res) {
                 setCount(res.unread);
                 // Inkorgsnotiser är olästa tills ärendet tas emot eller avvisas
-                $list.find('.notif-item').not('[data-type="inbox"]').removeClass('unread');
+                $list.find('.notif-item').not('[data-type="inbox"], [data-type="approval"]').removeClass('unread');
             });
         });
 
@@ -2982,6 +2982,139 @@
             window.location.reload();
         }).fail(function () {
             $form.find('button').prop('disabled', false);
+        });
+    });
+
+    // ------------------------------------------------------------------
+    // Chefens godkännande av beställningar
+    // ------------------------------------------------------------------
+
+    $('.approval-approve').on('click', function () {
+        var $button = $(this);
+
+        $button.closest('.inbox-actions').find('button').prop('disabled', true);
+
+        api('approval_approve', { ticket_id: $button.data('ticket') }).done(function () {
+            window.location.reload();
+        }).fail(function () {
+            $button.closest('.inbox-actions').find('button').prop('disabled', false);
+        });
+    });
+
+    var approvalDialog = document.getElementById('approval-reject-dialog');
+
+    $('.approval-reject').on('click', function () {
+        approvalDialog.showModal();
+        $('#approval-message').trigger('focus');
+    });
+
+    $('.approval-cancel').on('click', function () {
+        approvalDialog.close();
+    });
+
+    $('#approval-reject-form').on('submit', function (e) {
+        e.preventDefault();
+
+        var $form = $(this);
+
+        $form.find('button').prop('disabled', true);
+
+        api('approval_reject', {
+            ticket_id: $('.approval-reject').data('ticket'),
+            message: $('#approval-message').val()
+        }).done(function () {
+            window.location.reload();
+        }).always(function () {
+            $form.find('button').prop('disabled', false);
+        });
+    });
+
+    // ------------------------------------------------------------------
+    // Personväljare i administrationen (grupper och behörigheter)
+    // ------------------------------------------------------------------
+
+    $('.user-select').each(function () {
+        var $select  = $(this);
+        var name     = $select.data('name');
+        var $chips   = $select.find('.user-select-chips');
+        var $input   = $select.find('.user-select-input');
+        var $results = $select.find('.user-select-results');
+        var timer    = null;
+        var active   = -1;
+
+        function add(user) {
+            if (!$chips.find('input[value="' + user.id + '"]').length) {
+                var $chip = $('<span class="tag user-chip">').attr('title', user.email).text(user.name);
+
+                $chip.append($('<input type="hidden">').attr('name', name).val(user.id));
+                $chip.append($('<button type="button" class="chip-remove">').attr('aria-label', t('Ta bort')).html('&times;'));
+                $chips.append($chip);
+            }
+
+            $input.val('').trigger('focus');
+            $results.prop('hidden', true).empty();
+        }
+
+        $chips.on('click', '.chip-remove', function () {
+            $(this).closest('.user-chip').remove();
+        });
+
+        $input.on('input', function () {
+            clearTimeout(timer);
+
+            timer = setTimeout(function () {
+                var q = $input.val().trim();
+
+                if (q === '') {
+                    $results.prop('hidden', true).empty();
+                    return;
+                }
+
+                $.getJSON(baseUrl + '/api.php', { action: 'search_users', q: q }).done(function (res) {
+                    $results.empty();
+                    active = -1;
+
+                    (res.users || []).forEach(function (user) {
+                        var $item = $('<li>').data('user', user);
+
+                        $item.append($('<span class="ac-name">').text(user.name));
+                        $item.append($('<span class="ac-email">').text(user.email));
+                        $results.append($item);
+                    });
+
+                    $results.prop('hidden', !(res.users || []).length);
+                });
+            }, 150);
+        });
+
+        $input.on('keydown', function (e) {
+            var $items = $results.children('li');
+
+            if ($results.prop('hidden') || !$items.length) {
+                return;
+            }
+
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                active = (active + (e.key === 'ArrowDown' ? 1 : -1) + $items.length) % $items.length;
+                $items.removeClass('active').eq(active).addClass('active');
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                add($items.eq(Math.max(active, 0)).data('user'));
+            } else if (e.key === 'Escape') {
+                $results.prop('hidden', true);
+            }
+        });
+
+        $results.on('mousedown', 'li', function (e) {
+            e.preventDefault();
+            add($(this).data('user'));
+        });
+
+        $input.on('blur', function () {
+            setTimeout(function () {
+                $results.prop('hidden', true);
+            }, 150);
         });
     });
 
