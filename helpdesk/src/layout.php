@@ -114,7 +114,10 @@ function layout_header(string $title, string $active = ''): void
                 <?= h($user['name']) ?>
                 <span class="role-tag"><?= h(role_labels()[$user['role']] ?? '') ?></span>
             </a>
-            <a href="<?= h(url('logout.php')) ?>"><?= t('Logga ut') ?></a>
+            <form method="post" action="<?= h(url('logout.php')) ?>" class="logout-form">
+                <?= csrf_field() ?>
+                <button type="submit" class="logout-link"><?= t('Logga ut') ?></button>
+            </form>
         </div>
     </header>
 <?php endif; ?>

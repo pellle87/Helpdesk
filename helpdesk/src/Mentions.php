@@ -56,8 +56,15 @@ class Mentions
             $ids
         );
 
-        return array_values(array_filter($users, function ($candidate) use ($body, $internal, $byUserId) {
+        $author = Users::find($byUserId);
+
+        return array_values(array_filter($users, function ($candidate) use ($body, $internal, $byUserId, $author) {
             if ((int) $candidate['id'] === $byUserId || Users::isServiceAccount($candidate)) {
+                return false;
+            }
+
+            // Samma urval som i förslagen: vanliga användare taggar operatörer och kollegor
+            if (!$author || !Users::canSee($author, (int) $candidate['id'])) {
                 return false;
             }
 

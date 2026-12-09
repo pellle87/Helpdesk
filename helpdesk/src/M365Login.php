@@ -5,6 +5,36 @@
 
 class M365Login
 {
+    /**
+     * Är kontot avstängt eller borttaget i Entra ID?
+     *
+     * Används när ett M365-konto loggar in med passkey, som annars inte går via Microsoft.
+     * Kräver programbehörigheten User.Read.All. Om Graph inte svarar (t.ex. saknad behörighet)
+     * räknas kontot som aktivt, så att inloggningen inte slutar fungera.
+     */
+    public static function disabledInEntra(array $user): bool
+    {
+        $oid = (string) ($user['m365_oid'] ?? '');
+
+        if ($user['auth_source'] !== 'm365' || $oid === '' || config('m365.client_secret', '') === '') {
+            return false;
+        }
+
+        try {
+            $result = Graph::call('GET', '/users/' . rawurlencode($oid) . '?$select=accountEnabled');
+        } catch (Throwable $e) {
+            // Användaren finns inte längre i katalogen
+            if (str_contains($e->getMessage(), ' gav 404:')) {
+                return true;
+            }
+
+            error_log('Helpdesk: kunde inte kontrollera kontot i Entra ID: ' . $e->getMessage());
+            return false;
+        }
+
+        return ($result['accountEnabled'] ?? true) === false;
+    }
+
     public static function enabled(): bool
     {
         return (bool) config('m365.login_enabled', false);

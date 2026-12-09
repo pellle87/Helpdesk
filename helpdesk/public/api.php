@@ -597,7 +597,7 @@ try {
         case 'mention_users':
             $term  = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
             $users = array_values(array_filter(
-                Users::search($term, 8),
+                Users::search($term, 8, $user),
                 fn ($candidate) => (int) $candidate['id'] !== (int) $user['id']
             ));
 

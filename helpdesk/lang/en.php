@@ -1116,6 +1116,8 @@ return [
         => 'Account:',
     'Kontot tillhör inte rätt organisation.'
         => 'The account does not belong to the right organization.',
+    'Kontot är avstängt i Microsoft 365.'
+        => 'The account is disabled in Microsoft 365.',
     'Kontot är inaktiverat.'
         => 'The account is disabled.',
     'Kontrollera att katalog-id, program-id och hemlighet stämmer.'

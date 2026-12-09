@@ -201,6 +201,12 @@ class Passkeys
             throw new RuntimeException(t('Kontot är inaktiverat.'));
         }
 
+        // Ett konto som är avstängt i Microsoft 365 ska inte kunna logga in med passkey heller
+        if (M365Login::disabledInEntra($user)) {
+            Auth::endSessions((int) $user['id']);
+            throw new RuntimeException(t('Kontot är avstängt i Microsoft 365.'));
+        }
+
         return $user;
     }
 

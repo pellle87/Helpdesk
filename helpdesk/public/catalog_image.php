@@ -4,7 +4,13 @@
  */
 require __DIR__ . '/../src/bootstrap.php';
 
-Auth::requireLogin();
+$user = Auth::requireLogin();
+
+// Bilderna visas på beställningssidan, så samma behörighet gäller
+if (!Access::can($user, 'order')) {
+    http_response_code(404);
+    exit(t('Bilden hittades inte.'));
+}
 
 $item = Catalog::find((int) ($_GET['id'] ?? 0));
 $path = $item ? Catalog::imagePath($item) : null;

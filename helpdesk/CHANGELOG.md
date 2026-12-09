@@ -2,6 +2,16 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.65
+
+More fixes from the security review:
+
+- Signing out is now a POST request with a security token, so another website can no longer sign people out with a link. Opening the old logout address shows a button instead.
+- @-mentions: users who are not operators only see and can mention operators and people in their own groups and companies, instead of the whole user directory with email addresses. The same rule is checked on the server when a comment is saved.
+- Product images in the catalogue now require access to the order page.
+- Microsoft 365 accounts that are disabled or deleted in Entra ID can no longer sign in with a passkey. The check uses Microsoft Graph and requires the application permission User.Read.All (already used for name lookups).
+- For accounts that must sign in with a passkey, the login page no longer checks the password, so it does not reveal whether the password was correct.
+
 ## 0.64
 
 - New settings under Administration → System to require two-step verification, separately for users, for operators and administrators, and for managers (the manager role and anyone who is a manager of a company).

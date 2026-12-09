@@ -188,17 +188,26 @@ class Users
     /**
      * Sök aktiva användare på namn eller e-post (för autocomplete).
      */
-    public static function search(string $term, int $limit = 10): array
+    public static function search(string $term, int $limit = 10, ?array $viewer = null): array
     {
-        $term = trim($term);
+        $term   = trim($term);
+        $where  = 'is_active = 1 AND email NOT LIKE ?';
+        $params = ['%@' . self::SERVICE_DOMAIN];
+
+        // Den som inte är operatör ser bara operatörer och personer i samma grupper eller bolag
+        if ($viewer !== null && !Auth::isOperator($viewer)) {
+            [$scopeSql, $scopeParams] = self::visibleScope($viewer);
+            $where .= ' AND ' . $scopeSql;
+            $params = array_merge($params, $scopeParams);
+        }
 
         if ($term === '') {
             return DB::all(
-                'SELECT id, name, email, role FROM users
-                 WHERE is_active = 1 AND email NOT LIKE ?
+                "SELECT id, name, email, role FROM users
+                 WHERE {$where}
                  ORDER BY name
-                 LIMIT ' . (int) $limit,
-                ['%@' . self::SERVICE_DOMAIN]
+                 LIMIT " . (int) $limit,
+                $params
             );
         }
 
@@ -207,12 +216,50 @@ class Users
 
         // Träffar i början av namn eller e-post visas först
         return DB::all(
-            'SELECT id, name, email, role FROM users
-             WHERE is_active = 1 AND email NOT LIKE ? AND (name LIKE ? OR email LIKE ?)
+            "SELECT id, name, email, role FROM users
+             WHERE {$where} AND (name LIKE ? OR email LIKE ?)
              ORDER BY CASE WHEN name LIKE ? OR email LIKE ? THEN 0 ELSE 1 END, name
-             LIMIT ' . (int) $limit,
-            ['%@' . self::SERVICE_DOMAIN, $like, $like, $prefix, $prefix]
+             LIMIT " . (int) $limit,
+            array_merge($params, [$like, $like, $prefix, $prefix])
         );
+    }
+
+    /**
+     * Får $viewer se (och tagga) användaren $userId?
+     * Operatörer ser alla. Övriga ser operatörer och personer i samma grupper eller bolag.
+     */
+    public static function canSee(array $viewer, int $userId): bool
+    {
+        if (Auth::isOperator($viewer)) {
+            return true;
+        }
+
+        [$scopeSql, $scopeParams] = self::visibleScope($viewer);
+
+        return (bool) DB::value(
+            "SELECT 1 FROM users WHERE id = ? AND {$scopeSql}",
+            array_merge([$userId], $scopeParams)
+        );
+    }
+
+    /**
+     * SQL-villkor för vilka användare en vanlig användare ser.
+     *
+     * @return array{0:string, 1:array}
+     */
+    private static function visibleScope(array $viewer): array
+    {
+        $groupIds = Groups::idsFor((int) $viewer['id']);
+        $sql      = "(role IN ('operator', 'admin')";
+        $params   = [];
+
+        if ($groupIds) {
+            $placeholders = implode(',', array_fill(0, count($groupIds), '?'));
+            $sql         .= " OR id IN (SELECT user_id FROM user_group_members WHERE group_id IN ({$placeholders}))";
+            $params       = $groupIds;
+        }
+
+        return [$sql . ')', $params];
     }
 
     /**

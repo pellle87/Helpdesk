@@ -21,16 +21,19 @@ if (is_post() && config('auth.local_enabled', true)) {
 
     // Broms mot lösenordsgissning, sparad i databasen så att den inte går att kringgå
     // genom att slänga cookien: max 5 misslyckade försök per konto och 15 minuter.
+    // Konton som ska logga in med sin passkey: lösenordet kontrolleras inte alls,
+    // så att sidan inte avslöjar om det var rätt
+    $account         = Users::findByEmail($email);
+    $passkeyRequired = $account && $account['is_active'] && Mfa::passwordOnlyBlocked($account);
+
     if (LoginThrottle::isBlocked($email)) {
         $error = t('För många misslyckade försök. Vänta 15 minuter, eller logga in med passkey eller Microsoft 365.');
+    } elseif ($passkeyRequired) {
+        $error = t('Ditt konto kräver tvåstegsverifiering. Logga in med din passkey.');
     } else {
         $user = Auth::attemptLocal($email, $password);
 
-        if ($user && Mfa::passwordOnlyBlocked($user)) {
-            // Lösenordet stämmer, men kontot ska logga in med sin passkey
-            LoginThrottle::clear($email);
-            $error = t('Ditt konto kräver tvåstegsverifiering. Logga in med din passkey.');
-        } elseif ($user) {
+        if ($user) {
             LoginThrottle::clear($email);
 
             // Tvåstegsverifiering: lösenordet räcker inte, koden från appen krävs också

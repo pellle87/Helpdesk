@@ -265,6 +265,26 @@ h3 {
     text-decoration: none;
 }
 
+/* Logga ut är ett formulär (POST) men ser ut som de andra länkarna i menyn */
+.logout-form {
+    margin: 0;
+}
+
+.logout-link {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.logout-link:hover {
+    background: var(--topbar-hover);
+}
+
 .menu-toggle {
     display: none;
     background: none;
@@ -1935,7 +1955,8 @@ details.card summary {
 
     .mainnav a,
     .usermenu a,
-    .usermenu .theme-toggle {
+    .usermenu .theme-toggle,
+    .usermenu .logout-link {
         padding: 10px 12px;
         border-radius: 8px;
         font-size: 1rem;
@@ -1981,8 +2002,13 @@ details.card summary {
         order: 2;
     }
 
-    .usermenu a[href*="logout"] {
+    .usermenu .logout-form {
         order: 3;
+    }
+
+    .usermenu .logout-link {
+        width: 100%;
+        text-align: left;
         color: var(--danger);
     }
 
