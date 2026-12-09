@@ -267,6 +267,8 @@ return [
         => 'Users',
     'Användare med rollen Chef, Operatör eller Administratör. Vad chefen får göra ställs in under Administration > Grupper.'
         => 'Users with the role Manager, Operator or Administrator. What the manager may do is set under Administration > Groups.',
+    'Användare med rollen Chef, Operatör eller Administratör. Vad chefen får göra ställs in under Administration > Grupper/bolag.'
+        => 'Users with the role Manager, Operator or Administrator. What the manager may do is set under Administration > Groups/companies.',
     'Användaren '
         => 'The user ',
     'Användaren anger namn och e-post och får ett mail med en länk där lösenordet väljs. Utan länken går kontot inte att använda.'

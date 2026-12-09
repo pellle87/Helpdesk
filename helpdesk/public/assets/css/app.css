@@ -799,7 +799,7 @@ textarea {
 
 .event {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 8px;
     padding: 4px 12px;
     margin: 0 0 12px 8px;
@@ -808,10 +808,15 @@ textarea {
 }
 
 .event-dot {
+    flex-shrink: 0;
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: var(--border);
+}
+
+.event-text {
+    min-width: 0;
 }
 
 .thumbs {
@@ -3532,6 +3537,14 @@ body.has-bg .footer {
     margin: 0;
 }
 
+.table-wrap > .card-head {
+    padding: 16px 16px 0;
+}
+
+.table-wrap > .card-head h3 {
+    padding: 0;
+}
+
 .schedule-list {
     margin: 0;
     padding: 0;
@@ -3993,13 +4006,16 @@ body.has-bg .footer {
 .mobile-sort {
     display: none;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
 }
 
 .mobile-sort label {
     margin: 0;
     white-space: nowrap;
+    color: var(--text-muted);
+    font-weight: normal;
 }
 
 .mobile-sort select {
@@ -4457,5 +4473,86 @@ fieldset.group-checks .hint {
 
 .session-list .badge {
     margin-left: 6px;
+}
+
+/* ------------------------------------------------------------
+   Mobil: tabeller i korten blir staplade rader, så att inga
+   kolumner hamnar utanför skärmen (ärendelistan har egen layout)
+   ------------------------------------------------------------ */
+
+/* Långa adresser och kod får brytas i stället för att sticka ut */
+.details dd code,
+.hint code {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+    .table-wrap .table.table-stack {
+        min-width: 0;
+    }
+
+    .table-stack thead {
+        display: none;
+    }
+
+    .table-stack,
+    .table-stack tbody,
+    .table-stack tr,
+    .table-stack td {
+        display: block;
+        width: 100%;
+    }
+
+    .table-stack tr {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .table-stack tr:last-child {
+        border-bottom: 0;
+    }
+
+    .table-stack td {
+        padding: 3px 0;
+        border: 0;
+        text-align: left !important;
+    }
+
+    .table-stack td:empty {
+        display: none;
+    }
+
+    .table-stack td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--text-muted);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+
+    /* Första kolumnen är radens namn och behöver ingen etikett */
+    .table-stack td:first-child::before {
+        display: none;
+    }
+
+    /* Administrationens undermeny: luft mot rubriken */
+    .subnav {
+        margin-bottom: 12px;
+    }
+
+    /* Uppdatering: backupinställningarna på flera rader */
+    .backup-settings .backup-dir {
+        flex-wrap: wrap;
+    }
+
+    .backup-settings .backup-dir input {
+        flex: 1 1 100%;
+    }
+
+    .backup-settings label.checkbox {
+        margin-left: 0;
+    }
 }
 

@@ -2,6 +2,17 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.69
+
+Mobile improvements:
+
+- Tables in the administration (users, groups, catalogue, categories, tokens, passkeys and more) are shown as stacked rows with labels on small screens instead of scrolling sideways.
+- Ticket list: the sort menu sits at the top of the list card.
+- Ticket timeline: events and their time wrap as one line of text.
+- API page: long addresses and code wrap instead of making the page wider than the screen.
+- Update page: the backup settings wrap on several rows, and the backup heading lines up with other cards.
+- More space between the administration menu and the page heading.
+
 ## 0.68
 
 - "Companies and delivery addresses" has moved from the order catalogue to the groups page, which is now called Groups/companies.

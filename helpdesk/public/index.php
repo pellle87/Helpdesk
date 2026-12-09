@@ -196,26 +196,26 @@ layout_header(t('Ärenden'), 'tickets');
     };
     $currentSort = $filters['sort'] !== '' ? $filters['sort'] . ':' . $filters['dir'] : '';
     ?>
-    <div class="mobile-sort">
-        <label for="mobile-sort"><?= t('Sortera') ?></label>
-        <select id="mobile-sort">
-            <option value="<?= h($sortUrl('', '')) ?>"><?= t('Standard') ?></option>
-            <?php foreach ($columns as $column): ?>
-                <?php
-                $key   = $column['key'];
-                $sort  = $columnSort[$key] ?? $key;
-                $label = $key === 'id' ? t('Ärendenummer') : $columnLabels[$key];
-                ?>
-                <?php foreach (['desc' => '&darr;', 'asc' => '&uarr;'] as $dir => $arrow): ?>
-                    <option value="<?= h($sortUrl($sort, $dir)) ?>" <?= $currentSort === $sort . ':' . $dir ? 'selected' : '' ?>>
-                        <?= h($label) ?> <?= $arrow ?>
-                    </option>
-                <?php endforeach; ?>
-            <?php endforeach; ?>
-        </select>
-    </div>
-
     <div class="card table-wrap">
+        <div class="mobile-sort">
+            <label for="mobile-sort"><?= t('Sortera') ?></label>
+            <select id="mobile-sort">
+                <option value="<?= h($sortUrl('', '')) ?>"><?= t('Standard') ?></option>
+                <?php foreach ($columns as $column): ?>
+                    <?php
+                    $key   = $column['key'];
+                    $sort  = $columnSort[$key] ?? $key;
+                    $label = $key === 'id' ? t('Ärendenummer') : $columnLabels[$key];
+                    ?>
+                    <?php foreach (['desc' => '&darr;', 'asc' => '&uarr;'] as $dir => $arrow): ?>
+                        <option value="<?= h($sortUrl($sort, $dir)) ?>" <?= $currentSort === $sort . ':' . $dir ? 'selected' : '' ?>>
+                            <?= h($label) ?> <?= $arrow ?>
+                        </option>
+                    <?php endforeach; ?>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
         <table class="table tickets-table">
             <thead>
                 <tr>

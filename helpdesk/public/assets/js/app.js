@@ -3347,6 +3347,33 @@
     $('.user-select').each(initUserSelect);
 
     // ------------------------------------------------------------------
+    // Mobil: tabellerna i korten visas som staplade rader (CSS i app.css).
+    // Varje cell får kolumnens rubrik som etikett.
+    // Kan även anropas för tabeller som läggs in senare: stackTables(element)
+    // ------------------------------------------------------------------
+    function stackTables(root) {
+        $(root).find('.table-wrap .table, .table-scroll .table').not('.tickets-table, .table-stack').each(function () {
+            var labels = $(this).find('thead th').map(function () {
+                return $(this).text().trim();
+            }).get();
+
+            if (!labels.length) {
+                return;
+            }
+
+            $(this).addClass('table-stack').find('tbody tr').each(function () {
+                $(this).children('td').each(function (index) {
+                    if (labels[index] && !$(this).attr('colspan')) {
+                        $(this).attr('data-label', labels[index]);
+                    }
+                });
+            });
+        });
+    }
+
+    stackTables(document);
+
+    // ------------------------------------------------------------------
     // Beställ: "Beställs till" söker bland användarna medan man skriver.
     // Väljs ingen i listan går det att skriva en e-postadress i stället.
     // ------------------------------------------------------------------
@@ -3451,6 +3478,7 @@
             $.get($(this).data('group-url')).done(function (html) {
                 $groupBody.html(html);
                 $groupBody.find('.user-select').each(initUserSelect);
+                stackTables($groupBody);
                 $groupBody.find('input[name="name"]').trigger('focus');
             }).fail(function () {
                 $groupBody.html($('<p class="alert alert-error">').text(t('Något gick fel. Försök igen.')));

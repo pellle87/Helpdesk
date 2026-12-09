@@ -310,7 +310,7 @@ docker compose up -d</pre>
 </div>
 
 <div class="card table-wrap">
-    <div class="page-head" style="padding: 16px 16px 0; margin-bottom: 8px;">
+    <div class="card-head">
         <h3><?= t('Backuper') ?></h3>
         <form method="post">
             <?= csrf_field() ?>

@@ -261,8 +261,10 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                     <?php if ($item['kind'] === 'event'): ?>
                         <div class="event">
                             <span class="event-dot"></span>
-                            <?= h(Tickets::describeEvent($item['data'])) ?>
-                            <span class="muted small" title="<?= h(format_datetime($item['at'])) ?>">&middot; <?= h(time_ago($item['at'])) ?></span>
+                            <span class="event-text">
+                                <?= h(Tickets::describeEvent($item['data'])) ?>
+                                <span class="muted small" title="<?= h(format_datetime($item['at'])) ?>">&middot; <?= h(time_ago($item['at'])) ?></span>
+                            </span>
                         </div>
                     <?php else: ?>
                         <?php

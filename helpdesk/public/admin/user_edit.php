@@ -163,7 +163,7 @@ admin_nav('users');
                 <?php endif; ?>
             <?php endforeach; ?>
         </select>
-        <p class="hint"><?= t('Användare med rollen Chef, Operatör eller Administratör. Vad chefen får göra ställs in under Administration > Grupper.') ?></p>
+        <p class="hint"><?= t('Användare med rollen Chef, Operatör eller Administratör. Vad chefen får göra ställs in under Administration > Grupper/bolag.') ?></p>
 
         <?php $userGroups = Groups::namesFor((int) $target['id']); ?>
         <?php if ($userGroups): ?>
