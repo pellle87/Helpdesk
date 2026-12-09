@@ -2412,4 +2412,20 @@ return [
         => 'e.g. a question, a correction or a tip for others',
     'Kommentera'
         => 'Comment',
+    'Bolag och leveransadresser'
+        => 'Companies and delivery addresses',
+    'Finns det bolag här måste beställaren välja ett. Är listan tom visas inget val. Varje bolag blir också en grupp, och nya grupper blir bolag. Lägg till flera leveransadresser per bolag, en per rad. Beställaren väljer sedan bland bolagets adresser.'
+        => 'If there are companies here, the orderer must pick one. If the list is empty, no choice is shown. Every company also becomes a group, and new groups become companies. Add several delivery addresses per company, one per line. The orderer then picks from the company\'s addresses.',
+    'Leveransadresser (en per rad)'
+        => 'Delivery addresses (one per line)',
+    'Gata 1, 123 45 Ort'
+        => 'Street 1, 123 45 City',
+    'Töm namnet för att ta bort ett bolag ur listan (gruppen finns kvar).'
+        => 'Clear the name to remove a company from the list (the group remains).',
+    '+ Lägg till bolag'
+        => '+ Add company',
+    'Välj en av bolagets leveransadresser.'
+        => 'Pick one of the company\'s delivery addresses.',
+    'Vanlig arbetsplats (ingen särskild adress)'
+        => 'Regular workplace (no specific address)',
 ];

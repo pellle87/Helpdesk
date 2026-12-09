@@ -302,8 +302,16 @@ class Catalog
 
     /**
      * Bolag att välja mellan vid beställning. Tom lista = inget val visas.
+     * Bolag och grupper hålls ihop: finns det ena skapas det andra.
      */
     public static function companies(): array
+    {
+        self::syncOnce();
+
+        return self::companyList();
+    }
+
+    private static function companyList(): array
     {
         $companies = json_decode((string) DB::getSetting('order_companies'), true);
 
@@ -311,21 +319,152 @@ class Catalog
     }
 
     /**
-     * Spara bolagen, ett per rad. Dubbletter och tomma rader tas bort.
+     * Leveransadresser per bolag: bolag => [adress, ...]
      */
-    public static function saveCompanies(string $text): void
+    public static function addressMap(): array
     {
-        $companies = [];
+        $map = json_decode((string) DB::getSetting('order_company_addresses'), true);
+        $out = [];
 
-        foreach (preg_split('/\R/u', $text) as $line) {
-            $line = mb_substr(trim($line), 0, 150);
-
-            if ($line !== '' && !in_array(mb_strtolower($line), array_map('mb_strtolower', $companies), true)) {
-                $companies[] = $line;
+        foreach (is_array($map) ? $map : [] as $company => $list) {
+            if (is_array($list)) {
+                $out[(string) $company] = array_values(array_filter($list, 'is_string'));
             }
         }
 
-        DB::setSetting('order_companies', json_encode($companies, JSON_UNESCAPED_UNICODE));
+        return $out;
+    }
+
+    public static function addresses(string $company): array
+    {
+        return self::addressMap()[$company] ?? [];
+    }
+
+    /**
+     * Spara bolagen från administrationen. Varje rad: name, old (tidigare namn) och addresses (en per rad).
+     * Byter man namn följer användare, instruktioner och gruppen med.
+     */
+    public static function saveCompanyRows(array $rows): void
+    {
+        $names   = [];
+        $map     = [];
+        $renames = [];
+
+        foreach ($rows as $row) {
+            $name = mb_substr(trim((string) ($row['name'] ?? '')), 0, 150);
+            $old  = trim((string) ($row['old'] ?? ''));
+
+            if ($name === '' || in_array(mb_strtolower($name), array_map('mb_strtolower', $names), true)) {
+                continue;
+            }
+
+            $names[] = $name;
+            $map[$name] = self::splitAddresses((string) ($row['addresses'] ?? ''));
+
+            if ($old !== '' && $old !== $name) {
+                $renames[$old] = $name;
+            }
+        }
+
+        foreach ($renames as $old => $new) {
+            self::renameReferences($old, $new);
+            Groups::renameIfExists($old, $new);
+        }
+
+        DB::setSetting('order_companies', json_encode($names, JSON_UNESCAPED_UNICODE));
+        DB::setSetting('order_company_addresses', json_encode($map, JSON_UNESCAPED_UNICODE));
+
+        foreach ($names as $name) {
+            Groups::ensureNamed($name);
+        }
+    }
+
+    private static function splitAddresses(string $text): array
+    {
+        $out = [];
+
+        foreach (preg_split('/\R/u', $text) as $line) {
+            $line = mb_substr(trim($line), 0, 500);
+
+            if ($line !== '' && !in_array($line, $out, true)) {
+                $out[] = $line;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Bolag som skapas som grupp läggs till i bolagslistan (utan att skapa gruppen igen).
+     */
+    public static function addCompany(string $name): void
+    {
+        $list = self::companyList();
+
+        if (!in_array(mb_strtolower($name), array_map('mb_strtolower', $list), true)) {
+            $list[] = $name;
+            DB::setSetting('order_companies', json_encode($list, JSON_UNESCAPED_UNICODE));
+        }
+    }
+
+    /**
+     * En grupp har bytt namn: bolaget med samma namn byter också.
+     */
+    public static function renameCompanyFromGroup(string $old, string $new): void
+    {
+        $list = self::companyList();
+
+        if (!in_array($old, $list, true)) {
+            self::addCompany($new);
+
+            return;
+        }
+
+        $list = array_map(fn ($name) => $name === $old ? $new : $name, $list);
+        DB::setSetting('order_companies', json_encode(array_values(array_unique($list)), JSON_UNESCAPED_UNICODE));
+        self::renameReferences($old, $new);
+    }
+
+    private static function renameReferences(string $old, string $new): void
+    {
+        $map = self::addressMap();
+
+        if (isset($map[$old])) {
+            $map[$new] = $map[$new] ?? $map[$old];
+            unset($map[$old]);
+            DB::setSetting('order_company_addresses', json_encode($map, JSON_UNESCAPED_UNICODE));
+        }
+
+        DB::query('UPDATE users SET order_company = ? WHERE order_company = ?', [$new, $old]);
+        DB::query('UPDATE IGNORE kb_article_companies SET company = ? WHERE company = ?', [$new, $old]);
+    }
+
+    /**
+     * Första gången: alla befintliga grupper blir bolag och alla bolag blir grupper.
+     */
+    private static function syncOnce(): void
+    {
+        static $done = false;
+
+        if ($done) {
+            return;
+        }
+
+        $done = true;
+
+        if (DB::getSetting('company_group_synced') === '1') {
+            return;
+        }
+
+        foreach (Groups::options() as $groupName) {
+            self::addCompany($groupName);
+        }
+
+        foreach (self::companyList() as $company) {
+            Groups::ensureNamed($company);
+        }
+
+        DB::setSetting('company_group_synced', '1');
     }
 
     /**

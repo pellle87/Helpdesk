@@ -47,6 +47,8 @@ if (is_post()) {
 
     if (!$companies) {
         $info['company'] = '';
+    } elseif ($info['delivery'] !== '' && !in_array($info['delivery'], Catalog::addresses($info['company']), true)) {
+        $errors[] = t('Välj en av bolagets leveransadresser.');
     }
 
     if (!$errors) {
@@ -55,7 +57,7 @@ if (is_post()) {
         // Adress och bolag fylls i automatiskt nästa gång
         $remember = [];
 
-        if ($info['delivery'] !== '' && $info['delivery'] !== (string) ($user['delivery_address'] ?? '')) {
+        if ($info['delivery'] !== (string) ($user['delivery_address'] ?? '') && ($info['delivery'] !== '' || $companies)) {
             $remember['delivery_address'] = mb_substr($info['delivery'], 0, 500);
         }
 
@@ -173,9 +175,18 @@ layout_header(t('Beställ'), 'order');
                     <input type="text" id="for_whom" name="for_whom" value="<?= h($info['for_whom']) ?>"
                            placeholder="<?= h($user['name']) ?> (lämna tomt om det gäller dig)">
 
-                    <label for="delivery"><?= t('Leveransadress') ?></label>
-                    <textarea id="delivery" name="delivery" rows="3" maxlength="500"
-                              placeholder="<?= t('Gata, postnummer och ort. Lämna tomt för vanlig arbetsplats.') ?>"><?= h($info['delivery']) ?></textarea>
+                    <?php if ($companies): ?>
+                        <div id="delivery-block" data-addresses="<?= h(json_encode(Catalog::addressMap(), JSON_UNESCAPED_UNICODE)) ?>"
+                             data-selected="<?= h($info['delivery']) ?>"
+                             data-none="<?= h(t('Vanlig arbetsplats (ingen särskild adress)')) ?>">
+                            <label for="delivery"><?= t('Leveransadress') ?></label>
+                            <select id="delivery" name="delivery"></select>
+                        </div>
+                    <?php else: ?>
+                        <label for="delivery"><?= t('Leveransadress') ?></label>
+                        <textarea id="delivery" name="delivery" rows="3" maxlength="500"
+                                  placeholder="<?= t('Gata, postnummer och ort. Lämna tomt för vanlig arbetsplats.') ?>"><?= h($info['delivery']) ?></textarea>
+                    <?php endif; ?>
 
                     <label for="message"><?= t('Övrigt') ?></label>
                     <textarea id="message" name="message" rows="3"><?= h($info['message']) ?></textarea>

@@ -71,6 +71,8 @@ class Groups
             throw new InvalidArgumentException(t('Det finns redan en grupp med det namnet.'));
         }
 
+        $oldName = $id ? (string) (self::find($id)['name'] ?? '') : '';
+
         $row = [
             'name'                 => $name,
             'description'          => mb_substr(trim((string) ($data['description'] ?? '')), 0, 255) ?: null,
@@ -78,7 +80,7 @@ class Groups
             'managers_see_tickets' => !empty($data['managers_see_tickets']) ? 1 : 0,
         ];
 
-        return DB::transaction(function () use ($id, $row, $memberIds, $managerIds) {
+        $savedId = DB::transaction(function () use ($id, $row, $memberIds, $managerIds) {
             if ($id) {
                 DB::update('user_groups', $row, 'id = :id', ['id' => $id]);
             } else {
@@ -100,6 +102,37 @@ class Groups
 
             return $id;
         });
+
+        // Grupper och bolag hålls ihop
+        if ($oldName === '') {
+            Catalog::addCompany($name);
+        } elseif ($oldName !== $name) {
+            Catalog::renameCompanyFromGroup($oldName, $name);
+        }
+
+        return $savedId;
+    }
+
+    /**
+     * Skapa en grupp med det namnet om den saknas (används när ett bolag skapas).
+     */
+    public static function ensureNamed(string $name): void
+    {
+        $name = mb_substr(trim($name), 0, 100);
+
+        if ($name !== '' && !DB::value('SELECT id FROM user_groups WHERE name = ?', [$name])) {
+            DB::insert('user_groups', ['name' => $name]);
+        }
+    }
+
+    /**
+     * Byt namn på gruppen som hör till ett bolag, om den finns och det nya namnet är ledigt.
+     */
+    public static function renameIfExists(string $old, string $new): void
+    {
+        if (!DB::value('SELECT id FROM user_groups WHERE name = ?', [$new])) {
+            DB::query('UPDATE user_groups SET name = ? WHERE name = ?', [mb_substr($new, 0, 100), $old]);
+        }
     }
 
     public static function delete(int $id): void

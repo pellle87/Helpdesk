@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 0.57
+
+- Bolag och grupper hålls ihop: ett bolag som skapas under Katalog blir också en grupp, och en ny grupp blir ett bolag. Byter man namn följer det andra med. Första gången synkas alla befintliga grupper och bolag. Borttagning synkas inte.
+- Flera leveransadresser per bolag (Administration > Katalog). Vid beställning ersätter en rullista med bolagets adresser textfältet och visas under bolagsvalet. Har bolaget inga adresser döljs den. Utan bolag i listan finns textfältet kvar som förut.
+
 ## 0.56
 
 - Instruktioner: "Vem får se instruktionen" har nu en rullista med alla bolag och grupper där man kan välja ett eller flera. Bolag matchas mot användarens bolag (samma lista som vid beställning). Enskilda personer och "Alla chefer" finns kvar, och "Synlig för användare" är oförändrad.

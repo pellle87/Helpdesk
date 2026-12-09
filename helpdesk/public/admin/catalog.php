@@ -14,7 +14,17 @@ $errors = [];
 if (is_post() && ($_POST['action'] ?? '') === 'companies') {
     csrf_check();
 
-    Catalog::saveCompanies((string) ($_POST['companies'] ?? ''));
+    $rows = [];
+
+    foreach ((array) ($_POST['company_name'] ?? []) as $i => $name) {
+        $rows[] = [
+            'name'      => $name,
+            'old'       => $_POST['company_old'][$i] ?? '',
+            'addresses' => $_POST['company_addr'][$i] ?? '',
+        ];
+    }
+
+    Catalog::saveCompanyRows($rows);
     flash('success', t('Bolagen är sparade.'));
 
     redirect('admin/catalog.php');
@@ -301,12 +311,36 @@ admin_nav('catalog');
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="companies">
 
-        <h3><?= t('Bolag') ?></h3>
+        <h3><?= t('Bolag och leveransadresser') ?></h3>
         <p class="hint">
-            <?= t('Ett bolag per rad. Finns det bolag här måste beställaren välja ett. Är listan tom visas inget val.') ?>
+            <?= t('Finns det bolag här måste beställaren välja ett. Är listan tom visas inget val. Varje bolag blir också en grupp, och nya grupper blir bolag. Lägg till flera leveransadresser per bolag, en per rad. Beställaren väljer sedan bland bolagets adresser.') ?>
         </p>
 
-        <textarea name="companies" rows="5" placeholder="<?= t('t.ex. Företaget AB') ?>"><?= h(implode("\n", Catalog::companies())) ?></textarea>
+        <?php $addressMap = Catalog::addressMap(); ?>
+        <div id="company-rows">
+            <?php foreach (Catalog::companies() as $company): ?>
+                <div class="company-row">
+                    <input type="hidden" name="company_old[]" value="<?= h($company) ?>">
+                    <label><?= t('Bolag') ?></label>
+                    <input type="text" name="company_name[]" value="<?= h($company) ?>" maxlength="150">
+                    <label><?= t('Leveransadresser (en per rad)') ?></label>
+                    <textarea name="company_addr[]" rows="3" placeholder="<?= h(t('Gata 1, 123 45 Ort')) ?>"><?= h(implode("\n", $addressMap[$company] ?? [])) ?></textarea>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+        <template id="company-row-template">
+            <div class="company-row">
+                <input type="hidden" name="company_old[]" value="">
+                <label><?= t('Bolag') ?></label>
+                <input type="text" name="company_name[]" value="" maxlength="150" placeholder="<?= h(t('t.ex. Företaget AB')) ?>">
+                <label><?= t('Leveransadresser (en per rad)') ?></label>
+                <textarea name="company_addr[]" rows="3" placeholder="<?= h(t('Gata 1, 123 45 Ort')) ?>"></textarea>
+            </div>
+        </template>
+
+        <p class="hint"><?= t('Töm namnet för att ta bort ett bolag ur listan (gruppen finns kvar).') ?></p>
+        <button type="button" class="btn btn-small" id="company-add"><?= t('+ Lägg till bolag') ?></button>
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary"><?= t('Spara bolag') ?></button>

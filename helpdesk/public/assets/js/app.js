@@ -3075,6 +3075,55 @@
     });
 
     // ------------------------------------------------------------------
+    // Bolag och leveransadresser: lägg till rad (admin) och adressval (beställning)
+    // ------------------------------------------------------------------
+
+    $('#company-add').on('click', function () {
+        var tpl = document.getElementById('company-row-template');
+
+        $('#company-rows').append(tpl.content.cloneNode(true));
+        $('#company-rows .company-row:last-child input[type=text]').trigger('focus');
+    });
+
+    (function () {
+        var $block = $('#delivery-block');
+
+        if (!$block.length) {
+            return;
+        }
+
+        var addresses = $block.data('addresses') || {};
+        var selected  = String($block.data('selected') || '');
+        var $select   = $block.find('select');
+        var $company  = $('#company');
+
+        function fill() {
+            var list = addresses[$company.val()] || [];
+
+            $select.empty();
+            $select.append($('<option>').val('').text($block.data('none')));
+
+            list.forEach(function (address) {
+                $select.append($('<option>').val(address).text(address));
+            });
+
+            if (list.indexOf(selected) !== -1) {
+                $select.val(selected);
+            }
+
+            // Inga adresser för bolaget: dölj valet
+            $block.prop('hidden', !list.length);
+        }
+
+        $company.on('change', function () {
+            selected = '';
+            fill();
+        });
+
+        fill();
+    })();
+
+    // ------------------------------------------------------------------
     // Personväljare i administrationen (grupper och behörigheter)
     // ------------------------------------------------------------------
 
