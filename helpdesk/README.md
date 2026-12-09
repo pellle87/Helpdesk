@@ -1,48 +1,31 @@
 # Helpdesk
 
-Enkelt helpdesksystem i PHP, MariaDB, HTML, JavaScript och jQuery.
+A simple helpdesk in PHP, MariaDB, HTML, JavaScript and jQuery.
+See the [README in the repository root](../README.md) for features, screenshots and the Docker version.
 
-**Version:** 0.03
+## Requirements
 
-## Funktioner
-
-- Lokala konton, inloggning med Microsoft 365 (Entra ID), SAML 2.0 (SSO) och passkeys
-- "Glömt lösenord" och inbjudningslänkar via mail
-- Ärenden från webben, från operatörer eller via mail till en M365-brevlåda
-- Användare ser bara ärenden där de är beställare eller deltagare
-- Operatörer kan lägga till fler deltagare i ett ärende
-- Kommentarer, interna anteckningar och bilagor. Skärmdumpar kan klistras in direkt i textfältet
-- Mailnotiser vid nytt ärende, ny kommentar, statusändring, tilldelning och när någon läggs till
-- Svar via mail hamnar som kommentar i rätt ärende (taggen `[Ärende #123]` i ämnesraden)
-- Status, prioritet, kategori och handläggare. Operatörer kan tilldela ärenden till varandra
-- Beställningssida med en katalog (tangentbord och mus, skärm, dator, behörigheter osv.) som skapar ett ärende till operatörerna
-- Ljust eller mörkt tema, eller följ systemet, valt per användare
-- Profilsida: byt namn, e-post och lösenord (gäller inte M365-konton), hantera passkeys
-- Administration: användare, kategorier, beställningskatalog, mailkö och test av mail
-- Uppdatering från GitHub direkt i appen, med backup och automatiska databasmigreringar
-- Docker-version (se README.md i repots rot)
-
-## Krav
-
-- PHP 8.1 eller senare med `pdo_mysql`, `curl`, `mbstring`, `openssl` och `fileinfo`
-- MariaDB 10.4+ (eller MySQL 8+)
-- Apache eller nginx med HTTPS (passkeys och M365-inloggning kräver HTTPS)
+- PHP 8.1 or later with `pdo_mysql`, `curl`, `mbstring`, `openssl`, `fileinfo`, `zip` and `sodium`
+- MariaDB 10.4+ (or MySQL 8+)
+- Apache or nginx with HTTPS (passkeys and M365 sign-in require HTTPS)
+- The `openssl` command, version 3.5 or later, to verify the post-quantum (ML-DSA-65) signature of updates.
+  With an older version only the Ed25519 signature is checked
 
 ## Installation
 
-1. Lägg mappen på servern, t.ex. `/var/www/helpdesk`.
-2. Peka webbserverns dokumentrot på **`public/`**. Övriga mappar ska inte nås från webben.
-   Kan du inte det (t.ex. installation i en undermapp) fungerar `https://server/helpdesk/public` också.
-   På Apache spärrar medföljande `.htaccess` de andra mapparna. På nginx behöver du spärra dem själv:
+1. Put the folder on the server, e.g. `/var/www/helpdesk`.
+2. Point the web server's document root at **`public/`**. The other folders must not be reachable from the web.
+   If you cannot do that (e.g. an installation in a subfolder), `https://server/helpdesk/public` works too.
+   On Apache the included `.htaccess` blocks the other folders. On nginx you need to block them yourself:
 
    ```nginx
    location ~ ^/helpdesk/(src|install|cron|storage|config\.php) { deny all; }
    ```
-3. Skapa databasen och läs in schemat:
+3. Create the database and load the schema:
 
    ```sql
    CREATE DATABASE helpdesk CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   CREATE USER 'helpdesk'@'localhost' IDENTIFIED BY 'ett-starkt-lösenord';
+   CREATE USER 'helpdesk'@'localhost' IDENTIFIED BY 'a-strong-password';
    GRANT ALL PRIVILEGES ON helpdesk.* TO 'helpdesk'@'localhost';
    ```
 
@@ -50,35 +33,35 @@ Enkelt helpdesksystem i PHP, MariaDB, HTML, JavaScript och jQuery.
    mysql -u helpdesk -p helpdesk < install/schema.sql
    ```
 
-4. Kopiera konfigurationen och fyll i den. `app.base_url` är adressen till **public-mappen**,
-   t.ex. `https://helpdesk.example.se` eller `https://server.example.se/helpdesk/public`:
+4. Copy the configuration and fill it in. `app.base_url` is the address of the **public folder**,
+   e.g. `https://helpdesk.example.com` or `https://server.example.com/helpdesk/public`:
 
    ```bash
    cp config.sample.php config.php
    ```
 
-5. Ge webbservern skrivrätt till bilagemappen:
+5. Give the web server write access to the storage folder:
 
    ```bash
    chown -R www-data:www-data storage
    chmod 750 storage/attachments
    ```
 
-6. Öppna sidan i webbläsaren och skapa administratörskontot (eller från kommandoraden:
-   `php install/create_admin.php admin@example.se "Förnamn Efternamn"`).
+6. Open the page in a browser and create the administrator account (or from the command line:
+   `php install/create_admin.php admin@example.com "First Last"`).
 
-7. Lägg in cron som hämtar mail och skickar mailkön varje minut:
+7. Add the cron job that fetches email and sends the mail queue every minute:
 
    ```
    * * * * * php /var/www/helpdesk/cron/run.php >> /var/log/helpdesk-cron.log 2>&1
    ```
 
-### nginx-exempel
+### nginx example
 
 ```nginx
 server {
     listen 443 ssl;
-    server_name helpdesk.example.se;
+    server_name helpdesk.example.com;
     root /var/www/helpdesk/public;
     index index.php;
 
@@ -95,148 +78,169 @@ server {
 }
 ```
 
-Se till att `upload_max_filesize` och `post_max_size` i `php.ini` är minst lika stora som `uploads.max_size_mb`.
+Make sure `upload_max_filesize` and `post_max_size` in `php.ini` are at least as large as `uploads.max_size_mb`.
 
-## Uppgradera
+## Upgrading
 
-Från 0.03 och framåt: **Administration → Uppdatering**. Äldre versioner uppgraderas manuellt enligt nedan.
+From 0.03 onwards: **Administration → Update**. The update verifies the release signature,
+takes a backup, replaces the files and runs the database migrations. Older versions are upgraded manually as below.
 
-### Från 0.01
+### From 0.01
 
-1. Ta en säkerhetskopia av databasen och mappen.
-2. Ersätt filerna men behåll `config.php` och `storage/`.
-3. Kör uppgraderingen:
+1. Back up the database and the folder.
+2. Replace the files but keep `config.php` and `storage/`.
+3. Run the upgrade:
 
    ```bash
    mysql -u helpdesk -p helpdesk < install/upgrade_0.02.sql
    ```
 
-4. Lägg till de nya blocken från `config.sample.php` i din `config.php`: `saml` samt `password_reset_enabled`, `reset_link_hours` och `invite_link_days` under `auth`.
+4. Add the new blocks from `config.sample.php` to your `config.php`: `saml`, plus `password_reset_enabled`, `reset_link_hours` and `invite_link_days` under `auth`.
 
-## Säkerhet: lösenord och hemligheter
+## Security: passwords and secrets
 
-| Vad | Hur det lagras |
+| What | How it is stored or protected |
 |---|---|
-| Användarnas lösenord | Hashas med bcrypt (`password_hash`). Kan inte läsas tillbaka |
-| Länkar för glömt lösenord och inbjudan | Bara en SHA-256-hash sparas |
-| Passkeys | Bara den publika nyckeln sparas |
-| Entra-klienthemlighet, SMTP-lösenord, Graph-token | Krypteras med XChaCha20-Poly1305 i databasen |
-| Krypteringsnyckeln | `storage/secret.key` (rättigheter 0600), eller miljövariabeln `HELPDESK_SECRET_KEY` |
-| Databaslösenordet | I config.php eller miljövariabel, eftersom det behövs för att nå databasen |
-| Lösenordsgissning | Max 5 misslyckade försök per konto och 30 per IP-adress på 15 minuter, sparat i databasen |
-| Webbläsarskydd | Content-Security-Policy (bara egna skript), X-Frame-Options, nosniff, HSTS på HTTPS |
-| Inloggning (session) | Cookie som är HttpOnly, SameSite=Lax och Secure på HTTPS, och som gäller tills webbläsaren stängs. Sessionen sparas i `storage/sessions` (0600) och upphör efter 7 dagar utan aktivitet. Session-id byts vid inloggning och varje timme. Lösenordsbyte, återställning och inaktivering avslutar övriga inloggningar |
+| User passwords | Hashed with bcrypt (`password_hash`). Cannot be read back |
+| Forgot-password and invitation links | Only a SHA-256 hash is stored |
+| Passkeys | Only the public key is stored |
+| Two-step verification (TOTP) | The secret is encrypted. Recovery codes are stored as SHA-256 hashes. A code cannot be used twice |
+| Entra client secret, SMTP password, Graph token | Encrypted with XChaCha20-Poly1305 in the database |
+| The encryption key | `storage/secret.key` (permissions 0600), or the environment variable `HELPDESK_SECRET_KEY` |
+| The database password | In config.php or an environment variable, since it is needed to reach the database |
+| Password guessing | At most 5 failed attempts per account and 30 per IP address in 15 minutes, stored in the database. Emails from "Forgot password" and "Create account" are limited per address and IP address too |
+| Browser protection | Content-Security-Policy (own scripts only), X-Frame-Options, nosniff, HSTS on HTTPS. All forms use CSRF tokens |
+| Sign-in (session) | A cookie that is HttpOnly, SameSite=Lax and Secure on HTTPS, and lasts until the browser is closed. The session is stored in `storage/sessions` (0600) and ends after 7 days without activity. The session id changes at sign-in and every hour. Each session is listed on the profile page and can be signed out. Changing or resetting the password and deactivating the account end all other sessions |
+| Updates | Releases are signed with Ed25519 and ML-DSA-65. An update with a missing or invalid signature is stopped |
 
-Nyckeln ligger i `storage/`, som aldrig nås från webben och aldrig skrivs över vid uppdatering.
-Backuper innehåller nyckeln, så att de kan återställas. Förvara dem säkert.
-Försvinner nyckeln måste klienthemligheten och SMTP-lösenordet fyllas i igen.
+The key is in `storage/`, which is never reachable from the web and never overwritten by an update.
+Backups contain the key so that they can be restored. Keep them safe.
+If the key is lost, the client secret and the SMTP password must be entered again, and two-step verification must be set up again.
 
 ## Microsoft 365 / Entra ID
 
-En app-registrering räcker för inloggning, mailhämtning och mailutskick.
-Allt ställs in under **Administration → Microsoft 365** och **Administration → E-post**,
-där hemligheterna lagras krypterade. Värden i config.php används bara om inget är sparat där.
+One app registration is enough for sign-in, fetching email and sending email.
+Everything is set under **Administration → Microsoft 365** and **Administration → Email**,
+where the secrets are stored encrypted. Values in config.php are only used if nothing is saved there.
 
-1. Gå till **Entra admin center → Applikationer → Appregistreringar → Ny registrering**.
-2. Namn: `Helpdesk`. Kontotyper: *Endast den här organisationen*.
-3. Omdirigerings-URI (Webb): `https://helpdesk.example.se/oauth_m365.php`
-4. Under **Certifikat och hemligheter**: skapa en klienthemlighet och klistra in värdet under Administration → Microsoft 365.
-5. Under **API-behörigheter**, lägg till Microsoft Graph:
-   - Delegerade: `openid`, `profile`, `email`, `User.Read` (för inloggning)
-   - Program: `Mail.ReadWrite` (läsa och flytta mail i brevlådan)
-   - Program: `Mail.Send` (skicka notiser)
-   - Program: `User.Read.All` (för- och efternamn på rapportörer som skapas från en e-postadress)
-6. Klicka på **Bevilja administratörsmedgivande**.
-7. Fyll i katalog-id och program-id under Administration → Microsoft 365 och klicka **Testa anslutningen**.
+1. Go to **Entra admin center → Applications → App registrations → New registration**.
+2. Name: `Helpdesk`. Account types: *This organization only*.
+3. Redirect URI (Web): `https://helpdesk.example.com/oauth_m365.php`
+4. Under **Certificates & secrets**: create a client secret and paste the value under Administration → Microsoft 365.
+5. Under **API permissions**, add Microsoft Graph:
+   - Delegated: `openid`, `profile`, `email`, `User.Read` (for sign-in)
+   - Application: `Mail.ReadWrite` (read and move email in the mailbox)
+   - Application: `Mail.Send` (send notifications)
+   - Application: `User.Read.All` (first and last names of people created from an email address, and checking that an account is not disabled when it signs in with a passkey)
+6. Click **Grant admin consent**.
+7. Fill in the directory (tenant) ID and application (client) ID under Administration → Microsoft 365 and click **Test the connection**.
 
-### Roller via grupper i Entra ID
+### Roles from groups in Entra ID
 
-Under **Administration → Microsoft 365** kopplar du grupper i Entra ID till roller, t.ex. gruppen
-*IT-support* till Operatör och *IT-admin* till Administratör. Där ställer du också in standardrollen
-och om konton skapas automatiskt vid första inloggningen.
+Under **Administration → Microsoft 365** you link groups in Entra ID to roles, e.g. the group
+*IT support* to Operator and *IT admin* to Administrator. There you also set the default role
+and whether accounts are created automatically at the first sign-in.
 
-- Är någon grupp tillagd sätts rollen vid varje inloggning: högsta rollen bland användarens grupper,
-  annars standardrollen. Är listan tom ändras rollerna inte, och du sätter dem för hand under Användare.
-- Den sista aktiva administratören degraderas aldrig, så du kan inte låsa ute dig själv.
-- Gruppmedlemskapet läses på ett av två sätt:
-  1. **Gruppanspråk i token** (rekommenderas): app-registreringen → *Token configuration* →
+- If any group is added, the role is set at every sign-in: the highest role among the user's groups,
+  otherwise the default role. If the list is empty, roles are not changed, and you set them by hand under Users.
+- The last active administrator is never demoted, so you cannot lock yourself out.
+- Group membership is read in one of two ways:
+  1. **Group claims in the token** (recommended): the app registration → *Token configuration* →
      *Add groups claim* → *Security groups*.
-  2. **Microsoft Graph**: lägg till programbehörigheten `GroupMember.Read.All` och ge administratörsmedgivande.
-     Den behövs också för gruppsökningen och testknappen på sidan, och för användare i fler än 200 grupper.
+  2. **Microsoft Graph**: add the application permission `GroupMember.Read.All` and grant admin consent.
+     It is also needed for the group search and the test button on the page, and for users in more than 200 groups.
 
-**Begränsa åtkomsten till brevlådan.** Programbehörigheterna gäller annars alla brevlådor i organisationen. Begränsa dem med en Application Access Policy i Exchange Online:
+Accounts linked to Microsoft 365 sign in there only. A password from before the account was linked stops working.
+
+**Limit access to the mailbox.** Otherwise the application permissions apply to every mailbox in the organization. Limit them with an Application Access Policy in Exchange Online:
 
 ```powershell
-New-DistributionGroup -Name "Helpdesk-app" -Type Security -Members support@example.se
+New-DistributionGroup -Name "Helpdesk-app" -Type Security -Members support@example.com
 New-ApplicationAccessPolicy -AppId <client_id> -PolicyScopeGroupId Helpdesk-app `
-    -AccessRight RestrictAccess -Description "Helpdesk får bara nå supportlådan"
+    -AccessRight RestrictAccess -Description "Helpdesk may only reach the support mailbox"
 ```
 
-Utskick sker från `mail.from_email`. Den adressen måste finnas i samma grupp.
+Email is sent from `mail.from_email`. That address must be in the same group.
 
-### Så hanteras inkommande mail
+### How incoming email is handled
 
-- Nya mail i inkorgen hämtas varje minut av `cron/run.php`.
-- Finns `[Ärende #123]` i ämnet och avsändaren deltar i ärendet blir mailet en kommentar. Bara det nya svaret sparas, inte den citerade texten.
-- Annars skapas ett nytt ärende. Kopierade mottagare (CC) blir deltagare.
-- Okända avsändare får ett konto utan lösenord (kan stängas av med `mail_fetch.create_unknown_users`).
-- Autosvar och mail från helpdeskens egen adress ignoreras.
-- Bilagor sparas. Små inbäddade bilder, som logotyper i signaturer, hoppas över.
-- Hanterade mail markeras som lästa och flyttas till mappen i `mail_fetch.processed_folder`.
+- New email in the inbox is fetched every minute by `cron/run.php`.
+- If `[Ärende #123]` is in the subject and the sender takes part in the ticket, the email becomes a comment. Only the new reply is saved, not the quoted text.
+- Otherwise a new ticket is created. Recipients in CC become participants.
+- Unknown senders get an account without a password (can be turned off with `mail_fetch.create_unknown_users`).
+- Auto-replies and email from the helpdesk's own address are ignored.
+- Attachments are saved. Small embedded images, such as logos in signatures, are skipped.
+- Handled email is marked as read and moved to the folder in `mail_fetch.processed_folder`.
 
 ## SAML 2.0 (SSO)
 
-Fungerar med t.ex. ADFS, Okta, Google Workspace, Keycloak och Entra ID (Enterprise App).
+Works with e.g. ADFS, Okta, Google Workspace, Keycloak and Entra ID (Enterprise App).
 
-1. Hämta SP-metadata från `https://helpdesk.example.se/saml_metadata.php` och importera hos IdP:n,
-   eller fyll i manuellt:
-   - **Entity ID / Identifier:** `https://helpdesk.example.se/saml_metadata.php`
-   - **ACS / Reply URL:** `https://helpdesk.example.se/saml_acs.php` (HTTP-POST)
-2. Låt IdP:n skicka e-postadressen, antingen som NameID eller som attribut (t.ex. `email` eller `mail`).
-3. Signera assertion eller response med **SHA-256**. Kryptering av assertions stöds inte, stäng av den.
-4. Fyll i `saml.idp_entity_id`, `saml.idp_sso_url` och `saml.idp_x509_cert` från IdP:ns metadata och sätt `saml.enabled` till `true`.
+1. Get the SP metadata from `https://helpdesk.example.com/saml_metadata.php` and import it at the IdP,
+   or fill in manually:
+   - **Entity ID / Identifier:** `https://helpdesk.example.com/saml_metadata.php`
+   - **ACS / Reply URL:** `https://helpdesk.example.com/saml_acs.php` (HTTP-POST)
+2. Let the IdP send the email address, either as NameID or as an attribute (e.g. `email` or `mail`).
+3. Sign the assertion or response with **SHA-256**. Encrypted assertions are not supported, turn that off.
+4. Fill in `saml.idp_entity_id`, `saml.idp_sso_url` and `saml.idp_x509_cert` from the IdP's metadata and set `saml.enabled` to `true`.
 
-Användare matchas på e-postadress. Finns ingen användare skapas en om `saml.auto_provision` är på.
-Inloggning som startas från IdP:ns portal är avstängd som standard (`saml.allow_idp_initiated`), eftersom det är säkrare.
+Users are matched on email address. If no user exists, one is created when `saml.auto_provision` is on.
+Sign-in started from the IdP's portal is off by default (`saml.allow_idp_initiated`), since that is safer.
 
-## Glömt lösenord och inbjudningar
+## Forgot password and invitations
 
-- På inloggningssidan finns länken *Glömt lösenordet eller har inget?* som skickar en engångslänk.
-- Konton som skapats när någon mailat in har inget lösenord. De kan använda samma länk för att välja ett, och notismailen tipsar om det.
-- Administratörer kan skicka inbjudan när de skapar en användare, eller skicka länk från användarens sida.
-- M365- och SAML-konton har inget lösenord här och kan inte använda funktionen.
+- The sign-in page has a link for a forgotten password that sends a one-time link.
+- Accounts created when someone emailed in have no password. They can use the same link to choose one, and the notification emails mention it.
+- Administrators can send an invitation when they create a user, or send a link from the user's page.
+- Ordering for someone with a new email address creates an account and sends a welcome email.
+- M365 and SAML accounts have no password here and cannot use the function.
 
-## Roller
+## Two-step verification
 
-| Roll          | Kan                                                                    |
+Users with a password turn it on under **My profile** by scanning a QR code with an authenticator app.
+Signing in with a password then also requires a 6-digit code. Passkeys already count as two-step verification.
+
+Under **Administration → System** it can be required separately for users, for operators and administrators, and for managers.
+Those covered must turn it on (or add a passkey) before they can use the helpdesk. An administrator can turn it off
+for a user who has lost their phone, under Users.
+
+## Roles
+
+| Role          | Can                                                                    |
 |---------------|------------------------------------------------------------------------|
-| Användare     | Skapa ärenden och beställningar, sätta prioritet, se och kommentera sina egna ärenden. Kan inte tilldela ärenden eller ändra status (förutom att markera sitt ärende som löst) |
-| Operatör      | Se alla ärenden, ändra status och prioritet, tilldela, interna anteckningar, hantera deltagare |
-| Administratör | Allt ovan plus användare, kategorier, beställningskatalog och system  |
+| User          | Create tickets and orders, set priority, see and comment on their own tickets. Cannot assign tickets or change status (except marking their own ticket as resolved) |
+| Manager       | Like a user, plus approving orders and seeing employees' tickets and reports, if this is turned on for the company |
+| Operator      | See all tickets, change status and priority, assign, write internal notes, manage participants |
+| Administrator | Everything above, plus users, groups and companies, categories, the order catalogue and the system |
+
+An operator can also be a manager of a company.
 
 ## Passkeys
 
-Användarna lägger till en passkey på sin profilsida och kan sedan logga in med knappen **Logga in med passkey**. Det kräver HTTPS och att `app.base_url` stämmer exakt med adressen i webbläsaren.
+Users add a passkey on their profile page and can then sign in with the **Sign in with passkey** button.
+It requires HTTPS and that `app.base_url` matches the address in the browser exactly.
 
-## Filstruktur
+## File structure
 
 ```
 helpdesk/
-├── config.sample.php     Mall för konfiguration
-├── cron/run.php          Mailhämtning och mailkö (cron)
+├── config.sample.php     Configuration template
+├── cron/run.php          Fetching email and the mail queue (cron)
 ├── install/
-│   ├── schema.sql        Databasschema och startdata
-│   └── create_admin.php  Skapa första administratören
-├── public/               Webbrot
-│   ├── admin/            Administrationssidor
-│   ├── assets/           CSS och JavaScript
-│   ├── api.php           AJAX-anrop från ärendesidan
-│   ├── passkey.php       Passkey-registrering och -inloggning
-│   └── ...               Sidor
-├── src/                  PHP-klasser och hjälpfunktioner
-└── storage/attachments/  Bilagor (utanför webbroten)
+│   ├── schema.sql        Database schema and initial data
+│   ├── upgrade_*.sql     Database migrations, run by the update
+│   └── create_admin.php  Create the first administrator
+├── keys/                 Public keys that release signatures are checked against
+├── lang/                 English translations (the keys are the Swedish texts)
+├── public/               Web root
+│   ├── admin/            Administration pages
+│   ├── assets/           CSS and JavaScript
+│   ├── api.php           AJAX calls from the pages
+│   ├── integration.php   API for other systems
+│   ├── passkey.php       Passkey registration and sign-in
+│   └── ...               Pages
+├── src/                  PHP classes and helper functions
+└── storage/              Attachments, sessions, backups and the encryption key (outside the web root)
 ```
 
-## Planerat
-
-Se `CHANGELOG.md`.
+See `CHANGELOG.md` for the history.

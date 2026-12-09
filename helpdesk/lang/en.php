@@ -819,6 +819,8 @@ return [
         => 'Groups',
     'Grupper och behörigheter'
         => 'Groups and permissions',
+    'Grupper/bolag'
+        => 'Groups/companies',
     'Grupper:'
         => 'Groups:',
     'Grå'
@@ -1971,6 +1973,8 @@ return [
         => 'The search failed.',
     'T.ex. Namn och Domän för en e-postadress. Lämna tomt om inget behövs.'
         => 'E.g. Name and Domain for an email address. Leave empty if nothing is needed.',
+    'T.ex. en avdelning eller ett team. Bolag läggs till under Bolag och leveransadresser.'
+        => 'For example a department or a team. Companies are added under Companies and delivery addresses.',
     'T.ex. en avdelning eller ett team. Bolag skapas under Beställningskatalog och får en grupp automatiskt.'
         => 'E.g. a department or a team. Companies are created under Order catalog and get a group automatically.',
     'Ta backup nu'

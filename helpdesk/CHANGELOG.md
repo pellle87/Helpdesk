@@ -2,6 +2,12 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.68
+
+- "Companies and delivery addresses" has moved from the order catalogue to the groups page, which is now called Groups/companies.
+- Administration → System: spacing restored between the settings and "Latest failed emails".
+- The READMEs are now in English and describe two-step verification, managers and signed updates.
+
 ## 0.67
 
 - Administration → System: every setting (language, remote support, self-registration, two-step verification requirements) has its own card with its own Save button.

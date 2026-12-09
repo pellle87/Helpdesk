@@ -3064,9 +3064,13 @@ th.sortable:focus-visible {
     min-width: 0;
 }
 
-/* Avståndet mellan korten styrs av gap */
+/* Avståndet mellan korten styrs av gap, och under kolumnen blir det som under ett kort */
 .stack > .card {
     margin-bottom: 0;
+}
+
+.stack {
+    margin-bottom: 16px;
 }
 
 /* Sorterbar lista (Redigera katalog) */

@@ -19,6 +19,23 @@ if (is_post()) {
 
     $action = (string) ($_POST['action'] ?? '');
 
+    // Bolag och deras leveransadresser (bolagen blir grupper)
+    if ($action === 'companies') {
+        $rows = [];
+
+        foreach ((array) ($_POST['company_name'] ?? []) as $i => $name) {
+            $rows[] = [
+                'name'      => $name,
+                'old'       => $_POST['company_old'][$i] ?? '',
+                'addresses' => $_POST['company_addr'][$i] ?? '',
+            ];
+        }
+
+        Catalog::saveCompanyRows($rows);
+        flash('success', t('Bolagen är sparade.'));
+        redirect('admin/groups.php');
+    }
+
     // Ny grupp: namn och beskrivning, sedan vidare till gruppens sida
     if ($action === 'create_group') {
         try {
@@ -54,12 +71,12 @@ if (is_post()) {
 $groups       = Groups::all();
 $groupOptions = Groups::options();
 
-layout_header(t('Grupper'), 'admin');
+layout_header(t('Grupper/bolag'), 'admin');
 admin_nav('groups');
 ?>
 
 <div class="page-head">
-    <h1><?= t('Grupper och behörigheter') ?></h1>
+    <h1><?= t('Grupper/bolag') ?></h1>
 </div>
 
 <?php foreach ($errors as $error): ?>
@@ -171,7 +188,7 @@ admin_nav('groups');
             <input type="hidden" name="action" value="create_group">
 
             <h3><?= t('Ny grupp') ?></h3>
-            <p class="hint"><?= t('T.ex. en avdelning eller ett team. Bolag skapas under Beställningskatalog och får en grupp automatiskt.') ?></p>
+            <p class="hint"><?= t('T.ex. en avdelning eller ett team. Bolag läggs till under Bolag och leveransadresser.') ?></p>
 
             <label for="name"><?= t('Namn') ?></label>
             <input type="text" id="name" name="name" value="<?= h($_POST['name'] ?? '') ?>" maxlength="100" required>
@@ -204,6 +221,47 @@ admin_nav('groups');
 
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
+            </div>
+        </form>
+
+        <!-- Bolag och leveransadresser -->
+        <form method="post" class="card form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="companies">
+
+            <h3><?= t('Bolag och leveransadresser') ?></h3>
+            <p class="hint">
+                <?= t('Finns det bolag här måste beställaren välja ett. Är listan tom visas inget val. Varje bolag blir också en grupp, och nya grupper blir bolag. Lägg till flera leveransadresser per bolag, en per rad. Beställaren väljer sedan bland bolagets adresser.') ?>
+            </p>
+
+            <?php $addressMap = Catalog::addressMap(); ?>
+            <div id="company-rows">
+                <?php foreach (Catalog::companies() as $company): ?>
+                    <div class="company-row">
+                        <input type="hidden" name="company_old[]" value="<?= h($company) ?>">
+                        <label><?= t('Bolag') ?></label>
+                        <input type="text" name="company_name[]" value="<?= h($company) ?>" maxlength="150">
+                        <label><?= t('Leveransadresser (en per rad)') ?></label>
+                        <textarea name="company_addr[]" rows="3" placeholder="<?= h(t('Gata 1, 123 45 Ort')) ?>"><?= h(implode("\n", $addressMap[$company] ?? [])) ?></textarea>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <template id="company-row-template">
+                <div class="company-row">
+                    <input type="hidden" name="company_old[]" value="">
+                    <label><?= t('Bolag') ?></label>
+                    <input type="text" name="company_name[]" value="" maxlength="150" placeholder="<?= h(t('t.ex. Företaget AB')) ?>">
+                    <label><?= t('Leveransadresser (en per rad)') ?></label>
+                    <textarea name="company_addr[]" rows="3" placeholder="<?= h(t('Gata 1, 123 45 Ort')) ?>"></textarea>
+                </div>
+            </template>
+
+            <p class="hint"><?= t('Töm namnet för att ta bort ett bolag ur listan (gruppen finns kvar).') ?></p>
+            <button type="button" class="btn btn-small" id="company-add"><?= t('+ Lägg till bolag') ?></button>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><?= t('Spara bolag') ?></button>
             </div>
         </form>
     </div>
