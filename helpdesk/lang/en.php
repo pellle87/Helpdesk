@@ -2388,4 +2388,28 @@ return [
         => '− column',
     '− rad'
         => '− row',
+    'Bolag och grupper'
+        => 'Companies and groups',
+    'Alla (välj bolag eller grupper för att begränsa)'
+        => 'Everyone (pick companies or groups to restrict)',
+    '{n} valda'
+        => '{n} selected',
+    'Sök bolag eller grupp'
+        => 'Search company or group',
+    'Kommentarer'
+        => 'Comments',
+    'Kommentaren är sparad.'
+        => 'The comment is saved.',
+    'Kommentaren är borttagen.'
+        => 'The comment is deleted.',
+    'Borttagen användare'
+        => 'Deleted user',
+    'Ta bort kommentaren?'
+        => 'Delete the comment?',
+    'Skriv en kommentar'
+        => 'Write a comment',
+    't.ex. en fråga, en rättelse eller ett tips till andra'
+        => 'e.g. a question, a correction or a tip for others',
+    'Kommentera'
+        => 'Comment',
 ];

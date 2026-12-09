@@ -78,6 +78,7 @@ class Kb
 
         $restricted = "({$alias}.for_managers = 1"
             . " OR EXISTS (SELECT 1 FROM kb_article_groups kg WHERE kg.article_id = {$alias}.id)"
+            . " OR EXISTS (SELECT 1 FROM kb_article_companies kc WHERE kc.article_id = {$alias}.id)"
             . " OR EXISTS (SELECT 1 FROM kb_article_users ku WHERE ku.article_id = {$alias}.id))";
 
         $allowed = ["EXISTS (SELECT 1 FROM kb_article_users ku WHERE ku.article_id = {$alias}.id AND ku.user_id = ?)"];
@@ -87,6 +88,14 @@ class Kb
             $allowed[] = "EXISTS (SELECT 1 FROM kb_article_groups kg WHERE kg.article_id = {$alias}.id AND kg.group_id IN ("
                 . implode(',', array_fill(0, count($groupIds), '?')) . '))';
             $params    = array_merge($params, $groupIds);
+        }
+
+        $company = trim((string) ($user['order_company']
+            ?? DB::value('SELECT order_company FROM users WHERE id = ?', [(int) $user['id']])));
+
+        if ($company !== '') {
+            $allowed[] = "EXISTS (SELECT 1 FROM kb_article_companies kc WHERE kc.article_id = {$alias}.id AND kc.company = ?)";
+            $params[]  = $company;
         }
 
         if (self::isManager($user)) {
@@ -111,11 +120,12 @@ class Kb
     /**
      * Spara vem som får se instruktionen.
      */
-    public static function setAccess(int $articleId, bool $forManagers, array $groupIds, array $userIds): void
+    public static function setAccess(int $articleId, bool $forManagers, array $groupIds, array $userIds, array $companies = []): void
     {
         DB::update('kb_articles', ['for_managers' => $forManagers ? 1 : 0], 'id = :id', ['id' => $articleId]);
 
         self::setGroups($articleId, $groupIds);
+        self::setCompanies($articleId, $companies);
 
         DB::query('DELETE FROM kb_article_users WHERE article_id = ?', [$articleId]);
 
@@ -131,6 +141,7 @@ class Kb
     {
         return !empty($article['for_managers'])
             || self::groupIds((int) $article['id'])
+            || self::companyNames((int) $article['id'])
             || DB::value('SELECT 1 FROM kb_article_users WHERE article_id = ? LIMIT 1', [(int) $article['id']]);
     }
 
@@ -238,6 +249,88 @@ class Kb
 
         foreach (array_unique(array_filter(array_map('intval', $groupIds))) as $groupId) {
             DB::insert('kb_article_groups', ['article_id' => $articleId, 'group_id' => $groupId]);
+        }
+    }
+
+    public static function companyNames(int $articleId): array
+    {
+        return array_column(
+            DB::all('SELECT company FROM kb_article_companies WHERE article_id = ? ORDER BY company', [$articleId]),
+            'company'
+        );
+    }
+
+    public static function setCompanies(int $articleId, array $companies): void
+    {
+        DB::query('DELETE FROM kb_article_companies WHERE article_id = ?', [$articleId]);
+
+        $seen = [];
+
+        foreach ($companies as $company) {
+            $company = mb_substr(trim((string) $company), 0, 150);
+            $key     = mb_strtolower($company);
+
+            if ($company === '' || isset($seen[$key])) {
+                continue;
+            }
+
+            $seen[$key] = true;
+            DB::insert('kb_article_companies', ['article_id' => $articleId, 'company' => $company]);
+        }
+    }
+
+    /**
+     * Bolag att välja mellan: de inställda bolagen plus sådana som redan är valda.
+     */
+    public static function companyOptions(array $selected = []): array
+    {
+        $options = Catalog::companies();
+
+        foreach ($selected as $company) {
+            if (!in_array(mb_strtolower($company), array_map('mb_strtolower', $options), true)) {
+                $options[] = $company;
+            }
+        }
+
+        return $options;
+    }
+
+    // ---------------------------------------------------------
+    // Kommentarer
+    // ---------------------------------------------------------
+
+    public static function comments(int $articleId): array
+    {
+        return DB::all(
+            'SELECT c.*, u.name AS user_name, u.role AS user_role
+             FROM kb_comments c LEFT JOIN users u ON u.id = c.user_id
+             WHERE c.article_id = ? ORDER BY c.created_at, c.id',
+            [$articleId]
+        );
+    }
+
+    public static function addComment(int $articleId, int $userId, string $body): bool
+    {
+        $body = trim(mb_substr($body, 0, 5000));
+
+        if ($body === '') {
+            return false;
+        }
+
+        DB::insert('kb_comments', ['article_id' => $articleId, 'user_id' => $userId, 'body' => $body]);
+
+        return true;
+    }
+
+    /**
+     * Operatörer får ta bort alla kommentarer, andra bara sina egna.
+     */
+    public static function deleteComment(int $articleId, int $commentId, array $user): void
+    {
+        $comment = DB::one('SELECT * FROM kb_comments WHERE id = ? AND article_id = ?', [$commentId, $articleId]);
+
+        if ($comment && (Auth::isOperator($user) || (int) $comment['user_id'] === (int) $user['id'])) {
+            DB::query('DELETE FROM kb_comments WHERE id = ?', [$commentId]);
         }
     }
 

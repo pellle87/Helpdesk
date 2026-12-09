@@ -3030,6 +3030,51 @@
     });
 
     // ------------------------------------------------------------------
+    // Flervalsrullista: sammanfattning, sökfilter, stäng vid klick utanför
+    // ------------------------------------------------------------------
+
+    $('.multi-dd').each(function () {
+        var $dd      = $(this);
+        var $summary = $dd.find('.multi-dd-summary');
+
+        function refresh() {
+            var names = $dd.find('input:checked').map(function () {
+                return $(this).siblings('span').text();
+            }).get();
+
+            if (!names.length) {
+                $summary.text($summary.data('empty'));
+            } else if (names.length <= 3) {
+                $summary.text(names.join(', '));
+            } else {
+                $summary.text(String($summary.data('many')).replace('{n}', names.length));
+            }
+        }
+
+        $dd.on('change', 'input[type=checkbox]', refresh);
+
+        $dd.find('.multi-dd-filter').on('input', function () {
+            var q = $(this).val().toLowerCase();
+
+            $dd.find('.multi-dd-item').each(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(q) !== -1);
+            });
+        }).on('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+            }
+        });
+
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest($dd).length) {
+                $dd.prop('open', false);
+            }
+        });
+
+        refresh();
+    });
+
+    // ------------------------------------------------------------------
     // Personväljare i administrationen (grupper och behörigheter)
     // ------------------------------------------------------------------
 

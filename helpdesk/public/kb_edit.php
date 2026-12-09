@@ -21,6 +21,7 @@ $form = [
     'is_public' => $article ? (bool) $article['is_public'] : true,
 ];
 $groupIds    = $article ? Kb::groupIds((int) $article['id']) : [];
+$companies   = $article ? Kb::companyNames((int) $article['id']) : [];
 $accessUsers = $article ? Kb::accessUsers((int) $article['id']) : [];
 $forManagers = $article ? (bool) $article['for_managers'] : false;
 
@@ -56,7 +57,8 @@ if (is_post()) {
             $savedId,
             !empty($_POST['for_managers']),
             (array) ($_POST['group_ids'] ?? []),
-            (array) ($_POST['access_user_ids'] ?? [])
+            (array) ($_POST['access_user_ids'] ?? []),
+            (array) ($_POST['company_names'] ?? [])
         );
 
         // Bilagor: ta bort markerade, spara nya
@@ -121,17 +123,42 @@ layout_header($article ? t('Redigera instruktion') : t('Ny instruktion'), 'kb');
             <?= t('Alla chefer') ?>
         </label>
 
-        <?php $groupOptions = Groups::options(); ?>
-        <?php if ($groupOptions): ?>
-            <label><?= t('Grupper') ?></label>
-            <div class="group-checks">
-                <?php foreach ($groupOptions as $groupId => $groupName): ?>
-                    <label class="checkbox">
-                        <input type="checkbox" name="group_ids[]" value="<?= $groupId ?>" <?= in_array($groupId, $groupIds, true) ? 'checked' : '' ?>>
-                        <?= h($groupName) ?>
-                    </label>
-                <?php endforeach; ?>
-            </div>
+        <?php
+        $groupOptions   = Groups::options();
+        $companyOptions = Kb::companyOptions($companies);
+        ?>
+        <?php if ($groupOptions || $companyOptions): ?>
+            <label><?= t('Bolag och grupper') ?></label>
+            <details class="multi-dd">
+                <summary class="multi-dd-summary"
+                         data-empty="<?= h(t('Alla (välj bolag eller grupper för att begränsa)')) ?>"
+                         data-many="<?= h(t('{n} valda')) ?>"></summary>
+                <div class="multi-dd-panel">
+                    <input type="text" class="multi-dd-filter" autocomplete="off" placeholder="<?= h(t('Sök bolag eller grupp')) ?>">
+
+                    <?php if ($companyOptions): ?>
+                        <div class="multi-dd-head"><?= t('Bolag') ?></div>
+                        <?php foreach ($companyOptions as $company): ?>
+                            <label class="checkbox multi-dd-item">
+                                <input type="checkbox" name="company_names[]" value="<?= h($company) ?>"
+                                       <?= in_array($company, $companies, true) ? 'checked' : '' ?>>
+                                <span><?= h($company) ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+
+                    <?php if ($groupOptions): ?>
+                        <div class="multi-dd-head"><?= t('Grupper') ?></div>
+                        <?php foreach ($groupOptions as $groupId => $groupName): ?>
+                            <label class="checkbox multi-dd-item">
+                                <input type="checkbox" name="group_ids[]" value="<?= $groupId ?>"
+                                       <?= in_array($groupId, $groupIds, true) ? 'checked' : '' ?>>
+                                <span><?= h($groupName) ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+            </details>
         <?php endif; ?>
 
         <label><?= t('Enskilda personer') ?></label>

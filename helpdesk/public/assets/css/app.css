@@ -4137,3 +4137,64 @@ fieldset.group-checks .hint {
 .kb-attachments-edit input[type=file] {
     margin-top: 6px;
 }
+
+/* Flervalsrullista (bolag och grupper på instruktioner) */
+.multi-dd {
+    position: relative;
+    margin-bottom: 8px;
+}
+
+.multi-dd-summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.multi-dd-summary::-webkit-details-marker {
+    display: none;
+}
+
+.multi-dd-summary::after {
+    content: '\25BE';
+    float: right;
+}
+
+.multi-dd-panel {
+    max-height: 280px;
+    overflow-y: auto;
+    margin-top: 4px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.multi-dd-filter {
+    width: 100%;
+    margin-bottom: 6px;
+}
+
+.multi-dd-head {
+    margin: 8px 0 2px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.multi-dd-item {
+    display: flex;
+    margin: 0;
+    padding: 3px 0;
+}
+
+.kb-comments {
+    margin-top: 24px;
+}
+
+.kb-comments h3 {
+    margin-bottom: 12px;
+}

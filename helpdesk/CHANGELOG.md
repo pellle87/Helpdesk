@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 0.56
+
+- Instruktioner: "Vem får se instruktionen" har nu en rullista med alla bolag och grupper där man kan välja ett eller flera. Bolag matchas mot användarens bolag (samma lista som vid beställning). Enskilda personer och "Alla chefer" finns kvar, och "Synlig för användare" är oförändrad.
+- Kommentarer på instruktioner. Alla som får läsa en instruktion kan kommentera. Operatörer kan ta bort alla kommentarer, andra bara sina egna.
+
 ## 0.55
 
 - Bilagor på instruktioner, t.ex. PDF, Word och Excel, som användarna kan ladda ner. Upp till 15 MB per fil. PDF och bilder öppnas i webbläsaren, andra filer laddas ner.

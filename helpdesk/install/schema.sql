@@ -593,6 +593,27 @@ CREATE TABLE IF NOT EXISTS kb_article_groups (
     CONSTRAINT fk_kb_groups_group   FOREIGN KEY (group_id)   REFERENCES user_groups (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Instruktioner som bara vissa bolag får se (matchar användarens bolag). Ingen rad = ingen bolagsbegränsning.
+CREATE TABLE IF NOT EXISTS kb_article_companies (
+    article_id INT UNSIGNED NOT NULL,
+    company    VARCHAR(150) NOT NULL,
+    PRIMARY KEY (article_id, company),
+    CONSTRAINT fk_kb_companies_article FOREIGN KEY (article_id) REFERENCES kb_articles (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Kommentarer på instruktioner
+CREATE TABLE IF NOT EXISTS kb_comments (
+    id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    article_id INT UNSIGNED NOT NULL,
+    user_id    INT UNSIGNED NULL,
+    body       TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_kb_comments_article (article_id),
+    CONSTRAINT fk_kb_comments_article FOREIGN KEY (article_id) REFERENCES kb_articles (id) ON DELETE CASCADE,
+    CONSTRAINT fk_kb_comments_user    FOREIGN KEY (user_id)    REFERENCES users (id)       ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Enskilda personer som får se instruktionen
 CREATE TABLE IF NOT EXISTS kb_article_users (
     article_id INT UNSIGNED NOT NULL,
@@ -618,4 +639,4 @@ CREATE TABLE IF NOT EXISTS kb_attachments (
     CONSTRAINT fk_kb_attachments_user    FOREIGN KEY (uploaded_by) REFERENCES users (id)      ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.55');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.56');

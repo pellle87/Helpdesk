@@ -21,6 +21,24 @@ if (!$isOperator) {
     Kb::countView((int) $article['id']);
 }
 
+// Kommentarer: alla som får läsa instruktionen får kommentera
+if (is_post()) {
+    csrf_check();
+
+    $articleId = (int) $article['id'];
+
+    if (($_POST['action'] ?? '') === 'comment') {
+        if (Kb::addComment($articleId, (int) $user['id'], (string) ($_POST['body'] ?? ''))) {
+            flash('success', t('Kommentaren är sparad.'));
+        }
+    } elseif (($_POST['action'] ?? '') === 'delete_comment') {
+        Kb::deleteComment($articleId, (int) ($_POST['comment_id'] ?? 0), $user);
+        flash('success', t('Kommentaren är borttagen.'));
+    }
+
+    redirect('kb_article.php', ['id' => $articleId]);
+}
+
 layout_header($article['title'], 'kb');
 ?>
 
@@ -79,6 +97,41 @@ layout_header($article['title'], 'kb');
             </div>
         <?php endif; ?>
     </article>
+
+    <?php $comments = Kb::comments((int) $article['id']); ?>
+    <section class="kb-comments" id="kommentarer">
+        <h3><?= t('Kommentarer') ?> <?php if ($comments): ?><span class="muted">(<?= count($comments) ?>)</span><?php endif; ?></h3>
+
+        <?php foreach ($comments as $comment): ?>
+            <div class="comment <?= in_array($comment['user_role'], ['operator', 'admin'], true) ? 'comment-staff' : '' ?>">
+                <div class="comment-head">
+                    <strong><?= h($comment['user_name'] ?? t('Borttagen användare')) ?></strong>
+                    <span class="muted small"><?= h(format_datetime($comment['created_at'])) ?></span>
+
+                    <?php if ($isOperator || (int) $comment['user_id'] === (int) $user['id']): ?>
+                        <form method="post" class="confirm" style="margin-left: auto;" data-confirm="<?= h(t('Ta bort kommentaren?')) ?>">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="delete_comment">
+                            <input type="hidden" name="comment_id" value="<?= (int) $comment['id'] ?>">
+                            <button type="submit" class="btn btn-small btn-danger"><?= t('Ta bort') ?></button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+                <div class="comment-body"><?= format_body($comment['body']) ?></div>
+            </div>
+        <?php endforeach; ?>
+
+        <form method="post" class="card form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="comment">
+            <label for="kb-comment"><?= t('Skriv en kommentar') ?></label>
+            <textarea id="kb-comment" name="body" rows="3" maxlength="5000" required
+                      placeholder="<?= h(t('t.ex. en fråga, en rättelse eller ett tips till andra')) ?>"></textarea>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><?= t('Kommentera') ?></button>
+            </div>
+        </form>
+    </section>
 
     <div class="card kb-help">
         <span><?= t('Löste det inte problemet?') ?></span>
