@@ -683,6 +683,8 @@ return [
         => 'If there are companies here, the orderer must pick one. If the list is empty, no choice is shown. Every company also becomes a group, and new groups become companies. Add several delivery addresses per company, one per line. The orderer then picks from the company\'s addresses.',
     'Finns inte adressen skapas användaren automatiskt och får mail om ärendet.'
         => 'If the address does not exist, the user is created automatically and gets an email about the ticket.',
+    'Fjärrsupport'
+        => 'Remote support',
     'Flest ärenden'
         => 'Most tickets',
     'Flytta hanterade mail till mappen'
@@ -1118,8 +1120,8 @@ return [
         => 'Running {file}',
     'Ladda ner'
         => 'Download',
-    'Ladda ner TeamViewer QuickSupport så att supporten kan hjälpa dig på din dator'
-        => 'Download TeamViewer QuickSupport so support can help you on your computer',
+    'Ladda ner {name} så att supporten kan hjälpa dig på din dator'
+        => 'Download {name} so support can help you on your computer',
     'Ladda upp och installera'
         => 'Upload and install',
     'Lagras krypterad och visas aldrig igen. Kom ihåg att förnya den innan den går ut i Entra.'
@@ -1192,6 +1194,8 @@ return [
         => 'Add... (type #123 to link to a ticket)',
     'Lägger temats bakgrundsfärg ovanpå bilden så att texten går att läsa. 0 = bilden syns fullt ut.'
         => 'Puts the theme\'s background colour over the image so the text is readable. 0 = the image is fully visible.',
+    'Lämna länken tom för att dölja den.'
+        => 'Leave the link empty to hide it.',
     'Lämna tomt för att bara markera som lästa'
         => 'Leave empty to only mark as read',
     'Lämna tomt för att behålla'
@@ -1220,6 +1224,10 @@ return [
         => 'The link points to an internal network and cannot be fetched.',
     'Länken ser inte ut som en webbadress.'
         => 'The link does not look like a web address.',
+    'Länken till fjärrsupport är sparad.'
+        => 'The remote support link has been saved.',
+    'Länken visas i menyn och uppe till höger på inloggningssidan.'
+        => 'The link is shown in the menu and in the top right corner of the login page.',
     'Läs mer'
         => 'Read more',
     'Låg'

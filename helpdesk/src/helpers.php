@@ -396,20 +396,44 @@ function format_megabytes(int $bytes): string
 /**
  * Länk till fjärrsupport (TeamViewer QuickSupport). Kan ändras med inställningen remote_support_url.
  */
+const REMOTE_SUPPORT_DEFAULT_URL  = 'https://download.teamviewer.com/download/TeamViewerQS_x64.exe';
+const REMOTE_SUPPORT_DEFAULT_NAME = 'TeamViewer';
+
+/**
+ * Länk till fjärrsupport. Namn och adress ställs in under Administration > System.
+ * En tom adress (sparad som "-") döljer länken.
+ */
 function remote_support_url(): string
 {
-    $url = trim((string) DB::getSetting('remote_support_url'));
+    $url = DB::getSetting('remote_support_url');
 
-    return $url !== '' ? $url : 'https://download.teamviewer.com/download/TeamViewerQS_x64.exe';
+    if ($url === null || $url === '') {
+        return REMOTE_SUPPORT_DEFAULT_URL;
+    }
+
+    return $url === '-' ? '' : $url;
+}
+
+function remote_support_name(): string
+{
+    $name = trim((string) DB::getSetting('remote_support_name'));
+
+    return $name !== '' ? $name : REMOTE_SUPPORT_DEFAULT_NAME;
 }
 
 function remote_support_link(string $class): string
 {
-    return '<a href="' . h(remote_support_url()) . '" class="' . h($class) . '" rel="noopener" title="'
-        . h(t('Ladda ner TeamViewer QuickSupport så att supporten kan hjälpa dig på din dator')) . '">'
+    $url = remote_support_url();
+
+    if ($url === '') {
+        return '';
+    }
+
+    return '<a href="' . h($url) . '" class="' . h($class) . '" rel="noopener" title="'
+        . h(t('Ladda ner {name} så att supporten kan hjälpa dig på din dator', ['name' => remote_support_name()])) . '">'
         . '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">'
         . '<path fill="currentColor" d="M12 3v10.17l3.59-3.58L17 11l-5 5-5-5 1.41-1.41L11 13.17V3h1ZM5 18h14v2H5v-2Z"/>'
-        . '</svg> TeamViewer</a>';
+        . '</svg> ' . h(remote_support_name()) . '</a>';
 }
 
 function role_labels(): array

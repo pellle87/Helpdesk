@@ -2,6 +2,10 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.59
+
+- The remote support link (TeamViewer by default) can be changed under Administration > System: both the name and the link. It is shown in the menu and in the top right corner of the login page. Leave the link empty to hide it.
+
 ## 0.58
 
 - Post-quantum preparation. The container image is now built on Debian trixie (OpenSSL 3.5), so outgoing HTTPS from the helpdesk (GitHub, Microsoft 365, mail etc.) uses hybrid quantum-safe key exchange (X25519MLKEM768) when the other side supports it.

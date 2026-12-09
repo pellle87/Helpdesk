@@ -26,6 +26,25 @@ if (is_post()) {
         redirect('admin/system.php');
     }
 
+    // Länken till fjärrsupport i menyn och på inloggningssidan
+    if ($action === 'remote_support') {
+        $name = mb_substr(trim((string) ($_POST['remote_support_name'] ?? '')), 0, 50);
+        $url  = trim((string) ($_POST['remote_support_url'] ?? ''));
+
+        if ($url !== '' && !preg_match('~^https?://~i', $url)) {
+            flash('error', t('Länken måste börja med http:// eller https://.'));
+            redirect('admin/system.php');
+        }
+
+        DB::setSetting('remote_support_name', $name !== '' ? $name : REMOTE_SUPPORT_DEFAULT_NAME);
+
+        // "-" betyder avstängd, så att en tom ruta inte blir standardlänken igen
+        DB::setSetting('remote_support_url', $url !== '' ? mb_substr($url, 0, 500) : '-');
+
+        flash('success', t('Länken till fjärrsupport är sparad.'));
+        redirect('admin/system.php');
+    }
+
     try {
         if ($action === 'test_mail') {
             Mailer::send(
@@ -138,6 +157,27 @@ admin_nav('system');
                 <button type="submit" class="btn"><?= t('Spara') ?></button>
             </div>
             <p class="hint"><?= t('Gäller webben och mailen för alla som inte valt eget språk på sin profil.') ?></p>
+        </form>
+
+        <form method="post" class="form remote-support-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="remote_support">
+
+            <h3 class="card-subhead"><?= t('Fjärrsupport') ?></h3>
+            <p class="hint"><?= t('Länken visas i menyn och uppe till höger på inloggningssidan.') ?></p>
+
+            <label for="remote_support_name"><?= t('Namn') ?></label>
+            <input type="text" id="remote_support_name" name="remote_support_name" maxlength="50"
+                   value="<?= h(remote_support_name()) ?>" placeholder="<?= h(REMOTE_SUPPORT_DEFAULT_NAME) ?>">
+
+            <label for="remote_support_url"><?= t('Länk') ?></label>
+            <input type="text" inputmode="url" id="remote_support_url" name="remote_support_url" maxlength="500"
+                   value="<?= h(remote_support_url()) ?>" placeholder="<?= h(REMOTE_SUPPORT_DEFAULT_URL) ?>">
+            <p class="hint"><?= t('Lämna länken tom för att dölja den.') ?></p>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
+            </div>
         </form>
     </div>
 
