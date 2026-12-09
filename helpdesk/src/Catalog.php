@@ -702,7 +702,7 @@ class Catalog
         }
 
         if (trim($info['message'] ?? '') !== '') {
-            $text .= "\nÖvrigt:\n" . trim($info['message']) . "\n";
+            $text .= "\n" . t('Övrig info:') . "\n" . trim($info['message']) . "\n";
         }
 
         return $text;

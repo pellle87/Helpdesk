@@ -41,6 +41,8 @@ return [
         => '&larr; All guides',
     '&larr; Användare'
         => '&larr; Users',
+    '&larr; Grupper'
+        => '&larr; Groups',
     '&larr; Instruktioner'
         => '&larr; Guides',
     '&larr; Tillbaka'
@@ -185,8 +187,8 @@ return [
         => 'All images',
     'Alla bilder som laddats upp till instruktionerna. Bilder som inte används i någon instruktion kan tas bort.'
         => 'All images uploaded to the guides. Images that are not used in any guide can be deleted.',
-    'Alla chefer'
-        => 'All managers',
+    'Alla chefer (äldre inställning – använd hellre en grupp med cheferna)'
+        => 'All managers (legacy setting – use a group with the managers instead)',
     'Alla kategorier'
         => 'All categories',
     'Alla operatörer får en notis. Ärendet skapas och användaren får sin bekräftelse först när en operatör tar emot det.
@@ -233,6 +235,8 @@ return [
         => 'The connection works. Helpdesk got a token from Microsoft.',
     'Anslutningen misslyckades: '
         => 'The connection failed: ',
+    'Anställda'
+        => 'Employees',
     'Ansvarig'
         => 'Responsible',
     'Antal'
@@ -453,6 +457,8 @@ return [
         => 'Company:',
     'Bolagen är sparade.'
         => 'The companies have been saved.',
+    'Bolagets grupp tas bort genom att ta bort bolaget under Beställningskatalog.'
+        => 'A company group is removed by removing the company under Order catalog.',
     'Borttagen användare'
         => 'Deleted user',
     'Brevlåda'
@@ -465,6 +471,8 @@ return [
         => 'Change password',
     'Byt tema (följ systemet / ljust / mörkt)'
         => 'Change theme (follow system / light / dark)',
+    'Byter du namn byter bolaget också namn.'
+        => 'Renaming the group also renames the company.',
     'Både Löst och Stängd kräver orsak och lösning. Lösningen mailas till användaren.'
         => 'Both Resolved and Closed require a reason and a resolution. The resolution is emailed to the user.',
     'Börja skriva namn eller e-post (tomt = du själv)'
@@ -485,10 +493,12 @@ return [
         => 'The manager sees their employees\' tickets',
     'Chefer'
         => 'Managers',
+    'Chefer kan bara sättas på bolag. Gruppen används för behörigheter, t.ex. till Beställ, Rapporter och instruktioner.'
+        => 'Managers can only be set on companies. The group is used for permissions, e.g. for Order, Reports and instructions.',
     'Cheferna får'
         => 'Managers may',
-    'Cheferna ser medlemmarnas ärenden'
-        => 'The managers see the members\' tickets',
+    'Cheferna ser de anställdas ärenden'
+        => 'The managers see the employees\' tickets',
     'Credential-id stämmer inte.'
         => 'Credential id does not match.',
     'Databas'
@@ -498,8 +508,8 @@ return [
         => 'The database is migrated automatically when the container starts. Here you can still see whether there is a new version and take backups.',
     'Databasen återställd ({count} SQL-satser).'
         => 'Database restored ({count} SQL statements).',
-    'De anställda som cheferna ansvarar för.'
-        => 'The employees the managers are responsible for.',
+    'De anställdas beställningar måste godkännas av en chef'
+        => 'The employees\' orders must be approved by a manager',
     'De publika signeringsnycklarna saknas i keys/.'
         => 'The public signing keys are missing in keys/.',
     'Deltagare'
@@ -616,8 +626,8 @@ return [
         => 'A user cannot be their own manager.',
     'En domän per rad.'
         => 'One domain per line.',
-    'En eller flera. Inställningarna nedan gäller alla gruppens chefer.'
-        => 'One or more. The settings below apply to all the group\'s managers.',
+    'En eller flera. Inställningarna nedan gäller alla bolagets chefer.'
+        => 'One or more. The settings below apply to all the company\'s managers.',
     'En inbjudan har skickats till '
         => 'An invitation has been sent to ',
     'En lösning är levererad och väntar på bekräftelse. Användaren kan svara,
@@ -759,8 +769,12 @@ return [
         => 'Group ID (Object ID)',
     'Gruppanspråk i token'
         => 'Groups claim in token',
+    'Gruppen finns inte.'
+        => 'The group does not exist.',
     'Gruppen är borttagen.'
         => 'The group has been deleted.',
+    'Gruppen är skapad. Lägg till användare nedan.'
+        => 'The group has been created. Add users below.',
     'Gruppen är sparad.'
         => 'The group has been saved.',
     'Grupper'
@@ -841,8 +855,8 @@ return [
         => 'No groups found.',
     'Inga grupper tillagda. Rollerna sätts för hand.'
         => 'No groups added. Roles are set manually.',
-    'Inga grupper ännu. Skapa t.ex. en grupp per bolag med bolagets chefer och anställda.'
-        => 'No groups yet. Create, for example, one group per company with the company\'s managers and employees.',
+    'Inga grupper ännu.'
+        => 'No groups yet.',
     'Inga grupper är tillagda, så rollen ändras inte vid inloggning.'
         => 'No groups are added, so the role is not changed at sign-in.',
     'Inga instruktioner matchar sökningen.'
@@ -1298,10 +1312,6 @@ return [
         => 'Median time to done (hours)',
     'Medlem i:'
         => 'Member of:',
-    'Medlemmar'
-        => 'Members',
-    'Medlemmarnas beställningar måste godkännas av en chef'
-        => 'The members\' orders must be approved by a manager',
     'Meny'
         => 'Menu',
     'Microsoft Graph (rekommenderas)'
@@ -1554,8 +1564,6 @@ return [
         => 'Edit user',
     'Redigera artikel'
         => 'Edit item',
-    'Redigera grupp'
-        => 'Edit group',
     'Redigera instruktion'
         => 'Edit guide',
     'Redigera katalog'
@@ -1676,6 +1684,8 @@ return [
         => 'Create a ticket',
     'Skapa ett ärende i stället'
         => 'Create a ticket instead',
+    'Skapa grupp'
+        => 'Create group',
     'Skapa konto'
         => 'Create account',
     'Skapa konto automatiskt vid första inloggningen'
@@ -1859,8 +1869,8 @@ return [
         => 'The search failed.',
     'T.ex. Namn och Domän för en e-postadress. Lämna tomt om inget behövs.'
         => 'E.g. Name and Domain for an email address. Leave empty if nothing is needed.',
-    'T.ex. ett bolag, en avdelning eller ett team.'
-        => 'E.g. a company, a department or a team.',
+    'T.ex. en avdelning eller ett team. Bolag skapas under Beställningskatalog och får en grupp automatiskt.'
+        => 'E.g. a department or a team. Companies are created under Order catalog and get a group automatically.',
     'Ta backup nu'
         => 'Back up now',
     'Ta bort'
@@ -1957,6 +1967,8 @@ return [
         => 'To the order',
     'Till inloggningen'
         => 'To sign-in',
+    'Tillbaka'
+        => 'Back',
     'Tillbaka till inloggningen'
         => 'Back to sign-in',
     'Tilldelade mig'
@@ -2454,8 +2466,14 @@ return [
         => 'Open at end of period',
     'Över tid'
         => 'Over time',
+    'Översikt'
+        => 'Overview',
     'Överstrykning'
         => 'Highlight',
+    'Övrig info'
+        => 'Other information',
+    'Övrig info:'
+        => 'Other information:',
     'Övrigt'
         => 'Other',
     'är'

@@ -7,8 +7,11 @@ require APP_ROOT . '/src/admin_nav.php';
 
 Auth::requireAdmin();
 
-$editId = (int) ($_GET['edit'] ?? 0);
-$group  = $editId ? Groups::find($editId) : null;
+// Gamla länkar (?edit=) går till gruppens egen sida
+if (!empty($_GET['edit'])) {
+    redirect('admin/group.php', ['id' => (int) $_GET['edit']]);
+}
+
 $errors = [];
 
 if (is_post()) {
@@ -16,23 +19,13 @@ if (is_post()) {
 
     $action = (string) ($_POST['action'] ?? '');
 
-    if ($action === 'delete' && $group) {
-        Groups::delete((int) $group['id']);
-        flash('success', t('Gruppen är borttagen.'));
-        redirect('admin/groups.php');
-    }
-
-    if ($action === 'save_group') {
+    // Ny grupp: namn och beskrivning, sedan vidare till gruppens sida
+    if ($action === 'create_group') {
         try {
-            $savedId = Groups::save(
-                $group ? (int) $group['id'] : null,
-                $_POST,
-                (array) ($_POST['member_ids'] ?? []),
-                (array) ($_POST['manager_ids'] ?? [])
-            );
+            $savedId = Groups::save(null, $_POST, [], []);
 
-            flash('success', t('Gruppen är sparad.'));
-            redirect('admin/groups.php', ['edit' => $savedId]);
+            flash('success', t('Gruppen är skapad. Lägg till användare nedan.'));
+            redirect('admin/group.php', ['id' => $savedId]);
         } catch (InvalidArgumentException $e) {
             $errors[] = $e->getMessage();
         }
@@ -60,7 +53,6 @@ if (is_post()) {
 
 $groups       = Groups::all();
 $groupOptions = Groups::options();
-$form         = $group ?? ['id' => 0, 'name' => '', 'description' => '', 'order_approval' => 0, 'managers_see_tickets' => 0];
 
 layout_header(t('Grupper'), 'admin');
 admin_nav('groups');
@@ -87,18 +79,22 @@ admin_nav('groups');
                 <tbody>
                     <?php if (!$groups): ?>
                         <tr>
-                            <td colspan="4" class="muted"><?= t('Inga grupper ännu. Skapa t.ex. en grupp per bolag med bolagets chefer och anställda.') ?></td>
+                            <td colspan="4" class="muted"><?= t('Inga grupper ännu.') ?></td>
                         </tr>
                     <?php endif; ?>
                     <?php foreach ($groups as $row): ?>
-                        <tr class="<?= (int) $row['id'] === $editId ? 'selected' : '' ?>">
+                        <?php $rowIsCompany = Groups::isCompany($row['name']); ?>
+                        <tr class="clickable" data-href="<?= h(url('admin/group.php', ['id' => $row['id']])) ?>">
                             <td>
-                                <a href="<?= h(url('admin/groups.php', ['edit' => $row['id']])) ?>"><?= h($row['name']) ?></a>
+                                <a href="<?= h(url('admin/group.php', ['id' => $row['id']])) ?>"><?= h($row['name']) ?></a>
+                                <?php if ($rowIsCompany): ?>
+                                    <span class="badge"><?= t('Bolag') ?></span>
+                                <?php endif; ?>
                                 <?php if ($row['description']): ?>
                                     <div class="muted small"><?= h($row['description']) ?></div>
                                 <?php endif; ?>
                             </td>
-                            <td class="num"><?= (int) $row['manager_count'] ?></td>
+                            <td class="num"><?= $rowIsCompany ? (int) $row['manager_count'] : '–' ?></td>
                             <td class="num"><?= (int) $row['member_count'] ?></td>
                             <td class="small">
                                 <?php
@@ -111,8 +107,9 @@ admin_nav('groups');
                                     $rights[] = t('godkänna beställningar');
                                 }
 
-                                if (!$rights) {
-                                    $rights[] = '–';
+                                // Bara bolag har chefer
+                                if (!$rights || !$rowIsCompany) {
+                                    $rights = ['–'];
                                 }
                                 ?>
                                 <?= h(implode(', ', $rights)) ?>
@@ -166,54 +163,24 @@ admin_nav('groups');
     </div>
 
     <div>
-        <!-- Ny eller vald grupp -->
-        <form method="post" class="card form" action="<?= h(url('admin/groups.php', $form['id'] ? ['edit' => $form['id']] : [])) ?>">
+        <!-- Ny grupp -->
+        <form method="post" class="card form">
             <?= csrf_field() ?>
-            <input type="hidden" name="action" value="save_group">
+            <input type="hidden" name="action" value="create_group">
 
-            <h3><?= $form['id'] ? t('Redigera grupp') : t('Ny grupp') ?></h3>
+            <h3><?= t('Ny grupp') ?></h3>
+            <p class="hint"><?= t('T.ex. en avdelning eller ett team. Bolag skapas under Beställningskatalog och får en grupp automatiskt.') ?></p>
 
             <label for="name"><?= t('Namn') ?></label>
-            <p class="hint"><?= t('T.ex. ett bolag, en avdelning eller ett team.') ?></p>
-            <input type="text" id="name" name="name" value="<?= h($_POST['name'] ?? $form['name']) ?>" maxlength="100" required>
+            <input type="text" id="name" name="name" value="<?= h($_POST['name'] ?? '') ?>" maxlength="100" required>
 
             <label for="description"><?= t('Beskrivning') ?></label>
-            <input type="text" id="description" name="description" value="<?= h($_POST['description'] ?? (string) $form['description']) ?>" maxlength="255">
-
-            <label><?= t('Chefer') ?></label>
-            <p class="hint"><?= t('En eller flera. Inställningarna nedan gäller alla gruppens chefer.') ?></p>
-            <?php user_select('manager_ids[]', $form['id'] ? Groups::people((int) $form['id'], true) : [], t('Sök namn eller e-post')); ?>
-
-            <label><?= t('Medlemmar') ?></label>
-            <p class="hint"><?= t('De anställda som cheferna ansvarar för.') ?></p>
-            <?php user_select('member_ids[]', $form['id'] ? Groups::people((int) $form['id'], false) : [], t('Sök namn eller e-post')); ?>
-
-            <label class="checkbox">
-                <input type="checkbox" name="managers_see_tickets" value="1" <?= $form['managers_see_tickets'] ? 'checked' : '' ?>>
-                <?= t('Cheferna ser medlemmarnas ärenden') ?>
-            </label>
-
-            <label class="checkbox">
-                <input type="checkbox" name="order_approval" value="1" <?= $form['order_approval'] ? 'checked' : '' ?>>
-                <?= t('Medlemmarnas beställningar måste godkännas av en chef') ?>
-            </label>
+            <input type="text" id="description" name="description" value="<?= h($_POST['description'] ?? '') ?>" maxlength="255">
 
             <div class="form-actions">
-                <?php if ($form['id']): ?>
-                    <a href="<?= h(url('admin/groups.php')) ?>" class="btn"><?= t('Ny grupp') ?></a>
-                <?php endif; ?>
-                <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
+                <button type="submit" class="btn btn-primary"><?= t('Skapa grupp') ?></button>
             </div>
         </form>
-
-        <?php if ($form['id']): ?>
-            <form method="post" class="card form confirm" data-confirm="<?= t('Ta bort gruppen?') ?>">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="delete">
-                <p class="muted small"><?= t('Behörigheter och instruktioner kopplade till gruppen tas också bort.') ?></p>
-                <button type="submit" class="btn btn-danger"><?= t('Ta bort gruppen') ?></button>
-            </form>
-        <?php endif; ?>
 
         <!-- Närmaste chef -->
         <form method="post" class="card form">

@@ -55,7 +55,33 @@ class Groups
     }
 
     /**
+     * Är gruppen ett bolag? Bolagen ställs in under Katalog, och varje bolag har
+     * en grupp med samma namn. Bara bolag kan ha chefer.
+     */
+    public static function isCompany(string $name): bool
+    {
+        return in_array(mb_strtolower($name), array_map('mb_strtolower', Catalog::companies()), true);
+    }
+
+    /**
+     * SQL-villkor: gruppen (alias $alias) är ett bolag.
+     */
+    private static function companySql(string $alias, array &$params): string
+    {
+        $companies = Catalog::companies();
+
+        if (!$companies) {
+            return '1 = 0';
+        }
+
+        $params = array_merge($params, $companies);
+
+        return "{$alias}.name IN (" . implode(',', array_fill(0, count($companies), '?')) . ')';
+    }
+
+    /**
      * Spara en grupp med medlemmar och chefer. Returnerar gruppens id.
+     * Grupper som inte är bolag kan inte ha chefer eller chefsinställningar.
      */
     public static function save(?int $id, array $data, array $memberIds, array $managerIds): int
     {
@@ -71,7 +97,14 @@ class Groups
             throw new InvalidArgumentException(t('Det finns redan en grupp med det namnet.'));
         }
 
-        $oldName = $id ? (string) (self::find($id)['name'] ?? '') : '';
+        $oldName   = $id ? (string) (self::find($id)['name'] ?? '') : '';
+        $isCompany = $oldName !== '' && self::isCompany($oldName);
+
+        if (!$isCompany) {
+            $managerIds                   = [];
+            $data['order_approval']       = 0;
+            $data['managers_see_tickets'] = 0;
+        }
 
         $row = [
             'name'                 => $name,
@@ -103,10 +136,9 @@ class Groups
             return $id;
         });
 
-        // Grupper och bolag hålls ihop
-        if ($oldName === '') {
-            Catalog::addCompany($name);
-        } elseif ($oldName !== $name) {
+        // Byter ett bolags grupp namn byter bolaget också namn.
+        // Nya grupper blir inte bolag; bolag skapas under Katalog.
+        if ($isCompany && $oldName !== $name) {
             Catalog::renameCompanyFromGroup($oldName, $name);
         }
 
@@ -178,14 +210,17 @@ class Groups
             return [];
         }
 
-        $sql = 'SELECT DISTINCT member.user_id
+        // Bara bolag har chefer
+        $params = [$managerId];
+        $sql    = 'SELECT DISTINCT member.user_id
                 FROM user_group_members boss
                 JOIN user_groups g ON g.id = boss.group_id
                 JOIN user_group_members member ON member.group_id = boss.group_id AND member.is_manager = 0
                 WHERE boss.user_id = ? AND boss.is_manager = 1'
             . ($setting !== null ? " AND g.{$setting} = 1" : '');
+        $sql   .= ' AND ' . self::companySql('g', $params);
 
-        $ids = array_map('intval', array_column(DB::all($sql, [$managerId]), 'user_id'));
+        $ids = array_map('intval', array_column(DB::all($sql, $params), 'user_id'));
 
         // Användare som har personen som närmaste chef (inställningen gäller globalt)
         if ($setting === null || self::directSetting($setting)) {
@@ -254,14 +289,15 @@ class Groups
 
     private static function groupApproversFor(int $userId): array
     {
-        return array_map('intval', array_column(DB::all(
-            'SELECT DISTINCT boss.user_id
+        $params = [$userId, $userId];
+        $sql    = 'SELECT DISTINCT boss.user_id
              FROM user_group_members member
              JOIN user_groups g ON g.id = member.group_id AND g.order_approval = 1
              JOIN user_group_members boss ON boss.group_id = member.group_id AND boss.is_manager = 1
              JOIN users u ON u.id = boss.user_id AND u.is_active = 1
-             WHERE member.user_id = ? AND member.is_manager = 0 AND boss.user_id <> ?',
-            [$userId, $userId]
-        ), 'user_id'));
+             WHERE member.user_id = ? AND member.is_manager = 0 AND boss.user_id <> ?
+               AND ' . self::companySql('g', $params);
+
+        return array_map('intval', array_column(DB::all($sql, $params), 'user_id'));
     }
 }

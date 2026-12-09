@@ -161,6 +161,10 @@ layout_header(t('Beställ'), 'order');
                         <li class="muted"><?= t('Inget valt ännu.') ?></li>
                     </ul>
 
+                    <label for="for_whom"><?= t('Beställs till') ?></label>
+                    <input type="text" id="for_whom" name="for_whom" value="<?= h($info['for_whom']) ?>"
+                           placeholder="<?= h($user['name']) ?> (lämna tomt om det gäller dig)">
+
                     <?php if ($companies): ?>
                         <label for="company"><?= t('Bolag') ?> *</label>
                         <select id="company" name="company" required>
@@ -170,10 +174,6 @@ layout_header(t('Beställ'), 'order');
                             <?php endforeach; ?>
                         </select>
                     <?php endif; ?>
-
-                    <label for="for_whom"><?= t('Beställs till') ?></label>
-                    <input type="text" id="for_whom" name="for_whom" value="<?= h($info['for_whom']) ?>"
-                           placeholder="<?= h($user['name']) ?> (lämna tomt om det gäller dig)">
 
                     <?php if ($companies): ?>
                         <div id="delivery-block" data-addresses="<?= h(json_encode(Catalog::addressMap(), JSON_UNESCAPED_UNICODE)) ?>"
@@ -188,7 +188,7 @@ layout_header(t('Beställ'), 'order');
                                   placeholder="<?= t('Gata, postnummer och ort. Lämna tomt för vanlig arbetsplats.') ?>"><?= h($info['delivery']) ?></textarea>
                     <?php endif; ?>
 
-                    <label for="message"><?= t('Övrigt') ?></label>
+                    <label for="message"><?= t('Övrig info') ?></label>
                     <textarea id="message" name="message" rows="3"><?= h($info['message']) ?></textarea>
 
                     <button type="submit" class="btn btn-primary btn-block"><?= t('Skicka beställning') ?></button>

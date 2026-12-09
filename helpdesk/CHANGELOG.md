@@ -2,6 +2,14 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.60
+
+- Groups: clicking a group in Administration > Groups opens its own page where you change the name and description and see and edit its users. The New group form only asks for a name and description.
+- Managers can only be set on companies. A company's page shows its managers, employees and the manager settings (see employees' tickets, approve orders). Plain groups have users only.
+- New groups no longer become companies automatically. Companies are still created under Order catalog and get a group automatically.
+- Guides: companies are listed only under Companies in "Who may see the guide", not again under Groups. The "All managers" checkbox is removed (it is only shown, as a legacy setting, on guides that already use it).
+- Order: the fields are now in the order Ordered for, Company, Delivery address and Other information ("Övrigt" is renamed "Övrig info").
+
 ## 0.59
 
 - The remote support link (TeamViewer by default) can be changed under Administration > System: both the name and the link. It is shown in the menu and in the top right corner of the login page. Leave the link empty to hide it.

@@ -118,13 +118,20 @@ layout_header($article ? t('Redigera instruktion') : t('Ny instruktion'), 'kb');
         <legend><?= t('Vem får se instruktionen') ?></legend>
         <p class="hint"><?= t('Väljer du inget ser alla användare instruktionen. Annars bara de du väljer här, plus operatörer.') ?></p>
 
-        <label class="checkbox">
-            <input type="checkbox" name="for_managers" value="1" <?= $forManagers ? 'checked' : '' ?>>
-            <?= t('Alla chefer') ?>
-        </label>
+        <?php if ($forManagers): ?>
+            <label class="checkbox">
+                <input type="checkbox" name="for_managers" value="1" checked>
+                <?= t('Alla chefer (äldre inställning – använd hellre en grupp med cheferna)') ?>
+            </label>
+        <?php endif; ?>
 
         <?php
-        $groupOptions   = Groups::options();
+        // Bolagens grupper visas under Bolag, inte en gång till under Grupper
+        $groupOptions = array_filter(
+            Groups::options(),
+            fn ($groupName, $groupId) => !Groups::isCompany($groupName) || in_array($groupId, $groupIds, true),
+            ARRAY_FILTER_USE_BOTH
+        );
         $companyOptions = Kb::companyOptions($companies);
         ?>
         <?php if ($groupOptions || $companyOptions): ?>
