@@ -3101,6 +3101,16 @@
     });
 
     // ------------------------------------------------------------------
+    // Tvåstegsverifiering: QR-kod för autentiseringsappen (ritas här, CSP tillåter inga inbäddade skript)
+    // ------------------------------------------------------------------
+
+    $('.totp-qr[data-uri]').each(function () {
+        if (typeof window.qrSvg === 'function') {
+            this.innerHTML = window.qrSvg($(this).data('uri'), 200);
+        }
+    });
+
+    // ------------------------------------------------------------------
     // Chefens godkännande av beställningar
     // ------------------------------------------------------------------
 

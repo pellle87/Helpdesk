@@ -155,6 +155,7 @@ function layout_footer(): void
 <?php if ($i18n = I18n::jsDictionary()): ?>
     <script type="application/json" id="i18n"><?= json_encode($i18n, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endif; ?>
+<script src="<?= h($base) ?>/assets/js/qr.js?v=<?= APP_VERSION ?>"></script>
 <script src="<?= h($base) ?>/assets/js/app.js?v=<?= APP_VERSION ?>"></script>
 </body>
 </html>

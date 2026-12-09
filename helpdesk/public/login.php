@@ -28,6 +28,12 @@ if (is_post() && config('auth.local_enabled', true)) {
 
         if ($user) {
             LoginThrottle::clear($email);
+
+            // Tvåstegsverifiering: lösenordet räcker inte, koden från appen krävs också
+            if (Totp::isEnabled($user)) {
+                Totp::startChallenge($user);
+            }
+
             Auth::login($user);
             Auth::redirectAfterLogin();
         }

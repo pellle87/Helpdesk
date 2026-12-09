@@ -22,6 +22,14 @@ if (is_post()) {
 
     $action = $_POST['action'] ?? 'save';
 
+    // Tappad telefon: administratören stänger av tvåstegsverifieringen
+    if ($action === 'totp_reset') {
+        Totp::disable((int) $target['id']);
+        Auth::endSessions((int) $target['id']);
+        flash('success', t('Tvåstegsverifiering är avstängd för användaren. Hen kan slå på den igen under Min profil.'));
+        redirect('admin/user_edit.php', ['id' => (int) $target['id']]);
+    }
+
     if ($action === 'save') {
         $name     = trim((string) ($_POST['name'] ?? ''));
         $email    = mb_strtolower(trim((string) ($_POST['email'] ?? '')));
@@ -190,6 +198,8 @@ admin_nav('users');
             <dd><?= $ticketCount ?></dd>
             <dt><?= t('Passkeys') ?></dt>
             <dd><?= $passkeyCount ?></dd>
+            <dt><?= t('Tvåstegsverifiering') ?></dt>
+            <dd><?= Totp::isEnabled($target) ? t('Påslagen') : t('Av') ?></dd>
         </dl>
 
         <?php if (PasswordTokens::userCanUsePassword($target)): ?>
@@ -199,6 +209,14 @@ admin_nav('users');
                 <button type="submit" class="btn btn-small">
                     <?= empty($target['password_hash']) ? t('Skicka inbjudan') : t('Skicka återställningslänk') ?>
                 </button>
+            </form>
+        <?php endif; ?>
+
+        <?php if (Totp::isEnabled($target)): ?>
+            <form method="post" class="confirm" data-confirm="<?= t('Stänga av tvåstegsverifiering för användaren? Gör det bara om du vet att det är personen själv som bett om det.') ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="totp_reset">
+                <button type="submit" class="btn btn-small btn-danger"><?= t('Stäng av tvåstegsverifiering') ?></button>
             </form>
         <?php endif; ?>
 

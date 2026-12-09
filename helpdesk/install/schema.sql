@@ -29,6 +29,10 @@ CREATE TABLE IF NOT EXISTS users (
     delivery_address VARCHAR(500) NULL,
     order_company    VARCHAR(150) NULL,
     manager_id       INT UNSIGNED NULL,
+    totp_secret      VARCHAR(255) NULL,
+    totp_last        BIGINT NULL,
+    totp_recovery    TEXT NULL,
+    totp_enabled_at  DATETIME NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_email (email),
     UNIQUE KEY uq_users_m365_oid (m365_oid)
@@ -639,4 +643,4 @@ CREATE TABLE IF NOT EXISTS kb_attachments (
     CONSTRAINT fk_kb_attachments_user    FOREIGN KEY (uploaded_by) REFERENCES users (id)      ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.56');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.62');

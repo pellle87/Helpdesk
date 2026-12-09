@@ -2,6 +2,15 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.62
+
+- Two-step verification (TOTP): users with a password can turn it on under My profile by scanning a QR code with an authenticator app (Microsoft Authenticator, Google Authenticator, Aegis etc.).
+- Signing in with a password then also requires a 6-digit code. Codes cannot be reused, and wrong codes are rate limited.
+- Eight one-time recovery codes are shown when it is turned on and can be regenerated from the profile.
+- Administrators can turn off two-step verification for a user who has lost their phone (Users → edit).
+- Resetting the password no longer signs the user in directly when two-step verification is on; the code is required first.
+- The authenticator secret is stored encrypted in the database.
+
 ## 0.61
 
 - Groups: clicking a group in Administration > Groups now opens it in a dialog on the same page instead of a separate page. Save and Delete return to the list. Ctrl/Cmd-click still opens the group's own page.

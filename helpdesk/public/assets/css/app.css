@@ -4290,3 +4290,47 @@ fieldset.group-checks .hint {
 .group-dialog .group-overview {
     display: none;
 }
+
+/* Tvåstegsverifiering på Min profil */
+.totp-qr {
+    display: inline-block;
+    padding: 12px;
+    margin: 4px 0 8px;
+    background: #fff;
+    border-radius: 8px;
+    line-height: 0;
+}
+
+.totp-qr svg {
+    width: 200px;
+    height: 200px;
+}
+
+.totp-steps {
+    margin: 0 0 8px;
+    padding-left: 20px;
+}
+
+.totp-secret {
+    user-select: all;
+    letter-spacing: 0.05em;
+}
+
+.totp-codes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 6px;
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 16px;
+}
+
+.totp-codes code {
+    font-size: 1rem;
+    user-select: all;
+}
+
+.badge-success {
+    background: rgba(22, 163, 74, 0.15);
+    color: #16a34a;
+}

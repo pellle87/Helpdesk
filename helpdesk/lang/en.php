@@ -149,6 +149,8 @@ return [
         => '1. Step',
     '15 minuter före'
         => '15 minutes before',
+    '6 siffror'
+        => '6 digits',
     'API-konton kan bara skapa ärenden via API:t.'
         => 'API accounts can only create tickets through the API.',
     'API-konton kan inte läggas till som deltagare.'
@@ -206,6 +208,10 @@ return [
         => 'All statuses',
     'Alla ärenden'
         => 'All tickets',
+    'Ange den 6-siffriga koden från din autentiseringsapp.'
+        => 'Enter the 6-digit code from your authenticator app.',
+    'Ange den 6-siffriga koden som appen visar.'
+        => 'Enter the 6-digit code shown in the app.',
     'Ange din e-postadress så skickar vi en länk där du kan välja ett nytt lösenord.
             Har du inget lösenord än fungerar det likadant.'
         => 'Enter your email address and we will send you a link where you can choose a new password. If you don\'t have a password yet, it works the same way.',
@@ -313,6 +319,8 @@ return [
         => 'Off: only people who already exist under Users can sign in.',
     'Avbryt'
         => 'Cancel',
+    'Avbryt och logga in på annat sätt'
+        => 'Cancel and sign in another way',
     'Avklarade'
         => 'Completed',
     'Avstängt'
@@ -548,6 +556,8 @@ return [
         => 'Your account is disabled.',
     'Ditt lösenord är sparat och du är inloggad.'
         => 'Your password has been saved and you are signed in.',
+    'Ditt lösenord är sparat. Ange koden från din autentiseringsapp för att logga in.'
+        => 'Your password has been saved. Enter the code from your authenticator app to sign in.',
     'Ditt ärende #{id} är mottaget'
         => 'Your ticket #{id} has been received',
     'Ditt ärende är inskickat och väntar på att tas emot av supporten. Du får ett mail när det är mottaget.'
@@ -576,6 +586,8 @@ return [
         => 'You can edit the ticket until someone has replied or commented.',
     'Du kan svara direkt på detta mail. Behåll ärendenumret i ämnesraden.'
         => 'You can reply directly to this email. Keep the ticket number in the subject line.',
+    'Du loggade in med en återställningskod. {count} koder återstår. Skapa nya under Min profil om du tappat bort telefonen.'
+        => 'You signed in with a recovery code. {count} codes remain. Create new ones under My profile if you have lost your phone.',
     'Du loggar in med'
         => 'You sign in with',
     'Du saknar behörighet till denna sida.'
@@ -655,6 +667,10 @@ return [
         => 'Wrong address in config.php:',
     'Fel e-post eller lösenord.'
         => 'Wrong email or password.',
+    'Fel kod. Försök igen.'
+        => 'Incorrect code. Please try again.',
+    'Fel kod. Kontrollera att klockan i telefonen stämmer och försök igen.'
+        => 'Incorrect code. Check that your phone\'s clock is correct and try again.',
     'Fel metod.'
         => 'Wrong method.',
     'Fel typ av WebAuthn-svar.'
@@ -719,6 +735,8 @@ return [
         => 'Follow system',
     'För många felaktiga försök. Vänta en stund.'
         => 'Too many failed attempts. Please wait a moment.',
+    'För många felaktiga koder. Vänta 15 minuter och logga in igen.'
+        => 'Too many incorrect codes. Wait 15 minutes and sign in again.',
     'För många försök. Vänta en stund och försök igen.'
         => 'Too many attempts. Wait a moment and try again.',
     'För många misslyckade försök. Vänta 15 minuter, eller logga in med passkey eller Microsoft 365.'
@@ -795,10 +813,14 @@ return [
         => 'Applies to both the web and the emails you receive.',
     'Gäller webben och mailen för alla som inte valt eget språk på sin profil.'
         => 'Applies to the web and emails for everyone who has not chosen a language in their profile.',
+    'Går det inte att skanna? Ange nyckeln manuellt:'
+        => 'Cannot scan? Enter the key manually:',
     'Handläggare'
         => 'Assignee',
     'Handläggare: '
         => 'Assignee: ',
+    'Har du tappat bort telefonen? Ange en av dina återställningskoder i stället.'
+        => 'Lost your phone? Enter one of your recovery codes instead.',
     'Hej {name},'
         => 'Hi {name},',
     'Helpdesk körs i en container'
@@ -927,6 +949,8 @@ return [
         => 'Sessions',
     'Inloggningen hör inte till en förfrågan härifrån. Försök igen.'
         => 'The sign-in does not belong to a request from here. Please try again.',
+    'Inloggningen tog för lång tid. Logga in igen.'
+        => 'Signing in took too long. Please sign in again.',
     'Inlägg'
         => 'Posts',
     'Inskickade'
@@ -1060,6 +1084,8 @@ return [
         => 'Paste the secret\'s Value',
     'Kod'
         => 'Code',
+    'Kod från appen'
+        => 'Code from the app',
     'Kolumner'
         => 'Columns',
     'Kom igång'
@@ -1402,6 +1428,10 @@ return [
         => 'New accounts become regular users. Change the role under Users.',
     'Nya ärenden från användare hamnar i inkorgen'
         => 'New tickets from users go to the inbox',
+    'Nya återställningskoder'
+        => 'New recovery codes',
+    'Nya återställningskoder är skapade. De gamla gäller inte längre.'
+        => 'New recovery codes have been created. The old ones no longer work.',
     'Nyckeldata saknas i svaret.'
         => 'Key data is missing in the response.',
     'Nyckeltal'
@@ -1556,6 +1586,8 @@ return [
         => 'Reminder: {title} starts {when}.',
     'Påminnelsen kommer som notis här och som mail.'
         => 'The reminder comes as a notification here and by email.',
+    'Påslagen'
+        => 'On',
     'Rapporter'
         => 'Reports',
     'Rapportör'
@@ -1669,6 +1701,8 @@ return [
         => 'Signed updates',
     'Självregistrering'
         => 'Self-registration',
+    'Skanna QR-koden med din autentiseringsapp, t.ex. Microsoft Authenticator, Google Authenticator eller Aegis.'
+        => 'Scan the QR code with your authenticator app, e.g. Microsoft Authenticator, Google Authenticator or Aegis.',
     'Skapa'
         => 'Create',
     'Skapa administratör'
@@ -1764,6 +1798,8 @@ return [
         => 'Enter what needs to be done.',
     'Skriv varför beställningen inte godkänns.'
         => 'Write why the order is not approved.',
+    'Skydda kontot med en engångskod från en autentiseringsapp när du loggar in med lösenord. Passkeys räknas redan som tvåstegsverifiering.'
+        => 'Protect your account with a one-time code from an authenticator app when you sign in with a password. Passkeys already count as two-step verification.',
     'Slutar'
         => 'Ends',
     'Slutet måste vara efter starten.'
@@ -1771,6 +1807,10 @@ return [
     'Slutgiltigt. Användaren kan inte kommentera, och ett mailsvar blir ett nytt ärende
                 med hänvisning till det gamla. Operatörer kan öppna det igen genom att byta status.'
         => 'Final. The user cannot comment, and an email reply becomes a new ticket referring to the old one. Operators can reopen it by changing the status.',
+    'Slå på'
+        => 'Turn on',
+    'Slå på tvåstegsverifiering'
+        => 'Turn on two-step verification',
     'Snittid'
         => 'Average time',
     'Snittid till första svar'
@@ -1793,6 +1833,8 @@ return [
         => 'Save companies',
     'Spara de senaste'
         => 'Keep the latest',
+    'Spara dina återställningskoder'
+        => 'Save your recovery codes',
     'Spara katalog'
         => 'Save catalog',
     'Spara lösenord'
@@ -1825,10 +1867,16 @@ return [
         => 'Size',
     'Stäng'
         => 'Close',
+    'Stäng av'
+        => 'Turn off',
+    'Stäng av tvåstegsverifiering'
+        => 'Turn off two-step verification',
     'Stäng lösta ärenden efter (dagar utan svar)'
         => 'Close resolved tickets after (days without reply)',
     'Stäng ärendet'
         => 'Close ticket',
+    'Stänga av tvåstegsverifiering för användaren? Gör det bara om du vet att det är personen själv som bett om det.'
+        => 'Turn off two-step verification for the user? Only do this if you know the person asked for it themselves.',
     'Stängd'
         => 'Closed',
     'Stängt'
@@ -1841,6 +1889,8 @@ return [
         => 'Visible to users (otherwise operators only)',
     'Systemet'
         => 'The system',
+    'Sätt ett lösenord först. Tvåstegsverifiering gäller inloggning med lösenord.'
+        => 'Set a password first. Two-step verification applies to signing in with a password.',
     'Sätt lösenord'
         => 'Set password',
     'Sätt till:'
@@ -1999,6 +2049,14 @@ return [
         => 'The token was not issued for this application.',
     'Tona ner bakgrundsbilden'
         => 'Dim the background image',
+    'Tvåstegsverifiering'
+        => 'Two-step verification',
+    'Tvåstegsverifiering är avstängd för användaren. Hen kan slå på den igen under Min profil.'
+        => 'Two-step verification is turned off for the user. They can turn it on again under My profile.',
+    'Tvåstegsverifiering är avstängd.'
+        => 'Two-step verification is off.',
+    'Tvåstegsverifiering är påslagen.'
+        => 'Two-step verification is on.',
     'Typ'
         => 'Type',
     'Töm namnet för att ta bort ett bolag ur listan (gruppen finns kvar).'
@@ -2059,6 +2117,8 @@ return [
         => 'Regular workplace (no specific address)',
     'Varav klara'
         => 'Of which done',
+    'Varje kod fungerar en gång om du tappar bort telefonen. De visas bara nu.'
+        => 'Each code works once if you lose your phone. They are only shown now.',
     'Vem får se instruktionen'
         => 'Who may see the instruction',
     'Version {version} finns'
@@ -2069,6 +2129,8 @@ return [
         => 'We have sent an email to',
     'Via mail'
         => 'By email',
+    'Vid inloggning med lösenord krävs också en kod från din autentiseringsapp.'
+        => 'Signing in with a password also requires a code from your authenticator app.',
     'Vill du följa ärendet på webben?'
         => 'Want to follow the ticket on the web?',
     'Visa'
@@ -2456,6 +2518,8 @@ return [
         => 'Restore files and database from this backup? Everything that happened after the backup will be lost.',
     'Återställde {count} filer.'
         => 'Restored {count} files.',
+    'Återställningskoder kvar: {count}'
+        => 'Recovery codes left: {count}',
     'Åtgärdas inte'
         => 'Won\'t fix',
     'Åtgärdat'

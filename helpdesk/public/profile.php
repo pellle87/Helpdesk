@@ -124,6 +124,51 @@ if (is_post()) {
     }
 
     // ---------------------------------------------------------
+    // Tvåstegsverifiering (TOTP) för inloggning med lösenord
+    // ---------------------------------------------------------
+    if (str_starts_with((string) $action, 'totp_') && !$isM365) {
+        $code = (string) ($_POST['code'] ?? '');
+
+        if ($action === 'totp_start' && !Totp::isEnabled($user)) {
+            $_SESSION['totp_setup'] = Totp::newSecret();
+        }
+
+        if ($action === 'totp_cancel') {
+            unset($_SESSION['totp_setup']);
+        }
+
+        if ($action === 'totp_confirm' && !empty($_SESSION['totp_setup'])) {
+            $codes = Totp::enable((int) $user['id'], (string) $_SESSION['totp_setup'], $code);
+
+            if ($codes === null) {
+                flash('error', t('Fel kod. Kontrollera att klockan i telefonen stämmer och försök igen.'));
+            } else {
+                unset($_SESSION['totp_setup']);
+                $_SESSION['totp_codes'] = $codes;
+
+                // Andra enheter måste logga in igen, nu med kod
+                Auth::endSessions((int) $user['id'], true);
+                flash('success', t('Tvåstegsverifiering är påslagen.'));
+            }
+        }
+
+        // Stänga av och nya återställningskoder kräver en giltig kod
+        if (in_array($action, ['totp_disable', 'totp_regen'], true) && Totp::isEnabled($user)) {
+            if (Totp::verifyUser($user, $code) === null) {
+                flash('error', t('Fel kod. Försök igen.'));
+            } elseif ($action === 'totp_disable') {
+                Totp::disable((int) $user['id']);
+                flash('success', t('Tvåstegsverifiering är avstängd.'));
+            } else {
+                $_SESSION['totp_codes'] = Totp::regenerateRecovery((int) $user['id']);
+                flash('success', t('Nya återställningskoder är skapade. De gamla gäller inte längre.'));
+            }
+        }
+
+        redirect('profile.php');
+    }
+
+    // ---------------------------------------------------------
     // Ta bort passkey
     // ---------------------------------------------------------
     if ($action === 'delete_passkey') {
@@ -135,6 +180,11 @@ if (is_post()) {
 }
 
 $passkeys = config('auth.passkeys_enabled', true) ? Passkeys::forUser((int) $user['id']) : [];
+
+// Tvåstegsverifiering: hemlighet under inställning och nya återställningskoder (visas en gång)
+$totpSetup = $_SESSION['totp_setup'] ?? null;
+$totpCodes = $_SESSION['totp_codes'] ?? null;
+unset($_SESSION['totp_codes']);
 
 layout_header(t('Min profil'), 'profile');
 ?>
@@ -287,6 +337,68 @@ layout_header(t('Min profil'), 'profile');
             <input type="text" id="passkey-name" placeholder="<?= t('Namn, t.ex. Jobbdatorn') ?>" maxlength="100">
             <button type="button" class="btn btn-primary" id="passkey-register"><?= t('Lägg till passkey') ?></button>
         </div>
+    </div>
+<?php endif; ?>
+
+<?php if (!$isM365): ?>
+    <div class="card totp-card" id="totp">
+        <h3><?= t('Tvåstegsverifiering') ?></h3>
+
+        <?php if ($totpCodes): ?>
+            <div class="alert alert-info">
+                <strong><?= t('Spara dina återställningskoder') ?></strong><br>
+                <?= t('Varje kod fungerar en gång om du tappar bort telefonen. De visas bara nu.') ?>
+            </div>
+            <ul class="totp-codes">
+                <?php foreach ($totpCodes as $recoveryCode): ?>
+                    <li><code><?= h($recoveryCode) ?></code></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+
+        <?php if (Totp::isEnabled($user)): ?>
+            <p>
+                <span class="badge badge-success"><?= t('Påslagen') ?></span>
+                <?= t('Vid inloggning med lösenord krävs också en kod från din autentiseringsapp.') ?>
+                <span class="muted"><?= t('Återställningskoder kvar: {count}', ['count' => Totp::recoveryLeft($user)]) ?></span>
+            </p>
+
+            <form method="post" class="inline-form">
+                <?= csrf_field() ?>
+                <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"
+                       placeholder="<?= t('Kod från appen') ?>" required>
+                <button type="submit" name="action" value="totp_regen" class="btn"><?= t('Nya återställningskoder') ?></button>
+                <button type="submit" name="action" value="totp_disable" class="btn btn-danger"><?= t('Stäng av') ?></button>
+            </form>
+        <?php elseif ($totpSetup): ?>
+            <ol class="totp-steps">
+                <li><?= t('Skanna QR-koden med din autentiseringsapp, t.ex. Microsoft Authenticator, Google Authenticator eller Aegis.') ?></li>
+                <li><?= t('Ange den 6-siffriga koden som appen visar.') ?></li>
+            </ol>
+
+            <div class="totp-qr" data-uri="<?= h(Totp::uri((string) $totpSetup, (string) $user['email'])) ?>"></div>
+
+            <p class="hint">
+                <?= t('Går det inte att skanna? Ange nyckeln manuellt:') ?>
+                <code class="totp-secret"><?= h(trim(chunk_split((string) $totpSetup, 4, ' '))) ?></code>
+            </p>
+
+            <form method="post" class="inline-form">
+                <?= csrf_field() ?>
+                <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"
+                       placeholder="<?= t('6 siffror') ?>" required autofocus>
+                <button type="submit" name="action" value="totp_confirm" class="btn btn-primary"><?= t('Slå på') ?></button>
+                <button type="submit" name="action" value="totp_cancel" class="btn" formnovalidate><?= t('Avbryt') ?></button>
+            </form>
+        <?php elseif (empty($user['password_hash'])): ?>
+            <p class="muted"><?= t('Sätt ett lösenord först. Tvåstegsverifiering gäller inloggning med lösenord.') ?></p>
+        <?php else: ?>
+            <p class="muted"><?= t('Skydda kontot med en engångskod från en autentiseringsapp när du loggar in med lösenord. Passkeys räknas redan som tvåstegsverifiering.') ?></p>
+            <form method="post">
+                <?= csrf_field() ?>
+                <button type="submit" name="action" value="totp_start" class="btn btn-primary"><?= t('Slå på tvåstegsverifiering') ?></button>
+            </form>
+        <?php endif; ?>
     </div>
 <?php endif; ?>
 

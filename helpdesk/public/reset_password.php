@@ -37,7 +37,15 @@ if ($valid && is_post()) {
         // Alla tidigare inloggningar avslutas när lösenordet återställs
         Auth::endSessions((int) $row['user_id']);
 
-        Auth::login(Users::find((int) $row['user_id']));
+        $resetUser = Users::find((int) $row['user_id']);
+
+        // Ett nytt lösenord kringgår inte tvåstegsverifieringen
+        if (Totp::isEnabled($resetUser)) {
+            flash('success', t('Ditt lösenord är sparat. Ange koden från din autentiseringsapp för att logga in.'));
+            Totp::startChallenge($resetUser);
+        }
+
+        Auth::login($resetUser);
 
         flash('success', t('Ditt lösenord är sparat och du är inloggad.'));
         redirect('index.php');
