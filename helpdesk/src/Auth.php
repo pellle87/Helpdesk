@@ -76,6 +76,9 @@ class Auth
             redirect('login.php');
         }
 
+        // Krav på tvåstegsverifiering: skicka till profilen tills det är uppfyllt
+        Mfa::enforce($user);
+
         return $user;
     }
 

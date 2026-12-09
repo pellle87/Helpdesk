@@ -20,6 +20,11 @@ if (!in_array($action, ['search_users', 'mention_users', 'notifications', 'notif
     csrf_check();
 }
 
+// Krav på tvåstegsverifiering som inte är uppfyllt: bara det som behövs på profilsidan fungerar
+if (Mfa::mustEnroll($user) && !in_array($action, ['set_theme', 'notifications', 'notification_count', 'notifications_read'], true)) {
+    json_response(['ok' => false, 'error' => t('Slå på tvåstegsverifiering under Min profil först.')], 403);
+}
+
 $isOperator = Auth::isOperator($user);
 
 /**

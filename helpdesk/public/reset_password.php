@@ -45,6 +45,12 @@ if ($valid && is_post()) {
             Totp::startChallenge($resetUser);
         }
 
+        // Kontot ska logga in med sin passkey (krav på tvåstegsverifiering)
+        if (Mfa::passwordOnlyBlocked($resetUser)) {
+            flash('success', t('Ditt lösenord är sparat. Logga in med din passkey.'));
+            redirect('login.php');
+        }
+
         Auth::login($resetUser);
 
         flash('success', t('Ditt lösenord är sparat och du är inloggad.'));

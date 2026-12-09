@@ -2,6 +2,14 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.64
+
+- New settings under Administration → System to require two-step verification, separately for users, for operators and administrators, and for managers (the manager role and anyone who is a manager of a company).
+- Covered accounts must turn on codes from an authenticator app or add a passkey before they can use the helpdesk. Until then every page leads to My profile.
+- A covered account that only has a passkey must sign in with the passkey; the password alone is not enough.
+- The last two-step method cannot be removed while the requirement applies.
+- The requirement applies to accounts that sign in with a password. Microsoft 365 and SSO accounts handle MFA in their own sign-in.
+
 ## 0.63
 
 Security fixes from a code review:

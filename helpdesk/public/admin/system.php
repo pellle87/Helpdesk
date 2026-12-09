@@ -45,6 +45,16 @@ if (is_post()) {
         redirect('admin/system.php');
     }
 
+    // Krav på tvåstegsverifiering per roll
+    if ($action === 'mfa') {
+        foreach (Mfa::SETTINGS as $group => $key) {
+            DB::setSetting($key, !empty($_POST['mfa'][$group]) ? '1' : '0');
+        }
+
+        flash('success', t('Kraven på tvåstegsverifiering är sparade.'));
+        redirect('admin/system.php');
+    }
+
     try {
         if ($action === 'test_mail') {
             Mailer::send(
@@ -174,6 +184,32 @@ admin_nav('system');
             <input type="text" inputmode="url" id="remote_support_url" name="remote_support_url" maxlength="500"
                    value="<?= h(remote_support_url()) ?>" placeholder="<?= h(REMOTE_SUPPORT_DEFAULT_URL) ?>">
             <p class="hint"><?= t('Lämna länken tom för att dölja den.') ?></p>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
+            </div>
+        </form>
+
+        <form method="post" class="form mfa-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="mfa">
+
+            <h3 class="card-subhead"><?= t('Krav på tvåstegsverifiering') ?></h3>
+            <p class="hint"><?= t('Den som omfattas måste slå på kod från en autentiseringsapp eller lägga till en passkey innan helpdesken går att använda. Gäller konton som loggar in med lösenord; Microsoft 365 och SSO styr MFA hos sin inloggning.') ?></p>
+
+            <?php
+            $mfaGroups = [
+                'user'     => t('Användare'),
+                'operator' => t('Operatörer och administratörer'),
+                'manager'  => t('Chefer'),
+            ];
+            ?>
+            <?php foreach ($mfaGroups as $group => $label): ?>
+                <label class="checkbox">
+                    <input type="checkbox" name="mfa[<?= h($group) ?>]" value="1" <?= Mfa::setting($group) ? 'checked' : '' ?>>
+                    <?= h($label) ?>
+                </label>
+            <?php endforeach; ?>
 
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>

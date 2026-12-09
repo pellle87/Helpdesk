@@ -26,7 +26,11 @@ if (is_post() && config('auth.local_enabled', true)) {
     } else {
         $user = Auth::attemptLocal($email, $password);
 
-        if ($user) {
+        if ($user && Mfa::passwordOnlyBlocked($user)) {
+            // Lösenordet stämmer, men kontot ska logga in med sin passkey
+            LoginThrottle::clear($email);
+            $error = t('Ditt konto kräver tvåstegsverifiering. Logga in med din passkey.');
+        } elseif ($user) {
             LoginThrottle::clear($email);
 
             // Tvåstegsverifiering: lösenordet räcker inte, koden från appen krävs också
@@ -36,10 +40,10 @@ if (is_post() && config('auth.local_enabled', true)) {
 
             Auth::login($user);
             Auth::redirectAfterLogin();
+        } else {
+            LoginThrottle::fail($email);
+            $error = t('Fel e-post eller lösenord.');
         }
-
-        LoginThrottle::fail($email);
-        $error = t('Fel e-post eller lösenord.');
     }
 }
 

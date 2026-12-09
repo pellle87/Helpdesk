@@ -154,7 +154,9 @@ if (is_post()) {
 
         // Stänga av och nya återställningskoder kräver en giltig kod
         if (in_array($action, ['totp_disable', 'totp_regen'], true) && Totp::isEnabled($user)) {
-            if (Totp::verifyUser($user, $code) === null) {
+            if ($action === 'totp_disable' && !Mfa::canRemoveTotp($user)) {
+                flash('error', t('Tvåstegsverifiering krävs för ditt konto. Lägg till en passkey först om du vill stänga av koden från appen.'));
+            } elseif (Totp::verifyUser($user, $code) === null) {
                 flash('error', t('Fel kod. Försök igen.'));
             } elseif ($action === 'totp_disable') {
                 Totp::disable((int) $user['id']);
@@ -172,6 +174,11 @@ if (is_post()) {
     // Ta bort passkey
     // ---------------------------------------------------------
     if ($action === 'delete_passkey') {
+        if (!Mfa::canRemovePasskey($user)) {
+            flash('error', t('Tvåstegsverifiering krävs för ditt konto. Slå på kod från app eller lägg till en annan passkey innan du tar bort den här.'));
+            redirect('profile.php');
+        }
+
         Passkeys::delete((int) $user['id'], (int) ($_POST['passkey_id'] ?? 0));
 
         flash('success', t('Passkeyn är borttagen.'));
@@ -192,6 +199,17 @@ layout_header(t('Min profil'), 'profile');
 <div class="page-head">
     <h1><?= t('Min profil') ?></h1>
 </div>
+
+<?php if (Mfa::mustEnroll($user)): ?>
+    <div class="alert alert-warning">
+        <strong><?= t('Tvåstegsverifiering krävs') ?></strong><br>
+        <?php if (config('auth.passkeys_enabled', true)): ?>
+            <?= t('Slå på tvåstegsverifiering med en autentiseringsapp eller lägg till en passkey innan du kan använda helpdesken.') ?>
+        <?php else: ?>
+            <?= t('Slå på tvåstegsverifiering med en autentiseringsapp innan du kan använda helpdesken.') ?>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
 
 <?php foreach ($errors as $error): ?>
     <div class="alert alert-error"><?= h($error) ?></div>

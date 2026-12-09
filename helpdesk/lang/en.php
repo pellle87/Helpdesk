@@ -528,6 +528,8 @@ return [
         => 'That address cannot register here. Use your address at ',
     'Den planerade tiden hittades inte.'
         => 'The scheduled time was not found.',
+    'Den som omfattas måste slå på kod från en autentiseringsapp eller lägga till en passkey innan helpdesken går att använda. Gäller konton som loggar in med lösenord; Microsoft 365 och SSO styr MFA hos sin inloggning.'
+        => 'Those covered must turn on codes from an authenticator app or add a passkey before they can use the helpdesk. Applies to accounts that sign in with a password; Microsoft 365 and SSO handle MFA in their own sign-in.',
     'Denna månad'
         => 'This month',
     'Det finns inga artiklar att beställa just nu.'
@@ -552,12 +554,16 @@ return [
         => 'Your order',
     'Din beställning #{id} är godkänd av {name}'
         => 'Your order #{id} has been approved by {name}',
+    'Ditt konto kräver tvåstegsverifiering. Logga in med din passkey.'
+        => 'Your account requires two-step verification. Sign in with your passkey.',
     'Ditt konto är inaktiverat.'
         => 'Your account is disabled.',
     'Ditt lösenord är sparat och du är inloggad.'
         => 'Your password has been saved and you are signed in.',
     'Ditt lösenord är sparat. Ange koden från din autentiseringsapp för att logga in.'
         => 'Your password has been saved. Enter the code from your authenticator app to sign in.',
+    'Ditt lösenord är sparat. Logga in med din passkey.'
+        => 'Your password has been saved. Sign in with your passkey.',
     'Ditt ärende #{id} är mottaget'
         => 'Your ticket #{id} has been received',
     'Ditt ärende är inskickat och väntar på att tas emot av supporten. Du får ett mail när det är mottaget.'
@@ -1122,6 +1128,10 @@ return [
         => 'Copied!',
     'Krav i Entra ID'
         => 'Requirements in Entra ID',
+    'Krav på tvåstegsverifiering'
+        => 'Require two-step verification',
+    'Kraven på tvåstegsverifiering är sparade.'
+        => 'The two-step verification requirements have been saved.',
     'Kryptering'
         => 'Encryption',
     'Krypteringsnyckel'
@@ -1508,6 +1518,8 @@ return [
         => 'Operator',
     'Operatörer'
         => 'Operators',
+    'Operatörer och administratörer'
+        => 'Operators and administrators',
     'Ordningen på kategorierna på beställningssidan. Dra eller använd pilarna, och ändra namn direkt i listan. Kategorier utan artiklar kan tas bort.'
         => 'The order of the categories on the order page. Drag or use the arrows, and rename directly in the list. Categories without items can be deleted.',
     'Orsak'
@@ -1811,6 +1823,12 @@ return [
         => 'Turn on',
     'Slå på tvåstegsverifiering'
         => 'Turn on two-step verification',
+    'Slå på tvåstegsverifiering med en autentiseringsapp eller lägg till en passkey innan du kan använda helpdesken.'
+        => 'Turn on two-step verification with an authenticator app or add a passkey before you can use the helpdesk.',
+    'Slå på tvåstegsverifiering med en autentiseringsapp innan du kan använda helpdesken.'
+        => 'Turn on two-step verification with an authenticator app before you can use the helpdesk.',
+    'Slå på tvåstegsverifiering under Min profil först.'
+        => 'Turn on two-step verification under My profile first.',
     'Snittid'
         => 'Average time',
     'Snittid till första svar'
@@ -2051,6 +2069,12 @@ return [
         => 'Dim the background image',
     'Tvåstegsverifiering'
         => 'Two-step verification',
+    'Tvåstegsverifiering krävs'
+        => 'Two-step verification required',
+    'Tvåstegsverifiering krävs för ditt konto. Lägg till en passkey först om du vill stänga av koden från appen.'
+        => 'Two-step verification is required for your account. Add a passkey first if you want to turn off the code from the app.',
+    'Tvåstegsverifiering krävs för ditt konto. Slå på kod från app eller lägg till en annan passkey innan du tar bort den här.'
+        => 'Two-step verification is required for your account. Turn on codes from an app or add another passkey before removing this one.',
     'Tvåstegsverifiering är avstängd för användaren. Hen kan slå på den igen under Min profil.'
         => 'Two-step verification is turned off for the user. They can turn it on again under My profile.',
     'Tvåstegsverifiering är avstängd.'
