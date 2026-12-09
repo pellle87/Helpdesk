@@ -127,15 +127,13 @@ admin_nav('system');
     <div class="alert alert-<?= h($type) ?>"><?= h($message) ?></div>
 <?php endforeach; ?>
 
-<div class="grid-2">
-    <div class="card">
-        <h3><?= t('Inställningar') ?></h3>
-
-        <form method="post" class="form language-form">
+<div class="grid-2 system-grid">
+    <div class="stack">
+        <form method="post" class="card form language-form">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="language">
 
-            <h3 class="card-subhead"><?= t('Språk') ?></h3>
+            <h3><?= t('Språk') ?></h3>
             <label for="language"><?= t('Standardspråk') ?></label>
             <div class="inline-row">
                 <select id="language" name="language">
@@ -143,15 +141,15 @@ admin_nav('system');
                         <option value="<?= h($code) ?>" <?= I18n::defaultLanguage() === $code ? 'selected' : '' ?>><?= h($languageName) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <button type="submit" class="btn"><?= t('Spara') ?></button>
+                <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
             </div>
         </form>
 
-        <form method="post" class="form remote-support-form">
+        <form method="post" class="card form remote-support-form">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="remote_support">
 
-            <h3 class="card-subhead"><?= t('Fjärrsupport') ?></h3>
+            <h3><?= t('Fjärrsupport') ?></h3>
             <p class="hint"><?= t('Länken visas i menyn och uppe till höger på inloggningssidan.') ?></p>
 
             <label for="remote_support_name"><?= t('Namn') ?></label>
@@ -168,35 +166,11 @@ admin_nav('system');
             </div>
         </form>
 
-        <form method="post" class="form mfa-form">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="mfa">
-
-            <h3 class="card-subhead"><?= t('Krav på tvåstegsverifiering') ?></h3>
-            <?php
-            $mfaGroups = [
-                'user'     => t('Användare'),
-                'operator' => t('Operatörer och administratörer'),
-                'manager'  => t('Chefer'),
-            ];
-            ?>
-            <?php foreach ($mfaGroups as $group => $label): ?>
-                <label class="checkbox">
-                    <input type="checkbox" name="mfa[<?= h($group) ?>]" value="1" <?= Mfa::setting($group) ? 'checked' : '' ?>>
-                    <?= h($label) ?>
-                </label>
-            <?php endforeach; ?>
-
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
-            </div>
-        </form>
-
-        <form method="post" class="form registration-form">
+        <form method="post" class="card form registration-form">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="registration">
 
-            <h3 class="card-subhead"><?= t('Självregistrering') ?></h3>
+            <h3><?= t('Självregistrering') ?></h3>
 
             <?php if (!config('auth.local_enabled', true)): ?>
                 <div class="alert alert-error">
@@ -256,6 +230,30 @@ admin_nav('system');
             </div>
             <p class="hint"><?= t('Inställningarna för utskick och hämtning finns under') ?> <a href="<?= h(url('admin/mail.php')) ?>"><?= t('E-post') ?></a>.</p>
         </div>
+
+        <form method="post" class="card form mfa-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="mfa">
+
+            <h3><?= t('Krav på tvåstegsverifiering') ?></h3>
+            <?php
+            $mfaGroups = [
+                'user'     => t('Användare'),
+                'operator' => t('Operatörer och administratörer'),
+                'manager'  => t('Chefer'),
+            ];
+            ?>
+            <?php foreach ($mfaGroups as $group => $label): ?>
+                <label class="checkbox">
+                    <input type="checkbox" name="mfa[<?= h($group) ?>]" value="1" <?= Mfa::setting($group) ? 'checked' : '' ?>>
+                    <?= h($label) ?>
+                </label>
+            <?php endforeach; ?>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
+            </div>
+        </form>
 
         <div class="card">
             <h3><?= t('Systeminformation') ?></h3>

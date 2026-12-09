@@ -104,10 +104,7 @@ admin_nav('m365');
 ?>
 
 <div class="page-head">
-    <div>
-        <h1><?= t('Microsoft 365') ?></h1>
-        <p class="muted"><?= t('App-registrering, inloggning och roller för Microsoft-konton.') ?></p>
-    </div>
+    <h1><?= t('Microsoft 365') ?></h1>
 </div>
 
 <?php if (AppSettings::fromConfigFile('m365.client_secret')): ?>

@@ -71,10 +71,7 @@ admin_nav('branding');
 ?>
 
 <div class="page-head">
-    <div>
-        <h1><?= t('Utseende') ?></h1>
-        <p class="muted"><?= t('Namn, logga, färg och bakgrundsbilder. Ändringarna syns direkt för alla.') ?></p>
-    </div>
+    <h1><?= t('Utseende') ?></h1>
 </div>
 
 <form method="post" enctype="multipart/form-data" class="branding-form">

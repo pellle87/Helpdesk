@@ -45,10 +45,7 @@ admin_nav('api');
 ?>
 
 <div class="page-head">
-    <div>
-        <h1><?= t('API') ?></h1>
-        <p class="muted"><?= t('Låt andra system skapa ärenden, till exempel larm från VM Monitor.') ?></p>
-    </div>
+    <h1><?= t('API') ?></h1>
 </div>
 
 <?php if ($newToken): ?>

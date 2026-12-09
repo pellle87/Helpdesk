@@ -2689,10 +2689,6 @@ th.sortable:focus-visible {
 }
 
 /* Språkval på systemsidan */
-.language-form {
-    margin-top: 8px;
-}
-
 .inline-row {
     display: flex;
     gap: 8px;
@@ -3066,6 +3062,11 @@ th.sortable:focus-visible {
     flex-direction: column;
     gap: 20px;
     min-width: 0;
+}
+
+/* Avståndet mellan korten styrs av gap */
+.stack > .card {
+    margin-bottom: 0;
 }
 
 /* Sorterbar lista (Redigera katalog) */

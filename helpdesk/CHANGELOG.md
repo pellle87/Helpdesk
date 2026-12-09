@@ -2,6 +2,12 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.67
+
+- Administration → System: every setting (language, remote support, self-registration, two-step verification requirements) has its own card with its own Save button.
+- Administration: the same spacing under the heading on every page (Groups now matches Users), and the short descriptions under the headings on Microsoft 365, Tickets, Email, API and Appearance are removed.
+- Administration → Update: hovering over a missing ML-DSA check shows the version of the server's openssl command.
+
 ## 0.66
 
 - My profile: new layout. Passkeys and two-step verification share one card under Details, and Sign-ins sits under Change password.

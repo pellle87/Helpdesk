@@ -26,10 +26,7 @@ admin_nav('tickets');
 ?>
 
 <div class="page-head">
-    <div>
-        <h1><?= t('Ärenden') ?></h1>
-        <p class="muted"><?= t('Hur lösta och stängda ärenden hanteras.') ?></p>
-    </div>
+    <h1><?= t('Ärenden') ?></h1>
 </div>
 
 <div class="grid-2">

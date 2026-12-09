@@ -58,7 +58,9 @@ layout_header(t('Grupper'), 'admin');
 admin_nav('groups');
 ?>
 
-<h1><?= t('Grupper och behörigheter') ?></h1>
+<div class="page-head">
+    <h1><?= t('Grupper och behörigheter') ?></h1>
+</div>
 
 <?php foreach ($errors as $error): ?>
     <div class="alert alert-error"><?= h($error) ?></div>

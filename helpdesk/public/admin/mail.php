@@ -123,10 +123,7 @@ admin_nav('mail');
 ?>
 
 <div class="page-head">
-    <div>
-        <h1><?= t('E-post') ?></h1>
-        <p class="muted"><?= t('Ärenden från en Microsoft 365-brevlåda och mailnotiser till användarna.') ?></p>
-    </div>
+    <h1><?= t('E-post') ?></h1>
 </div>
 
 <?php foreach ($results as [$type, $message]): ?>

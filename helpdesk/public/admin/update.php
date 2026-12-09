@@ -400,7 +400,11 @@ docker compose up -d</pre>
             <?= t('Signerade uppdateringar') ?>:
             Ed25519 <?= ReleaseSignature::canVerifyEd25519() ? '<span class="ok">✔</span>' : '<span class="bad">✖</span>' ?>
             &middot; ML-DSA-65 (<?= t('post-kvant') ?>)
-            <?= ReleaseSignature::canVerifyMlDsa() ? '<span class="ok">✔</span>' : '<span class="bad">✖</span>' ?>
+            <?php if (ReleaseSignature::canVerifyMlDsa()): ?>
+                <span class="ok">✔</span>
+            <?php else: ?>
+                <span class="bad" title="openssl <?= h(ReleaseSignature::cliVersion() ?: '-') ?>">✖</span>
+            <?php endif; ?>
         </li>
         <li>
             <?= t('Utgående HTTPS (GitHub, Microsoft 365, mail m.m.)') ?>:
