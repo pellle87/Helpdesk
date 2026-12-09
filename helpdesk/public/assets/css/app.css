@@ -996,6 +996,63 @@ textarea {
     right: 0;
 }
 
+/* Vald person: visas som en bricka i stället för fältet */
+.recipient-chosen {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 6px 10px;
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    background: var(--surface-2, var(--surface));
+}
+
+.recipient-select.has-choice .recipient-chosen {
+    display: flex;
+}
+
+.recipient-select.has-choice #for_whom {
+    display: none;
+}
+
+.recipient-chosen-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.recipient-chosen-name,
+.recipient-chosen-email {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recipient-chosen-email {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.recipient-clear {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-muted);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.recipient-clear:hover {
+    background: var(--border);
+    color: var(--text);
+}
+
 .autocomplete-list li:hover,
 .autocomplete-list li.active {
     background: var(--surface-2);

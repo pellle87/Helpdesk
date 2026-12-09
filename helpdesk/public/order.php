@@ -198,11 +198,24 @@ layout_header(t('Beställ'), 'order');
                     </ul>
 
                     <label for="for_whom"><?= t('Beställs till') ?></label>
-                    <div class="recipient-select">
+                    <?php
+                    // Vald person (visas som en bricka, även efter ett fel i formuläret)
+                    $chosen = $forWhomId > 0 && Users::canSee($user, $forWhomId) ? Users::find($forWhomId) : null;
+                    ?>
+                    <div class="recipient-select <?= $chosen ? 'has-choice' : '' ?>">
                         <input type="text" id="for_whom" name="for_whom" autocomplete="off" maxlength="255"
-                               value="<?= h($info['for_whom']) ?>" placeholder="<?= h(t('Lämna tomt om det är till dig själv')) ?>">
-                        <input type="hidden" id="for_whom_id" name="for_whom_id" value="<?= $forWhomId ?: '' ?>">
+                               value="<?= h($chosen ? $chosen['name'] : $info['for_whom']) ?>" placeholder="<?= h(t('Lämna tomt om det är till dig själv')) ?>">
+                        <input type="hidden" id="for_whom_id" name="for_whom_id" value="<?= $chosen ? (int) $chosen['id'] : '' ?>">
                         <ul class="autocomplete-list recipient-results" hidden></ul>
+
+                        <div class="recipient-chosen">
+                            <span class="avatar small"><?= h($chosen ? mb_strtoupper(mb_substr($chosen['name'], 0, 1)) : '') ?></span>
+                            <span class="recipient-chosen-text">
+                                <strong class="recipient-chosen-name"><?= h($chosen['name'] ?? '') ?></strong>
+                                <span class="recipient-chosen-email"><?= h($chosen['email'] ?? '') ?></span>
+                            </span>
+                            <button type="button" class="recipient-clear" aria-label="<?= h(t('Ta bort')) ?>" title="<?= h(t('Ta bort')) ?>">&times;</button>
+                        </div>
                     </div>
 
                     <?php if ($companies): ?>

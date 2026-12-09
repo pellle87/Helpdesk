@@ -3389,7 +3389,21 @@
             $input.val(user.name);
             $id.val(user.id);
             $results.prop('hidden', true).empty();
+
+            // Visa personen som en bricka i stället för text i fältet
+            $box.find('.recipient-chosen .avatar').text(user.name.charAt(0).toUpperCase());
+            $box.find('.recipient-chosen-name').text(user.name);
+            $box.find('.recipient-chosen-email').text(user.email);
+            $box.addClass('has-choice');
         }
+
+        // Krysset tar bort valet och lämnar ett tomt fält
+        $box.on('click', '.recipient-clear', function () {
+            $input.val('');
+            $id.val('');
+            $box.removeClass('has-choice');
+            $input.trigger('focus');
+        });
 
         $input.on('input', function () {
             // Ändras texten gäller inte längre det valda namnet

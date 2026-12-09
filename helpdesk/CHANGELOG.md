@@ -2,6 +2,10 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.70
+
+- Order: a person chosen in "Order for" is shown as a card with initial, name and email address, with a cross to remove the choice, so it is clear that a user has been selected. The choice is kept if the form shows an error.
+
 ## 0.69
 
 Mobile improvements:
