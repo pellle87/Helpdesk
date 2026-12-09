@@ -33,6 +33,7 @@ return [
     'Ingen träff. Skriv hela e-postadressen för att skapa en ny användare.',
     'Inget att visa.',
     'Inget valt ännu.',
+    'Ja',
     'Kopierat!',
     'Kunde inte spara kommentaren.',
     'Kursiv (Ctrl+I)',

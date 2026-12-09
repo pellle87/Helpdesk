@@ -2,7 +2,8 @@
 # En image, två roller som väljs med kommandot:
 #   web    - nginx + php-fpm
 #   worker - hämtar mail, skickar mailkön och söker efter uppdateringar (var 60:e sekund)
-FROM php:8.3-fpm-bookworm
+# Debian trixie har OpenSSL 3.5: kvantsäker TLS (X25519MLKEM768) för utgående anslutningar och ML-DSA för signerade releaser
+FROM php:8.3-fpm-trixie
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
@@ -13,6 +14,7 @@ RUN apt-get update \
         libjpeg62-turbo-dev \
         libwebp-dev \
         curl \
+        openssl \
         mariadb-client \
         ca-certificates \
         util-linux \

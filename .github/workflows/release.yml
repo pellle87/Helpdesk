@@ -40,7 +40,26 @@ jobs:
           ./make-release.sh
           cp "Helpdesk_${VER}.zip" helpdesk.zip
 
-      - name: Release notes från CHANGELOG.md
+      # Ed25519 + ML-DSA-65 (post-kvant), kontrolleras av uppdateraren i helpdesken.
+      # Node.js 24 har OpenSSL 3.5, som har ML-DSA.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Signera releasen
+        env:
+          HELPDESK_SIGN_ED25519: ${{ secrets.HELPDESK_SIGN_ED25519 }}
+          HELPDESK_SIGN_MLDSA: ${{ secrets.HELPDESK_SIGN_MLDSA }}
+        run: |
+          if [ -z "$HELPDESK_SIGN_ED25519" ] || [ -z "$HELPDESK_SIGN_MLDSA" ]; then
+            echo "::warning::Signeringsnycklarna HELPDESK_SIGN_ED25519 / HELPDESK_SIGN_MLDSA saknas - releasen signeras INTE och uppdateraren (0.56+) vägrar installera den."
+            exit 0
+          fi
+          node tools/sign-release.mjs "Helpdesk_${VER}.zip"
+          node tools/sign-release.mjs helpdesk.zip
+
+      # Release notes från CHANGELOG.md (skrivs på engelska)
+      - name: Release notes
         run: |
           awk -v v="$VER" '
             $0 ~ "^## " v "( |$)" { found = 1; next }
@@ -53,10 +72,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          FILES=("Helpdesk_${VER}.zip" helpdesk.zip)
+          [ -f "Helpdesk_${VER}.zip.sig" ] && FILES+=("Helpdesk_${VER}.zip.sig" helpdesk.zip.sig)
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "Helpdesk_${VER}.zip" helpdesk.zip --clobber
+            gh release upload "$TAG" "${FILES[@]}" --clobber
           else
-            gh release create "$TAG" "Helpdesk_${VER}.zip" helpdesk.zip \
+            gh release create "$TAG" "${FILES[@]}" \
               --target "$GITHUB_SHA" \
               --title "Helpdesk ${VER}" \
               --notes-file notes.txt

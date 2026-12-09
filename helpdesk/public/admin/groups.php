@@ -207,7 +207,7 @@ admin_nav('groups');
         </form>
 
         <?php if ($form['id']): ?>
-            <form method="post" class="card form" onsubmit="return confirm(<?= h(json_encode(t('Ta bort gruppen?'))) ?>);">
+            <form method="post" class="card form confirm" data-confirm="<?= t('Ta bort gruppen?') ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="delete">
                 <p class="muted small"><?= t('Behörigheter och instruktioner kopplade till gruppen tas också bort.') ?></p>

@@ -42,6 +42,87 @@
     /**
      * POST till api.php och returnera ett jQuery-promise.
      */
+    // ------------------------------------------------------------------
+    // Dialoger i helpdeskens stil i stället för webbläsarens confirm/alert
+    // ------------------------------------------------------------------
+
+    /**
+     * Visa en dialog. Returnerar ett löfte som blir true (OK) eller false (Avbryt/Escape).
+     * options: { ok: 'Ta bort', cancel: 'Avbryt', danger: true, alert: false }
+     */
+    function uiDialog(message, options) {
+        options = options || {};
+
+        var deferred = $.Deferred();
+        var dialog   = document.createElement('dialog');
+        var $dialog  = $(dialog).addClass('dialog ui-dialog');
+        var $text    = $('<p class="ui-dialog-text">').text(message);
+        var $actions = $('<div class="form-actions">');
+        var $ok      = $('<button type="button" class="btn">')
+            .addClass(options.danger ? 'btn-danger' : 'btn-primary')
+            .text(options.ok || (options.alert ? 'OK' : t('Ja')));
+
+        if (!options.alert) {
+            $actions.append($('<button type="button" class="btn ui-dialog-cancel">').text(options.cancel || t('Avbryt')));
+        }
+
+        $actions.append($ok);
+        $dialog.append($text, $actions).appendTo('body');
+
+        function close(result) {
+            if (dialog.open) {
+                dialog.close();
+            }
+
+            $dialog.remove();
+            deferred.resolve(result);
+        }
+
+        $ok.on('click', function () {
+            close(true);
+        });
+
+        $dialog.find('.ui-dialog-cancel').on('click', function () {
+            close(false);
+        });
+
+        // Escape stänger utan att bekräfta
+        dialog.addEventListener('cancel', function (e) {
+            e.preventDefault();
+            close(!!options.alert);
+        });
+
+        dialog.showModal();
+        $ok.trigger('focus');
+
+        return deferred.promise();
+    }
+
+    function uiConfirm(message, options) {
+        options = options || {};
+
+        var isDelete = /^(ta bort|radera|delete|remove)/i.test($.trim(message));
+
+        // Borttagning får en röd knapp med texten "Ta bort"
+        if (options.danger === undefined) {
+            options.danger = isDelete;
+        }
+
+        if (!options.ok && isDelete) {
+            options.ok = t('Ta bort');
+        }
+
+        return uiDialog(message, options);
+    }
+
+    function uiAlert(message) {
+        return uiDialog(message, { alert: true });
+    }
+
+    // Även kod utanför den här filen får samma dialoger
+    window.uiConfirm = uiConfirm;
+    window.uiAlert   = uiAlert;
+
     function api(action, data) {
         return $.ajax({
             url: baseUrl + '/api.php?action=' + encodeURIComponent(action),
@@ -50,7 +131,7 @@
             dataType: 'json'
         }).fail(function (xhr) {
             var message = (xhr.responseJSON && xhr.responseJSON.error) || t('Något gick fel. Försök igen.');
-            alert(message);
+            uiAlert(message);
         });
     }
 
@@ -74,11 +155,35 @@
         }
     });
 
-    // Bekräftelse före formulär skickas
+    // Bekräftelse före formulär skickas. Efter OK skickas formuläret igen
+    // med samma knapp, så att knappens namn och värde följer med.
     $(document).on('submit', 'form.confirm', function (e) {
-        if (!window.confirm($(this).data('confirm') || t('Är du säker?'))) {
-            e.preventDefault();
+        var form      = this;
+        var submitter = e.originalEvent && e.originalEvent.submitter;
+
+        if ($(form).data('confirmed')) {
+            $(form).removeData('confirmed');
+            return;
         }
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        uiConfirm($(form).data('confirm') || t('Är du säker?'), {
+            danger: $(submitter || form).is('.btn-danger') || undefined
+        }).done(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            $(form).data('confirmed', true);
+
+            if (form.requestSubmit) {
+                form.requestSubmit(submitter || undefined);
+            } else {
+                form.submit();
+            }
+        });
     });
 
     // Uppdatering: visa förlopp och lås knapparna (efter ev. bekräftelse)
@@ -262,7 +367,7 @@
             $form.trigger('reset');
             window.location.reload();
         }).fail(function (xhr) {
-            alert((xhr.responseJSON && xhr.responseJSON.error) || t('Kunde inte spara kommentaren.'));
+            uiAlert((xhr.responseJSON && xhr.responseJSON.error) || t('Kunde inte spara kommentaren.'));
             $button.prop('disabled', false).text(t('Skicka'));
         });
     });
@@ -294,7 +399,7 @@
             return false;
         }
 
-        alert(open === 1
+        uiAlert(open === 1
             ? t('Checklistan måste vara klar innan ärendet kan lösas. 1 punkt återstår.')
             : t('Checklistan måste vara klar innan ärendet kan lösas. {count} punkter återstår.', { count: open }));
 
@@ -414,15 +519,19 @@
     });
 
     $('.remove-participant').on('click', function () {
-        if (!window.confirm(t('Ta bort deltagaren från ärendet?'))) {
-            return;
-        }
+        var userId = $(this).data('user');
 
-        api('remove_participant', {
-            ticket_id: ticketId,
-            user_id: $(this).data('user')
-        }).done(function () {
-            window.location.reload();
+        uiConfirm(t('Ta bort deltagaren från ärendet?')).done(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            api('remove_participant', {
+                ticket_id: ticketId,
+                user_id: userId
+            }).done(function () {
+                window.location.reload();
+            });
         });
     });
 
@@ -859,7 +968,7 @@
                 $kbBody.val($kbBody.val().replace(placeholder, res.tag));
             }).fail(function (xhr) {
                 $kbBody.val($kbBody.val().replace(placeholder, ''));
-                alert((xhr.responseJSON && xhr.responseJSON.error) || t('Bilden kunde inte laddas upp.'));
+                uiAlert((xhr.responseJSON && xhr.responseJSON.error) || t('Bilden kunde inte laddas upp.'));
             });
         });
     }
@@ -967,15 +1076,21 @@
         }
 
         function remove(ids, question) {
-            if (!ids.length || !window.confirm(question)) {
+            if (!ids.length) {
                 return;
             }
 
-            api('kb_image_delete', { ids: ids }).done(function () {
-                images = images.filter(function (image) {
-                    return ids.indexOf(image.id) === -1;
+            uiConfirm(question).done(function (ok) {
+                if (!ok) {
+                    return;
+                }
+
+                api('kb_image_delete', { ids: ids }).done(function () {
+                    images = images.filter(function (image) {
+                        return ids.indexOf(image.id) === -1;
+                    });
+                    render();
                 });
-                render();
             });
         }
 
@@ -1050,7 +1165,7 @@
                     contentType: false,
                     dataType: 'json'
                 }).fail(function (xhr) {
-                    alert((xhr.responseJSON && xhr.responseJSON.error) || t('Bilden kunde inte laddas upp.'));
+                    uiAlert((xhr.responseJSON && xhr.responseJSON.error) || t('Bilden kunde inte laddas upp.'));
                 }).always(function () {
                     left--;
 
@@ -1173,7 +1288,7 @@
             }).length;
 
             if (exists) {
-                alert('Gruppen finns redan i listan.');
+                uiAlert('Gruppen finns redan i listan.');
                 return;
             }
 
@@ -1202,7 +1317,7 @@
             var value = $search.val().trim();
 
             if (!guidRe.test(value)) {
-                alert('Klistra in gruppens Object ID (ett GUID), eller sök på namnet och välj i listan.');
+                uiAlert('Klistra in gruppens Object ID (ett GUID), eller sök på namnet och välj i listan.');
                 return;
             }
 
@@ -1343,7 +1458,7 @@
     }
 
     function passkeyError(xhr) {
-        alert((xhr && xhr.responseJSON && xhr.responseJSON.error) || t('Passkey-åtgärden misslyckades.'));
+        uiAlert((xhr && xhr.responseJSON && xhr.responseJSON.error) || t('Passkey-åtgärden misslyckades.'));
     }
 
     var passkeysSupported = !!(window.PublicKeyCredential && navigator.credentials);
@@ -1351,7 +1466,7 @@
     // Logga in med passkey
     $('#passkey-login').on('click', function () {
         if (!passkeysSupported) {
-            alert('Din webbläsare stöder inte passkeys.');
+            uiAlert('Din webbläsare stöder inte passkeys.');
             return;
         }
 
@@ -1377,7 +1492,7 @@
     // Registrera ny passkey på profilsidan
     $('#passkey-register').on('click', function () {
         if (!passkeysSupported) {
-            alert('Din webbläsare stöder inte passkeys.');
+            uiAlert('Din webbläsare stöder inte passkeys.');
             return;
         }
 
@@ -1396,7 +1511,7 @@
                 var response = cred.response;
 
                 if (typeof response.getPublicKey !== 'function' || !response.getPublicKey()) {
-                    alert('Webbläsaren är för gammal för passkeys. Uppdatera och försök igen.');
+                    uiAlert('Webbläsaren är för gammal för passkeys. Uppdatera och försök igen.');
                     return;
                 }
 
@@ -2417,7 +2532,7 @@
                         img.parentNode.removeChild(img);
                     }
 
-                    alert((xhr.responseJSON && xhr.responseJSON.error) || t('Bilden kunde inte laddas upp.'));
+                    uiAlert((xhr.responseJSON && xhr.responseJSON.error) || t('Bilden kunde inte laddas upp.'));
                     sync();
                 });
             });
@@ -3509,9 +3624,22 @@
 
     // Knappar med data-confirm frågar innan formuläret skickas
     $(document).on('click', 'button[data-confirm]', function (e) {
-        if (!window.confirm($(this).data('confirm'))) {
-            e.preventDefault();
+        var button = this;
+
+        if ($(button).data('confirmed')) {
+            $(button).removeData('confirmed');
+            return;
         }
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        uiConfirm($(button).data('confirm')).done(function (ok) {
+            if (ok) {
+                $(button).data('confirmed', true);
+                button.click();
+            }
+        });
     });
 
     // Utseende: visa värdet för nedtoning medan man drar
@@ -3669,18 +3797,22 @@
             }).done(function () {
                 window.location.reload();
             }).fail(function (xhr) {
-                alert((xhr.responseJSON && xhr.responseJSON.error) || t('Något gick fel. Försök igen.'));
+                uiAlert((xhr.responseJSON && xhr.responseJSON.error) || t('Något gick fel. Försök igen.'));
                 $button.prop('disabled', false);
             });
         });
 
         $('.schedule-delete').on('click', function () {
-            if (!window.confirm(t('Ta bort den planerade tiden?'))) {
-                return;
-            }
+            var scheduleId = $(this).data('id');
 
-            api('delete_schedule', { ticket_id: ticketId, schedule_id: $(this).data('id') }).done(function () {
-                window.location.reload();
+            uiConfirm(t('Ta bort den planerade tiden?')).done(function (ok) {
+                if (!ok) {
+                    return;
+                }
+
+                api('delete_schedule', { ticket_id: ticketId, schedule_id: scheduleId }).done(function () {
+                    window.location.reload();
+                });
             });
         });
     }

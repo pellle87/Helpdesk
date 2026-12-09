@@ -1,4 +1,14 @@
-# Ändringslogg
+# Changelog
+
+Release notes are written in English from 0.58 (older entries are in Swedish).
+
+## 0.58
+
+- Post-quantum preparation. The container image is now built on Debian trixie (OpenSSL 3.5), so outgoing HTTPS from the helpdesk (GitHub, Microsoft 365, mail etc.) uses hybrid quantum-safe key exchange (X25519MLKEM768) when the other side supports it.
+- Signed releases. Every release zip is signed with Ed25519 and ML-DSA-65 (FIPS 204, post-quantum). The in-app updater checks the signature before installing and refuses unsigned or tampered releases. ML-DSA is checked when OpenSSL 3.5+ is available; otherwise it is shown as not checked. Manually uploaded zip files are installed as before.
+- New Cryptography section under Administration > Update that shows what the installation supports.
+- Confirmations and messages (for example when deleting a backup) now use a dialog that matches the rest of the helpdesk instead of the browser's own pop-up. Delete actions get a red button, and Escape or Cancel closes the dialog.
+- Release notes are now written in English.
 
 ## 0.57
 

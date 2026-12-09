@@ -79,6 +79,8 @@ return [
         => '). Email and password are managed there.',
     '). Så länge ärendet är öppet läggs nya händelser som kommentarer i det, i stället för nya ärenden.'
         => '). While the ticket is open, new events are added to it as comments instead of creating new tickets.',
+    '+ Lägg till bolag'
+        => '+ Add company',
     '+ Lägg till checklista'
         => '+ Add checklist',
     '+ Lägg till textfält'
@@ -177,6 +179,8 @@ return [
         => 'The algorithm is not supported.',
     'Alla'
         => 'All',
+    'Alla (välj bolag eller grupper för att begränsa)'
+        => 'Everyone (pick companies or groups to restrict)',
     'Alla bilder'
         => 'All images',
     'Alla bilder som laddats upp till instruktionerna. Bilder som inte används i någon instruktion kan tas bort.'
@@ -441,10 +445,16 @@ return [
         => 'Blue',
     'Bolag'
         => 'Company',
+    'Bolag och grupper'
+        => 'Companies and groups',
+    'Bolag och leveransadresser'
+        => 'Companies and delivery addresses',
     'Bolag:'
         => 'Company:',
     'Bolagen är sparade.'
         => 'The companies have been saved.',
+    'Borttagen användare'
+        => 'Deleted user',
     'Brevlåda'
         => 'Mailbox',
     'Brevlådan ska vara en e-postadress.'
@@ -490,6 +500,8 @@ return [
         => 'Database restored ({count} SQL statements).',
     'De anställda som cheferna ansvarar för.'
         => 'The employees the managers are responsible for.',
+    'De publika signeringsnycklarna saknas i keys/.'
+        => 'The public signing keys are missing in keys/.',
     'Deltagare'
         => 'Participants',
     'Deltagare ser ärendet och får mail när något skrivs.'
@@ -588,6 +600,8 @@ return [
         => 'The email address has been changed. Use the new address when you sign in.',
     'E-postinställningarna är sparade. Lösenord lagras krypterade.'
         => 'The email settings have been saved. Passwords are stored encrypted.',
+    'Ed25519-signaturen är ogiltig. Uppdateringen stoppades.'
+        => 'The Ed25519 signature is invalid. The update was stopped.',
     'Ej godkänd av chef'
         => 'Not approved by manager',
     'Ej tilldelad'
@@ -615,8 +629,6 @@ return [
         => 'A reset link has been sent to ',
     'Enskilda personer'
         => 'Individual people',
-    'Ett bolag per rad. Finns det bolag här måste beställaren välja ett. Är listan tom visas inget val.'
-        => 'One company per line. If companies are listed here, the person ordering must choose one. If the list is empty, no choice is shown.',
     'Ett fel uppstod.'
         => 'An error occurred.',
     'Ett ok-meddelande löser ärendet (om det är valt på token) eller lägger en kommentar.'
@@ -667,6 +679,8 @@ return [
         => 'The file type of ',
     'Finns adressen redan, t.ex. från ett inkommet mail, får personen en länk för att välja lösenord i stället.'
         => 'If the address already exists, e.g. from an incoming email, the person gets a link to choose a password instead.',
+    'Finns det bolag här måste beställaren välja ett. Är listan tom visas inget val. Varje bolag blir också en grupp, och nya grupper blir bolag. Lägg till flera leveransadresser per bolag, en per rad. Beställaren väljer sedan bland bolagets adresser.'
+        => 'If there are companies here, the orderer must pick one. If the list is empty, no choice is shown. Every company also becomes a group, and new groups become companies. Add several delivery addresses per company, one per line. The orderer then picks from the company\'s addresses.',
     'Finns inte adressen skapas användaren automatiskt och får mail om ärendet.'
         => 'If the address does not exist, the user is created automatically and gets an email about the ticket.',
     'Flest ärenden'
@@ -717,6 +731,8 @@ return [
         => 'First response',
     'Försök igen med misslyckade'
         => 'Retry failed',
+    'Gata 1, 123 45 Ort'
+        => 'Street 1, 123 45 City',
     'Gata, postnummer och ort. Lämna tomt för vanlig arbetsplats.'
         => 'Street, postcode and city. Leave empty for your usual workplace.',
     'Genomstruken'
@@ -1036,6 +1052,14 @@ return [
         => 'Comment',
     'Kommentaren kan inte vara tom.'
         => 'The comment cannot be empty.',
+    'Kommentaren är borttagen.'
+        => 'The comment is deleted.',
+    'Kommentaren är sparad.'
+        => 'The comment is saved.',
+    'Kommentarer'
+        => 'Comments',
+    'Kommentera'
+        => 'Comment',
     'Konto från M365/SSO: namn skrivs över vid nästa inloggning.'
         => 'Account from M365/SSO: the name is overwritten at the next sign-in.',
     'Konto:'
@@ -1110,6 +1134,8 @@ return [
         => 'Delivery address',
     'Leveransadress:'
         => 'Delivery address:',
+    'Leveransadresser (en per rad)'
+        => 'Delivery addresses (one per line)',
     'Lila'
         => 'Purple',
     'Listan hittades inte.'
@@ -1234,6 +1260,8 @@ return [
         => 'M365 sign-in',
     'MB per fil.'
         => 'MB per file.',
+    'ML-DSA-65-signaturen (post-kvant) är ogiltig. Uppdateringen stoppades.'
+        => 'The ML-DSA-65 (post-quantum) signature is invalid. The update was stopped.',
     'Mail'
         => 'Email',
     'Mailhämtning'
@@ -1534,6 +1562,8 @@ return [
         => 'Registration',
     'Releasen saknar en zip-fil.'
         => 'The release has no zip file.',
+    'Releasen saknar signatur (.sig) och installeras inte. Ladda upp zip-filen manuellt om du litar på den.'
+        => 'The release has no signature (.sig) and will not be installed. Upload the zip file manually if you trust it.',
     'Releasens tagg är inte ett versionsnummer: '
         => 'The release tag is not a version number: ',
     'Releaser på GitHub'
@@ -1605,8 +1635,20 @@ return [
         => 'The page responded with error code {status}. The store may block automatic fetching; upload the image yourself instead.',
     'Sidan är för stor.'
         => 'The page is too large.',
+    'Signaturen gäller en annan fil.'
+        => 'The signature is for a different file.',
+    'Signaturen kan inte kontrolleras: PHP saknar sodium och openssl-kommandot finns inte. Ladda ner zip-filen och ladda upp den manuellt.'
+        => 'The signature cannot be checked: PHP lacks sodium and the openssl command is missing. Download the zip file and upload it manually.',
+    'Signaturen kunde inte hämtas från GitHub: '
+        => 'The signature could not be fetched from GitHub: ',
     'Signaturen kunde inte verifieras.'
         => 'The signature could not be verified.',
+    'Signaturfilen är ogiltig.'
+        => 'The signature file is invalid.',
+    'Signerad av Helpdesk-projektet'
+        => 'Signed by the Helpdesk project',
+    'Signerade uppdateringar'
+        => 'Signed updates',
     'Självregistrering'
         => 'Self-registration',
     'Skapa'
@@ -1686,6 +1728,8 @@ return [
         => 'Sending...',
     'Skriv'
         => 'Write',
+    'Skriv en kommentar'
+        => 'Write a comment',
     'Skriv ett meddelande till användaren.'
         => 'Write a message to the user.',
     'Skriv ett svar... (klistra in bilder direkt)'
@@ -1787,6 +1831,8 @@ return [
         => 'Search',
     'Sök bland avklarade: ämne, text, namn eller #nummer'
         => 'Search completed: subject, text, name or #number',
+    'Sök bolag eller grupp'
+        => 'Search company or group',
     'Sök efter uppdatering'
         => 'Check for updates',
     'Sök namn eller e-post'
@@ -1843,6 +1889,8 @@ return [
         => 'Delete the category?',
     'Ta bort kolumn'
         => 'Delete column',
+    'Ta bort kommentaren?'
+        => 'Delete the comment?',
     'Ta bort listan'
         => 'Delete list',
     'Ta bort listan och alla punkter i den?'
@@ -1931,6 +1979,8 @@ return [
         => 'Dim the background image',
     'Typ'
         => 'Type',
+    'Töm namnet för att ta bort ett bolag ur listan (gruppen finns kvar).'
+        => 'Clear the name to remove a company from the list (the group remains).',
     'Underlaget är ärenden som skickades in under perioden. "Klara under perioden" räknar alla ärenden som blev
     lösta eller stängda under perioden, oavsett när de skickades in. Excel-filen innehåller alla ärenden med tider,
     orsak och lösning, och ett blad per gruppering.'
@@ -1971,6 +2021,8 @@ return [
         => 'No reason',
     'Utan val ser alla Beställ. Väljer du grupper eller personer ser bara de sidan. Operatörer ser den alltid.'
         => 'With nothing selected, everyone sees Order. If you select groups or people, only they see the page. Operators always see it.',
+    'Utgående HTTPS (GitHub, Microsoft 365, mail m.m.)'
+        => 'Outgoing HTTPS (GitHub, Microsoft 365, mail etc.)',
     'Utmaningen stämmer inte. Försök igen.'
         => 'The challenge does not match. Please try again.',
     'Utseende'
@@ -1981,6 +2033,8 @@ return [
         => 'Sending',
     'Vad löste problemet?'
         => 'What solved the problem?',
+    'Vanlig arbetsplats (ingen särskild adress)'
+        => 'Regular workplace (no specific address)',
     'Varav klara'
         => 'Of which done',
     'Vem får se instruktionen'
@@ -2023,6 +2077,8 @@ return [
         => 'Choose or type a new group',
     'Välj eller skriv en ny, t.ex. Nätverk'
         => 'Choose or type a new one, e.g. Network',
+    'Välj en av bolagets leveransadresser.'
+        => 'Pick one of the company\'s delivery addresses.',
     'Välj en orsak.'
         => 'Choose a reason.',
     'Välj ett lösenord här'
@@ -2061,8 +2117,12 @@ return [
         => 'Value',
     'Webben'
         => 'Web',
+    'Webbgränssnittets HTTPS hanteras av din proxy (t.ex. Nginx Proxy Manager) och kräver OpenSSL 3.5 där för post-kvant.'
+        => 'The web interface HTTPS is handled by your proxy (e.g. Nginx Proxy Manager) and needs OpenSSL 3.5 there for post-quantum.',
     'Webbservern saknar skrivrätt'
         => 'The web server lacks write permission',
+    'Zip-filen stämmer inte med signaturen (SHA-256 skiljer sig).'
+        => 'The zip file does not match the signature (SHA-256 differs).',
     'april'
         => 'April',
     'augusti'
@@ -2109,14 +2169,22 @@ return [
         => 'in config.php), so registration does not work.',
     'ingen'
         => 'none',
+    'inte kontrollerad (kräver OpenSSL 3.5)'
+        => 'not checked (needs OpenSSL 3.5)',
     'januari'
         => 'January',
     'juli'
         => 'July',
     'juni'
         => 'June',
+    'klassisk nyckelutväxling (kräver OpenSSL 3.5 för post-kvant)'
+        => 'classic key exchange (needs OpenSSL 3.5 for post-quantum)',
     'konton loggar in med Microsoft 365.'
         => 'accounts sign in with Microsoft 365.',
+    'kräver OpenSSL 3.5'
+        => 'needs OpenSSL 3.5',
+    'kvantsäker nyckelutväxling (X25519MLKEM768) när mottagaren stöder det'
+        => 'quantum-safe key exchange (X25519MLKEM768) when the other side supports it',
     'lör'
         => 'Sat',
     'lösta ärenden som väntar.'
@@ -2140,6 +2208,8 @@ return [
         => 'Wed',
     'organisationens inloggning (SSO)'
         => 'your organization\'s sign-in (SSO)',
+    'post-kvant'
+        => 'post-quantum',
     'programbehörigheten'
         => 'the application permission',
     'rapportör'
@@ -2162,6 +2232,8 @@ return [
         => 'e.g. Mobile phones',
     't.ex. Så ansluter du till VPN hemifrån'
         => 'e.g. How to connect to the VPN from home',
+    't.ex. en fråga, en rättelse eller ett tips till andra'
+        => 'e.g. a question, a correction or a tip for others',
     'tecken)'
         => 'characters)',
     'till:'
@@ -2230,6 +2302,8 @@ return [
         => '{name} assigned ticket #{id} to you',
     '{name} är för stor (max {size}).'
         => '{name} is too large (max {size}).',
+    '{n} valda'
+        => '{n} selected',
     '{who} angav orsak: {new}'
         => '{who} set the reason: {new}',
     '{who} avvisade ärendet'
@@ -2388,44 +2462,4 @@ return [
         => '− column',
     '− rad'
         => '− row',
-    'Bolag och grupper'
-        => 'Companies and groups',
-    'Alla (välj bolag eller grupper för att begränsa)'
-        => 'Everyone (pick companies or groups to restrict)',
-    '{n} valda'
-        => '{n} selected',
-    'Sök bolag eller grupp'
-        => 'Search company or group',
-    'Kommentarer'
-        => 'Comments',
-    'Kommentaren är sparad.'
-        => 'The comment is saved.',
-    'Kommentaren är borttagen.'
-        => 'The comment is deleted.',
-    'Borttagen användare'
-        => 'Deleted user',
-    'Ta bort kommentaren?'
-        => 'Delete the comment?',
-    'Skriv en kommentar'
-        => 'Write a comment',
-    't.ex. en fråga, en rättelse eller ett tips till andra'
-        => 'e.g. a question, a correction or a tip for others',
-    'Kommentera'
-        => 'Comment',
-    'Bolag och leveransadresser'
-        => 'Companies and delivery addresses',
-    'Finns det bolag här måste beställaren välja ett. Är listan tom visas inget val. Varje bolag blir också en grupp, och nya grupper blir bolag. Lägg till flera leveransadresser per bolag, en per rad. Beställaren väljer sedan bland bolagets adresser.'
-        => 'If there are companies here, the orderer must pick one. If the list is empty, no choice is shown. Every company also becomes a group, and new groups become companies. Add several delivery addresses per company, one per line. The orderer then picks from the company\'s addresses.',
-    'Leveransadresser (en per rad)'
-        => 'Delivery addresses (one per line)',
-    'Gata 1, 123 45 Ort'
-        => 'Street 1, 123 45 City',
-    'Töm namnet för att ta bort ett bolag ur listan (gruppen finns kvar).'
-        => 'Clear the name to remove a company from the list (the group remains).',
-    '+ Lägg till bolag'
-        => '+ Add company',
-    'Välj en av bolagets leveransadresser.'
-        => 'Pick one of the company\'s delivery addresses.',
-    'Vanlig arbetsplats (ingen särskild adress)'
-        => 'Regular workplace (no specific address)',
 ];

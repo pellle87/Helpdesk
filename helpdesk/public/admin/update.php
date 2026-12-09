@@ -79,7 +79,12 @@ if (is_post()) {
                     throw new RuntimeException(t('Releasen saknar en zip-fil.'));
                 }
 
-                update_run(Updater::download($release['url']));
+                // Releasen måste vara signerad (Ed25519 + ML-DSA-65) innan den installeras
+                $file      = Updater::download($release['url']);
+                $signature = Updater::verifyDownload($release, $file);
+
+                update_run($file);
+                array_unshift($_SESSION['update_log'], '🔏 ' . t('Signerad av Helpdesk-projektet') . ': ' . implode(' · ', $signature));
                 break;
 
             // Installera från en uppladdad zip i ett steg
@@ -360,6 +365,28 @@ docker compose up -d</pre>
 
         <button type="submit" class="btn btn-small"><?= t('Spara') ?></button>
     </form>
+</div>
+
+<div class="card crypto-card">
+    <h3><?= t('Kryptering') ?></h3>
+    <ul class="crypto-list">
+        <li>
+            <?= t('Signerade uppdateringar') ?>:
+            Ed25519 <?= ReleaseSignature::canVerifyEd25519() ? '<span class="ok">✔</span>' : '<span class="bad">✖</span>' ?>
+            &middot; ML-DSA-65 (<?= t('post-kvant') ?>)
+            <?= ReleaseSignature::canVerifyMlDsa() ? '<span class="ok">✔</span>' : '<span class="muted">' . h(t('kräver OpenSSL 3.5')) . '</span>' ?>
+        </li>
+        <li>
+            <?= t('Utgående HTTPS (GitHub, Microsoft 365, mail m.m.)') ?>:
+            <?= h(ReleaseSignature::tlsLibrary() ?: '-') ?> &ndash;
+            <?php if (ReleaseSignature::postQuantumTls()): ?>
+                <span class="ok"><?= t('kvantsäker nyckelutväxling (X25519MLKEM768) när mottagaren stöder det') ?></span>
+            <?php else: ?>
+                <span class="muted"><?= t('klassisk nyckelutväxling (kräver OpenSSL 3.5 för post-kvant)') ?></span>
+            <?php endif; ?>
+        </li>
+    </ul>
+    <p class="hint"><?= t('Webbgränssnittets HTTPS hanteras av din proxy (t.ex. Nginx Proxy Manager) och kräver OpenSSL 3.5 där för post-kvant.') ?></p>
 </div>
 
 <?php layout_footer(); ?>

@@ -193,11 +193,23 @@ class Updater
         }
 
         // Föredra Helpdesk_<version>.zip, annars GitHubs källkods-zip
-        $url = '';
+        $url  = '';
+        $name = '';
 
         foreach ((array) ($json['assets'] ?? []) as $asset) {
             if (preg_match('/^helpdesk[_-].*\.zip$/i', (string) ($asset['name'] ?? '')) && !empty($asset['browser_download_url'])) {
-                $url = (string) $asset['browser_download_url'];
+                $url  = (string) $asset['browser_download_url'];
+                $name = (string) $asset['name'];
+                break;
+            }
+        }
+
+        // Signaturen till zip-filen (<zip>.sig), se ReleaseSignature
+        $sig = '';
+
+        foreach ((array) ($json['assets'] ?? []) as $asset) {
+            if ($name !== '' && (string) ($asset['name'] ?? '') === $name . '.sig' && !empty($asset['browser_download_url'])) {
+                $sig = (string) $asset['browser_download_url'];
                 break;
             }
         }
@@ -209,6 +221,8 @@ class Updater
         return [
             'version' => $version,
             'url'     => str_starts_with($url, 'https://') ? $url : '',
+            'name'    => $name,
+            'sig'     => str_starts_with($sig, 'https://') ? $sig : '',
             'notes'   => (string) ($json['body'] ?? ''),
             'page'    => (string) ($json['html_url'] ?? ''),
         ];
@@ -279,6 +293,32 @@ class Updater
 
         foreach (DB::all("SELECT * FROM users WHERE role = 'admin' AND is_active = 1") as $admin) {
             Mailer::queue($admin['email'], $admin['name'], t('Ny version av Helpdesk: ') . $release['version'], $html);
+        }
+    }
+
+    /**
+     * Hämta signaturen för releasen och kontrollera den nedladdade zip-filen.
+     * Kastar RuntimeException (och tar bort filen) om den inte får installeras.
+     *
+     * @return string[] Vad som kontrollerades
+     */
+    public static function verifyDownload(array $release, string $file): array
+    {
+        try {
+            if ($release['sig'] === '') {
+                throw new RuntimeException(t('Releasen saknar signatur (.sig) och installeras inte. Ladda upp zip-filen manuellt om du litar på den.'));
+            }
+
+            [$code, $body, $error] = self::githubGet($release['sig']);
+
+            if ($code !== 200) {
+                throw new RuntimeException(t('Signaturen kunde inte hämtas från GitHub: ') . ($error ?: 'HTTP ' . $code));
+            }
+
+            return ReleaseSignature::verify($file, $release['name'], (string) $body);
+        } catch (RuntimeException $e) {
+            @unlink($file);
+            throw $e;
         }
     }
 

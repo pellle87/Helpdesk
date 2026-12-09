@@ -4205,3 +4205,38 @@ fieldset.group-checks .hint {
     border: 1px solid var(--border);
     border-radius: 8px;
 }
+
+/* Kryptering på uppdateringssidan */
+.crypto-list {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.crypto-list li {
+    margin: 4px 0;
+}
+
+.crypto-card .ok {
+    color: var(--success, #16a34a);
+    font-weight: 600;
+}
+
+.crypto-card .bad {
+    color: var(--danger, #dc2626);
+    font-weight: 600;
+}
+
+/* Bekräftelser och meddelanden (ersätter webbläsarens confirm/alert) */
+.ui-dialog {
+    width: min(420px, calc(100vw - 32px));
+}
+
+.ui-dialog-text {
+    margin: 0 0 16px;
+    white-space: pre-line;
+    line-height: 1.5;
+}
+
+.ui-dialog .form-actions {
+    margin-top: 0;
+}
