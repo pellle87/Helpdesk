@@ -20,6 +20,7 @@ $errors = [];
 $qty    = [];
 $notes  = [];
 $companies = Catalog::companies();
+$forWhomId = 0;
 $info      = [
     'company'  => (string) ($user['order_company'] ?? ''),
     'for_whom' => '',
@@ -40,6 +41,16 @@ if (is_post()) {
     $validated = Catalog::validateLines($qty, $notes);
     $errors    = array_merge($errors, $validated['errors']);
 
+    // Beställs till: vald person, e-postadress eller tomt (beställaren själv)
+    $forWhomId = (int) ($_POST['for_whom_id'] ?? 0);
+    $recipient = Catalog::resolveRecipient($user, $info['for_whom'], $forWhomId);
+
+    if ($recipient['error'] !== null) {
+        $errors[] = $recipient['error'];
+    } elseif ($recipient['email'] !== null && LoginThrottle::mailBlocked($recipient['email'])) {
+        $errors[] = t('För många försök. Vänta en stund och försök igen.');
+    }
+
     // Finns bolag konfigurerade måste ett av dem väljas
     if ($companies && !in_array($info['company'], $companies, true)) {
         $errors[] = t('Välj bolag.');
@@ -52,7 +63,32 @@ if (is_post()) {
     }
 
     if (!$errors) {
+        // Ny adress: kontot skapas och får ett välkomstmail
+        $invited = false;
+
+        if ($recipient['email'] !== null) {
+            $recipient['user'] = Users::findOrCreate($recipient['email'], '', 'email');
+            $invited           = true;
+        }
+
+        $info['for_whom'] = $recipient['user']
+            ? $recipient['user']['name'] . ' <' . $recipient['user']['email'] . '>'
+            : '';
+
         $result = Catalog::createOrder($user, $validated['lines'], $info);
+
+        // Mottagaren blir deltagare i ärendet och kan följa beställningen
+        if ($recipient['user']) {
+            $recipientId = (int) $recipient['user']['id'];
+            Tickets::addParticipant((int) $result['ticket_id'], $recipientId, (int) $user['id']);
+
+            if ($invited) {
+                LoginThrottle::mailSent($recipient['email']);
+                PasswordTokens::sendInvite($recipient['user'], $user);
+            } else {
+                Notifier::participantAdded((int) $result['ticket_id'], $recipientId, (int) $user['id']);
+            }
+        }
 
         // Adress och bolag fylls i automatiskt nästa gång
         $remember = [];
@@ -162,8 +198,12 @@ layout_header(t('Beställ'), 'order');
                     </ul>
 
                     <label for="for_whom"><?= t('Beställs till') ?></label>
-                    <input type="text" id="for_whom" name="for_whom" value="<?= h($info['for_whom']) ?>"
-                           placeholder="<?= h($user['name']) ?> (lämna tomt om det gäller dig)">
+                    <div class="recipient-select">
+                        <input type="text" id="for_whom" name="for_whom" autocomplete="off" maxlength="255"
+                               value="<?= h($info['for_whom']) ?>" placeholder="<?= h(t('Lämna tomt om det är till dig själv')) ?>">
+                        <input type="hidden" id="for_whom_id" name="for_whom_id" value="<?= $forWhomId ?: '' ?>">
+                        <ul class="autocomplete-list recipient-results" hidden></ul>
+                    </div>
 
                     <?php if ($companies): ?>
                         <label for="company"><?= t('Bolag') ?> *</label>

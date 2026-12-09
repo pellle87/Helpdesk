@@ -178,9 +178,7 @@ layout_header(t('Att göra'), 'todo');
             <div class="todo-head">
                 <div>
                     <h2><?= h($current['is_personal'] ? t('Mina att göra') : $current['name']) ?></h2>
-                    <?php if ($current['is_personal']): ?>
-                        <p class="muted small"><?= t('Bara du ser den här listan.') ?></p>
-                    <?php else: ?>
+                    <?php if (!$current['is_personal']): ?>
                         <div class="todo-members">
                             <?php foreach ($members as $member): ?>
                                 <span class="avatar small" title="<?= h($member['name']) ?>"><?= h(mb_strtoupper(mb_substr($member['name'], 0, 1))) ?></span>

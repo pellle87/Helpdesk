@@ -116,6 +116,14 @@ if (is_post()) {
     // ---------------------------------------------------------
     // Logga ut från alla andra enheter
     // ---------------------------------------------------------
+    if ($action === 'end_session') {
+        if (Sessions::end((int) $user['id'], (int) ($_POST['session_id'] ?? 0))) {
+            flash('success', t('Enheten är utloggad.'));
+        }
+
+        redirect('profile.php');
+    }
+
     if ($action === 'end_sessions') {
         Auth::endSessions((int) $user['id'], true);
 
@@ -188,6 +196,10 @@ if (is_post()) {
 
 $passkeys = config('auth.passkeys_enabled', true) ? Passkeys::forUser((int) $user['id']) : [];
 
+// Inloggade enheter
+$sessions         = Sessions::forUser((int) $user['id']);
+$currentSessionId = Sessions::currentId();
+
 // Tvåstegsverifiering: hemlighet under inställning och nya återställningskoder (visas en gång)
 $totpSetup = $_SESSION['totp_setup'] ?? null;
 $totpCodes = $_SESSION['totp_codes'] ?? null;
@@ -215,68 +227,170 @@ layout_header(t('Min profil'), 'profile');
     <div class="alert alert-error"><?= h($error) ?></div>
 <?php endforeach; ?>
 
-<div class="grid-2">
+<div class="grid-2 profile-grid">
 
-    <!-- Uppgifter och inställningar -->
-    <form method="post" class="card form">
-        <?= csrf_field() ?>
-        <input type="hidden" name="action" value="profile">
+    <!-- Vänster: uppgifter, passkeys och tvåstegsverifiering -->
+    <div class="stack">
+        <form method="post" class="card form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="profile">
 
-        <h3><?= t('Uppgifter') ?></h3>
+            <h3><?= t('Uppgifter') ?></h3>
 
-        <label for="name"><?= t('Namn') ?></label>
-        <input type="text" id="name" name="name" value="<?= h($user['name']) ?>" required <?= $isM365 ? 'readonly' : '' ?>>
-        <?php if ($isM365): ?>
-            <p class="hint"><?= t('Namn och e-post hämtas från') ?> <?= h($idpName) ?>.</p>
+            <label for="name"><?= t('Namn') ?></label>
+            <input type="text" id="name" name="name" value="<?= h($user['name']) ?>" required <?= $isM365 ? 'readonly' : '' ?>>
+            <?php if ($isM365): ?>
+                <p class="hint"><?= t('Namn och e-post hämtas från') ?> <?= h($idpName) ?>.</p>
+            <?php endif; ?>
+
+            <label for="theme"><?= t('Tema') ?></label>
+            <select id="theme" name="theme">
+                <option value="auto"  <?= $user['theme'] === 'auto' ? 'selected' : '' ?>><?= t('Följ systemet') ?></option>
+                <option value="light" <?= $user['theme'] === 'light' ? 'selected' : '' ?>><?= t('Ljust') ?></option>
+                <option value="dark"  <?= $user['theme'] === 'dark' ? 'selected' : '' ?>><?= t('Mörkt') ?></option>
+            </select>
+
+            <label for="language"><?= t('Språk') ?></label>
+            <select id="language" name="language">
+                <option value=""><?= t('Standard ({language})', ['language' => I18n::LANGUAGES[I18n::defaultLanguage()]]) ?></option>
+                <?php foreach (I18n::LANGUAGES as $code => $languageName): ?>
+                    <option value="<?= h($code) ?>" <?= ($user['language'] ?? '') === $code ? 'selected' : '' ?>><?= h($languageName) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <p class="hint"><?= t('Gäller både webben och mailen du får.') ?></p>
+
+            <label class="checkbox">
+                <input type="checkbox" name="notify_email" value="1" <?= $user['notify_email'] ? 'checked' : '' ?>>
+                <?= t('Skicka mail när något händer i mina ärenden') ?>
+            </label>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
+            </div>
+        </form>
+
+        <?php if (config('auth.passkeys_enabled', true) || !$isM365): ?>
+            <div class="card security-card" id="totp">
+                <?php if (config('auth.passkeys_enabled', true)): ?>
+                    <h3><?= t('Passkeys') ?></h3>
+                <p class="muted">
+                    <?= t('Logga in med fingeravtryck, ansiktsigenkänning, PIN eller säkerhetsnyckel i stället för lösenord.') ?>
+                </p>
+
+                <?php if ($passkeys): ?>
+                    <div class="table-scroll">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th><?= t('Namn') ?></th>
+                                <th><?= t('Skapad') ?></th>
+                                <th><?= t('Senast använd') ?></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($passkeys as $passkey): ?>
+                                <tr>
+                                    <td><?= h($passkey['name']) ?></td>
+                                    <td><?= h(format_datetime($passkey['created_at'])) ?></td>
+                                    <td><?= $passkey['last_used_at'] ? h(time_ago($passkey['last_used_at'])) : '<span class="muted">Aldrig</span>' ?></td>
+                                    <td class="right">
+                                        <form method="post" class="confirm" data-confirm="<?= t('Ta bort passkeyn?') ?>">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="delete_passkey">
+                                            <input type="hidden" name="passkey_id" value="<?= (int) $passkey['id'] ?>">
+                                            <button type="submit" class="btn btn-small btn-danger"><?= t('Ta bort') ?></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                    </div>
+                <?php endif; ?>
+
+                <div class="inline-form passkey-add">
+                    <input type="text" id="passkey-name" placeholder="<?= t('Namn, t.ex. Jobbdatorn') ?>" maxlength="100">
+                    <button type="button" class="btn btn-primary" id="passkey-register"><?= t('Lägg till passkey') ?></button>
+                </div>
+                <?php endif; ?>
+
+                <?php if (!$isM365): ?>
+                    <h3 class="card-subhead"><?= t('Tvåstegsverifiering') ?></h3>
+                <?php if ($totpCodes): ?>
+                    <div class="alert alert-info">
+                        <strong><?= t('Spara dina återställningskoder') ?></strong><br>
+                        <?= t('Varje kod fungerar en gång om du tappar bort telefonen. De visas bara nu.') ?>
+                    </div>
+                    <ul class="totp-codes">
+                        <?php foreach ($totpCodes as $recoveryCode): ?>
+                            <li><code><?= h($recoveryCode) ?></code></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+
+                <?php if (Totp::isEnabled($user)): ?>
+                    <p>
+                        <span class="badge badge-success"><?= t('Påslagen') ?></span>
+                        <?= t('Vid inloggning med lösenord krävs också en kod från din autentiseringsapp.') ?>
+                        <span class="muted"><?= t('Återställningskoder kvar: {count}', ['count' => Totp::recoveryLeft($user)]) ?></span>
+                    </p>
+
+                    <form method="post" class="inline-form">
+                        <?= csrf_field() ?>
+                        <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"
+                               placeholder="<?= t('Kod från appen') ?>" required>
+                        <button type="submit" name="action" value="totp_regen" class="btn"><?= t('Nya återställningskoder') ?></button>
+                        <button type="submit" name="action" value="totp_disable" class="btn btn-danger"><?= t('Stäng av') ?></button>
+                    </form>
+                <?php elseif ($totpSetup): ?>
+                    <ol class="totp-steps">
+                        <li><?= t('Skanna QR-koden med din autentiseringsapp, t.ex. Microsoft Authenticator, Google Authenticator eller Aegis.') ?></li>
+                        <li><?= t('Ange den 6-siffriga koden som appen visar.') ?></li>
+                    </ol>
+
+                    <div class="totp-qr" data-uri="<?= h(Totp::uri((string) $totpSetup, (string) $user['email'])) ?>"></div>
+
+                    <p class="hint">
+                        <?= t('Går det inte att skanna? Ange nyckeln manuellt:') ?>
+                        <code class="totp-secret"><?= h(trim(chunk_split((string) $totpSetup, 4, ' '))) ?></code>
+                    </p>
+
+                    <form method="post" class="inline-form">
+                        <?= csrf_field() ?>
+                        <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"
+                               placeholder="<?= t('6 siffror') ?>" required autofocus>
+                        <button type="submit" name="action" value="totp_confirm" class="btn btn-primary"><?= t('Slå på') ?></button>
+                        <button type="submit" name="action" value="totp_cancel" class="btn" formnovalidate><?= t('Avbryt') ?></button>
+                    </form>
+                <?php elseif (empty($user['password_hash'])): ?>
+                    <p class="muted"><?= t('Sätt ett lösenord först. Tvåstegsverifiering gäller inloggning med lösenord.') ?></p>
+                <?php else: ?>
+                    <p class="muted"><?= t('Skydda kontot med en engångskod från en autentiseringsapp när du loggar in med lösenord. Passkeys räknas redan som tvåstegsverifiering.') ?></p>
+                    <form method="post">
+                        <?= csrf_field() ?>
+                        <button type="submit" name="action" value="totp_start" class="btn btn-primary"><?= t('Slå på tvåstegsverifiering') ?></button>
+                    </form>
+                <?php endif; ?>
+                <?php endif; ?>
+            </div>
         <?php endif; ?>
+    </div>
 
-        <label for="theme"><?= t('Tema') ?></label>
-        <select id="theme" name="theme">
-            <option value="auto"  <?= $user['theme'] === 'auto' ? 'selected' : '' ?>><?= t('Följ systemet') ?></option>
-            <option value="light" <?= $user['theme'] === 'light' ? 'selected' : '' ?>><?= t('Ljust') ?></option>
-            <option value="dark"  <?= $user['theme'] === 'dark' ? 'selected' : '' ?>><?= t('Mörkt') ?></option>
-        </select>
+    <!-- Höger: e-post, lösenord och inloggningar -->
+    <div class="stack">
+        <!-- Byt e-post (gråat för konton från Microsoft 365 och SSO) -->
+        <form method="post" class="card form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="email">
 
-        <label for="language"><?= t('Språk') ?></label>
-        <select id="language" name="language">
-            <option value=""><?= t('Standard ({language})', ['language' => I18n::LANGUAGES[I18n::defaultLanguage()]]) ?></option>
-            <?php foreach (I18n::LANGUAGES as $code => $languageName): ?>
-                <option value="<?= h($code) ?>" <?= ($user['language'] ?? '') === $code ? 'selected' : '' ?>><?= h($languageName) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <p class="hint"><?= t('Gäller både webben och mailen du får.') ?></p>
+            <h3><?= t('E-post') ?></h3>
 
-        <label class="checkbox">
-            <input type="checkbox" name="notify_email" value="1" <?= $user['notify_email'] ? 'checked' : '' ?>>
-            <?= t('Skicka mail när något händer i mina ärenden') ?>
-        </label>
-
-        <div class="form-actions">
-            <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
-        </div>
-    </form>
-
-    <?php if ($isM365): ?>
-        <div class="card">
-            <h3><?= t('E-post och lösenord') ?></h3>
-            <p class="muted">
-                <?= t('Du loggar in med') ?> <?= h($idpName) ?> (<?= h($user['email']) ?><?= t(').
-                E-post och lösenord hanteras där.') ?>
-            </p>
-        </div>
-    <?php else: ?>
-        <div>
-            <!-- Byt e-post -->
-            <form method="post" class="card form">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="email">
-
-                <h3><?= t('E-post') ?></h3>
-
+            <fieldset <?= $isM365 ? 'disabled' : '' ?>>
                 <label for="email"><?= t('E-postadress') ?></label>
                 <input type="email" id="email" name="email" value="<?= h($user['email']) ?>" required>
 
-                <?php if (!empty($user['password_hash'])): ?>
+                <?php if (!empty($user['password_hash']) && !$isM365): ?>
                     <label for="email_password"><?= t('Bekräfta med lösenord') ?></label>
                     <input type="password" id="email_password" name="current_password" required autocomplete="current-password">
                 <?php endif; ?>
@@ -284,16 +398,18 @@ layout_header(t('Min profil'), 'profile');
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary"><?= t('Byt e-post') ?></button>
                 </div>
-            </form>
+            </fieldset>
+        </form>
 
-            <!-- Byt lösenord -->
-            <form method="post" class="card form">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="password">
+        <!-- Byt lösenord -->
+        <form method="post" class="card form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="password">
 
-                <h3><?= empty($user['password_hash']) ? t('Sätt lösenord') : t('Byt lösenord') ?></h3>
+            <h3><?= empty($user['password_hash']) && !$isM365 ? t('Sätt lösenord') : t('Byt lösenord') ?></h3>
 
-                <?php if (!empty($user['password_hash'])): ?>
+            <fieldset <?= $isM365 ? 'disabled' : '' ?>>
+                <?php if (!empty($user['password_hash']) || $isM365): ?>
                     <label for="current_password"><?= t('Nuvarande lösenord') ?></label>
                     <input type="password" id="current_password" name="current_password" required autocomplete="current-password">
                 <?php endif; ?>
@@ -307,132 +423,49 @@ layout_header(t('Min profil'), 'profile');
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary"><?= t('Spara lösenord') ?></button>
                 </div>
-            </form>
-        </div>
-    <?php endif; ?>
-</div>
+            </fieldset>
+        </form>
 
-<?php if (config('auth.passkeys_enabled', true)): ?>
-    <div class="card">
-        <h3><?= t('Passkeys') ?></h3>
-        <p class="muted">
-            <?= t('Logga in med fingeravtryck, ansiktsigenkänning, PIN eller säkerhetsnyckel i stället för lösenord.') ?>
-        </p>
+        <!-- Inloggade enheter -->
+        <div class="card sessions-card">
+            <h3><?= t('Inloggningar') ?></h3>
 
-        <?php if ($passkeys): ?>
-            <div class="table-scroll">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th><?= t('Namn') ?></th>
-                        <th><?= t('Skapad') ?></th>
-                        <th><?= t('Senast använd') ?></th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($passkeys as $passkey): ?>
-                        <tr>
-                            <td><?= h($passkey['name']) ?></td>
-                            <td><?= h(format_datetime($passkey['created_at'])) ?></td>
-                            <td><?= $passkey['last_used_at'] ? h(time_ago($passkey['last_used_at'])) : '<span class="muted">Aldrig</span>' ?></td>
-                            <td class="right">
-                                <form method="post" class="confirm" data-confirm="<?= t('Ta bort passkeyn?') ?>">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="action" value="delete_passkey">
-                                    <input type="hidden" name="passkey_id" value="<?= (int) $passkey['id'] ?>">
-                                    <button type="submit" class="btn btn-small btn-danger"><?= t('Ta bort') ?></button>
-                                </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-            </div>
-        <?php endif; ?>
-
-        <div class="inline-form passkey-add">
-            <input type="text" id="passkey-name" placeholder="<?= t('Namn, t.ex. Jobbdatorn') ?>" maxlength="100">
-            <button type="button" class="btn btn-primary" id="passkey-register"><?= t('Lägg till passkey') ?></button>
-        </div>
-    </div>
-<?php endif; ?>
-
-<?php if (!$isM365): ?>
-    <div class="card totp-card" id="totp">
-        <h3><?= t('Tvåstegsverifiering') ?></h3>
-
-        <?php if ($totpCodes): ?>
-            <div class="alert alert-info">
-                <strong><?= t('Spara dina återställningskoder') ?></strong><br>
-                <?= t('Varje kod fungerar en gång om du tappar bort telefonen. De visas bara nu.') ?>
-            </div>
-            <ul class="totp-codes">
-                <?php foreach ($totpCodes as $recoveryCode): ?>
-                    <li><code><?= h($recoveryCode) ?></code></li>
+            <ul class="session-list">
+                <?php foreach ($sessions as $session): ?>
+                    <?php $isCurrent = (int) $session['id'] === $currentSessionId; ?>
+                    <li>
+                        <div>
+                            <strong><?= h($session['device']) ?></strong>
+                            <?php if ($isCurrent): ?>
+                                <span class="badge badge-success"><?= t('Den här enheten') ?></span>
+                            <?php endif; ?>
+                            <div class="muted small">
+                                <?= h($session['ip'] ?: '-') ?>
+                                &middot; <?= t('Inloggad {when}', ['when' => format_datetime($session['created_at'])]) ?>
+                                &middot; <?= t('Aktiv {when}', ['when' => time_ago($session['last_seen_at'])]) ?>
+                            </div>
+                        </div>
+                        <?php if (!$isCurrent): ?>
+                            <form method="post" class="confirm" data-confirm="<?= t('Logga ut den här enheten?') ?>">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="end_session">
+                                <input type="hidden" name="session_id" value="<?= (int) $session['id'] ?>">
+                                <button type="submit" class="btn btn-small"><?= t('Logga ut') ?></button>
+                            </form>
+                        <?php endif; ?>
+                    </li>
                 <?php endforeach; ?>
             </ul>
-        <?php endif; ?>
 
-        <?php if (Totp::isEnabled($user)): ?>
-            <p>
-                <span class="badge badge-success"><?= t('Påslagen') ?></span>
-                <?= t('Vid inloggning med lösenord krävs också en kod från din autentiseringsapp.') ?>
-                <span class="muted"><?= t('Återställningskoder kvar: {count}', ['count' => Totp::recoveryLeft($user)]) ?></span>
-            </p>
-
-            <form method="post" class="inline-form">
-                <?= csrf_field() ?>
-                <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"
-                       placeholder="<?= t('Kod från appen') ?>" required>
-                <button type="submit" name="action" value="totp_regen" class="btn"><?= t('Nya återställningskoder') ?></button>
-                <button type="submit" name="action" value="totp_disable" class="btn btn-danger"><?= t('Stäng av') ?></button>
-            </form>
-        <?php elseif ($totpSetup): ?>
-            <ol class="totp-steps">
-                <li><?= t('Skanna QR-koden med din autentiseringsapp, t.ex. Microsoft Authenticator, Google Authenticator eller Aegis.') ?></li>
-                <li><?= t('Ange den 6-siffriga koden som appen visar.') ?></li>
-            </ol>
-
-            <div class="totp-qr" data-uri="<?= h(Totp::uri((string) $totpSetup, (string) $user['email'])) ?>"></div>
-
-            <p class="hint">
-                <?= t('Går det inte att skanna? Ange nyckeln manuellt:') ?>
-                <code class="totp-secret"><?= h(trim(chunk_split((string) $totpSetup, 4, ' '))) ?></code>
-            </p>
-
-            <form method="post" class="inline-form">
-                <?= csrf_field() ?>
-                <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"
-                       placeholder="<?= t('6 siffror') ?>" required autofocus>
-                <button type="submit" name="action" value="totp_confirm" class="btn btn-primary"><?= t('Slå på') ?></button>
-                <button type="submit" name="action" value="totp_cancel" class="btn" formnovalidate><?= t('Avbryt') ?></button>
-            </form>
-        <?php elseif (empty($user['password_hash'])): ?>
-            <p class="muted"><?= t('Sätt ett lösenord först. Tvåstegsverifiering gäller inloggning med lösenord.') ?></p>
-        <?php else: ?>
-            <p class="muted"><?= t('Skydda kontot med en engångskod från en autentiseringsapp när du loggar in med lösenord. Passkeys räknas redan som tvåstegsverifiering.') ?></p>
-            <form method="post">
-                <?= csrf_field() ?>
-                <button type="submit" name="action" value="totp_start" class="btn btn-primary"><?= t('Slå på tvåstegsverifiering') ?></button>
-            </form>
-        <?php endif; ?>
+            <?php if (count($sessions) > 1): ?>
+                <form method="post" class="confirm form-actions" data-confirm="<?= t('Logga ut från alla andra enheter?') ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="end_sessions">
+                    <button type="submit" class="btn btn-danger"><?= t('Logga ut från alla andra enheter') ?></button>
+                </form>
+            <?php endif; ?>
+        </div>
     </div>
-<?php endif; ?>
-
-<div class="card test-connection">
-    <div>
-        <h3 style="margin-bottom: 4px;"><?= t('Inloggningar') ?></h3>
-        <span class="muted small">
-            <?= t('Du förblir inloggad tills webbläsaren stängs, eller i') ?> <?= (int) config('auth.session_idle_days', 7) ?> <?= t('dagar utan aktivitet.
-            Har du loggat in på en dator du inte kontrollerar? Logga ut överallt.') ?>
-        </span>
-    </div>
-    <form method="post" class="confirm" data-confirm="<?= t('Logga ut från alla andra enheter?') ?>">
-        <?= csrf_field() ?>
-        <input type="hidden" name="action" value="end_sessions">
-        <button type="submit" class="btn"><?= t('Logga ut från alla andra enheter') ?></button>
-    </form>
 </div>
 
 <?php layout_footer(); ?>

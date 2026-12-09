@@ -673,6 +673,64 @@ class Catalog
     }
 
     /**
+     * Tolka fältet "Beställs till".
+     *
+     * Antingen en person som valts i listan ($userId) eller en e-postadress.
+     * Finns adressen inte skapas ett konto när beställningen skickas ($invite = true).
+     * Tomt, eller beställaren själv, betyder att beställningen gäller beställaren.
+     *
+     * @return array{user: ?array, email: ?string, error: ?string}
+     */
+    public static function resolveRecipient(array $orderer, string $text, int $userId): array
+    {
+        $none = ['user' => null, 'email' => null, 'error' => null];
+        $text = trim($text);
+
+        if ($text === '') {
+            return $none;
+        }
+
+        $recipient = null;
+
+        if ($userId > 0) {
+            $recipient = Users::find($userId);
+
+            if ($recipient && !Users::canSee($orderer, $userId)) {
+                $recipient = null;
+            }
+        }
+
+        if ($recipient === null) {
+            if (!filter_var($text, FILTER_VALIDATE_EMAIL)) {
+                return array_merge($none, ['error' => t('Välj en person i listan eller skriv en e-postadress.')]);
+            }
+
+            $email = mb_strtolower($text);
+
+            if (Users::isServiceAccount($email)) {
+                return array_merge($none, ['error' => t('Ogiltig e-postadress.')]);
+            }
+
+            $recipient = Users::findByEmail($email);
+
+            if ($recipient === null) {
+                return ['user' => null, 'email' => $email, 'error' => null];
+            }
+        }
+
+        if (!$recipient['is_active']) {
+            return array_merge($none, ['error' => t('{name} har ett inaktiverat konto.', ['name' => $recipient['name']])]);
+        }
+
+        // Beställaren själv: ingen deltagare
+        if ((int) $recipient['id'] === (int) $orderer['id']) {
+            return $none;
+        }
+
+        return ['user' => $recipient, 'email' => null, 'error' => null];
+    }
+
+    /**
      * Textbeskrivning av beställningen (blir första kommentaren och syns i mail).
      */
     private static function buildBody(array $user, array $lines, array $info): string

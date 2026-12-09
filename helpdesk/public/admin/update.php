@@ -111,6 +111,20 @@ if (is_post()) {
             case 'backup_settings':
                 DB::setSetting('backup_keep', (string) max(1, min(50, (int) ($_POST['keep'] ?? 5))));
                 DB::setSetting('backup_attachments', !empty($_POST['attachments']) ? '1' : '0');
+
+                $backupDir = rtrim(trim((string) ($_POST['backup_dir'] ?? '')), '/\\');
+
+                if ($backupDir !== Backup::customDir()) {
+                    $problem = $backupDir === '' ? null : Backup::validateDir($backupDir);
+
+                    if ($problem !== null) {
+                        flash('error', $problem);
+                        break;
+                    }
+
+                    DB::setSetting('backup_dir', $backupDir);
+                }
+
                 flash('success', t('Backupinställningarna är sparade.'));
                 break;
 
@@ -350,6 +364,13 @@ docker compose up -d</pre>
         </table>
     <?php endif; ?>
 
+    <?php $badBackupDir = Backup::customDirProblem(); ?>
+    <?php if ($badBackupDir !== null): ?>
+        <div class="alert alert-error backup-dir-alert">
+            <?= h(t('Backupmappen {dir} kan inte skrivas av webbservern. Backuperna sparas i standardmappen tills den fungerar.', ['dir' => $badBackupDir])) ?>
+        </div>
+    <?php endif; ?>
+
     <form method="post" class="backup-settings">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="backup_settings">
@@ -363,7 +384,12 @@ docker compose up -d</pre>
             <?= t('Ta med bilagor') ?>
         </label>
 
-        <button type="submit" class="btn btn-small"><?= t('Spara') ?></button>
+        <div class="backup-dir">
+            <label for="backup_dir"><?= t('Backupmapp') ?></label>
+            <input type="text" id="backup_dir" name="backup_dir" maxlength="240"
+                   value="<?= h(Backup::customDir()) ?>" placeholder="<?= h(Backup::defaultDir()) ?>">
+            <button type="submit" class="btn btn-small"><?= t('Spara') ?></button>
+        </div>
     </form>
 </div>
 
@@ -374,19 +400,16 @@ docker compose up -d</pre>
             <?= t('Signerade uppdateringar') ?>:
             Ed25519 <?= ReleaseSignature::canVerifyEd25519() ? '<span class="ok">✔</span>' : '<span class="bad">✖</span>' ?>
             &middot; ML-DSA-65 (<?= t('post-kvant') ?>)
-            <?= ReleaseSignature::canVerifyMlDsa() ? '<span class="ok">✔</span>' : '<span class="muted">' . h(t('kräver OpenSSL 3.5')) . '</span>' ?>
+            <?= ReleaseSignature::canVerifyMlDsa() ? '<span class="ok">✔</span>' : '<span class="bad">✖</span>' ?>
         </li>
         <li>
             <?= t('Utgående HTTPS (GitHub, Microsoft 365, mail m.m.)') ?>:
-            <?= h(ReleaseSignature::tlsLibrary() ?: '-') ?> &ndash;
+            <?= h(ReleaseSignature::tlsLibrary() ?: '-') ?>
             <?php if (ReleaseSignature::postQuantumTls()): ?>
-                <span class="ok"><?= t('kvantsäker nyckelutväxling (X25519MLKEM768) när mottagaren stöder det') ?></span>
-            <?php else: ?>
-                <span class="muted"><?= t('klassisk nyckelutväxling (kräver OpenSSL 3.5 för post-kvant)') ?></span>
+                &ndash; <span class="ok"><?= t('kvantsäker nyckelutväxling (X25519MLKEM768) när mottagaren stöder det') ?></span>
             <?php endif; ?>
         </li>
     </ul>
-    <p class="hint"><?= t('Webbgränssnittets HTTPS hanteras av din proxy (t.ex. Nginx Proxy Manager) och kräver OpenSSL 3.5 där för post-kvant.') ?></p>
 </div>
 
 <?php layout_footer(); ?>

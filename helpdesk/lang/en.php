@@ -167,6 +167,8 @@ return [
         => 'Address (https://...)',
     'Aktiv'
         => 'Active',
+    'Aktiv {when}'
+        => 'Active {when}',
     'Aktiva'
         => 'Active',
     'Aktivera ditt konto - {app}'
@@ -217,6 +219,8 @@ return [
         => 'Enter your email address and we will send you a link where you can choose a new password. If you don\'t have a password yet, it works the same way.',
     'Ange ditt namn.'
         => 'Enter your name.',
+    'Ange en absolut sökväg, t.ex. /var/backups/helpdesk.'
+        => 'Enter an absolute path, for example /var/backups/helpdesk.',
     'Ange en giltig e-postadress.'
         => 'Enter a valid email address.',
     'Ange en rubrik.'
@@ -351,6 +355,12 @@ return [
         => 'Backups',
     'Backupinställningarna är sparade.'
         => 'The backup settings have been saved.',
+    'Backupmapp'
+        => 'Backup folder',
+    'Backupmappen får inte ligga i public-mappen.'
+        => 'The backup folder must not be inside the public folder.',
+    'Backupmappen {dir} kan inte skrivas av webbservern. Backuperna sparas i standardmappen tills den fungerar.'
+        => 'The backup folder {dir} cannot be written by the web server. Backups are saved in the default folder until it works.',
     'Bakgrund för inloggningen'
         => 'Sign-in background',
     'Bakgrund för sidorna'
@@ -526,6 +536,8 @@ return [
         => 'Participants can see the ticket and get an email when something is written.',
     'Den adressen kan inte registrera sig här. Använd din adress på '
         => 'That address cannot register here. Use your address at ',
+    'Den här enheten'
+        => 'This device',
     'Den planerade tiden hittades inte.'
         => 'The scheduled time was not found.',
     'Den som omfattas måste slå på kod från en autentiseringsapp eller lägga till en passkey innan helpdesken går att använda. Gäller konton som loggar in med lösenord; Microsoft 365 och SSO styr MFA hos sin inloggning.'
@@ -655,6 +667,8 @@ return [
         => 'An operator',
     'En återställningslänk har skickats till '
         => 'A reset link has been sent to ',
+    'Enheten är utloggad.'
+        => 'The device has been signed out.',
     'Enskilda personer'
         => 'Individual people',
     'Ett fel uppstod.'
@@ -947,6 +961,8 @@ return [
         => 'The inbox is turned off. New tickets are created directly.',
     'Inkorgen är tom.'
         => 'The inbox is empty.',
+    'Inloggad {when}'
+        => 'Signed in {when}',
     'Inloggning'
         => 'Sign-in',
     'Inloggning som startas från IdP:n är inte tillåten. Logga in härifrån i stället.'
@@ -1220,6 +1236,8 @@ return [
         => 'Sign in with fingerprint, face recognition, PIN or security key instead of a password.',
     'Logga ut'
         => 'Sign out',
+    'Logga ut den här enheten?'
+        => 'Sign out this device?',
     'Logga ut från alla andra enheter'
         => 'Sign out of all other devices',
     'Logga ut från alla andra enheter?'
@@ -1256,6 +1274,8 @@ return [
         => 'Leave empty to keep',
     'Lämna tomt och skicka en inbjudan så väljer användaren lösenord själv.'
         => 'Leave empty and send an invitation, and the user chooses a password.',
+    'Lämna tomt om det är till dig själv'
+        => 'Leave empty if it is for yourself',
     'Lämna tomt om servern inte kräver inloggning'
         => 'Leave empty if the server does not require authentication',
     'Länk'
@@ -1332,6 +1352,8 @@ return [
         => 'Email fetching and sending via Graph use the app registration under',
     'Mailkö'
         => 'Mail queue',
+    'Mappen {dir} kan inte skapas eller skrivas av webbservern.'
+        => 'The folder {dir} cannot be created or written by the web server.',
     'Markera alla som lästa'
         => 'Mark all as read',
     'Markera som löst'
@@ -1510,6 +1532,8 @@ return [
         => 'Unknown mail driver: ',
     'Okänd passkey. Har den tagits bort?'
         => 'Unknown passkey. Has it been removed?',
+    'Okänd webbläsare'
+        => 'Unknown browser',
     'Okänd åtgärd.'
         => 'Unknown action.',
     'Om adressen finns hos oss har vi skickat ett mail med en länk. Kolla även skräpposten.'
@@ -1909,6 +1933,8 @@ return [
         => 'Visible to users (otherwise operators only)',
     'Systemet'
         => 'The system',
+    'Systeminformation'
+        => 'System information',
     'Sätt ett lösenord först. Tvåstegsverifiering gäller inloggning med lösenord.'
         => 'Set a password first. Two-step verification applies to signing in with a password.',
     'Sätt lösenord'
@@ -1919,6 +1945,8 @@ return [
         => 'How it works',
     'Sök'
         => 'Search',
+    'Sök avklarade'
+        => 'Search completed',
     'Sök bland avklarade: ämne, text, namn eller #nummer'
         => 'Search completed: subject, text, name or #number',
     'Sök bolag eller grupp'
@@ -1933,6 +1961,8 @@ return [
         => 'Search by group name or paste a group ID',
     'Sök ämne, text, namn eller #nummer'
         => 'Search subject, text, name or #number',
+    'Sök ärenden'
+        => 'Search tickets',
     'Sök, t.ex. skrivare, vpn eller lösenord'
         => 'Search, e.g. printer, vpn or password',
     'Sökningen kräver behörigheten GroupMember.Read.All. Annars: kopiera gruppens Object ID från Entra admin center.'
@@ -2191,6 +2221,8 @@ return [
         => 'Pick one of the company\'s delivery addresses.',
     'Välj en orsak.'
         => 'Choose a reason.',
+    'Välj en person i listan eller skriv en e-postadress.'
+        => 'Choose a person from the list or enter an email address.',
     'Välj ett lösenord här'
         => 'Choose a password here',
     'Välj kategori'
@@ -2364,6 +2396,8 @@ return [
         => 'optional',
     'via mail'
         => 'via email',
+    '{browser} på {system}'
+        => '{browser} on {system}',
     '{count} artiklar'
         => '{count} items',
     '{count} bilder, {unused} oanvända'
@@ -2384,6 +2418,8 @@ return [
         => '{done} of {total} done',
     '{name} behöver ditt godkännande för beställning #{id}'
         => '{name} needs your approval for order #{id}',
+    '{name} har ett inaktiverat konto.'
+        => '{name} has a deactivated account.',
     '{name} har gjort en beställning som behöver ditt godkännande. Öppna ärendet för att godkänna eller avslå.'
         => '{name} has placed an order that needs your approval. Open the ticket to approve or decline it.',
     '{name} har lagt till dig i ärendet.'
@@ -2464,6 +2500,8 @@ return [
         => '{who} unmarked {new} as ordered',
     'Ämne'
         => 'Subject',
+    'Ämne, text, namn eller #nummer'
+        => 'Subject, text, name or #number',
     'Ändra'
         => 'Edit',
     'Ändra kategorier'

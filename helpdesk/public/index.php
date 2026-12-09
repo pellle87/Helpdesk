@@ -124,7 +124,8 @@ layout_header(t('Ärenden'), 'tickets');
     <?php endif; ?>
 
     <input type="search" name="q" value="<?= h($filters['q']) ?>"
-           placeholder="<?= $isDone ? t('Sök bland avklarade: ämne, text, namn eller #nummer') : t('Sök ämne, text, namn eller #nummer') ?>">
+           placeholder="<?= $isDone ? t('Sök avklarade') : t('Sök ärenden') ?>"
+           title="<?= t('Ämne, text, namn eller #nummer') ?>">
 
     <?php if ($filters['sort'] !== ''): ?>
         <input type="hidden" name="sort" value="<?= h($filters['sort']) ?>">

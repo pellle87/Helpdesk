@@ -3347,6 +3347,87 @@
     $('.user-select').each(initUserSelect);
 
     // ------------------------------------------------------------------
+    // Beställ: "Beställs till" söker bland användarna medan man skriver.
+    // Väljs ingen i listan går det att skriva en e-postadress i stället.
+    // ------------------------------------------------------------------
+    $('.recipient-select').each(function () {
+        var $box     = $(this);
+        var $input   = $box.find('#for_whom');
+        var $id      = $box.find('#for_whom_id');
+        var $results = $box.find('.recipient-results');
+        var timer    = null;
+        var active   = -1;
+
+        function choose(user) {
+            $input.val(user.name);
+            $id.val(user.id);
+            $results.prop('hidden', true).empty();
+        }
+
+        $input.on('input', function () {
+            // Ändras texten gäller inte längre det valda namnet
+            $id.val('');
+            clearTimeout(timer);
+
+            timer = setTimeout(function () {
+                var q = $input.val().trim();
+
+                if (q.length < 2) {
+                    $results.prop('hidden', true).empty();
+                    return;
+                }
+
+                $.getJSON(baseUrl + '/api.php', { action: 'mention_users', q: q }).done(function (res) {
+                    var users = res.users || [];
+
+                    $results.empty();
+                    active = -1;
+
+                    users.forEach(function (user) {
+                        var $item = $('<li>').data('user', user);
+
+                        $item.append($('<span class="ac-name">').text(user.name));
+                        $item.append($('<span class="ac-email">').text(user.email));
+                        $results.append($item);
+                    });
+
+                    $results.prop('hidden', !users.length);
+                });
+            }, 150);
+        });
+
+        $input.on('keydown', function (e) {
+            var $items = $results.children('li');
+
+            if ($results.prop('hidden') || !$items.length) {
+                return;
+            }
+
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                active = (active + (e.key === 'ArrowDown' ? 1 : -1) + $items.length) % $items.length;
+                $items.removeClass('active').eq(active).addClass('active');
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                choose($items.eq(Math.max(active, 0)).data('user'));
+            } else if (e.key === 'Escape') {
+                $results.prop('hidden', true);
+            }
+        });
+
+        $results.on('mousedown', 'li', function (e) {
+            e.preventDefault();
+            choose($(this).data('user'));
+        });
+
+        $input.on('blur', function () {
+            setTimeout(function () {
+                $results.prop('hidden', true);
+            }, 150);
+        });
+    });
+
+    // ------------------------------------------------------------------
     // Administration > Grupper: en grupp öppnas i en ruta i stället för en egen sida
     // ------------------------------------------------------------------
 

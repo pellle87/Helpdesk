@@ -27,9 +27,31 @@ class Backup
         return DB::getSetting('backup_attachments') === '1';
     }
 
+    /**
+     * Mappen som valts under Administration -> Uppdatering (tom = standard).
+     */
+    public static function customDir(): string
+    {
+        return rtrim(trim((string) DB::getSetting('backup_dir')), '/\\');
+    }
+
+    public static function defaultDir(): string
+    {
+        return APP_ROOT . '/storage/backups';
+    }
+
+    /**
+     * Den valda mappen om den går att använda, annars standardmappen.
+     */
     public static function dir(): string
     {
-        $dir = APP_ROOT . '/storage/backups';
+        $custom = self::customDir();
+
+        if ($custom !== '' && self::usable($custom)) {
+            return $custom;
+        }
+
+        $dir = self::defaultDir();
 
         if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) {
             throw new RuntimeException(t('Kan inte skapa backupmappen: ') . $dir);
@@ -40,6 +62,64 @@ class Backup
         }
 
         return $dir;
+    }
+
+    /**
+     * Finns en vald mapp som inte går att använda? Visas som varning på sidan.
+     */
+    public static function customDirProblem(): ?string
+    {
+        $custom = self::customDir();
+
+        return $custom !== '' && !self::usable($custom) ? $custom : null;
+    }
+
+    /**
+     * Kontrollera en mapp som ska sparas som backupmapp. Returnerar ett felmeddelande eller null.
+     */
+    public static function validateDir(string $dir): ?string
+    {
+        $invalid = !preg_match('~^(/|[A-Za-z]:[\\\\/])~', $dir)
+            || str_contains($dir, '..')
+            || str_contains($dir, "\0")
+            || strlen($dir) > 240;
+
+        if ($invalid) {
+            return t('Ange en absolut sökväg, t.ex. /var/backups/helpdesk.');
+        }
+
+        // Backuper innehåller databasen och får inte gå att ladda ner direkt från webben.
+        // Kontrolleras både före (sökvägen som den är skriven) och efter att mappen skapats (symlänkar).
+        if (self::insidePublic($dir)) {
+            return t('Backupmappen får inte ligga i public-mappen.');
+        }
+
+        if (!self::usable($dir)) {
+            return t('Mappen {dir} kan inte skapas eller skrivas av webbservern.', ['dir' => $dir]);
+        }
+
+        if (self::insidePublic((string) realpath($dir))) {
+            return t('Backupmappen får inte ligga i public-mappen.');
+        }
+
+        return null;
+    }
+
+    private static function insidePublic(string $dir): bool
+    {
+        $public = str_replace('\\', '/', (string) realpath(APP_ROOT . '/public')) . '/';
+        $path   = str_replace('\\', '/', $dir) . '/';
+
+        return str_starts_with($path, $public);
+    }
+
+    private static function usable(string $dir): bool
+    {
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0750, true);
+        }
+
+        return is_dir($dir) && is_writable($dir);
     }
 
     /**
@@ -105,6 +185,7 @@ class Backup
     private static function appFiles(): array
     {
         $files    = [];
+        $skipDir  = self::relativeBackupDir();
         $iterator = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator(APP_ROOT, FilesystemIterator::SKIP_DOTS | FilesystemIterator::FOLLOW_SYMLINKS)
         );
@@ -118,6 +199,7 @@ class Backup
 
             if (
                 str_starts_with($relative, 'storage/backups/')
+                || ($skipDir !== null && str_starts_with($relative, $skipDir))
                 || str_starts_with($relative, 'storage/update_tmp/')
                 || (str_starts_with($relative, 'storage/attachments/') && !self::includeAttachments())
                 || str_starts_with($relative, 'storage/sessions/')
@@ -135,6 +217,17 @@ class Backup
     /**
      * Dumpa databasen till en fil. Varje SQL-sats står på en egen rad.
      */
+    /**
+     * Den valda backupmappen relativt programmappen, om den ligger där (så att den inte tas med i backupen).
+     */
+    private static function relativeBackupDir(): ?string
+    {
+        $root = str_replace('\\', '/', (string) realpath(APP_ROOT)) . '/';
+        $dir  = str_replace('\\', '/', (string) realpath(self::dir())) . '/';
+
+        return str_starts_with($dir, $root) ? substr($dir, strlen($root)) : null;
+    }
+
     public static function dumpDatabase(string $file): void
     {
         $pdo = DB::pdo();
@@ -221,9 +314,10 @@ class Backup
     public static function all(): array
     {
         $list = [];
-        $dir  = APP_ROOT . '/storage/backups';
 
-        if (!is_dir($dir)) {
+        try {
+            $dir = self::dir();
+        } catch (Throwable $e) {
             return [];
         }
 

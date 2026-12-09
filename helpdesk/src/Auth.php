@@ -25,8 +25,13 @@ class Auth
                     self::$user = null;
                 }
 
+                // Sessionen har loggats ut från Min profil på en annan enhet
+                if (self::$user && !Sessions::valid((int) self::$user['id'])) {
+                    self::$user = null;
+                }
+
                 if (!self::$user) {
-                    unset($_SESSION['user_id'], $_SESSION['epoch']);
+                    unset($_SESSION['user_id'], $_SESSION['epoch'], $_SESSION['session_token']);
                 } elseif (time() - (int) ($_SESSION['regenerated_at'] ?? 0) > 3600) {
                     // Byt session-id varje timme så att ett stulet id slutar fungera
                     session_regenerate_id(true);
@@ -149,6 +154,8 @@ class Auth
         $_SESSION['epoch']          = (int) ($fresh['session_epoch'] ?? 0);
         $_SESSION['regenerated_at'] = time();
 
+        Sessions::start((int) $fresh['id']);
+
         DB::update('users', ['last_login_at' => date('Y-m-d H:i:s')], 'id = :id', ['id' => $user['id']]);
 
         self::$loaded = false;
@@ -156,6 +163,8 @@ class Auth
 
     public static function logout(): void
     {
+        Sessions::endCurrent();
+
         $_SESSION = [];
         session_regenerate_id(true);
         self::$user   = null;
@@ -175,6 +184,9 @@ class Auth
             error_log('Helpdesk: kunde inte avsluta sessioner: ' . $e->getMessage());
             return;
         }
+
+        $isCurrentUser = (int) ($_SESSION['user_id'] ?? 0) === $userId;
+        Sessions::endAll($userId, $keepCurrent && $isCurrentUser);
 
         if ($keepCurrent && (int) ($_SESSION['user_id'] ?? 0) === $userId) {
             session_regenerate_id(true);

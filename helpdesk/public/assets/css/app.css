@@ -981,6 +981,16 @@ textarea {
     cursor: pointer;
 }
 
+/* Beställ: "Beställs till" med förslag under fältet */
+.recipient-select {
+    position: relative;
+}
+
+.recipient-select .autocomplete-list {
+    left: 0;
+    right: 0;
+}
+
 .autocomplete-list li:hover,
 .autocomplete-list li.active {
     background: var(--surface-2);
@@ -2370,6 +2380,30 @@ details.card summary {
 
 .backup-settings label {
     margin: 0;
+}
+
+.backup-settings input[type=number] {
+    width: 80px;
+}
+
+.backup-settings .backup-dir {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 100%;
+}
+
+.backup-settings .backup-dir input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.backup-dir-alert {
+    margin: 0 16px 12px;
+}
+
+.table-wrap > p {
+    padding: 0 16px 16px;
 }
 
 .backup-settings label.checkbox {
@@ -4367,3 +4401,56 @@ fieldset.group-checks .hint {
     background: rgba(22, 163, 74, 0.15);
     color: #16a34a;
 }
+
+/* ------------------------------------------------------------
+   Min profil
+   ------------------------------------------------------------ */
+
+.profile-grid fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+/* Konton från Microsoft 365 och SSO: e-post och lösenord hanteras där */
+.profile-grid fieldset:disabled {
+    opacity: 0.5;
+}
+
+.profile-grid fieldset:disabled input,
+.profile-grid fieldset:disabled button {
+    cursor: not-allowed;
+}
+
+.security-card .card-subhead {
+    margin-top: 20px;
+}
+
+.security-card .passkey-add input {
+    min-width: 0;
+}
+
+.session-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.session-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.session-list li:last-child {
+    border-bottom: 0;
+}
+
+.session-list .badge {
+    margin-left: 6px;
+}
+

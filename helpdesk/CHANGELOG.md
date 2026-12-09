@@ -2,6 +2,17 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.66
+
+- My profile: new layout. Passkeys and two-step verification share one card under Details, and Sign-ins sits under Change password.
+- Sign-ins now lists every device where you are signed in (browser, system, IP address, when it signed in and was last active), and each one can be signed out separately.
+- Microsoft 365 and SSO accounts see email and password greyed out instead of hidden.
+- Order: "Order for" searches users as you type. A new email address gets an account and a welcome email. The recipient becomes a participant in the order ticket. Leaving it empty, or entering yourself, orders for yourself without adding a participant.
+- The search field in the ticket list has a shorter placeholder.
+- Administration → System: the system information has its own card under the mail queue, and self-registration has moved here. The separate Registration page is gone.
+- Administration → Update: the backup folder can be chosen (absolute path, empty = default). Folders inside public/ are refused.
+- Removed some explanatory texts on the System, Update and To-do pages, and fixed the padding of "No tokens yet" on the API page.
+
 ## 0.65
 
 More fixes from the security review:

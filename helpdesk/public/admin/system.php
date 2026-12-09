@@ -45,6 +45,29 @@ if (is_post()) {
         redirect('admin/system.php');
     }
 
+    // Självregistrering och tillåtna domäner
+    if ($action === 'registration') {
+        $invalid = [];
+        $domains = Registration::parseDomains((string) ($_POST['domains'] ?? ''), $invalid);
+        $enabled = !empty($_POST['enabled']);
+
+        if ($invalid) {
+            flash('error', t('Ogiltiga domäner: ') . implode(', ', $invalid) . t('. Skriv t.ex. example.se eller *.example.se.'));
+            redirect('admin/system.php');
+        }
+
+        if ($enabled && !$domains) {
+            flash('error', t('Ange minst en domän för att kunna slå på registrering.'));
+            redirect('admin/system.php');
+        }
+
+        DB::setSetting('registration_enabled', $enabled ? '1' : '0');
+        DB::setSetting('registration_domains', implode("\n", $domains));
+
+        flash('success', t('Inställningarna är sparade.'));
+        redirect('admin/system.php');
+    }
+
     // Krav på tvåstegsverifiering per roll
     if ($action === 'mfa') {
         foreach (Mfa::SETTINGS as $group => $key) {
@@ -107,50 +130,6 @@ admin_nav('system');
 <div class="grid-2">
     <div class="card">
         <h3><?= t('Inställningar') ?></h3>
-        <dl class="details">
-            <dt><?= t('Adress (base_url)') ?></dt>
-            <dd>
-                <?php if (trim((string) config('app.base_url')) === ''): ?>
-                    <?= h(base_url()) ?> <span class="muted small"><?= t('(automatisk, fyll i config.php för korrekta länkar i mail från cron)') ?></span>
-                <?php else: ?>
-                    <?= h(config('app.base_url')) ?>
-                <?php endif; ?>
-            </dd>
-            <dt><?= t('Krypteringsnyckel') ?></dt>
-            <dd>
-                <?php if (getenv('HELPDESK_SECRET_KEY')): ?>
-                    <?= t('Miljövariabeln HELPDESK_SECRET_KEY') ?>
-                <?php elseif (is_file(Secrets::keyFile())): ?>
-                    storage/secret.key
-                <?php else: ?>
-                    <span class="muted"><?= t('Skapas när första hemligheten sparas') ?></span>
-                <?php endif; ?>
-            </dd>
-            <dt><?= t('Version') ?></dt>
-            <dd><?= APP_VERSION ?></dd>
-            <dt><?= t('PHP') ?></dt>
-            <dd><?= h(PHP_VERSION) ?></dd>
-            <dt><?= t('Databas') ?></dt>
-            <dd><?= h((string) DB::value('SELECT VERSION()')) ?></dd>
-            <dt><?= t('Lokal inloggning') ?></dt>
-            <dd><?= config('auth.local_enabled') ? t('På') : t('Av') ?></dd>
-            <dt><?= t('Passkeys') ?></dt>
-            <dd><?= config('auth.passkeys_enabled', true) ? t('På') : t('Av') ?></dd>
-            <dt><?= t('SAML') ?></dt>
-            <dd>
-                <?php if (Saml::enabled()): ?>
-                    <?= t('På &middot;') ?> <a href="<?= h(url('saml_metadata.php')) ?>" target="_blank"><?= t('SP-metadata') ?></a>
-                <?php else: ?>
-                    <?= t('Av') ?>
-                <?php endif; ?>
-            </dd>
-            <dt><?= t('M365-inloggning') ?></dt>
-            <dd><?= config('m365.login_enabled') ? t('På') : t('Av') ?></dd>
-            <dt><?= t('Mailhämtning') ?></dt>
-            <dd><?= config('mail_fetch.enabled') ? t('På (') . h(config('mail_fetch.mailbox')) . ')' : t('Av') ?></dd>
-            <dt><?= t('Utskick') ?></dt>
-            <dd><?= h(config('mail.driver')) ?></dd>
-        </dl>
 
         <form method="post" class="form language-form">
             <?= csrf_field() ?>
@@ -166,7 +145,6 @@ admin_nav('system');
                 </select>
                 <button type="submit" class="btn"><?= t('Spara') ?></button>
             </div>
-            <p class="hint"><?= t('Gäller webben och mailen för alla som inte valt eget språk på sin profil.') ?></p>
         </form>
 
         <form method="post" class="form remote-support-form">
@@ -195,8 +173,6 @@ admin_nav('system');
             <input type="hidden" name="action" value="mfa">
 
             <h3 class="card-subhead"><?= t('Krav på tvåstegsverifiering') ?></h3>
-            <p class="hint"><?= t('Den som omfattas måste slå på kod från en autentiseringsapp eller lägga till en passkey innan helpdesken går att använda. Gäller konton som loggar in med lösenord; Microsoft 365 och SSO styr MFA hos sin inloggning.') ?></p>
-
             <?php
             $mfaGroups = [
                 'user'     => t('Användare'),
@@ -215,40 +191,119 @@ admin_nav('system');
                 <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
             </div>
         </form>
+
+        <form method="post" class="form registration-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="registration">
+
+            <h3 class="card-subhead"><?= t('Självregistrering') ?></h3>
+
+            <?php if (!config('auth.local_enabled', true)): ?>
+                <div class="alert alert-error">
+                    <?= t('Lokal inloggning är avstängd (') ?><code>auth.local_enabled</code> <?= t('i config.php), så registrering fungerar inte.') ?>
+                </div>
+            <?php endif; ?>
+
+            <label class="checkbox">
+                <input type="checkbox" name="enabled" value="1" <?= DB::getSetting('registration_enabled') === '1' ? 'checked' : '' ?>>
+                <?= t('Tillåt att användare skapar konto själva') ?>
+            </label>
+
+            <label for="domains"><?= t('Tillåtna domäner') ?></label>
+            <textarea id="domains" name="domains" rows="4" placeholder="example.se&#10;*.example.se"><?= h(implode("\n", Registration::domains())) ?></textarea>
+            <p class="hint">
+                <?= t('En domän per rad.') ?> <code>example.se</code> <?= t('tillåter bara adresser som slutar på @example.se.') ?>
+                <code>*.example.se</code> <?= t('tillåter även underdomäner, t.ex. @kontor.example.se.') ?>
+            </p>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
+            </div>
+        </form>
     </div>
 
-    <div class="card">
-        <h3><?= t('Mailkö') ?></h3>
-        <dl class="details">
-            <dt><?= t('Väntar') ?></dt>
-            <dd><?= (int) ($queue['pending'] ?? 0) ?></dd>
-            <dt><?= t('Skickade') ?></dt>
-            <dd><?= (int) ($queue['sent'] ?? 0) ?></dd>
-            <dt><?= t('Misslyckade') ?></dt>
-            <dd><?= (int) ($queue['failed'] ?? 0) ?></dd>
-        </dl>
+    <div class="stack">
+        <div class="card">
+            <h3><?= t('Mailkö') ?></h3>
+            <dl class="details">
+                <dt><?= t('Väntar') ?></dt>
+                <dd><?= (int) ($queue['pending'] ?? 0) ?></dd>
+                <dt><?= t('Skickade') ?></dt>
+                <dd><?= (int) ($queue['sent'] ?? 0) ?></dd>
+                <dt><?= t('Misslyckade') ?></dt>
+                <dd><?= (int) ($queue['failed'] ?? 0) ?></dd>
+            </dl>
 
-        <div class="button-row">
-            <?php foreach (['process_queue' => t('Skicka kön nu'), 'retry_failed' => t('Försök igen med misslyckade')] as $action => $label): ?>
-                <form method="post">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="<?= h($action) ?>">
-                    <button type="submit" class="btn btn-small"><?= h($label) ?></button>
-                </form>
-            <?php endforeach; ?>
+            <div class="button-row">
+                <?php foreach (['process_queue' => t('Skicka kön nu'), 'retry_failed' => t('Försök igen med misslyckade')] as $action => $label): ?>
+                    <form method="post">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="<?= h($action) ?>">
+                        <button type="submit" class="btn btn-small"><?= h($label) ?></button>
+                    </form>
+                <?php endforeach; ?>
+            </div>
+
+            <h3 class="card-subhead"><?= t('Testa') ?></h3>
+            <div class="button-row">
+                <?php foreach (['test_mail' => t('Skicka testmail till mig'), 'fetch_mail' => t('Hämta mail nu')] as $action => $label): ?>
+                    <form method="post">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="<?= h($action) ?>">
+                        <button type="submit" class="btn btn-small"><?= h($label) ?></button>
+                    </form>
+                <?php endforeach; ?>
+            </div>
+            <p class="hint"><?= t('Inställningarna för utskick och hämtning finns under') ?> <a href="<?= h(url('admin/mail.php')) ?>"><?= t('E-post') ?></a>.</p>
         </div>
 
-        <h3 class="card-subhead"><?= t('Testa') ?></h3>
-        <div class="button-row">
-            <?php foreach (['test_mail' => t('Skicka testmail till mig'), 'fetch_mail' => t('Hämta mail nu')] as $action => $label): ?>
-                <form method="post">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="<?= h($action) ?>">
-                    <button type="submit" class="btn btn-small"><?= h($label) ?></button>
-                </form>
-            <?php endforeach; ?>
+        <div class="card">
+            <h3><?= t('Systeminformation') ?></h3>
+            <dl class="details">
+                <dt><?= t('Adress (base_url)') ?></dt>
+                <dd>
+                    <?php if (trim((string) config('app.base_url')) === ''): ?>
+                        <?= h(base_url()) ?> <span class="muted small"><?= t('(automatisk, fyll i config.php för korrekta länkar i mail från cron)') ?></span>
+                    <?php else: ?>
+                        <?= h(config('app.base_url')) ?>
+                    <?php endif; ?>
+                </dd>
+                <dt><?= t('Krypteringsnyckel') ?></dt>
+                <dd>
+                    <?php if (getenv('HELPDESK_SECRET_KEY')): ?>
+                        <?= t('Miljövariabeln HELPDESK_SECRET_KEY') ?>
+                    <?php elseif (is_file(Secrets::keyFile())): ?>
+                        storage/secret.key
+                    <?php else: ?>
+                        <span class="muted"><?= t('Skapas när första hemligheten sparas') ?></span>
+                    <?php endif; ?>
+                </dd>
+                <dt><?= t('Version') ?></dt>
+                <dd><?= APP_VERSION ?></dd>
+                <dt><?= t('PHP') ?></dt>
+                <dd><?= h(PHP_VERSION) ?></dd>
+                <dt><?= t('Databas') ?></dt>
+                <dd><?= h((string) DB::value('SELECT VERSION()')) ?></dd>
+                <dt><?= t('Lokal inloggning') ?></dt>
+                <dd><?= config('auth.local_enabled') ? t('På') : t('Av') ?></dd>
+                <dt><?= t('Passkeys') ?></dt>
+                <dd><?= config('auth.passkeys_enabled', true) ? t('På') : t('Av') ?></dd>
+                <dt><?= t('SAML') ?></dt>
+                <dd>
+                    <?php if (Saml::enabled()): ?>
+                        <?= t('På &middot;') ?> <a href="<?= h(url('saml_metadata.php')) ?>" target="_blank"><?= t('SP-metadata') ?></a>
+                    <?php else: ?>
+                        <?= t('Av') ?>
+                    <?php endif; ?>
+                </dd>
+                <dt><?= t('M365-inloggning') ?></dt>
+                <dd><?= config('m365.login_enabled') ? t('På') : t('Av') ?></dd>
+                <dt><?= t('Mailhämtning') ?></dt>
+                <dd><?= config('mail_fetch.enabled') ? t('På (') . h(config('mail_fetch.mailbox')) . ')' : t('Av') ?></dd>
+                <dt><?= t('Utskick') ?></dt>
+                <dd><?= h(config('mail.driver')) ?></dd>
+            </dl>
         </div>
-        <p class="hint"><?= t('Inställningarna för utskick och hämtning finns under') ?> <a href="<?= h(url('admin/mail.php')) ?>"><?= t('E-post') ?></a>.</p>
     </div>
 </div>
 
