@@ -19,6 +19,10 @@ $groupId   = (int) $group['id'];
 $isCompany = Groups::isCompany($group['name']);
 $errors    = [];
 
+// Öppnad i rutan på Grupper: tillbaka till listan efter Spara och Ta bort
+$fromList = ($_GET['return'] ?? '') === 'list';
+$modal    = !empty($_GET['modal']);
+
 if (is_post()) {
     csrf_check();
 
@@ -40,6 +44,11 @@ if (is_post()) {
             );
 
             flash('success', t('Gruppen är sparad.'));
+
+            if ($fromList) {
+                redirect('admin/groups.php');
+            }
+
             redirect('admin/group.php', ['id' => $groupId]);
         } catch (InvalidArgumentException $e) {
             $errors[] = $e->getMessage();
@@ -49,6 +58,24 @@ if (is_post()) {
 
 $managers = Groups::people($groupId, true);
 $members  = Groups::people($groupId, false);
+$action   = url('admin/group.php', array_filter(['id' => $groupId, 'return' => ($fromList || $modal) ? 'list' : null]));
+
+// Bara formuläret, till rutan på Grupper
+if ($modal) {
+    ?>
+    <div class="group-dialog-head">
+        <h3>
+            <?= h($group['name']) ?>
+            <?php if ($isCompany): ?>
+                <span class="badge"><?= t('Bolag') ?></span>
+            <?php endif; ?>
+        </h3>
+        <button type="button" class="group-dialog-close" aria-label="<?= h(t('Stäng')) ?>">&times;</button>
+    </div>
+    <?php
+    require APP_ROOT . '/src/partials/group_form.php';
+    exit;
+}
 
 layout_header($group['name'], 'admin');
 admin_nav('groups');
@@ -70,77 +97,6 @@ admin_nav('groups');
     <div class="alert alert-error"><?= h($error) ?></div>
 <?php endforeach; ?>
 
-<div class="grid-2-1">
-    <form method="post" class="card form">
-        <?= csrf_field() ?>
-        <input type="hidden" name="action" value="save">
-
-        <label for="name"><?= t('Namn') ?></label>
-        <input type="text" id="name" name="name" value="<?= h($_POST['name'] ?? $group['name']) ?>" maxlength="100" required>
-        <?php if ($isCompany): ?>
-            <p class="hint"><?= t('Byter du namn byter bolaget också namn.') ?></p>
-        <?php endif; ?>
-
-        <label for="description"><?= t('Beskrivning') ?></label>
-        <input type="text" id="description" name="description" value="<?= h($_POST['description'] ?? (string) $group['description']) ?>" maxlength="255">
-
-        <?php if ($isCompany): ?>
-            <label><?= t('Chefer') ?></label>
-            <p class="hint"><?= t('En eller flera. Inställningarna nedan gäller alla bolagets chefer.') ?></p>
-            <?php user_select('manager_ids[]', $managers, t('Sök namn eller e-post')); ?>
-        <?php endif; ?>
-
-        <label><?= $isCompany ? t('Anställda') : t('Användare') ?></label>
-        <?php user_select('member_ids[]', $members, t('Sök namn eller e-post')); ?>
-
-        <?php if ($isCompany): ?>
-            <label class="checkbox">
-                <input type="checkbox" name="managers_see_tickets" value="1" <?= $group['managers_see_tickets'] ? 'checked' : '' ?>>
-                <?= t('Cheferna ser de anställdas ärenden') ?>
-            </label>
-
-            <label class="checkbox">
-                <input type="checkbox" name="order_approval" value="1" <?= $group['order_approval'] ? 'checked' : '' ?>>
-                <?= t('De anställdas beställningar måste godkännas av en chef') ?>
-            </label>
-        <?php else: ?>
-            <p class="hint"><?= t('Chefer kan bara sättas på bolag. Gruppen används för behörigheter, t.ex. till Beställ, Rapporter och instruktioner.') ?></p>
-        <?php endif; ?>
-
-        <div class="form-actions">
-            <a href="<?= h(url('admin/groups.php')) ?>" class="btn"><?= t('Tillbaka') ?></a>
-            <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
-        </div>
-    </form>
-
-    <div>
-        <div class="card">
-            <h3><?= t('Översikt') ?></h3>
-            <?php if ($isCompany): ?>
-                <p>
-                    <strong><?= t('Chefer') ?>:</strong>
-                    <?= $managers ? h(implode(', ', array_column($managers, 'name'))) : '–' ?>
-                </p>
-            <?php endif; ?>
-            <p>
-                <strong><?= $isCompany ? t('Anställda') : t('Användare') ?>:</strong>
-                <?= count($members) ?>
-            </p>
-        </div>
-
-        <?php if (!$isCompany): ?>
-            <form method="post" class="card form confirm" data-confirm="<?= t('Ta bort gruppen?') ?>">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="delete">
-                <p class="muted small"><?= t('Behörigheter och instruktioner kopplade till gruppen tas också bort.') ?></p>
-                <button type="submit" class="btn btn-danger"><?= t('Ta bort gruppen') ?></button>
-            </form>
-        <?php else: ?>
-            <div class="card">
-                <p class="muted small"><?= t('Bolagets grupp tas bort genom att ta bort bolaget under Beställningskatalog.') ?></p>
-            </div>
-        <?php endif; ?>
-    </div>
-</div>
+<?php require APP_ROOT . '/src/partials/group_form.php'; ?>
 
 <?php layout_footer(); ?>

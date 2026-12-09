@@ -2,6 +2,10 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.61
+
+- Groups: clicking a group in Administration > Groups now opens it in a dialog on the same page instead of a separate page. Save and Delete return to the list. Ctrl/Cmd-click still opens the group's own page.
+
 ## 0.60
 
 - Groups: clicking a group in Administration > Groups opens its own page where you change the name and description and see and edit its users. The New group form only asks for a name and description.

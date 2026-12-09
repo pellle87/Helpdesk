@@ -4240,3 +4240,53 @@ fieldset.group-checks .hint {
 .ui-dialog .form-actions {
     margin-top: 0;
 }
+
+/* Administration > Grupper: rutan med en grupp */
+.group-row {
+    cursor: pointer;
+}
+
+.group-dialog {
+    width: min(640px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+}
+
+.group-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.group-dialog-head h3 {
+    margin: 0;
+}
+
+.group-dialog-head .group-dialog-close {
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* I rutan ligger formulären under varandra utan egna kort */
+.group-dialog .grid-2-1 {
+    display: block;
+}
+
+.group-dialog .card {
+    border: none !important;
+    box-shadow: none !important;
+    background: none !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 0 12px !important;
+}
+
+.group-dialog .group-overview {
+    display: none;
+}

@@ -23,6 +23,7 @@ return [
     'Grön',
     'Gul',
     'Hämtar bilder...',
+    'Hämtar...',
     'Infoga bild',
     'Infoga bilden',
     'Infoga tabell',

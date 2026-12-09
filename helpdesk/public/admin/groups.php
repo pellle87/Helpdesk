@@ -84,7 +84,7 @@ admin_nav('groups');
                     <?php endif; ?>
                     <?php foreach ($groups as $row): ?>
                         <?php $rowIsCompany = Groups::isCompany($row['name']); ?>
-                        <tr class="clickable" data-href="<?= h(url('admin/group.php', ['id' => $row['id']])) ?>">
+                        <tr class="group-row" data-group-url="<?= h(url('admin/group.php', ['id' => $row['id'], 'modal' => 1])) ?>">
                             <td>
                                 <a href="<?= h(url('admin/group.php', ['id' => $row['id']])) ?>"><?= h($row['name']) ?></a>
                                 <?php if ($rowIsCompany): ?>
@@ -206,5 +206,10 @@ admin_nav('groups');
         </form>
     </div>
 </div>
+
+<!-- En grupp öppnas här i stället för på en egen sida -->
+<dialog id="group-dialog" class="dialog group-dialog" aria-label="<?= h(t('Grupp')) ?>">
+    <div class="group-dialog-body"></div>
+</dialog>
 
 <?php layout_footer(); ?>

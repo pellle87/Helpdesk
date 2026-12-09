@@ -825,6 +825,8 @@ return [
         => 'Fetch new emails and turn them into tickets',
     'Hämtar bilder...'
         => 'Loading images...',
+    'Hämtar...'
+        => 'Loading...',
     'Hög'
         => 'High',
     'I år'

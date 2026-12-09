@@ -3242,7 +3242,14 @@
     // Personväljare i administrationen (grupper och behörigheter)
     // ------------------------------------------------------------------
 
-    $('.user-select').each(function () {
+    // Kan även anropas för väljare som läggs in senare: initUserSelect.call(element)
+    function initUserSelect() {
+        if ($(this).data('ready')) {
+            return;
+        }
+
+        $(this).data('ready', true);
+
         var $select  = $(this);
         var name     = $select.data('name');
         var $chips   = $select.find('.user-select-chips');
@@ -3325,7 +3332,51 @@
                 $results.prop('hidden', true);
             }, 150);
         });
-    });
+    }
+
+    $('.user-select').each(initUserSelect);
+
+    // ------------------------------------------------------------------
+    // Administration > Grupper: en grupp öppnas i en ruta i stället för en egen sida
+    // ------------------------------------------------------------------
+
+    var groupDialog = document.getElementById('group-dialog');
+
+    if (groupDialog) {
+        var $groupBody = $(groupDialog).find('.group-dialog-body');
+
+        $(document).on('click', 'tr[data-group-url]', function (e) {
+            // Vanliga klick öppnar rutan, Ctrl/Cmd-klick på länken öppnar sidan
+            if (e.ctrlKey || e.metaKey) {
+                return;
+            }
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            $groupBody.html($('<p class="muted">').text(t('Hämtar...')));
+            groupDialog.showModal();
+
+            $.get($(this).data('group-url')).done(function (html) {
+                $groupBody.html(html);
+                $groupBody.find('.user-select').each(initUserSelect);
+                $groupBody.find('input[name="name"]').trigger('focus');
+            }).fail(function () {
+                $groupBody.html($('<p class="alert alert-error">').text(t('Något gick fel. Försök igen.')));
+            });
+        });
+
+        $(groupDialog).on('click', '.group-dialog-close', function () {
+            groupDialog.close();
+        });
+
+        // Klick utanför rutan stänger den
+        groupDialog.addEventListener('click', function (e) {
+            if (e.target === groupDialog) {
+                groupDialog.close();
+            }
+        });
+    }
 
     // ------------------------------------------------------------------
     // Inkorgen: ta emot eller avvisa nya ärenden
