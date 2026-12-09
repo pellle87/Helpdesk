@@ -33,7 +33,7 @@ class LoginThrottle
             );
 
             $perIp = (int) DB::value(
-                'SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND created_at > ?',
+                "SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND email NOT LIKE 'mail:%' AND created_at > ?",
                 [self::ip(), $since]
             );
 
@@ -60,6 +60,42 @@ class LoginThrottle
         } catch (Throwable $e) {
             error_log('Helpdesk: kunde inte spara inloggningsförsök: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Broms för sidor som skickar mail (glömt lösenord, skapa konto).
+     * Sparas i databasen så att den inte går att kringgå genom att slänga cookien:
+     * högst 3 mail per adress och 10 per IP-adress på 15 minuter.
+     */
+    public static function mailBlocked(string $email): bool
+    {
+        try {
+            $since = date('Y-m-d H:i:s', time() - self::WINDOW_MINUTES * 60);
+
+            $perAddress = (int) DB::value(
+                'SELECT COUNT(*) FROM login_attempts WHERE email = ? AND created_at > ?',
+                [self::mailKey($email), $since]
+            );
+
+            $perIp = (int) DB::value(
+                "SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND email LIKE 'mail:%' AND created_at > ?",
+                [self::ip(), $since]
+            );
+
+            return $perAddress >= 3 || $perIp >= 10;
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+
+    public static function mailSent(string $email): void
+    {
+        self::fail(self::mailKey($email));
+    }
+
+    private static function mailKey(string $email): string
+    {
+        return 'mail:' . mb_strtolower(trim($email));
     }
 
     public static function clear(string $email): void

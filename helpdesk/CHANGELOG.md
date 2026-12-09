@@ -2,6 +2,14 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.63
+
+Security fixes from a code review:
+
+- Accounts linked to Microsoft 365 or SSO can no longer sign in with a password left over from before they were linked. Previously such a password kept working, which bypassed MFA in Entra ID and kept working after the account was disabled there. Linking an account to Microsoft 365 now also removes its old password and two-step verification.
+- "Forgot password" and "Create account" are now rate limited per email address and IP address in the database (3 emails per address and 10 per IP address per 15 minutes). Before, the limit was per browser session only and could be bypassed by discarding the cookie.
+- Docker: nginx now takes the client's real IP address from X-Forwarded-For when the request comes from a reverse proxy on a private network. Previously every visitor appeared to come from the proxy, so the per-IP brake against password guessing could lock everyone out at once.
+
 ## 0.62
 
 - Two-step verification (TOTP): users with a password can turn it on under My profile by scanning a QR code with an authenticator app (Microsoft Authenticator, Google Authenticator, Aegis etc.).

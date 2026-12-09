@@ -19,17 +19,18 @@ $error = '';
 if (is_post()) {
     csrf_check();
 
-    // Max 3 förfrågningar per 15 minuter och session
+    // Max 3 förfrågningar per 15 minuter och session, och dessutom per adress och IP i databasen
     $requests = array_filter($_SESSION['reset_requests'] ?? [], fn ($t) => $t > time() - 900);
+    $email    = mb_strtolower(trim((string) ($_POST['email'] ?? '')));
 
-    if (count($requests) >= 3) {
+    if (count($requests) >= 3 || LoginThrottle::mailBlocked($email)) {
         $error = t('För många försök. Vänta en stund och försök igen.');
     } else {
         $requests[] = time();
         $_SESSION['reset_requests'] = $requests;
+        LoginThrottle::mailSent($email);
 
-        $email = mb_strtolower(trim((string) ($_POST['email'] ?? '')));
-        $user  = filter_var($email, FILTER_VALIDATE_EMAIL) ? Users::findByEmail($email) : null;
+        $user = filter_var($email, FILTER_VALIDATE_EMAIL) ? Users::findByEmail($email) : null;
 
         if ($user && PasswordTokens::userCanUsePassword($user)) {
             PasswordTokens::sendReset($user);

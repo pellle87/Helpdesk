@@ -113,7 +113,13 @@ class Auth
             [mb_strtolower(trim($email))]
         );
 
-        if (!$user || empty($user['password_hash'])) {
+        // Konton från Microsoft 365 eller SSO loggar bara in där. Ett gammalt lösenord från tiden
+        // innan kontot kopplades får inte fungera, annars kringgås MFA och avstängning i Entra ID.
+        $passwordAllowed = $user
+            && !empty($user['password_hash'])
+            && in_array($user['auth_source'], ['local', 'email'], true);
+
+        if (!$passwordAllowed) {
             // Jämn tidsåtgång så att man inte kan avgöra om kontot finns
             password_verify($password, password_hash('dummy-password', PASSWORD_DEFAULT));
             return null;

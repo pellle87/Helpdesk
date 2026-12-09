@@ -28,7 +28,7 @@ if (is_post()) {
     // Max 3 registreringar per 15 minuter och session
     $requests = array_filter($_SESSION['register_requests'] ?? [], fn ($t) => $t > time() - 900);
 
-    if (count($requests) >= 3) {
+    if (count($requests) >= 3 || LoginThrottle::mailBlocked($email)) {
         $error = t('För många försök. Vänta en stund och försök igen.');
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = t('Ange en giltig e-postadress.');
@@ -40,6 +40,7 @@ if (is_post()) {
     } else {
         $requests[] = time();
         $_SESSION['register_requests'] = $requests;
+        LoginThrottle::mailSent($email);
 
         Registration::register($email, $name);
         $sent = true;

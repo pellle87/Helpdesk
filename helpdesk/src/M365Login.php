@@ -136,12 +136,17 @@ class M365Login
                 throw new RuntimeException(t('Ditt konto är inaktiverat.'));
             }
 
-            // Koppla kontot till M365 och uppdatera namn/e-post
+            // Koppla kontot till M365 och uppdatera namn/e-post.
+            // Lösenord och engångskoder tas bort: inloggningen sker nu via Microsoft.
             DB::update('users', [
-                'm365_oid'    => $oid,
-                'name'        => $name,
-                'email'       => $email,
-                'auth_source' => 'm365',
+                'm365_oid'        => $oid,
+                'name'            => $name,
+                'email'           => $email,
+                'auth_source'     => 'm365',
+                'password_hash'   => null,
+                'totp_secret'     => null,
+                'totp_recovery'   => null,
+                'totp_enabled_at' => null,
             ], 'id = :id', ['id' => $user['id']]);
 
             // Rollen styrs av gruppkopplingarna i Administration -> Microsoft 365
