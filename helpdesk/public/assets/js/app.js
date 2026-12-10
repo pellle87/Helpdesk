@@ -216,22 +216,169 @@
         api('set_theme', { theme: next });
     });
 
-    // Bildvisare för miniatyrer
-    $(document).on('click', 'a.lightbox', function (e) {
-        e.preventDefault();
+    // ---------------------------------------------------------
+    // Bildvisare: bilder i ärenden, kommentarer och instruktioner
+    // öppnas i en ruta. Finns flera bilder på sidan går det att
+    // bläddra med pilknapparna, piltangenterna eller att svepa.
+    // ---------------------------------------------------------
+    var lightbox = {
+        $overlay: null,
+        images: [],
+        index: 0,
+        opener: null
+    };
 
-        var $overlay = $('<div class="lightbox-overlay"></div>')
-            .append($('<img>').attr('src', $(this).attr('href')))
-            .appendTo('body');
+    function lightboxImages() {
+        var seen = {};
+        var images = [];
 
-        $overlay.on('click', function () {
-            $overlay.remove();
+        $('a.lightbox').each(function () {
+            var href = $(this).attr('href');
+
+            if (!href || seen[href]) {
+                return;
+            }
+
+            seen[href] = true;
+            images.push({
+                href: href,
+                caption: $(this).attr('title') || $(this).find('img').attr('alt') || ''
+            });
         });
+
+        return images;
+    }
+
+    function lightboxShow(index) {
+        var count = lightbox.images.length;
+        var image;
+
+        lightbox.index = (index + count) % count;
+        image = lightbox.images[lightbox.index];
+
+        lightbox.$overlay.find('.lightbox-image').attr('src', image.href).attr('alt', image.caption);
+        lightbox.$overlay.find('.lightbox-caption').text(image.caption);
+        lightbox.$overlay.find('.lightbox-counter').text(count > 1 ? (lightbox.index + 1) + ' / ' + count : '');
+        lightbox.$overlay.find('.lightbox-original').attr('href', image.href);
+    }
+
+    function lightboxClose() {
+        if (!lightbox.$overlay) {
+            return;
+        }
+
+        lightbox.$overlay.remove();
+        lightbox.$overlay = null;
+        $('body').removeClass('lightbox-open');
+
+        if (lightbox.opener) {
+            lightbox.opener.focus();
+        }
+    }
+
+    function lightboxOpen(href, opener) {
+        var startX = null;
+        var $overlay;
+
+        lightbox.images = lightboxImages();
+        lightbox.opener = opener;
+
+        $overlay = $(
+            '<div class="lightbox-overlay" role="dialog" aria-modal="true">' +
+                '<div class="lightbox-top">' +
+                    '<span class="lightbox-counter"></span>' +
+                    '<a class="lightbox-original" target="_blank" rel="noopener"></a>' +
+                    '<button type="button" class="lightbox-close">&times;</button>' +
+                '</div>' +
+                '<button type="button" class="lightbox-nav lightbox-prev">&#8249;</button>' +
+                '<figure class="lightbox-figure">' +
+                    '<img class="lightbox-image" alt="">' +
+                    '<figcaption class="lightbox-caption"></figcaption>' +
+                '</figure>' +
+                '<button type="button" class="lightbox-nav lightbox-next">&#8250;</button>' +
+            '</div>'
+        );
+
+        $overlay.attr('aria-label', t('Bildvisare'));
+        $overlay.find('.lightbox-original').text(t('Öppna original'));
+        $overlay.find('.lightbox-close').attr({ 'aria-label': t('Stäng'), title: t('Stäng') });
+        $overlay.find('.lightbox-prev').attr({ 'aria-label': t('Föregående bild'), title: t('Föregående bild') });
+        $overlay.find('.lightbox-next').attr({ 'aria-label': t('Nästa bild'), title: t('Nästa bild') });
+
+        if (lightbox.images.length < 2) {
+            $overlay.addClass('single');
+        }
+
+        lightbox.$overlay = $overlay.appendTo('body');
+        $('body').addClass('lightbox-open');
+
+        lightboxShow(Math.max(0, lightbox.images.findIndex(function (image) {
+            return image.href === href;
+        })));
+
+        $overlay.find('.lightbox-close').trigger('focus');
+
+        // Klick utanför bilden stänger
+        $overlay.on('click', function (e) {
+            if (e.target === this || $(e.target).is('.lightbox-figure')) {
+                lightboxClose();
+            }
+        });
+
+        $overlay.on('click', '.lightbox-close', lightboxClose);
+
+        $overlay.on('click', '.lightbox-prev', function () {
+            lightboxShow(lightbox.index - 1);
+        });
+
+        $overlay.on('click', '.lightbox-next', function () {
+            lightboxShow(lightbox.index + 1);
+        });
+
+        // Svep åt sidan på mobil
+        $overlay.on('touchstart', function (e) {
+            startX = e.originalEvent.touches[0].clientX;
+        });
+
+        $overlay.on('touchend', function (e) {
+            var dx;
+
+            if (startX === null || lightbox.images.length < 2) {
+                return;
+            }
+
+            dx = e.originalEvent.changedTouches[0].clientX - startX;
+            startX = null;
+
+            if (Math.abs(dx) > 50) {
+                lightboxShow(lightbox.index + (dx < 0 ? 1 : -1));
+            }
+        });
+    }
+
+    $(document).on('click', 'a.lightbox', function (e) {
+        // Ctrl/Cmd-klick öppnar fortfarande bilden i en ny flik
+        if (e.ctrlKey || e.metaKey || e.shiftKey) {
+            return;
+        }
+
+        e.preventDefault();
+        lightboxOpen($(this).attr('href'), this);
     });
 
     $(document).on('keydown', function (e) {
+        if (!lightbox.$overlay) {
+            return;
+        }
+
         if (e.key === 'Escape') {
-            $('.lightbox-overlay').remove();
+            lightboxClose();
+        } else if (e.key === 'ArrowLeft' && lightbox.images.length > 1) {
+            e.preventDefault();
+            lightboxShow(lightbox.index - 1);
+        } else if (e.key === 'ArrowRight' && lightbox.images.length > 1) {
+            e.preventDefault();
+            lightboxShow(lightbox.index + 1);
         }
     });
 

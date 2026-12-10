@@ -473,6 +473,8 @@ return [
         => 'Images',
     'Bilder i instruktioner'
         => 'Images in guides',
+    'Bildvisare'
+        => 'Image viewer',
     'Blå'
         => 'Blue',
     'Bolag'
@@ -779,6 +781,8 @@ return [
         => 'Request too large.',
     'För- och efternamn'
         => 'First and last name',
+    'Föregående bild'
+        => 'Previous image',
     'Föregående månad'
         => 'Previous month',
     'Företag (companyName)'
@@ -1506,6 +1510,8 @@ return [
         => 'When it starts',
     'Närmaste chef'
         => 'Line manager',
+    'Nästa bild'
+        => 'Next image',
     'Nästa månad'
         => 'Next month',
     'Någon'
@@ -2630,6 +2636,8 @@ return [
         => 'Increase',
     'Öppna'
         => 'Open',
+    'Öppna original'
+        => 'Open original',
     'Öppna vid periodens slut'
         => 'Open at end of period',
     'Över tid'

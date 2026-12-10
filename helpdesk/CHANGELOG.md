@@ -2,6 +2,12 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.72
+
+- Images in tickets, comments and knowledge base articles open in an image viewer on the page instead of a new tab.
+- When there are several images on the page, the viewer works as a slideshow: use the arrow buttons, the left and right arrow keys, or swipe on mobile. A counter shows which image you are on, and "Open original" opens the full image in a new tab. Escape, the cross or a click outside the image closes it.
+- Ctrl/Cmd-click still opens an image in a new tab.
+
 ## 0.71
 
 - Groups from Entra ID: under Administration → Groups/companies you can add rules that put users in groups based on fields on their account in Entra ID, for example "department = Finance → group Finance" or "companyName = Company AB → company Company AB". Supported fields: companyName, department, jobTitle, officeLocation, city, country and employeeType.

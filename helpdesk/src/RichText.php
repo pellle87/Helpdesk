@@ -443,7 +443,7 @@ class RichText
         $html = preg_replace_callback('~<img data-attachment="(\d+)">~', function ($m) {
             $src  = h(url('attachment.php', ['id' => (int) $m[1], 'inline' => 1]));
 
-            return '<a href="' . $src . '" target="_blank" class="rich-image"><img src="' . $src . '" alt="" loading="lazy"></a>';
+            return '<a href="' . $src . '" class="rich-image lightbox"><img src="' . $src . '" alt="" loading="lazy"></a>';
         }, $html);
 
         $html = preg_replace('~<table>~', '<div class="table-scroll"><table>', $html);
