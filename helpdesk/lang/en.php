@@ -307,6 +307,8 @@ return [
         => 'App registration, sign-in and roles for Microsoft accounts.',
     'App-registreringen är sparad. Klienthemligheten lagras krypterad.'
         => 'The app registration has been saved. The client secret is stored encrypted.',
+    'Appen saknar behörigheten User.Read.All. Lägg till den under API permissions i Entra ID och klicka på Grant admin consent.'
+        => 'The app is missing the User.Read.All permission. Add it under API permissions in Entra ID and click Grant admin consent.',
     'Artikel'
         => 'Item',
     'Artikeln har ingen länk.'
@@ -857,6 +859,8 @@ return [
         => 'Applies to the web and emails for everyone who has not chosen a language in their profile.',
     'Går det inte att skanna? Ange nyckeln manuellt:'
         => 'Cannot scan? Enter the key manually:',
+    'Gör så här i appregistreringen:'
+        => 'Do this in the app registration:',
     'Handläggare'
         => 'Assignee',
     'Handläggare: '
@@ -1023,6 +1027,8 @@ return [
         => 'Guides',
     'Inställningar'
         => 'Settings',
+    'Inställningar i Entra ID'
+        => 'Settings in Entra ID',
     'Inställningarna för utskick och hämtning finns under'
         => 'The settings for sending and fetching are under',
     'Inställningarna är sparade.'
@@ -1121,6 +1127,8 @@ return [
         => 'Due by',
     'Klicka på en bild för att infoga den där markören står. Du kan också klistra in eller dra bilder direkt till texten.'
         => 'Click an image to insert it at the cursor. You can also paste or drag images directly into the text.',
+    'Klicka sedan på'
+        => 'Then click',
     'Klienthemlighet (value)'
         => 'Client secret (value)',
     'Klienthemligheten ligger i klartext i config.php. Klistra in den nedan och spara,
@@ -1180,6 +1188,8 @@ return [
         => 'Encryption',
     'Krypteringsnyckel'
         => 'Encryption key',
+    'Kryssa i'
+        => 'Tick',
     'Kräver programbehörigheten'
         => 'Requires the application permission',
     'Kräver text'
@@ -1292,6 +1302,8 @@ return [
         => 'Add by email',
     'Lägg till... (skriv #123 för att koppla till ett ärende)'
         => 'Add... (type #123 to link to a ticket)',
+    'Lägg till:'
+        => 'Add:',
     'Lägger temats bakgrundsfärg ovanpå bilden så att texten går att läsa. 0 = bilden syns fullt ut.'
         => 'Puts the theme\'s background colour over the image so the text is readable. 0 = the image is fully visible.',
     'Lämna länken tom för att dölja den.'
@@ -1334,6 +1346,8 @@ return [
         => 'Read more',
     'Låg'
         => 'Low',
+    'Låt'
+        => 'Leave',
     'Låt andra system skapa ärenden, till exempel larm från VM Monitor.'
         => 'Let other systems create tickets, for example alerts from VM Monitor.',
     'Låt användare skapa konto själva med sin e-postadress, utan Microsoft 365.'
@@ -2351,6 +2365,8 @@ return [
         => '{count} h ago',
     'godkänna beställningar'
         => 'approve orders',
+    'grupper för roller och sökningen här'
+        => 'groups for roles, and the search on this page',
     'i config.php), så registrering fungerar inte.'
         => 'in config.php), so registration does not work.',
     'ingen'
@@ -2384,12 +2400,18 @@ return [
         => 'with a link where you choose a password. Check your spam folder too. If you already have an account, you will get a link to choose a new password.',
     'mån'
         => 'Mon',
+    'namn, fält som avdelning och testet här'
+        => 'names, fields such as department, and the test on this page',
     'november'
         => 'November',
     'nyss'
         => 'just now',
     'oktober'
         => 'October',
+    'om mail skickas via Microsoft 365'
+        => 'if email is sent through Microsoft 365',
+    'om ärenden hämtas från en brevlåda'
+        => 'if tickets are fetched from a mailbox',
     'ons'
         => 'Wed',
     'organisationens inloggning (SSO)'
@@ -2438,6 +2460,8 @@ return [
         => 'under API permissions, with admin consent. It is also used for the search and the test on this page, and when someone is a member of more than 200 groups.',
     'valfri'
         => 'optional',
+    'vara valt under ID, Access och SAML, och kryssa inte i något annat.'
+        => 'selected under ID, Access and SAML, and do not tick anything else.',
     'via mail'
         => 'via email',
     '{browser} på {system}'

@@ -300,16 +300,23 @@ admin_nav('m365');
     </form>
 
     <div class="card">
-        <h3><?= t('Krav i Entra ID') ?></h3>
-        <ol class="small">
+        <h3><?= t('Inställningar i Entra ID') ?></h3>
+        <p class="small"><?= t('Gör så här i appregistreringen:') ?></p>
+        <ol class="small entra-steps">
             <li>
-                <strong><?= t('Gruppanspråk i token') ?></strong> <?= t('(rekommenderas): App-registreringen &rarr; Token configuration
-                &rarr; Add groups claim &rarr; Security groups. Då behövs inga extra anrop vid inloggning.') ?>
+                <strong>API permissions &rarr; Add a permission &rarr; Microsoft Graph &rarr; Application permissions.</strong>
+                <?= t('Lägg till:') ?>
+                <ul>
+                    <li><code>User.Read.All</code> &ndash; <?= t('namn, fält som avdelning och testet här') ?></li>
+                    <li><code>GroupMember.Read.All</code> &ndash; <?= t('grupper för roller och sökningen här') ?></li>
+                    <li><code>Mail.Send</code> &ndash; <?= t('om mail skickas via Microsoft 365') ?></li>
+                    <li><code>Mail.ReadWrite</code> &ndash; <?= t('om ärenden hämtas från en brevlåda') ?></li>
+                </ul>
+                <?= t('Klicka sedan på') ?> <strong>Grant admin consent</strong>.
             </li>
             <li>
-                <strong><?= t('Eller') ?></strong> <?= t('programbehörigheten') ?> <code>GroupMember.Read.All</code> <?= t('under API permissions,
-                med administratörsmedgivande. Den används också för sökningen och testet på den här sidan,
-                och när någon är med i fler än 200 grupper.') ?>
+                <strong>Token configuration &rarr; Add groups claim.</strong>
+                <?= t('Kryssa i') ?> <strong>Security groups</strong>. <?= t('Låt') ?> <strong>Group ID</strong> <?= t('vara valt under ID, Access och SAML, och kryssa inte i något annat.') ?>
             </li>
         </ol>
         <p class="muted small"><?= $m365Count ?> <?= t('konton loggar in med Microsoft 365.') ?></p>

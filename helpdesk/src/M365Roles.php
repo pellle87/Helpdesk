@@ -219,7 +219,21 @@ class M365Roles
         $value = trim($emailOrOid);
 
         if (!self::isGuid($value)) {
-            $user  = Graph::call('GET', '/users/' . rawurlencode($value) . '?$select=id,displayName,mail');
+            try {
+                $user = Graph::call('GET', '/users/' . rawurlencode($value) . '?$select=id,displayName,mail');
+            } catch (RuntimeException $e) {
+                // Begripligt fel när behörigheten saknas i stället för Graphs svar
+                if (str_contains($e->getMessage(), 'Authorization_RequestDenied') || str_contains($e->getMessage(), ' gav 403:')) {
+                    throw new RuntimeException(t('Appen saknar behörigheten User.Read.All. Lägg till den under API permissions i Entra ID och klicka på Grant admin consent.'));
+                }
+
+                if (str_contains($e->getMessage(), ' gav 404:')) {
+                    throw new RuntimeException(t('Användaren hittades inte i Entra ID.'));
+                }
+
+                throw $e;
+            }
+
             $value = (string) ($user['id'] ?? '');
 
             if ($value === '') {

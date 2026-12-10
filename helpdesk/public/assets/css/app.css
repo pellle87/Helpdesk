@@ -4784,3 +4784,13 @@ fieldset.group-checks .hint {
     }
 }
 
+/* Microsoft 365: stegen i Entra ID */
+.entra-steps > li {
+    margin-bottom: 10px;
+}
+
+.entra-steps ul {
+    margin: 6px 0;
+    padding-left: 18px;
+}
+

@@ -2,6 +2,11 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.73
+
+- Administration → Microsoft 365: the card "Settings in Entra ID" lists exactly which API permissions the app needs and what each one is used for (User.Read.All, GroupMember.Read.All, Mail.Send, Mail.ReadWrite), and how to set up the groups claim (Security groups, Group ID).
+- "Test a user" says that the User.Read.All permission is missing instead of showing Microsoft Graph's error message.
+
 ## 0.72
 
 - Images in tickets, comments and knowledge base articles open in an image viewer on the page instead of a new tab.
