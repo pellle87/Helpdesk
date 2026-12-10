@@ -2,6 +2,10 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.74
+
+- Smoother page changes: in browsers that support view transitions (Chrome, Edge and Safari), the old page fades quickly into the new one and the top bar stays still, so the background image no longer flashes when you move between pages. Other browsers change pages as before, and the effect is off for anyone who has asked their system for reduced motion.
+
 ## 0.73
 
 - Administration → Microsoft 365: the card "Settings in Entra ID" lists exactly which API permissions the app needs and what each one is used for (User.Read.All, GroupMember.Read.All, Mail.Send, Mail.ReadWrite), and how to set up the groups claim (Security groups, Group ID).

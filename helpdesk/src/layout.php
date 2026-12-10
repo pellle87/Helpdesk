@@ -30,6 +30,7 @@ function layout_header(string $title, string $active = ''): void
     <?= Branding::preload($user !== null) ?>
     <meta name="theme-color" content="<?= h(Branding::color() ?? '#2563eb') ?>">
     <link rel="stylesheet" href="<?= h($base) ?>/assets/css/app.css?v=<?= APP_VERSION ?>">
+    <script src="<?= h($base) ?>/assets/js/transitions.js?v=<?= APP_VERSION ?>"></script>
     <?= Branding::style($user !== null) ?>
 </head>
 <body class="<?= Branding::hasBackground($user !== null) ? 'has-bg' : '' ?><?= $user ? '' : ' guest' ?>">

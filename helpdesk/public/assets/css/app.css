@@ -4794,3 +4794,28 @@ fieldset.group-checks .hint {
     padding-left: 18px;
 }
 
+/* ------------------------------------------------------------
+   Sidbyten: den gamla sidan tonar snabbt över i den nya i stället
+   för att sidan blinkar tom medan bakgrundsbilden ritas om.
+   Menyraden står still. Webbläsare utan stöd byter sida som vanligt.
+   ------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 150ms;
+    }
+
+    .topbar {
+        view-transition-name: topbar;
+    }
+
+    ::view-transition-group(topbar) {
+        animation-duration: 0s;
+    }
+}
+
