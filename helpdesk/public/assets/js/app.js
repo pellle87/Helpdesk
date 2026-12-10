@@ -2740,6 +2740,17 @@
             updateToolbar();
         });
 
+        // Markeringen sparas varje gång den ändras, även när musknappen släpps
+        // utanför fältet (t.ex. när man drar förbi radens slut)
+        $(document).on('selectionchange', function () {
+            var selection = window.getSelection();
+
+            if (selection.rangeCount && content.contains(selection.anchorNode) && content.contains(selection.focusNode)) {
+                saveSelection();
+                updateToolbar();
+            }
+        });
+
         // Tab i en tabell flyttar till nästa cell
         $content.on('keydown', function (e) {
             // Ctrl+B/I/U ska ge <strong>/<em>/<u>, inte stilattribut
