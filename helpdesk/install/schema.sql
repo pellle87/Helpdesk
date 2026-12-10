@@ -242,10 +242,22 @@ CREATE TABLE IF NOT EXISTS user_group_members (
     group_id   INT UNSIGNED NOT NULL,
     user_id    INT UNSIGNED NOT NULL,
     is_manager TINYINT(1) NOT NULL DEFAULT 0,
+    source     VARCHAR(10) NOT NULL DEFAULT 'manual',
     PRIMARY KEY (group_id, user_id),
     KEY idx_group_members_user (user_id),
     CONSTRAINT fk_group_members_group FOREIGN KEY (group_id) REFERENCES user_groups (id) ON DELETE CASCADE,
     CONSTRAINT fk_group_members_user  FOREIGN KEY (user_id)  REFERENCES users (id)       ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Regler: fält på kontot i Entra ID (t.ex. department) ger medlemskap i en grupp
+CREATE TABLE IF NOT EXISTS group_attribute_rules (
+    id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    attribute  VARCHAR(40) NOT NULL,
+    value      VARCHAR(255) NOT NULL,
+    group_id   INT UNSIGNED NOT NULL,
+    PRIMARY KEY (id),
+    KEY idx_attribute_rules_group (group_id),
+    CONSTRAINT fk_attribute_rules_group FOREIGN KEY (group_id) REFERENCES user_groups (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Behörigheter (t.ex. order, reports) till grupper eller enskilda användare
@@ -657,4 +669,4 @@ CREATE TABLE IF NOT EXISTS kb_attachments (
     CONSTRAINT fk_kb_attachments_user    FOREIGN KEY (uploaded_by) REFERENCES users (id)      ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.66');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.71');

@@ -179,8 +179,12 @@ class M365Login
                 'totp_enabled_at' => null,
             ], 'id = :id', ['id' => $user['id']]);
 
-            // Rollen styrs av gruppkopplingarna i Administration -> Microsoft 365
-            return M365Roles::applyOnLogin(Users::find((int) $user['id']), $claims);
+            // Rollen styrs av gruppkopplingarna i Administration -> Microsoft 365,
+            // grupperna av reglerna under Administration -> Grupper/bolag
+            $user = M365Roles::applyOnLogin(Users::find((int) $user['id']), $claims);
+            EntraGroupRules::applyOnLogin($user);
+
+            return $user;
         }
 
         if (!M365Roles::autoProvision()) {
@@ -195,7 +199,10 @@ class M365Login
             'm365_oid'    => $oid,
         ]);
 
-        return M365Roles::applyOnLogin(Users::find($id), $claims);
+        $user = M365Roles::applyOnLogin(Users::find($id), $claims);
+        EntraGroupRules::applyOnLogin($user);
+
+        return $user;
     }
 
     private static function decodeJwtPayload(string $jwt): array

@@ -2,6 +2,11 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.71
+
+- Groups from Entra ID: under Administration → Groups/companies you can add rules that put users in groups based on fields on their account in Entra ID, for example "department = Finance → group Finance" or "companyName = Company AB → company Company AB". Supported fields: companyName, department, jobTitle, officeLocation, city, country and employeeType.
+- The rules are applied when a user signs in with Microsoft 365, read with Microsoft Graph (application permission User.Read.All). If a value changes, the user is moved to the new group. Memberships added by hand, and managers, are never removed by the rules.
+
 ## 0.70
 
 - Order: a person chosen in "Order for" is shown as a card with initial, name and email address, with a cross to remove the choice, so it is clear that a user has been selected. The choice is kept if the form shows an error.

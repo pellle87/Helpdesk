@@ -3203,6 +3203,18 @@
     // Bolag och leveransadresser: lägg till rad (admin) och adressval (beställning)
     // ------------------------------------------------------------------
 
+    // Grupper från Entra ID: lägg till och ta bort regler
+    $('#rule-add').on('click', function () {
+        var tpl = document.getElementById('rule-row-template');
+
+        $('#rule-rows').append(tpl.content.cloneNode(true));
+        $('#rule-rows .rule-row:last-child input[type=text]').trigger('focus');
+    });
+
+    $('#rule-rows').on('click', '.rule-remove', function () {
+        $(this).closest('.rule-row').remove();
+    });
+
     $('#company-add').on('click', function () {
         var tpl = document.getElementById('company-row-template');
 

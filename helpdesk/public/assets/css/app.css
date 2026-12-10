@@ -4613,3 +4613,56 @@ fieldset.group-checks .hint {
     }
 }
 
+/* Grupper/bolag: regler från Entra ID */
+.rule-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.rule-row select,
+.rule-row input {
+    margin: 0;
+}
+
+.rule-remove {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-muted);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.rule-remove:hover {
+    background: var(--border);
+    color: var(--text);
+}
+
+#rule-add {
+    margin-top: 4px;
+}
+
+@media (max-width: 700px) {
+    .rule-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .rule-row select,
+    .rule-row input {
+        grid-column: 1;
+    }
+
+    .rule-row .rule-remove {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+

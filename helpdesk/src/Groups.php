@@ -120,6 +120,13 @@ class Groups
                 $id = (int) DB::insert('user_groups', $row);
             }
 
+            // Medlemmar som en regel från Entra ID lagt till behåller sin märkning,
+            // så att de flyttas om fältet i Entra ändras. Chefer räknas alltid som tillagda för hand.
+            $fromEntra = array_map('intval', array_column(
+                DB::all("SELECT user_id FROM user_group_members WHERE group_id = ? AND source = 'entra'", [$id]),
+                'user_id'
+            ));
+
             DB::query('DELETE FROM user_group_members WHERE group_id = ?', [$id]);
 
             $managerIds = array_unique(array_filter(array_map('intval', $managerIds)));
@@ -130,7 +137,12 @@ class Groups
             }
 
             foreach ($memberIds as $userId) {
-                DB::insert('user_group_members', ['group_id' => $id, 'user_id' => $userId, 'is_manager' => 0]);
+                DB::insert('user_group_members', [
+                    'group_id'   => $id,
+                    'user_id'    => $userId,
+                    'is_manager' => 0,
+                    'source'     => in_array($userId, $fromEntra, true) ? 'entra' : 'manual',
+                ]);
             }
 
             return $id;

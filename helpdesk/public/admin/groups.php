@@ -19,6 +19,23 @@ if (is_post()) {
 
     $action = (string) ($_POST['action'] ?? '');
 
+    // Regler: fält på kontot i Entra ID ger medlemskap i en grupp
+    if ($action === 'entra_rules') {
+        $rows = [];
+
+        foreach ((array) ($_POST['rule_attribute'] ?? []) as $i => $attribute) {
+            $rows[] = [
+                'attribute' => (string) $attribute,
+                'value'     => (string) ($_POST['rule_value'][$i] ?? ''),
+                'group_id'  => (int) ($_POST['rule_group'][$i] ?? 0),
+            ];
+        }
+
+        EntraGroupRules::save($rows);
+        flash('success', t('Reglerna är sparade. De gäller från nästa inloggning.'));
+        redirect('admin/groups.php');
+    }
+
     // Bolag och deras leveransadresser (bolagen blir grupper)
     if ($action === 'companies') {
         $rows = [];
@@ -266,6 +283,70 @@ admin_nav('groups');
         </form>
     </div>
 </div>
+
+<!-- Regler: fält i Entra ID ger grupper -->
+<?php
+$entraRules      = EntraGroupRules::all();
+$entraAttributes = EntraGroupRules::attributes();
+$ruleGroups      = Groups::all();
+?>
+<form method="post" class="card form entra-rules">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="entra_rules">
+
+    <h3><?= t('Grupper från Entra ID') ?></h3>
+    <p class="hint"><?= t('Vid inloggning med Microsoft 365 hamnar användaren i gruppen om fältet på kontot har värdet (skiftläget spelar ingen roll). Byts värdet flyttas användaren. Grupper som lagts till för hand rörs inte.') ?></p>
+
+    <?php if (!M365Login::enabled()): ?>
+        <p class="alert alert-warning"><?= t('Inloggning med Microsoft 365 är avstängd, så reglerna används inte än.') ?></p>
+    <?php endif; ?>
+
+    <div id="rule-rows">
+        <?php foreach ($entraRules as $rule): ?>
+            <div class="rule-row">
+                <select name="rule_attribute[]" aria-label="<?= h(t('Fält')) ?>">
+                    <?php foreach ($entraAttributes as $key => $label): ?>
+                        <option value="<?= h($key) ?>" <?= $key === $rule['attribute'] ? 'selected' : '' ?>><?= h($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <input type="text" name="rule_value[]" value="<?= h($rule['value']) ?>" maxlength="255" aria-label="<?= h(t('Värde')) ?>" placeholder="<?= h(t('Värde, t.ex. Ekonomi')) ?>">
+                <select name="rule_group[]" aria-label="<?= h(t('Grupp')) ?>">
+                    <?php foreach ($ruleGroups as $group): ?>
+                        <option value="<?= (int) $group['id'] ?>" <?= (int) $group['id'] === (int) $rule['group_id'] ? 'selected' : '' ?>><?= h($group['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button type="button" class="rule-remove" aria-label="<?= h(t('Ta bort')) ?>" title="<?= h(t('Ta bort')) ?>">&times;</button>
+            </div>
+        <?php endforeach; ?>
+    </div>
+
+    <template id="rule-row-template">
+        <div class="rule-row">
+            <select name="rule_attribute[]" aria-label="<?= h(t('Fält')) ?>">
+                <?php foreach ($entraAttributes as $key => $label): ?>
+                    <option value="<?= h($key) ?>"><?= h($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <input type="text" name="rule_value[]" value="" maxlength="255" aria-label="<?= h(t('Värde')) ?>" placeholder="<?= h(t('Värde, t.ex. Ekonomi')) ?>">
+            <select name="rule_group[]" aria-label="<?= h(t('Grupp')) ?>">
+                <?php foreach ($ruleGroups as $group): ?>
+                    <option value="<?= (int) $group['id'] ?>"><?= h($group['name']) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <button type="button" class="rule-remove" aria-label="<?= h(t('Ta bort')) ?>" title="<?= h(t('Ta bort')) ?>">&times;</button>
+        </div>
+    </template>
+
+    <?php if ($ruleGroups): ?>
+        <button type="button" class="btn btn-small" id="rule-add"><?= t('+ Lägg till regel') ?></button>
+    <?php else: ?>
+        <p class="muted"><?= t('Skapa en grupp först.') ?></p>
+    <?php endif; ?>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><?= t('Spara regler') ?></button>
+    </div>
+</form>
 
 <!-- En grupp öppnas här i stället för på en egen sida -->
 <dialog id="group-dialog" class="dialog group-dialog" aria-label="<?= h(t('Grupp')) ?>">

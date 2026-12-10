@@ -131,7 +131,7 @@ where the secrets are stored encrypted. Values in config.php are only used if no
    - Delegated: `openid`, `profile`, `email`, `User.Read` (for sign-in)
    - Application: `Mail.ReadWrite` (read and move email in the mailbox)
    - Application: `Mail.Send` (send notifications)
-   - Application: `User.Read.All` (first and last names of people created from an email address, and checking that an account is not disabled when it signs in with a passkey)
+   - Application: `User.Read.All` (first and last names of people created from an email address, checking that an account is not disabled when it signs in with a passkey, and reading fields such as department for the group rules)
 6. Click **Grant admin consent**.
 7. Fill in the directory (tenant) ID and application (client) ID under Administration → Microsoft 365 and click **Test the connection**.
 
@@ -149,6 +149,13 @@ and whether accounts are created automatically at the first sign-in.
      *Add groups claim* → *Security groups*.
   2. **Microsoft Graph**: add the application permission `GroupMember.Read.All` and grant admin consent.
      It is also needed for the group search and the test button on the page, and for users in more than 200 groups.
+
+### Groups from fields in Entra ID
+
+Under **Administration → Groups/companies → Groups from Entra ID** you add rules such as
+*department = Finance → group Finance*. The fields companyName, department, jobTitle, officeLocation, city,
+country and employeeType can be used. The rules are applied when a user signs in with Microsoft 365
+(case does not matter). If the value changes, the user is moved; groups added by hand are never removed.
 
 Accounts linked to Microsoft 365 sign in there only. A password from before the account was linked stops working.
 

@@ -85,6 +85,8 @@ return [
         => '+ Add company',
     '+ Lägg till checklista'
         => '+ Add checklist',
+    '+ Lägg till regel'
+        => '+ Add rule',
     '+ Lägg till textfält'
         => '+ Add text field',
     '+ Ny gemensam lista'
@@ -247,6 +249,8 @@ return [
         => 'The connection failed: ',
     'Anställda'
         => 'Employees',
+    'Anställningstyp (employeeType)'
+        => 'Employee type (employeeType)',
     'Ansvarig'
         => 'Responsible',
     'Antal'
@@ -327,6 +331,8 @@ return [
         => 'Cancel',
     'Avbryt och logga in på annat sätt'
         => 'Cancel and sign in another way',
+    'Avdelning (department)'
+        => 'Department (department)',
     'Avklarade'
         => 'Completed',
     'Avstängt'
@@ -375,6 +381,8 @@ return [
         => 'Operators only',
     'Bara öppna'
         => 'Open only',
+    'Befattning (jobTitle)'
+        => 'Job title (jobTitle)',
     'Befintliga'
         => 'Existing',
     'Begränsad'
@@ -747,6 +755,8 @@ return [
         => 'Fill in "{field}" for {item}.',
     'Fyll i katalog-id, program-id och klienthemlighet innan inloggningen slås på.'
         => 'Fill in tenant ID, application ID and client secret before enabling sign-in.',
+    'Fält'
+        => 'Field',
     'Fältet kan inte ändras: '
         => 'The field cannot be changed: ',
     'Fältet ref saknas.'
@@ -771,6 +781,8 @@ return [
         => 'First and last name',
     'Föregående månad'
         => 'Previous month',
+    'Företag (companyName)'
+        => 'Company (companyName)',
     'Förhandsgranska'
         => 'Preview',
     'Förra kvartalet'
@@ -819,6 +831,8 @@ return [
         => 'The group has been saved.',
     'Grupper'
         => 'Groups',
+    'Grupper från Entra ID'
+        => 'Groups from Entra ID',
     'Grupper och behörigheter'
         => 'Groups and permissions',
     'Grupper/bolag'
@@ -969,6 +983,8 @@ return [
         => 'Signed in {when}',
     'Inloggning'
         => 'Sign-in',
+    'Inloggning med Microsoft 365 är avstängd, så reglerna används inte än.'
+        => 'Sign-in with Microsoft 365 is turned off, so the rules are not used yet.',
     'Inloggning som startas från IdP:n är inte tillåten. Logga in härifrån i stället.'
         => 'Sign-in started from the IdP is not allowed. Sign in from here instead.',
     'Inloggningar'
@@ -1134,6 +1150,8 @@ return [
         => 'Account from M365/SSO: the name is overwritten at the next sign-in.',
     'Konto:'
         => 'Account:',
+    'Kontor (officeLocation)'
+        => 'Office (officeLocation)',
     'Kontot tillhör inte rätt organisation.'
         => 'The account does not belong to the right organization.',
     'Kontot är avstängt i Microsoft 365.'
@@ -1200,6 +1218,8 @@ return [
         => 'Upload and install',
     'Lagras krypterad och visas aldrig igen. Kom ihåg att förnya den innan den går ut i Entra.'
         => 'Stored encrypted and never shown again. Remember to renew it before it expires in Entra.',
+    'Land (country)'
+        => 'Country (country)',
     'Larmet fortsätter.'
         => 'The alert continues.',
     'Larmet har ett id ('
@@ -1554,6 +1574,8 @@ return [
         => 'The order of the categories on the order page. Drag or use the arrows, and rename directly in the list. Categories without items can be deleted.',
     'Orsak'
         => 'Reason',
+    'Ort (city)'
+        => 'City (city)',
     'PHP-tillägget zip (ZipArchive) saknas på servern.'
         => 'The PHP extension zip (ZipArchive) is missing on the server.',
     'PHP-tillägget zip (ZipArchive) saknas.'
@@ -1652,6 +1674,8 @@ return [
         => 'Edited {date}',
     'Registrering'
         => 'Registration',
+    'Reglerna är sparade. De gäller från nästa inloggning.'
+        => 'The rules have been saved. They apply from the next sign-in.',
     'Releasen saknar en zip-fil.'
         => 'The release has no zip file.',
     'Releasen saknar signatur (.sig) och installeras inte. Ladda upp zip-filen manuellt om du litar på den.'
@@ -1756,6 +1780,8 @@ return [
     'Skapa en app-registrering i Entra admin center och kopiera värdena hit. Samma app används för
         inloggning, mailhämtning och utskick via Graph.'
         => 'Create an app registration in the Entra admin center and copy the values here. The same app is used for sign-in, email fetching and sending via Graph.',
+    'Skapa en grupp först.'
+        => 'Create a group first.',
     'Skapa ett konto'
         => 'Create an account',
     'Skapa ett ärende'
@@ -1893,6 +1919,8 @@ return [
         => 'Save and sign in',
     'Spara och skicka testmail till'
         => 'Save and send test email to',
+    'Spara regler'
+        => 'Save rules',
     'Spara ändringar'
         => 'Save changes',
     'Språk'
@@ -2191,6 +2219,8 @@ return [
         => 'We have sent an email to',
     'Via mail'
         => 'By email',
+    'Vid inloggning med Microsoft 365 hamnar användaren i gruppen om fältet på kontot har värdet (skiftläget spelar ingen roll). Byts värdet flyttas användaren. Grupper som lagts till för hand rörs inte.'
+        => 'When signing in with Microsoft 365, the user is put in the group if the field on the account has the value (case does not matter). If the value changes, the user is moved. Groups added by hand are not touched.',
     'Vid inloggning med lösenord krävs också en kod från din autentiseringsapp.'
         => 'Signing in with a password also requires a code from your authenticator app.',
     'Vill du följa ärendet på webben?'
@@ -2263,6 +2293,8 @@ return [
         => 'Waiting for reply',
     'Värde'
         => 'Value',
+    'Värde, t.ex. Ekonomi'
+        => 'Value, e.g. Finance',
     'Webben'
         => 'Web',
     'Webbgränssnittets HTTPS hanteras av din proxy (t.ex. Nginx Proxy Manager) och kräver OpenSSL 3.5 där för post-kvant.'
