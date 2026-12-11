@@ -594,6 +594,8 @@ return [
         => 'Your password has been saved. Enter the code from your authenticator app to sign in.',
     'Ditt lösenord är sparat. Logga in med din passkey.'
         => 'Your password has been saved. Sign in with your passkey.',
+    'Ditt svar sparas som lösning och mailas till användaren.'
+        => 'Your reply is saved as the resolution and emailed to the user.',
     'Ditt ärende #{id} är mottaget'
         => 'Your ticket #{id} has been received',
     'Ditt ärende #{old} har slagits ihop med det här ärendet, som handlar om samma sak. Följ ärendet och svara här i fortsättningen.'
@@ -1882,6 +1884,8 @@ return [
         => 'Send notifications',
     'Skicka ny länk'
         => 'Send new link',
+    'Skicka och lös'
+        => 'Send and resolve',
     'Skicka testmail till mig'
         => 'Send test email to me',
     'Skicka via'

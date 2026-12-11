@@ -2,6 +2,11 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.79
+
+- Ticket replies: the status menu under the reply box is gone. A reply from an operator always sets the ticket to "Waiting for reply" (unless that is turned off under Administration → Tickets), and an internal note never changes the status.
+- New "Send and resolve" button next to Send. It opens the resolve dialog, where you only choose the reason: your reply is sent and saved as the resolution. With an empty reply, the dialog asks for the resolution text instead.
+
 ## 0.78
 
 - Waiting for reply: when an operator replies to a ticket, the status is set to "Waiting for reply" automatically. The status menu under the reply box shows this, and "Keep status" can be chosen instead. Internal notes never change the status.

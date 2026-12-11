@@ -378,36 +378,16 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                             <input type="checkbox" name="internal" value="1"> <?= t('Intern anteckning (syns inte för användaren)') ?>
                         </label>
 
-                        <?php $pendingOnReply = Tickets::pendingOnReply(); ?>
-                        <select name="set_status" title="<?= t('Ändra status samtidigt') ?>" id="reply-status"
-                                <?php if ($pendingOnReply): ?>data-auto="<?= h(t('Sätt till: Väntar på svar')) ?>" data-keep="<?= h(t('Behåll status')) ?>"<?php endif; ?>>
-                            <?php // Tomt val: ett svar sätter Väntar på svar, en intern anteckning behåller statusen ?>
-                            <option value=""><?= $pendingOnReply ? t('Sätt till: Väntar på svar') : t('Behåll status') ?></option>
-                            <?php if ($pendingOnReply): ?>
-                                <option value="keep"><?= t('Behåll status') ?></option>
-                            <?php endif; ?>
-                            <?php foreach (status_labels() as $key => $label): ?>
-                                <?php if ($key === 'pending' && $pendingOnReply) continue; ?>
-                                <option value="<?= h($key) ?>"><?= t('Sätt till:') ?> <?= h($label) ?></option>
-                            <?php endforeach; ?>
-                        </select>
+                        <?php // Fylls i av "Skicka och lös" ?>
+                        <input type="hidden" name="set_status" value="">
+                        <input type="hidden" name="resolution_code" value="">
                     <?php endif; ?>
 
+                    <?php if ($isOperator): ?>
+                        <button type="button" class="btn reply-resolve"><?= t('Skicka och lös') ?></button>
+                    <?php endif; ?>
                     <button type="submit" class="btn btn-primary"><?= t('Skicka') ?></button>
                 </div>
-
-                <?php if ($isOperator): ?>
-                    <div class="reply-resolution" hidden>
-                        <label for="reply-resolution-code"><?= t('Orsak') ?></label>
-                        <select name="resolution_code" id="reply-resolution-code">
-                            <option value=""><?= t('Välj orsak') ?></option>
-                            <?php foreach (resolution_labels() as $key => $label): ?>
-                                <option value="<?= h($key) ?>"><?= h($label) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <p class="hint"><?= t('Svaret ovan sparas som lösning och mailas till användaren.') ?></p>
-                    </div>
-                <?php endif; ?>
             </form>
             <?php endif; ?>
         </section>
@@ -609,7 +589,9 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
             </select>
         <?php endif; ?>
 
-        <label for="resolve-text"><?= $isOperator ? t('Lösning') : t('Vad löste problemet?') ?></label>
+        <p class="hint resolve-reply-hint" hidden><?= t('Ditt svar sparas som lösning och mailas till användaren.') ?></p>
+
+        <label for="resolve-text" class="resolve-text-label"><?= $isOperator ? t('Lösning') : t('Vad löste problemet?') ?></label>
         <textarea id="resolve-text" name="resolution_text" rows="5" required
                   placeholder="<?= $isOperator ? t('Beskriv vad som gjordes. Texten mailas till användaren.') : t('t.ex. Det fungerade efter omstart.') ?>"><?= h((string) ($ticket['resolution_text'] ?? '')) ?></textarea>
 

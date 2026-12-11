@@ -516,6 +516,9 @@
         }).fail(function (xhr) {
             uiAlert((xhr.responseJSON && xhr.responseJSON.error) || t('Kunde inte spara kommentaren.'));
             $button.prop('disabled', false).text(t('Skicka'));
+
+            // Nästa försök är ett vanligt svar, om man inte väljer "Skicka och lös" igen
+            $form.find('input[name="set_status"], input[name="resolution_code"]').val('');
         });
     });
 
@@ -553,6 +556,18 @@
         return true;
     }
 
+    var resolveWithReply = false;
+
+    function setResolveMode(withReply) {
+        resolveWithReply = withReply;
+
+        $('.resolve-reply-hint').prop('hidden', !withReply);
+
+        // toggle() i stället för hidden: formulärets CSS visar alltid etiketter
+        $('.resolve-text-label, #resolve-text').toggle(!withReply);
+        $('#resolve-text').prop('required', !withReply);
+    }
+
     function openResolveDialog(status) {
         if (!resolveDialog) {
             return;
@@ -583,6 +598,8 @@
         if (!resolveDialog.dataset.saved) {
             $statusSelect.val(previousStatus);
         }
+
+        setResolveMode(false);
         delete resolveDialog.dataset.saved;
     });
 
@@ -592,6 +609,18 @@
         var $form  = $(this);
         var isUser = $form.find('select[name="resolution_code"]').length === 0;
         var action = isUser ? 'resolve_own' : 'resolve';
+
+        // Skicka och lös: svaret skickas med status Löst och vald orsak
+        if (resolveWithReply) {
+            var $reply = $('#comment-form');
+
+            $reply.find('input[name="set_status"]').val($form.find('input[name="status"]').val());
+            $reply.find('input[name="resolution_code"]').val($form.find('select[name="resolution_code"]').val());
+            resolveDialog.dataset.saved = '1';
+            resolveDialog.close();
+            $reply.trigger('submit');
+            return;
+        }
 
         api(action, {
             ticket_id: ticketId,
@@ -610,26 +639,21 @@
         openResolveDialog('resolved');
     });
 
-    // Tomt statusval: "Väntar på svar" för svar, "Behåll status" för interna anteckningar
-    $('#comment-form input[name="internal"]').on('change', function () {
-        var $status = $('#reply-status');
-        var $empty  = $status.find('option[value=""]');
+    // "Skicka och lös": svaret blir lösningen, dialogen frågar bara efter orsak.
+    // Är svaret tomt används den vanliga dialogen där lösningen skrivs.
+    $('.reply-resolve').on('click', function () {
+        var $form    = $('#comment-form');
+        var hasReply = $.trim($form.find('textarea[name="body"]').val() || '') !== '';
 
-        if ($status.data('auto')) {
-            $empty.text(this.checked ? $status.data('keep') : $status.data('auto'));
+        if (!hasReply) {
+            setResolveMode(false);
+            openResolveDialog('resolved');
+            return;
         }
-    });
 
-    // Svar som samtidigt löser/stänger: visa val av orsak
-    $('#reply-status').on('change', function () {
-        var resolving = ['resolved', 'closed'].indexOf($(this).val()) !== -1;
-
-        $('.reply-resolution').prop('hidden', !resolving);
-        $('#reply-resolution-code').prop('required', resolving);
-
-        if (resolving) {
-            $('#comment-form input[name="internal"]').prop('checked', false);
-        }
+        $form.find('input[name="internal"]').prop('checked', false);
+        setResolveMode(true);
+        openResolveDialog('resolved');
     });
 
     // Ändra status, prioritet, handläggare eller kategori
