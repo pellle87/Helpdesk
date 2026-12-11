@@ -4855,3 +4855,8 @@ fieldset.group-checks .hint {
     padding-left: 0;
 }
 
+/* Administration -> Ärenden: luft mellan avsnitten */
+.ticket-settings h3:not(:first-of-type) {
+    margin-top: 22px;
+}
+

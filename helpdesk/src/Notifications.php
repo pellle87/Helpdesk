@@ -8,7 +8,7 @@
 
 class Notifications
 {
-    public const TYPES = ['assigned', 'mentioned', 'scheduled', 'reminder', 'inbox', 'accepted', 'approval', 'approved'];
+    public const TYPES = ['assigned', 'mentioned', 'scheduled', 'reminder', 'inbox', 'accepted', 'approval', 'approved', 'waiting'];
 
     /**
      * Skapa en notis. Ingen notis för det man gör själv.
@@ -128,6 +128,7 @@ class Notifications
             'accepted'  => t('Ditt ärende #{id} är mottaget', $vars),
             'approval'  => t('{name} behöver ditt godkännande för beställning #{id}', $vars),
             'approved'  => t('Din beställning #{id} är godkänd av {name}', $vars),
+            'waiting'   => t('Ärende #{id} väntar på ditt svar', $vars),
             default     => '#' . $vars['id'],
         };
 

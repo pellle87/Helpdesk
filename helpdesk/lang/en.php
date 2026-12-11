@@ -285,6 +285,8 @@ return [
         => 'The user was not found.',
     'Användaren löste själv'
         => 'Solved by the user',
+    'Användaren påminns varje morgon i {days} dagar. Den sista påminnelsen säger att ärendet stängs nästa dag, och dagen efter stängs det med orsaken Inget svar från användaren. 0 = inga påminnelser.'
+        => 'The user is reminded every morning for {days} days. The last reminder says that the ticket will be closed the next day, and the day after it is closed with the reason No reply from the user. 0 = no reminders.',
     'Användaren är sparad.'
         => 'The user has been saved.',
     'Användarna kan klicka på länken för att läsa om artikeln. Produktbilden hämtas automatiskt från sidan.'
@@ -693,6 +695,8 @@ return [
         => 'An error occurred.',
     'Ett ok-meddelande löser ärendet (om det är valt på token) eller lägger en kommentar.'
         => 'An OK message resolves the ticket (if enabled on the token) or adds a comment.',
+    'Ett svar från en operatör sätter ärendet till Väntar på svar'
+        => 'A reply from an operator sets the ticket to Waiting for reply',
     'Ett ärende per larm'
         => 'One ticket per alert',
     'FEL för "'
@@ -949,6 +953,8 @@ return [
         => 'No new emails.',
     'Inga oanvända bilder.'
         => 'No unused images.',
+    'Inga påminnelser skickas och ärenden som väntar på svar stängs inte automatiskt.'
+        => 'No reminders are sent and tickets waiting for a reply are not closed automatically.',
     'Inga releaser publicerade ännu'
         => 'No releases published yet',
     'Inga tokens ännu.'
@@ -1674,12 +1680,18 @@ return [
         => 'In progress',
     'Påminnelse'
         => 'Reminder',
+    'Påminnelse {new} om att ärendet väntar på svar skickades'
+        => 'Reminder {new} that the ticket is waiting for a reply was sent',
     'Påminnelse: börjar {when}'
         => 'Reminder: starts {when}',
+    'Påminnelse: vi väntar på svar från dig för att kunna gå vidare. Svara på detta mail eller logga in och svara i ärendet.'
+        => 'Reminder: we are waiting for your reply before we can continue. Reply to this email or sign in and reply in the ticket.',
     'Påminnelse: {title} börjar {when}.'
         => 'Reminder: {title} starts {when}.',
     'Påminnelsen kommer som notis här och som mail.'
         => 'The reminder comes as a notification here and by email.',
+    'Påminnelser innan ärendet stängs (en per dag kl. 08:00)'
+        => 'Reminders before the ticket is closed (one a day at 08:00)',
     'Påslagen'
         => 'On',
     'Rapporter'
@@ -1991,6 +2003,8 @@ return [
         => 'Turn off two-step verification for the user? Only do this if you know the person asked for it themselves.',
     'Stängd'
         => 'Closed',
+    'Stängdes automatiskt efter {days} påminnelser utan svar.'
+        => 'Closed automatically after {days} reminders without a reply.',
     'Stängt'
         => 'Closed',
     'Svaret har redan använts.'
@@ -2009,6 +2023,8 @@ return [
         => 'Set password',
     'Sätt till:'
         => 'Set to:',
+    'Sätt till: Väntar på svar'
+        => 'Set to: Waiting for reply',
     'Så fungerar det'
         => 'How it works',
     'Sök'
@@ -2253,6 +2269,8 @@ return [
         => 'The version in the file ({new}) is not newer than the installed one ({old}).',
     'Vi har skickat ett mail till'
         => 'We have sent an email to',
+    'Vi väntar fortfarande på svar från dig. Hör vi inget stängs ärendet i morgon. Svara på detta mail eller logga in och svara i ärendet.'
+        => 'We are still waiting for your reply. If we do not hear from you, the ticket will be closed tomorrow. Reply to this email or sign in and reply in the ticket.',
     'Via mail'
         => 'By email',
     'Vid inloggning med Microsoft 365 hamnar användaren i gruppen om fältet på kontot har värdet (skiftläget spelar ingen roll). Byts värdet flyttas användaren. Grupper som lagts till för hand rörs inte.'
@@ -2620,6 +2638,8 @@ return [
         => 'Ticket #',
     'Ärende #{id}'
         => 'Ticket #{id}',
+    'Ärende #{id} väntar på ditt svar'
+        => 'Ticket #{id} is waiting for your reply',
     'Ärende #{id} är redan sammanslaget med #{other}. Välj det ärendet i stället.'
         => 'Ticket #{id} is already merged into #{other}. Choose that ticket instead.',
     'Ärenden'
@@ -2668,6 +2688,8 @@ return [
         => 'The ticket is no longer in the inbox.',
     'Ärendet stängdes automatiskt efter {new} dagar utan svar'
         => 'The ticket was closed automatically after {new} days without a reply',
+    'Ärendet stängdes automatiskt efter {new} påminnelser utan svar'
+        => 'The ticket was closed automatically after {new} reminders without a reply',
     'Ärendet stängs och användaren får ditt meddelande på mail.'
         => 'The ticket is closed and the user receives your message by email.',
     'Ärendet stängs och beställaren får ditt meddelande på mail.'

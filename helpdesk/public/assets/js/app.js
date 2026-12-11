@@ -610,6 +610,16 @@
         openResolveDialog('resolved');
     });
 
+    // Tomt statusval: "Väntar på svar" för svar, "Behåll status" för interna anteckningar
+    $('#comment-form input[name="internal"]').on('change', function () {
+        var $status = $('#reply-status');
+        var $empty  = $status.find('option[value=""]');
+
+        if ($status.data('auto')) {
+            $empty.text(this.checked ? $status.data('keep') : $status.data('auto'));
+        }
+    });
+
     // Svar som samtidigt löser/stänger: visa val av orsak
     $('#reply-status').on('change', function () {
         var resolving = ['resolved', 'closed'].indexOf($(this).val()) !== -1;

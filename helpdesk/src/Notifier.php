@@ -292,6 +292,51 @@ class Notifier
     }
 
     /**
+     * Daglig påminnelse om att ärendet väntar på svar. Supportens senaste svar följer med.
+     * Den sista påminnelsen säger att ärendet stängs nästa dag.
+     */
+    public static function pendingReminder(int $ticketId, bool $last): void
+    {
+        $ticket = Tickets::find($ticketId);
+
+        if (!$ticket) {
+            return;
+        }
+
+        $latest = DB::one(
+            "SELECT c.body FROM comments c
+             JOIN users u ON u.id = c.user_id
+             WHERE c.ticket_id = ? AND c.is_internal = 0 AND u.role IN ('operator', 'admin')
+             ORDER BY c.created_at DESC, c.id DESC LIMIT 1",
+            [$ticketId]
+        );
+
+        $intro = $last
+            ? fn () => t('Vi väntar fortfarande på svar från dig. Hör vi inget stängs ärendet i morgon. Svara på detta mail eller logga in och svara i ärendet.')
+            : fn () => t('Påminnelse: vi väntar på svar från dig för att kunna gå vidare. Svara på detta mail eller logga in och svara i ärendet.');
+
+        $recipients = [(int) $ticket['requester_id'] => true];
+
+        foreach (Tickets::participants($ticketId) as $participant) {
+            $recipients[(int) $participant['id']] = true;
+        }
+
+        foreach (array_keys($recipients) as $userId) {
+            $user = Users::find($userId);
+
+            if (!$user || !$user['is_active'] || Auth::isOperator($user)) {
+                continue;
+            }
+
+            Notifications::add($userId, 'waiting', $ticketId, null, null);
+
+            if ($user['notify_email']) {
+                self::send($user, $ticket, $intro, $latest['body'] ?? null);
+            }
+        }
+    }
+
+    /**
      * Ärendet slogs ihop med ett annat. Deltagarna i det gamla ärendet får ett mail
      * om det nya ärendet, som de nu är med i.
      */

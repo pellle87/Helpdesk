@@ -67,6 +67,17 @@ try {
     echo "[{$stamp}] FEL vid automatisk stängning: " . $e->getMessage() . "\n";
 }
 
+// Väntar på svar: påminnelser och stängning, en gång per dag från kl. 08:00
+try {
+    $pending = Tickets::processPending();
+
+    if ($pending['reminded'] > 0 || $pending['closed'] > 0) {
+        echo "[{$stamp}] Väntar på svar: {$pending['reminded']} påminnelser, {$pending['closed']} stängda.\n";
+    }
+} catch (Throwable $e) {
+    echo "[{$stamp}] FEL vid påminnelser om svar: " . $e->getMessage() . "\n";
+}
+
 // Rensa lästa notiser äldre än 90 dagar och inklistrade bilder som aldrig sparades, en gång per natt
 if (date('H:i') === '03:20') {
     try {

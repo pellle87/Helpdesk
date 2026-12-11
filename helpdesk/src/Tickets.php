@@ -524,6 +524,10 @@ class Tickets
                 $update['resolution_code'] = null;
                 $update['resolution_text'] = null;
             }
+
+            // Väntar på svar: påminnelserna räknas från nu. Annan status nollställer.
+            $update['pending_since']     = $value === 'pending' ? date('Y-m-d H:i:s') : null;
+            $update['pending_reminders'] = 0;
         }
 
         DB::update('tickets', $update, 'id = :id', ['id' => $ticketId]);
@@ -743,6 +747,93 @@ class Tickets
         }
 
         return count($ids);
+    }
+
+    // ---------------------------------------------------------
+    // Väntar på svar: påminnelser och stängning
+    // ---------------------------------------------------------
+
+    /**
+     * Ska ett svar från en operatör sätta ärendet till Väntar på svar?
+     */
+    public static function pendingOnReply(): bool
+    {
+        return DB::getSetting('tickets_pending_on_reply') !== '0';
+    }
+
+    /**
+     * Antal dagliga påminnelser innan ärendet stängs (0 = inga påminnelser, stängs inte).
+     */
+    public static function pendingReminderDays(): int
+    {
+        $value = DB::getSetting('tickets_pending_reminder_days');
+
+        return $value === null || $value === '' ? 3 : max(0, min(14, (int) $value));
+    }
+
+    /**
+     * Skicka dagens påminnelser och stäng ärenden som väntat för länge.
+     * Körs av cron en gång per dag, första körningen från kl. 08:00.
+     *
+     * @return array{reminded:int, closed:int}
+     */
+    public static function processPending(?int $now = null): array
+    {
+        $now    = $now ?? time();
+        $result = ['reminded' => 0, 'closed' => 0];
+        $days   = self::pendingReminderDays();
+        $today  = date('Y-m-d', $now);
+
+        if ($days === 0 || date('H:i', $now) < '08:00' || DB::getSetting('tickets_pending_run') === $today) {
+            return $result;
+        }
+
+        // Markera dagen först, så att ett fel längre ned inte ger påminnelser varje minut
+        DB::setSetting('tickets_pending_run', $today);
+
+        // Ärenden som började vänta i dag får sin första påminnelse i morgon
+        $tickets = DB::all(
+            "SELECT id, pending_reminders FROM tickets
+             WHERE status = 'pending' AND merged_into IS NULL AND pending_since IS NOT NULL AND pending_since < ?",
+            [$today . ' 00:00:00']
+        );
+
+        foreach ($tickets as $ticket) {
+            $ticketId = (int) $ticket['id'];
+            $sent     = (int) $ticket['pending_reminders'];
+
+            if ($sent < $days) {
+                DB::update('tickets', ['pending_reminders' => $sent + 1], 'id = :id', ['id' => $ticketId]);
+                self::logEvent($ticketId, null, 'pending_reminder', null, (string) ($sent + 1));
+                Notifier::pendingReminder($ticketId, $sent + 1 === $days);
+                $result['reminded']++;
+                continue;
+            }
+
+            self::closeUnanswered($ticketId, $days);
+            Notifier::resolved($ticketId, null);
+            $result['closed']++;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Stäng ett ärende som inte fått svar efter alla påminnelser.
+     * Checklistan kontrolleras inte, eftersom ingen kan göra klart den åt användaren.
+     */
+    private static function closeUnanswered(int $ticketId, int $days): void
+    {
+        $text = I18n::with('sv', fn () => t('Stängdes automatiskt efter {days} påminnelser utan svar.', ['days' => $days]));
+
+        self::setField($ticketId, 'status', 'closed', null);
+
+        DB::update('tickets', [
+            'resolution_code' => 'no_response',
+            'resolution_text' => $text,
+        ], 'id = :id', ['id' => $ticketId]);
+
+        self::logEvent($ticketId, null, 'pending_closed', null, (string) $days);
     }
 
     public static function autoCloseDays(): int
@@ -1007,6 +1098,8 @@ class Tickets
             'participant_removed' => t('{who} tog bort {old} från ärendet', $vars),
             'resolution'          => t('{who} angav orsak: {new}', ['new' => $label($new)] + $vars),
             'auto_closed'         => t('Ärendet stängdes automatiskt efter {new} dagar utan svar', $vars),
+            'pending_reminder'    => t('Påminnelse {new} om att ärendet väntar på svar skickades', $vars),
+            'pending_closed'      => t('Ärendet stängdes automatiskt efter {new} påminnelser utan svar', $vars),
             'merged_into'         => t('{who} slog ihop ärendet med {new}', $vars),
             'merged_from'         => t('{who} slog ihop ärende {new} med det här', $vars),
             default               => $who . ': ' . $event['event_type'],

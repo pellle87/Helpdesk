@@ -211,8 +211,9 @@ class RichText
             return;
         }
 
-        // Färger och justering bara på taggar där det är meningsfullt
-        $style = in_array($tag, ['span', 'p', 'td', 'th', 'h2', 'h3', 'h4', 'li'], true)
+        // Färger och justering bara på taggar där det är meningsfullt.
+        // Fet eller kursiv text som också färgats har färgen på samma tagg (<b style="color: ...">).
+        $style = in_array($tag, ['span', 'p', 'td', 'th', 'h2', 'h3', 'h4', 'li', 'strong', 'em', 'u', 's'], true)
             ? self::cleanStyle($node->getAttribute('style'), $node)
             : '';
 

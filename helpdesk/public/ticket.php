@@ -378,9 +378,16 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                             <input type="checkbox" name="internal" value="1"> <?= t('Intern anteckning (syns inte för användaren)') ?>
                         </label>
 
-                        <select name="set_status" title="<?= t('Ändra status samtidigt') ?>" id="reply-status">
-                            <option value=""><?= t('Behåll status') ?></option>
+                        <?php $pendingOnReply = Tickets::pendingOnReply(); ?>
+                        <select name="set_status" title="<?= t('Ändra status samtidigt') ?>" id="reply-status"
+                                <?php if ($pendingOnReply): ?>data-auto="<?= h(t('Sätt till: Väntar på svar')) ?>" data-keep="<?= h(t('Behåll status')) ?>"<?php endif; ?>>
+                            <?php // Tomt val: ett svar sätter Väntar på svar, en intern anteckning behåller statusen ?>
+                            <option value=""><?= $pendingOnReply ? t('Sätt till: Väntar på svar') : t('Behåll status') ?></option>
+                            <?php if ($pendingOnReply): ?>
+                                <option value="keep"><?= t('Behåll status') ?></option>
+                            <?php endif; ?>
                             <?php foreach (status_labels() as $key => $label): ?>
+                                <?php if ($key === 'pending' && $pendingOnReply) continue; ?>
                                 <option value="<?= h($key) ?>"><?= t('Sätt till:') ?> <?= h($label) ?></option>
                             <?php endforeach; ?>
                         </select>

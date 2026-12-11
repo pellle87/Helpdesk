@@ -2,6 +2,12 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.78
+
+- Waiting for reply: when an operator replies to a ticket, the status is set to "Waiting for reply" automatically. The status menu under the reply box shows this, and "Keep status" can be chosen instead. Internal notes never change the status.
+- Reminders: the user gets a reminder by email and in the notification bell every morning at 08:00 while the ticket is waiting, with the latest reply from support. The last reminder says that the ticket will be closed the next day, and the day after it is closed with the reason "No reply from the user". The number of reminders (default 3) is set under Administration → Tickets, where the automatic status on reply can also be turned off. When the user replies, the ticket is reopened and the count starts over.
+- Text editor: text that is both bold (or italic, underlined, struck through) and coloured keeps its colour when it is saved. Before, only the bold formatting was kept.
+
 ## 0.77
 
 - Merge tickets: operators can merge a ticket into another one from the ticket page ("Merge with another ticket"). The dialog shows which ticket the number belongs to before you confirm.

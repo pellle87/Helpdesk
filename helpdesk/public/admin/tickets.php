@@ -13,12 +13,15 @@ if (is_post()) {
     $days = max(0, min(365, (int) ($_POST['auto_close_days'] ?? 7)));
     DB::setSetting('tickets_auto_close_days', (string) $days);
     DB::setSetting('tickets_inbox', empty($_POST['inbox']) ? '0' : '1');
+    DB::setSetting('tickets_pending_on_reply', empty($_POST['pending_on_reply']) ? '0' : '1');
+    DB::setSetting('tickets_pending_reminder_days', (string) max(0, min(14, (int) ($_POST['pending_reminder_days'] ?? 3))));
 
     flash('success', t('Inställningarna är sparade.'));
     redirect('admin/tickets.php');
 }
 
-$days    = Tickets::autoCloseDays();
+$days         = Tickets::autoCloseDays();
+$reminderDays = Tickets::pendingReminderDays();
 $pending = (int) DB::value("SELECT COUNT(*) FROM tickets WHERE status = 'resolved'");
 
 layout_header(t('Ärenden'), 'admin');
@@ -30,7 +33,7 @@ admin_nav('tickets');
 </div>
 
 <div class="grid-2">
-    <form method="post" class="card form">
+    <form method="post" class="card form ticket-settings">
         <?= csrf_field() ?>
 
         <h3><?= t('Inkorg') ?></h3>
@@ -42,6 +45,23 @@ admin_nav('tickets');
         <p class="hint">
             <?= t('Alla operatörer får en notis. Ärendet skapas och användaren får sin bekräftelse först när en operatör tar emot det.
             Ärenden som operatörer skapar och ärenden via API:t hamnar aldrig i inkorgen.') ?>
+        </p>
+
+        <h3><?= t('Väntar på svar') ?></h3>
+
+        <label class="checkbox">
+            <input type="checkbox" name="pending_on_reply" value="1" <?= Tickets::pendingOnReply() ? 'checked' : '' ?>>
+            <?= t('Ett svar från en operatör sätter ärendet till Väntar på svar') ?>
+        </label>
+
+        <label for="pending_reminder_days"><?= t('Påminnelser innan ärendet stängs (en per dag kl. 08:00)') ?></label>
+        <input type="number" id="pending_reminder_days" name="pending_reminder_days" min="0" max="14" value="<?= $reminderDays ?>" class="input-small">
+        <p class="hint">
+            <?php if ($reminderDays > 0): ?>
+                <?= t('Användaren påminns varje morgon i {days} dagar. Den sista påminnelsen säger att ärendet stängs nästa dag, och dagen efter stängs det med orsaken Inget svar från användaren. 0 = inga påminnelser.', ['days' => $reminderDays]) ?>
+            <?php else: ?>
+                <?= t('Inga påminnelser skickas och ärenden som väntar på svar stängs inte automatiskt.') ?>
+            <?php endif; ?>
         </p>
 
         <h3><?= t('Automatisk stängning') ?></h3>

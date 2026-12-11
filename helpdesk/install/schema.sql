@@ -144,6 +144,8 @@ CREATE TABLE IF NOT EXISTS tickets (
     approval_by       INT UNSIGNED NULL,
     approval_at       DATETIME NULL,
     merged_into       INT UNSIGNED NULL,
+    pending_since     DATETIME NULL,
+    pending_reminders TINYINT UNSIGNED NOT NULL DEFAULT 0,
     PRIMARY KEY (id),
     KEY idx_tickets_status (status),
     KEY idx_tickets_inbox (inbox_at),
@@ -671,4 +673,4 @@ CREATE TABLE IF NOT EXISTS kb_attachments (
     CONSTRAINT fk_kb_attachments_user    FOREIGN KEY (uploaded_by) REFERENCES users (id)      ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.77');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.78');

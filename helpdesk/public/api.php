@@ -127,6 +127,11 @@ try {
 
             Notifier::commentAdded($ticketId, $commentId, $mentioned);
 
+            // Ett svar från supporten väntar på användaren, om inget annat valts
+            if ($isOperator && !$internal && $newStatus === '' && Tickets::pendingOnReply()) {
+                $newStatus = 'pending';
+            }
+
             if ($isOperator && array_key_exists($newStatus, status_labels())) {
                 $changed = Tickets::setField($ticketId, 'status', $newStatus, (int) $user['id']);
 
