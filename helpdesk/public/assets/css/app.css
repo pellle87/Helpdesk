@@ -4819,3 +4819,16 @@ fieldset.group-checks .hint {
     }
 }
 
+
+/* Dialogen "Skapa ärende" från inkorgen */
+.inbox-accept-categories {
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.inbox-accept-categories .checkbox {
+    margin: 4px 0;
+}

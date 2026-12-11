@@ -290,7 +290,28 @@ try {
 
             $ticket = api_ticket($user);
 
-            if (!Inbox::accept((int) $ticket['id'], (int) $user['id'], !empty($_POST['assign']))) {
+            // Kategorier och prioritet från dialogen (null = lämna som de är)
+            $acceptCategories = null;
+            $acceptPriority   = null;
+
+            if (!empty($_POST['set_fields'])) {
+                $acceptCategories = array_map('intval', (array) ($_POST['category_ids'] ?? []));
+                $acceptPriority   = (string) ($_POST['priority'] ?? '');
+
+                if (!array_key_exists($acceptPriority, priority_labels())) {
+                    json_response(['ok' => false, 'error' => t('Välj en prioritet.')], 422);
+                }
+            }
+
+            $accepted = Inbox::accept(
+                (int) $ticket['id'],
+                (int) $user['id'],
+                !empty($_POST['assign']),
+                $acceptCategories,
+                $acceptPriority
+            );
+
+            if (!$accepted) {
                 json_response(['ok' => false, 'error' => t('Ärendet ligger inte i inkorgen längre.')], 409);
             }
 

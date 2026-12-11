@@ -136,7 +136,8 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
         <?php if ($isOperator): ?>
             <div class="alert alert-info inbox-banner">
                 <span><?= t('Ärendet ligger i inkorgen. Användaren får sin bekräftelse när ärendet tas emot.') ?></span>
-                <span class="inbox-actions">
+                <?php $inboxCategoryIds = implode(',', array_column(Tickets::categories($ticketId), 'id')); ?>
+                <span class="inbox-actions" data-categories="<?= h($inboxCategoryIds) ?>" data-priority="<?= h($ticket['priority']) ?>">
                     <button type="button" class="btn btn-primary btn-small inbox-accept" data-ticket="<?= $ticketId ?>"><?= t('Skapa ärende') ?></button>
                     <button type="button" class="btn btn-small inbox-accept" data-ticket="<?= $ticketId ?>" data-assign="1"><?= t('Skapa och ta ärendet') ?></button>
                     <button type="button" class="btn btn-link btn-small inbox-reject" data-ticket="<?= $ticketId ?>"><?= t('Avvisa') ?></button>
@@ -649,6 +650,7 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
 <?php endif; ?>
 
 <?php if ($isOperator && Inbox::isInInbox($ticket)): ?>
+    <?php require APP_ROOT . '/src/partials/inbox_accept_dialog.php'; ?>
     <?php require APP_ROOT . '/src/partials/inbox_reject_dialog.php'; ?>
 <?php endif; ?>
 

@@ -3715,18 +3715,63 @@
         });
     }
 
+    var inboxAcceptDialog = document.getElementById('inbox-accept-dialog');
+    var $inboxAcceptButton = null;
+
+    // Skapa ärende: operatören väljer kategori och prioritet i en dialog först
     $(document).on('click', '.inbox-accept', function () {
-        var $button = $(this);
+        var $button  = $(this);
+        var $actions = $button.closest('.inbox-actions');
 
-        $button.closest('.inbox-actions').find('button').prop('disabled', true);
+        if (!inboxAcceptDialog) {
+            $actions.find('button').prop('disabled', true);
 
-        api('inbox_accept', {
-            ticket_id: $button.data('ticket'),
-            assign: $button.data('assign') ? 1 : 0
-        }).done(function (res) {
-            inboxDone($button, res);
-        }).fail(function () {
-            $button.closest('.inbox-actions').find('button').prop('disabled', false);
+            api('inbox_accept', {
+                ticket_id: $button.data('ticket'),
+                assign: $button.data('assign') ? 1 : 0
+            }).done(function (res) {
+                inboxDone($button, res);
+            }).fail(function () {
+                $actions.find('button').prop('disabled', false);
+            });
+            return;
+        }
+
+        $inboxAcceptButton = $button;
+
+        var $form      = $('#inbox-accept-form');
+        var categories = String($actions.data('categories') || '').split(',');
+        var label      = $button.text();
+
+        $form[0].reset();
+        $form.find('input[name=ticket_id]').val($button.data('ticket'));
+        $form.find('input[name=assign]').val($button.data('assign') ? 1 : 0);
+        $form.find('select[name=priority]').val($actions.data('priority') || 'normal');
+        $form.find('input[name="category_ids[]"]').each(function () {
+            this.checked = categories.indexOf(this.value) !== -1;
+        });
+        $form.find('h3').text(label);
+        $form.find('.inbox-accept-submit').text(label);
+
+        inboxAcceptDialog.showModal();
+    });
+
+    $(document).on('click', '.inbox-accept-cancel', function () {
+        inboxAcceptDialog.close();
+    });
+
+    $('#inbox-accept-form').on('submit', function (e) {
+        e.preventDefault();
+
+        var $form = $(this);
+
+        $form.find('button').prop('disabled', true);
+
+        api('inbox_accept', $form.serialize()).done(function (res) {
+            inboxAcceptDialog.close();
+            inboxDone($inboxAcceptButton, res);
+        }).always(function () {
+            $form.find('button').prop('disabled', false);
         });
     });
 

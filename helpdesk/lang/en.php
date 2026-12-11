@@ -2688,4 +2688,8 @@ return [
         => '− column',
     '− rad'
         => '− row',
+    'Välj kategori och prioritet. Användaren får sin bekräftelse när ärendet skapas.'
+        => 'Choose category and priority. The user gets their confirmation when the ticket is created.',
+    'Välj en prioritet.'
+        => 'Choose a priority.',
 ];

@@ -53,6 +53,12 @@ if (is_post()) {
         $errors[] = t('Beskriv ärendet.');
     }
 
+    // Kategori och prioritet sätter operatören när ärendet tas emot från inkorgen
+    if (!$isOperator) {
+        $form['category_id'] = '';
+        $form['priority']    = 'normal';
+    }
+
     if ($form['category_id'] !== '' && !DB::value('SELECT 1 FROM categories WHERE id = ? AND is_active = 1', [(int) $form['category_id']])) {
         $form['category_id'] = '';
     }
@@ -154,28 +160,30 @@ layout_header(t('Nytt ärende'), 'new');
     <label for="subject"><?= t('Ämne') ?></label>
     <input type="text" id="subject" name="subject" value="<?= h($form['subject']) ?>" maxlength="255" required>
 
-    <div class="row">
-        <div>
-            <label for="category_id"><?= t('Kategori') ?></label>
-            <select id="category_id" name="category_id">
-                <option value=""><?= t('Välj kategori') ?></option>
-                <?php foreach ($categories as $category): ?>
-                    <option value="<?= (int) $category['id'] ?>" <?= (string) $category['id'] === $form['category_id'] ? 'selected' : '' ?>>
-                        <?= h($category['name']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
+    <?php if ($isOperator): ?>
+        <div class="row">
+            <div>
+                <label for="category_id"><?= t('Kategori') ?></label>
+                <select id="category_id" name="category_id">
+                    <option value=""><?= t('Välj kategori') ?></option>
+                    <?php foreach ($categories as $category): ?>
+                        <option value="<?= (int) $category['id'] ?>" <?= (string) $category['id'] === $form['category_id'] ? 'selected' : '' ?>>
+                            <?= h($category['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-        <div>
-            <label for="priority"><?= t('Prioritet') ?></label>
-            <select id="priority" name="priority">
-                <?php foreach (priority_labels() as $key => $label): ?>
-                    <option value="<?= h($key) ?>" <?= $form['priority'] === $key ? 'selected' : '' ?>><?= h($label) ?></option>
-                <?php endforeach; ?>
-            </select>
+            <div>
+                <label for="priority"><?= t('Prioritet') ?></label>
+                <select id="priority" name="priority">
+                    <?php foreach (priority_labels() as $key => $label): ?>
+                        <option value="<?= h($key) ?>" <?= $form['priority'] === $key ? 'selected' : '' ?>><?= h($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
         </div>
-    </div>
+    <?php endif; ?>
 
     <label for="body"><?= t('Beskrivning') ?></label>
     <textarea id="body" name="body" rows="8" required class="rich-input mention-input" data-html="<?= h($bodyHtml ?? '') ?>"

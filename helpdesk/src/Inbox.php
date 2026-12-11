@@ -80,9 +80,17 @@ class Inbox
     /**
      * Ta emot ärendet: det blir ett vanligt ärende och användaren får
      * bekräftelse på mail och i webben.
+     *
+     * @param int[]|null  $categoryIds Kategorier att sätta, null = lämna som de är
+     * @param string|null $priority    Prioritet att sätta, null = lämna som den är
      */
-    public static function accept(int $ticketId, int $operatorId, bool $assignToSelf = false): bool
-    {
+    public static function accept(
+        int $ticketId,
+        int $operatorId,
+        bool $assignToSelf = false,
+        ?array $categoryIds = null,
+        ?string $priority = null
+    ): bool {
         $ticket = Tickets::find($ticketId);
 
         if (!$ticket || !self::isInInbox($ticket)) {
@@ -91,6 +99,14 @@ class Inbox
 
         self::leave($ticketId, $operatorId);
         Tickets::logEvent($ticketId, $operatorId, 'accepted', null, null);
+
+        if ($categoryIds !== null) {
+            Tickets::setCategories($ticketId, $categoryIds, $operatorId);
+        }
+
+        if ($priority !== null && array_key_exists($priority, priority_labels())) {
+            Tickets::setField($ticketId, 'priority', $priority, $operatorId);
+        }
 
         if ($assignToSelf) {
             Tickets::setField($ticketId, 'assigned_to', $operatorId, $operatorId);

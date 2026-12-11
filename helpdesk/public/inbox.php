@@ -55,7 +55,8 @@ layout_header(t('Inkorg'), 'inbox');
                 <?php endif; ?>
             </div>
 
-            <div class="inbox-actions">
+            <?php $itemCategoryIds = implode(',', array_column(Tickets::categories((int) $item['id']), 'id')); ?>
+            <div class="inbox-actions" data-categories="<?= h($itemCategoryIds) ?>" data-priority="<?= h($item['priority']) ?>">
                 <button type="button" class="btn btn-primary inbox-accept" data-ticket="<?= (int) $item['id'] ?>"><?= t('Skapa ärende') ?></button>
                 <button type="button" class="btn inbox-accept" data-ticket="<?= (int) $item['id'] ?>" data-assign="1"><?= t('Skapa och ta ärendet') ?></button>
                 <button type="button" class="btn btn-link inbox-reject" data-ticket="<?= (int) $item['id'] ?>"><?= t('Avvisa') ?></button>
@@ -64,6 +65,7 @@ layout_header(t('Inkorg'), 'inbox');
     <?php endforeach; ?>
 </div>
 
+<?php require APP_ROOT . '/src/partials/inbox_accept_dialog.php'; ?>
 <?php require APP_ROOT . '/src/partials/inbox_reject_dialog.php'; ?>
 
 <?php layout_footer(); ?>

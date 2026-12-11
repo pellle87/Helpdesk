@@ -2,6 +2,11 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.76
+
+- New ticket: regular users no longer choose category or priority. Only the subject, description and attachments are asked for. Operators still see both fields when they create a ticket themselves.
+- Inbox: "Create ticket" and "Create and take ticket" open a dialog where the operator sets the categories and the priority before the ticket is created. The dialog is prefilled with what the ticket already has (for example categories from an order). It works both on the inbox page and on the ticket page.
+
 ## 0.75
 
 - Text editor: bold, colours and the other formatting buttons now work on selected text even when the selection was made by dragging the mouse past the end of the line and releasing outside the text field. Before, the selection was only remembered if the mouse button was released inside the field.
