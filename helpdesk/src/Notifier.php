@@ -292,6 +292,43 @@ class Notifier
     }
 
     /**
+     * Ärendet slogs ihop med ett annat. Deltagarna i det gamla ärendet får ett mail
+     * om det nya ärendet, som de nu är med i.
+     */
+    public static function merged(int $sourceId, int $targetId, ?int $mergedBy): void
+    {
+        $target = Tickets::find($targetId);
+
+        if (!$target) {
+            return;
+        }
+
+        $intro = fn () => t('Ditt ärende #{old} har slagits ihop med det här ärendet, som handlar om samma sak. Följ ärendet och svara här i fortsättningen.', ['old' => $sourceId]);
+
+        $recipients = [];
+
+        foreach (DB::all('SELECT user_id FROM ticket_users WHERE ticket_id = ?', [$sourceId]) as $row) {
+            $recipients[(int) $row['user_id']] = true;
+        }
+
+        $requesterId = DB::value('SELECT requester_id FROM tickets WHERE id = ?', [$sourceId]);
+
+        if ($requesterId) {
+            $recipients[(int) $requesterId] = true;
+        }
+
+        unset($recipients[(int) $mergedBy]);
+
+        foreach (array_keys($recipients) as $userId) {
+            $user = Users::find($userId);
+
+            if ($user && $user['notify_email'] && $user['is_active'] && !Auth::isOperator($user)) {
+                self::send($user, $target, $intro, null);
+            }
+        }
+    }
+
+    /**
      * Ärendet tilldelades en operatör.
      */
     public static function assigned(int $ticketId, int $assigneeId, ?int $assignedBy): void

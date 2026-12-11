@@ -3775,6 +3775,90 @@
         });
     });
 
+    // ------------------------------------------------------------------
+    // Slå ihop ärenden: operatören anger ett nummer, ser vilket ärende det är
+    // och bekräftar
+    // ------------------------------------------------------------------
+    var mergeDialog = document.getElementById('merge-dialog');
+
+    if (mergeDialog) {
+        var $mergeForm    = $('#merge-form');
+        var $mergePreview = $mergeForm.find('.merge-preview');
+        var $mergeSubmit  = $mergeForm.find('button[type=submit]');
+        var mergeTimer    = null;
+        var mergeTarget   = null;
+
+        $(document).on('click', '.merge-open', function () {
+            $mergeForm[0].reset();
+            $mergePreview.prop('hidden', true).empty();
+            $mergeSubmit.prop('disabled', true);
+            mergeTarget = null;
+            mergeDialog.showModal();
+            $('#merge-target').trigger('focus');
+        });
+
+        $mergeForm.on('click', '.merge-cancel', function () {
+            mergeDialog.close();
+        });
+
+        $('#merge-target').on('input', function () {
+            var value = $.trim($(this).val()).replace(/^#/, '');
+
+            clearTimeout(mergeTimer);
+            mergeTarget = null;
+            $mergeSubmit.prop('disabled', true);
+
+            if (!/^\d+$/.test(value)) {
+                $mergePreview.prop('hidden', true).empty();
+                return;
+            }
+
+            mergeTimer = setTimeout(function () {
+                $.ajax({
+                    url: baseUrl + '/api.php?action=merge_preview',
+                    method: 'POST',
+                    data: { ticket_id: $mergeForm.find('[name=ticket_id]').val(), target: value },
+                    dataType: 'json'
+                }).done(function (res) {
+                    var ticket = res.ticket;
+                    var $line  = $('<div>');
+
+                    $line.append($('<strong>').text('#' + ticket.id + ' ' + ticket.subject));
+                    $line.append($('<div>').text(ticket.requester + ' · ' + ticket.status));
+
+                    if (ticket.merged) {
+                        $line.append($('<div class="error-text">').text(t('Ärendet är redan sammanslaget med #{id}. Välj det ärendet i stället.').replace('{id}', ticket.merged)));
+                    } else {
+                        mergeTarget = ticket.id;
+                        $mergeSubmit.prop('disabled', false);
+                    }
+
+                    $mergePreview.empty().append($line).prop('hidden', false);
+                }).fail(function (xhr) {
+                    var message = (xhr.responseJSON && xhr.responseJSON.error) || t('Ärendet finns inte.');
+
+                    $mergePreview.empty().append($('<div class="error-text">').text(message)).prop('hidden', false);
+                });
+            }, 250);
+        });
+
+        $mergeForm.on('submit', function (e) {
+            e.preventDefault();
+
+            if (!mergeTarget) {
+                return;
+            }
+
+            $mergeSubmit.prop('disabled', true);
+
+            api('merge', { ticket_id: $mergeForm.find('[name=ticket_id]').val(), target: mergeTarget }).done(function (res) {
+                window.location.href = res.url;
+            }).always(function () {
+                $mergeSubmit.prop('disabled', false);
+            });
+        });
+    }
+
     var inboxRejectDialog = document.getElementById('inbox-reject-dialog');
     var $inboxRejectButton = null;
 

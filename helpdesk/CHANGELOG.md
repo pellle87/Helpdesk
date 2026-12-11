@@ -2,6 +2,13 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.77
+
+- Merge tickets: operators can merge a ticket into another one from the ticket page ("Merge with another ticket"). The dialog shows which ticket the number belongs to before you confirm.
+- Comments, attachments, the checklist, planned times and participants are moved to the chosen ticket, and the categories are combined. Moved comments are marked "from #n". The person who created the old ticket becomes a participant and gets an email about the merge.
+- The old ticket is closed as a duplicate and shows a link to the new ticket. It no longer takes replies, and email replies to it end up in the new ticket.
+- Orders cannot be merged.
+
 ## 0.76
 
 - New ticket: regular users no longer choose category or priority. Only the subject, description and attachments are asked for. Operators still see both fields when they create a ticket themselves.

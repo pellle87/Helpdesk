@@ -108,6 +108,22 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
         <?php endif; ?>
     </div>
 
+    <?php if ($ticket['merged_into'] !== null): ?>
+        <?php
+        $mergedTarget = Tickets::find((int) $ticket['merged_into']);
+        $mergedLink   = $mergedTarget && Tickets::canView($mergedTarget, $user);
+        ?>
+        <div class="alert alert-info merged-banner">
+            <?php if ($mergedLink): ?>
+                <?= t('Ärendet har slagits ihop med') ?>
+                <a href="<?= h(url('ticket.php', ['id' => (int) $mergedTarget['id']])) ?>">#<?= (int) $mergedTarget['id'] ?> <?= h($mergedTarget['subject']) ?></a>.
+                <?= t('Fortsätt där.') ?>
+            <?php else: ?>
+                <?= t('Ärendet har slagits ihop med ett annat ärende.') ?>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
     <?php if (Approvals::isPending($ticket)): ?>
         <?php if (Approvals::canDecide($ticket, $user)): ?>
             <div class="alert alert-info inbox-banner approval-banner">
@@ -299,6 +315,9 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                                 <?php if ($comment['source'] === 'email'): ?>
                                     <span class="muted small"><?= t('via mail') ?></span>
                                 <?php endif; ?>
+                                <?php if (!empty($comment['merged_from'])): ?>
+                                    <span class="tag merged-tag" title="<?= h(t('Flyttad hit när ärendena slogs ihop')) ?>"><?= t('från #{id}', ['id' => (int) $comment['merged_from']]) ?></span>
+                                <?php endif; ?>
                                 <span class="comment-meta right">
                                     <?php if (!empty($comment['edited_at'])): ?>
                                         <span class="muted small comment-edited" title="<?= h(t('Redigerad {date}', ['date' => format_datetime($comment['edited_at'])])) ?>">
@@ -327,7 +346,9 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
             </div>
 
             <!-- Svarsformulär -->
-            <?php if ($ticket['status'] === 'closed' && !$isOperator): ?>
+            <?php if ($ticket['merged_into'] !== null): ?>
+                <?php // Svar hör hemma i ärendet det slogs ihop med (banderollen överst länkar dit) ?>
+            <?php elseif ($ticket['status'] === 'closed' && !$isOperator): ?>
                 <div class="card closed-box">
                     <span><?= t('Ärendet är stängt och kan inte längre kommenteras.') ?></span>
                     <a class="btn btn-primary" href="<?= h(url('ticket_new.php', ['followup' => $ticketId])) ?>"><?= t('Skapa nytt ärende') ?></a>
@@ -444,6 +465,10 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                                 </div>
                             </details>
                         </div>
+
+                        <?php if ($ticket['merged_into'] === null && $ticket['ticket_type'] !== 'order'): ?>
+                            <button type="button" class="btn btn-small btn-link merge-open"><?= t('Slå ihop med ett annat ärende') ?></button>
+                        <?php endif; ?>
                     </div>
                 <?php else: ?>
                     <dl class="details">
@@ -644,6 +669,27 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
             <div class="form-actions">
                 <button type="button" class="btn schedule-cancel"><?= t('Avbryt') ?></button>
                 <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
+            </div>
+        </form>
+    </dialog>
+<?php endif; ?>
+
+<?php if ($isOperator && $ticket['merged_into'] === null): ?>
+    <dialog id="merge-dialog" class="dialog">
+        <form id="merge-form" class="form">
+            <h3><?= t('Slå ihop med ett annat ärende') ?></h3>
+            <p class="muted small"><?= t('Kommentarer, bilagor, checklista och deltagare flyttas till ärendet du väljer. Det här ärendet stängs som dubblett och pekar dit, och användaren får ett mail om det.') ?></p>
+
+            <input type="hidden" name="ticket_id" value="<?= $ticketId ?>">
+
+            <label for="merge-target"><?= t('Ärendenummer att slå ihop med') ?></label>
+            <input type="text" id="merge-target" name="target" inputmode="numeric" autocomplete="off" placeholder="<?= h(t('t.ex. 123')) ?>" required>
+
+            <div class="merge-preview muted small" hidden></div>
+
+            <div class="form-actions">
+                <button type="button" class="btn merge-cancel"><?= t('Avbryt') ?></button>
+                <button type="submit" class="btn btn-primary" disabled><?= t('Slå ihop') ?></button>
             </div>
         </form>
     </dialog>

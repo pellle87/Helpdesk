@@ -431,6 +431,8 @@ return [
         => 'Order: ',
     'Beställningar'
         => 'Orders',
+    'Beställningar kan inte slås ihop med andra ärenden.'
+        => 'Orders cannot be merged with other tickets.',
     'Beställningar måste godkännas av chefen'
         => 'Orders must be approved by the manager',
     'Beställningen behöver ditt godkännande innan den skickas till supporten.'
@@ -592,6 +594,8 @@ return [
         => 'Your password has been saved. Sign in with your passkey.',
     'Ditt ärende #{id} är mottaget'
         => 'Your ticket #{id} has been received',
+    'Ditt ärende #{old} har slagits ihop med det här ärendet, som handlar om samma sak. Följ ärendet och svara här i fortsättningen.'
+        => 'Your ticket #{old} has been merged into this ticket, which is about the same thing. Follow this ticket and reply here from now on.',
     'Ditt ärende är inskickat och väntar på att tas emot av supporten. Du får ett mail när det är mottaget.'
         => 'Your ticket has been submitted and is waiting to be accepted by support. You will receive an email when it has been received.',
     'Dra filer hit, klicka för att välja eller klistra in en bild i textfältet.'
@@ -753,6 +757,10 @@ return [
         => 'Move down',
     'Flytta upp'
         => 'Move up',
+    'Flyttad hit när ärendena slogs ihop'
+        => 'Moved here when the tickets were merged',
+    'Fortsätt där.'
+        => 'Continue there.',
     'Från'
         => 'From',
     'Fyll i "{field}" för {item}.'
@@ -1156,6 +1164,8 @@ return [
         => 'The comment is saved.',
     'Kommentarer'
         => 'Comments',
+    'Kommentarer, bilagor, checklista och deltagare flyttas till ärendet du väljer. Det här ärendet stängs som dubblett och pekar dit, och användaren får ett mail om det.'
+        => 'Comments, attachments, checklist and participants are moved to the ticket you choose. This ticket is closed as a duplicate and points there, and the user gets an email about it.',
     'Kommentera'
         => 'Comment',
     'Konto från M365/SSO: namn skrivs över vid nästa inloggning.'
@@ -1745,6 +1755,8 @@ return [
         => 'SSO sign-in failed: ',
     'Sammanfattning'
         => 'Summary',
+    'Sammanslaget med ärende #{id}.'
+        => 'Merged into ticket #{id}.',
     'Se vilken roll någon skulle få vid nästa inloggning. Frågar Entra ID direkt.'
         => 'See which role someone would get at the next sign-in. Queries Entra ID directly.',
     'Senast använd'
@@ -1895,6 +1907,10 @@ return [
     'Slutgiltigt. Användaren kan inte kommentera, och ett mailsvar blir ett nytt ärende
                 med hänvisning till det gamla. Operatörer kan öppna det igen genom att byta status.'
         => 'Final. The user cannot comment, and an email reply becomes a new ticket referring to the old one. Operators can reopen it by changing the status.',
+    'Slå ihop'
+        => 'Merge',
+    'Slå ihop med ett annat ärende'
+        => 'Merge with another ticket',
     'Slå på'
         => 'Turn on',
     'Slå på tvåstegsverifiering'
@@ -2279,10 +2295,16 @@ return [
         => 'Choose a reason.',
     'Välj en person i listan eller skriv en e-postadress.'
         => 'Choose a person from the list or enter an email address.',
+    'Välj en prioritet.'
+        => 'Choose a priority.',
+    'Välj ett annat ärende än det här.'
+        => 'Choose a different ticket than this one.',
     'Välj ett lösenord här'
         => 'Choose a password here',
     'Välj kategori'
         => 'Choose category',
+    'Välj kategori och prioritet. Användaren får sin bekräftelse när ärendet skapas.'
+        => 'Choose category and priority. The user gets their confirmation when the ticket is created.',
     'Välj lösenord'
         => 'Choose password',
     'Välj lösenord och aktivera kontot'
@@ -2352,6 +2374,8 @@ return [
         => 'February',
     'fre'
         => 'Fri',
+    'från #{id}'
+        => 'from #{id}',
     'för 1 dag sedan'
         => '1 day ago',
     'för kodblock &middot;
@@ -2430,6 +2454,8 @@ return [
         => 'September',
     'sön'
         => 'Sun',
+    't.ex. 123'
+        => 'e.g. 123',
     't.ex. Det fungerade efter omstart.'
         => 'e.g. It worked after a restart.',
     't.ex. Flytt av kontoret'
@@ -2538,6 +2564,10 @@ return [
         => '{who} scheduled {new}',
     '{who} redigerade beskrivningen'
         => '{who} edited the description',
+    '{who} slog ihop ärende {new} med det här'
+        => '{who} merged ticket {new} into this one',
+    '{who} slog ihop ärendet med {new}'
+        => '{who} merged the ticket into {new}',
     '{who} tilldelade ärendet till {new}'
         => '{who} assigned the ticket to {new}',
     '{who} tog bort "{old}" från checklistan'
@@ -2590,6 +2620,8 @@ return [
         => 'Ticket #',
     'Ärende #{id}'
         => 'Ticket #{id}',
+    'Ärende #{id} är redan sammanslaget med #{other}. Välj det ärendet i stället.'
+        => 'Ticket #{id} is already merged into #{other}. Choose that ticket instead.',
     'Ärenden'
         => 'Tickets',
     'Ärenden ('
@@ -2604,12 +2636,22 @@ return [
         => 'The tickets are created by a dedicated account with the token\'s name. The account has no password and gets no emails.',
     'Ärendenummer'
         => 'Ticket number',
+    'Ärendenummer att slå ihop med'
+        => 'Ticket number to merge into',
     'Ärendet finns inte eller så saknar du behörighet.'
         => 'The ticket does not exist or you don\'t have access to it.',
+    'Ärendet finns inte.'
+        => 'The ticket does not exist.',
     'Ärendet har markerats som löst ({reason}). Svara på detta mail om problemet kvarstår så öppnas ärendet igen.'
         => 'The ticket has been marked as resolved ({reason}). Reply to this email if the problem persists and the ticket will be reopened.',
     'Ärendet har markerats som löst. Svara på detta mail om problemet kvarstår så öppnas ärendet igen.'
         => 'The ticket has been marked as resolved. Reply to this email if the problem persists and the ticket will be reopened.',
+    'Ärendet har slagits ihop med'
+        => 'This ticket has been merged into',
+    'Ärendet har slagits ihop med #{id}. Svara där i stället.'
+        => 'The ticket has been merged into #{id}. Reply there instead.',
+    'Ärendet har slagits ihop med ett annat ärende.'
+        => 'This ticket has been merged into another ticket.',
     'Ärendet har stängts ({reason}). Behöver du mer hjälp skapar ett svar på detta mail ett nytt ärende.'
         => 'The ticket has been closed ({reason}). If you need more help, replying to this email creates a new ticket.',
     'Ärendet har stängts. Svar på detta mail skapar ett nytt ärende.'
@@ -2634,6 +2676,10 @@ return [
         => 'The ticket is waiting for your reply. Reply to this email or sign in.',
     'Ärendet är löst. Skriver du en kommentar öppnas det igen.'
         => 'The ticket is resolved. If you write a comment, it will be reopened.',
+    'Ärendet är redan sammanslaget med #{id}.'
+        => 'The ticket is already merged into #{id}.',
+    'Ärendet är redan sammanslaget med #{id}. Välj det ärendet i stället.'
+        => 'The ticket is already merged into #{id}. Choose that ticket instead.',
     'Ärendet är stängt och kan inte längre kommenteras.'
         => 'The ticket is closed and can no longer be commented on.',
     'Ärendet är stängt. Användaren kan inte svara. Byt status för att öppna det igen.'
@@ -2688,8 +2734,4 @@ return [
         => '− column',
     '− rad'
         => '− row',
-    'Välj kategori och prioritet. Användaren får sin bekräftelse när ärendet skapas.'
-        => 'Choose category and priority. The user gets their confirmation when the ticket is created.',
-    'Välj en prioritet.'
-        => 'Choose a priority.',
 ];

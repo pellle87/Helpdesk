@@ -301,7 +301,8 @@ class MailFetcher
     private function findTicketId(string $subject): ?int
     {
         if (preg_match('/\[(?:Ärende|Arende|Ticket)\s*#(\d+)\]/iu', $subject, $m)) {
-            return (int) $m[1];
+            // Svar på ett ärende som slagits ihop hamnar i det nya ärendet
+            return Tickets::resolveMerged((int) $m[1]);
         }
 
         return null;

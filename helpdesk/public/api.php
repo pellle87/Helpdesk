@@ -63,6 +63,11 @@ try {
             $body     = $rich['text'];
             $internal = $isOperator && !empty($_POST['internal']);
 
+            // Ett sammanslaget ärende tar inte emot fler svar; de ska till det nya ärendet
+            if ($ticket['merged_into'] !== null) {
+                json_response(['ok' => false, 'error' => t('Ärendet har slagits ihop med #{id}. Svara där i stället.', ['id' => (int) $ticket['merged_into']])], 409);
+            }
+
             // Stängda ärenden är låsta för användare
             if ($ticket['status'] === 'closed' && !$isOperator) {
                 json_response(['ok' => false, 'error' => t('Ärendet är stängt. Skapa ett nytt ärende om du behöver mer hjälp.')], 403);
@@ -420,6 +425,43 @@ try {
         // -------------------------------------------------
         // Deltagare
         // -------------------------------------------------
+        // Slå ihop: visa vilket ärende numret leder till innan operatören bekräftar
+        case 'merge_preview':
+            api_require_operator($isOperator);
+
+            $source   = api_ticket($user);
+            $targetId = (int) ltrim((string) ($_POST['target'] ?? ''), '#');
+            $target   = $targetId > 0 ? Tickets::find($targetId) : null;
+
+            if (!$target || (int) $target['id'] === (int) $source['id']) {
+                json_response(['ok' => false, 'error' => t('Ärendet finns inte.')], 404);
+            }
+
+            json_response([
+                'ok'     => true,
+                'ticket' => [
+                    'id'        => (int) $target['id'],
+                    'subject'   => $target['subject'],
+                    'requester' => $target['requester_name'],
+                    'status'    => status_labels()[$target['status']] ?? $target['status'],
+                    'merged'    => $target['merged_into'] !== null ? (int) $target['merged_into'] : null,
+                ],
+            ]);
+
+        case 'merge':
+            api_require_operator($isOperator);
+
+            $source   = api_ticket($user);
+            $targetId = (int) ($_POST['target'] ?? 0);
+
+            try {
+                Tickets::merge((int) $source['id'], $targetId, (int) $user['id']);
+            } catch (InvalidArgumentException $e) {
+                json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+            }
+
+            json_response(['ok' => true, 'url' => url('ticket.php', ['id' => $targetId])]);
+
         case 'add_participant':
             api_require_operator($isOperator);
 

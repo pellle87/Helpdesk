@@ -81,6 +81,8 @@ return [
     '{count} bilder, {unused} oanvända',
     'Ändra planerad tid',
     'Är du säker?',
+    'Ärendet finns inte.',
+    'Ärendet är redan sammanslaget med #{id}. Välj det ärendet i stället.',
     'Öppna original',
     'Överstrykning',
     '− kolumn',

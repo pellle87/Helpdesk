@@ -143,6 +143,7 @@ CREATE TABLE IF NOT EXISTS tickets (
     approval_status   VARCHAR(20) NULL,
     approval_by       INT UNSIGNED NULL,
     approval_at       DATETIME NULL,
+    merged_into       INT UNSIGNED NULL,
     PRIMARY KEY (id),
     KEY idx_tickets_status (status),
     KEY idx_tickets_inbox (inbox_at),
@@ -215,6 +216,7 @@ CREATE TABLE IF NOT EXISTS comments (
     edited_at    DATETIME NULL,
     is_internal  TINYINT(1) NOT NULL DEFAULT 0,
     source       ENUM('web', 'email') NOT NULL DEFAULT 'web',
+    merged_from  INT UNSIGNED NULL,
     created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY idx_comments_ticket (ticket_id),
@@ -669,4 +671,4 @@ CREATE TABLE IF NOT EXISTS kb_attachments (
     CONSTRAINT fk_kb_attachments_user    FOREIGN KEY (uploaded_by) REFERENCES users (id)      ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.71');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.77');

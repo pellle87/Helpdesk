@@ -358,7 +358,7 @@ class Tickets
      */
     public static function description(int $ticketId): ?array
     {
-        return DB::one('SELECT * FROM comments WHERE ticket_id = ? ORDER BY id LIMIT 1', [$ticketId]);
+        return DB::one('SELECT * FROM comments WHERE ticket_id = ? AND merged_from IS NULL ORDER BY id LIMIT 1', [$ticketId]);
     }
 
     /**
@@ -753,6 +753,116 @@ class Tickets
     }
 
     // ---------------------------------------------------------
+    // Slå ihop ärenden
+    // ---------------------------------------------------------
+
+    /**
+     * Slå ihop ärendet $sourceId med $targetId.
+     *
+     * Kommentarer, bilagor, checklista, planerade tider, deltagare och kategorier flyttas
+     * till målet. Det gamla ärendet stängs som dubblett och pekar på målet, så att länkar
+     * och mailsvar hamnar rätt.
+     */
+    public static function merge(int $sourceId, int $targetId, int $userId): void
+    {
+        $source = DB::one('SELECT * FROM tickets WHERE id = ?', [$sourceId]);
+        $target = DB::one('SELECT * FROM tickets WHERE id = ?', [$targetId]);
+
+        if (!$source || !$target) {
+            throw new InvalidArgumentException(t('Ärendet finns inte.'));
+        }
+
+        if ($sourceId === $targetId) {
+            throw new InvalidArgumentException(t('Välj ett annat ärende än det här.'));
+        }
+
+        if ($source['merged_into'] !== null) {
+            throw new InvalidArgumentException(t('Ärendet är redan sammanslaget med #{id}.', ['id' => (int) $source['merged_into']]));
+        }
+
+        if ($target['merged_into'] !== null) {
+            throw new InvalidArgumentException(t('Ärende #{id} är redan sammanslaget med #{other}. Välj det ärendet i stället.', [
+                'id'    => $targetId,
+                'other' => (int) $target['merged_into'],
+            ]));
+        }
+
+        if ($source['ticket_type'] === 'order') {
+            throw new InvalidArgumentException(t('Beställningar kan inte slås ihop med andra ärenden.'));
+        }
+
+        DB::transaction(function () use ($source, $target, $sourceId, $targetId, $userId) {
+            $now = date('Y-m-d H:i:s');
+
+            // Kommentarerna märks med varifrån de kommer, så att målets beskrivning förblir dess egen
+            DB::query('UPDATE comments SET merged_from = ?, ticket_id = ? WHERE ticket_id = ?', [$sourceId, $targetId, $sourceId]);
+
+            foreach (['attachments', 'ticket_checklist', 'ticket_schedules', 'notifications', 'todo_items'] as $table) {
+                DB::query("UPDATE {$table} SET ticket_id = ? WHERE ticket_id = ?", [$targetId, $sourceId]);
+            }
+
+            // Beställaren och deltagarna i det gamla ärendet blir deltagare i målet
+            $userIds = array_map('intval', array_column(
+                DB::all('SELECT user_id FROM ticket_users WHERE ticket_id = ?', [$sourceId]),
+                'user_id'
+            ));
+            $userIds[] = (int) $source['requester_id'];
+
+            foreach (array_unique($userIds) as $participantId) {
+                if ($participantId !== (int) $target['requester_id']) {
+                    self::addParticipant($targetId, $participantId, $userId);
+                }
+            }
+
+            // Kategorierna läggs ihop
+            $categoryIds = array_unique(array_merge(
+                array_column(self::categories($targetId), 'id'),
+                array_column(self::categories($sourceId), 'id')
+            ));
+
+            if ($categoryIds) {
+                self::setCategories($targetId, array_map('intval', $categoryIds), $userId);
+            }
+
+            DB::update('tickets', [
+                'merged_into'      => $targetId,
+                'status'           => 'closed',
+                'closed_at'        => $now,
+                'resolution_code'  => 'duplicate',
+                'resolution_text'  => I18n::with('sv', fn () => t('Sammanslaget med ärende #{id}.', ['id' => $targetId])),
+                'inbox_at'         => null,
+                'last_activity_at' => $now,
+            ], 'id = :id', ['id' => $sourceId]);
+
+            DB::update('tickets', ['last_activity_at' => $now], 'id = :id', ['id' => $targetId]);
+
+            self::logEvent($sourceId, $userId, 'merged_into', null, '#' . $targetId);
+            self::logEvent($targetId, $userId, 'merged_from', null, '#' . $sourceId . ' ' . mb_substr((string) $source['subject'], 0, 200));
+        });
+
+        Notifier::merged($sourceId, $targetId, $userId);
+    }
+
+    /**
+     * Ärendet som ett nummer leder till, efter eventuella sammanslagningar.
+     */
+    public static function resolveMerged(int $ticketId): int
+    {
+        // Högst tio steg, ifall något pekar i en ring
+        for ($i = 0; $i < 10; $i++) {
+            $next = DB::value('SELECT merged_into FROM tickets WHERE id = ?', [$ticketId]);
+
+            if (!$next) {
+                break;
+            }
+
+            $ticketId = (int) $next;
+        }
+
+        return $ticketId;
+    }
+
+    // ---------------------------------------------------------
     // Deltagare
     // ---------------------------------------------------------
 
@@ -897,6 +1007,8 @@ class Tickets
             'participant_removed' => t('{who} tog bort {old} från ärendet', $vars),
             'resolution'          => t('{who} angav orsak: {new}', ['new' => $label($new)] + $vars),
             'auto_closed'         => t('Ärendet stängdes automatiskt efter {new} dagar utan svar', $vars),
+            'merged_into'         => t('{who} slog ihop ärendet med {new}', $vars),
+            'merged_from'         => t('{who} slog ihop ärende {new} med det här', $vars),
             default               => $who . ': ' . $event['event_type'],
         };
     }

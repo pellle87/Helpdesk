@@ -4832,3 +4832,26 @@ fieldset.group-checks .hint {
 .inbox-accept-categories .checkbox {
     margin: 4px 0;
 }
+
+/* Slå ihop ärenden */
+.merge-preview {
+    margin: 4px 0 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+}
+
+.error-text {
+    color: var(--danger);
+}
+
+.merged-tag {
+    font-size: 0.75rem;
+}
+
+.merge-open {
+    margin-top: 12px;
+    padding-left: 0;
+}
+
