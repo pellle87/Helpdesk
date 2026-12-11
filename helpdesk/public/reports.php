@@ -248,6 +248,9 @@ layout_header(t('Rapporter'), 'reports');
         <p class="muted"><?= h(Reports::describe($filters)) ?></p>
     </div>
     <div class="actions">
+        <?php if (Auth::isOperator($user) && TimeEntries::enabled()): ?>
+            <a class="btn" href="<?= h(url('time_report.php', array_intersect_key($query, ['preset' => 1, 'from' => 1, 'to' => 1]))) ?>"><?= t('&#9201; Tidrapport') ?></a>
+        <?php endif; ?>
         <a class="btn" href="<?= h(url('reports.php', array_merge($query, ['export' => 'xlsx']))) ?>"><?= t('&#128200; Excel') ?></a>
         <a class="btn" href="<?= h(url('reports.php', array_merge($query, ['export' => 'pdf']))) ?>"><?= t('&#128196; PDF') ?></a>
     </div>

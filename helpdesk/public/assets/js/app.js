@@ -3810,6 +3810,41 @@
     });
 
     // ------------------------------------------------------------------
+    // Tidrapportering på ärendet
+    // ------------------------------------------------------------------
+    $('.time-form').on('submit', function (e) {
+        e.preventDefault();
+
+        var $form   = $(this);
+        var $button = $form.find('button[type=submit]').prop('disabled', true);
+
+        api('add_time', {
+            ticket_id: ticketId,
+            time: $form.find('[name=time]').val(),
+            date: $form.find('[name=date]').val(),
+            note: $form.find('[name=note]').val()
+        }).done(function () {
+            window.location.reload();
+        }).always(function () {
+            $button.prop('disabled', false);
+        });
+    });
+
+    $('.time-list').on('click', '.time-delete', function () {
+        var id = $(this).data('id');
+
+        uiConfirm(t('Ta bort tiden?')).done(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            api('delete_time', { ticket_id: ticketId, entry_id: id }).done(function () {
+                window.location.reload();
+            });
+        });
+    });
+
+    // ------------------------------------------------------------------
     // Slå ihop ärenden: operatören anger ett nummer, ser vilket ärende det är
     // och bekräftar
     // ------------------------------------------------------------------

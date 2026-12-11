@@ -35,6 +35,8 @@ return [
         => '&#8682; Upload',
     '&#8682; Ladda upp nya'
         => '&#8682; Upload new',
+    '&#9201; Tidrapport'
+        => '&#9201; Time report',
     '&bull; Lista'
         => '&bull; List',
     '&larr; Alla instruktioner'
@@ -45,6 +47,8 @@ return [
         => '&larr; Groups',
     '&larr; Instruktioner'
         => '&larr; Guides',
+    '&larr; Rapporter'
+        => '&larr; Reports',
     '&larr; Tillbaka'
         => '&larr; Back',
     '&larr; Tillbaka till inloggningen'
@@ -241,6 +245,8 @@ return [
         => 'Enter when it starts.',
     'Ange orsak och lösning.'
         => 'Enter a reason and a resolution.',
+    'Ange tiden i timmar, t.ex. 0,5 eller 1:30.'
+        => 'Enter the time in hours, e.g. 0.5 or 1:30.',
     'Ange vilken brevlåda som ska läsas.'
         => 'Enter which mailbox to read.',
     'Anslutningen fungerar. Helpdesk fick en token från Microsoft.'
@@ -544,6 +550,8 @@ return [
         => 'The database is migrated automatically when the container starts. Here you can still see whether there is a new version and take backups.',
     'Databasen återställd ({count} SQL-satser).'
         => 'Database restored ({count} SQL statements).',
+    'Datum'
+        => 'Date',
     'De anställdas beställningar måste godkännas av en chef'
         => 'The employees\' orders must be approved by a manager',
     'De publika signeringsnycklarna saknas i keys/.'
@@ -618,6 +626,8 @@ return [
         => 'You do not have access to the reports.',
     'Du har senaste versionen ('
         => 'You have the latest version (',
+    'Du kan bara ta bort din egen tid.'
+        => 'You can only remove your own time.',
     'Du kan inte redigera den här kommentaren.'
         => 'You cannot edit this comment.',
     'Du kan inte ta bort din egen administratörsbehörighet eller inaktivera dig själv.'
@@ -979,12 +989,16 @@ return [
         => 'No category',
     'Ingen kod mottogs från Microsoft.'
         => 'No code was received from Microsoft.',
+    'Ingen tid registrerad under perioden.'
+        => 'No time recorded in the period.',
     'Ingen träff. Skriv hela e-postadressen för att skapa en ny användare.'
         => 'No match. Type the full email address to create a new user.',
     'Inget att göra här. &#127881;'
         => 'Nothing to do here. &#127881;',
     'Inget att visa.'
         => 'Nothing to show.',
+    'Inget bolag'
+        => 'No company',
     'Inget konto?'
         => 'No account?',
     'Inget planerat.'
@@ -1316,6 +1330,8 @@ return [
         => 'Add passkey',
     'Lägg till rad'
         => 'Add row',
+    'Lägg till tid'
+        => 'Add time',
     'Lägg till via e-post'
         => 'Add by email',
     'Lägg till... (skriv #123 för att koppla till ett ärende)'
@@ -1606,6 +1622,8 @@ return [
         => 'Operator',
     'Operatörer'
         => 'Operators',
+    'Operatörer kan ange tid och vad som gjorts på ärenden'
+        => 'Operators can enter time and what was done on tickets',
     'Operatörer och administratörer'
         => 'Operators and administrators',
     'Ordningen på kategorierna på beställningssidan. Dra eller använd pilarna, och ändra namn direkt i listan. Kategorier utan artiklar kan tas bort.'
@@ -1632,6 +1650,8 @@ return [
         => 'The passkey has been removed.',
     'Passkeys är avstängda.'
         => 'Passkeys are disabled.',
+    'Per bolag'
+        => 'Per company',
     'Per handläggare'
         => 'By assignee',
     'Per kategori'
@@ -1640,6 +1660,8 @@ return [
         => 'By category and by assignee',
     'Per källa'
         => 'By source',
+    'Per operatör'
+        => 'Per operator',
     'Per orsak'
         => 'By reason',
     'Per orsak (avklarade)'
@@ -1654,6 +1676,10 @@ return [
         => 'Schedule a time from a ticket with the "+ Schedule" button.',
     'Planerat'
         => 'Scheduled',
+    'Posten finns inte.'
+        => 'The entry does not exist.',
+    'Poster'
+        => 'Entries',
     'Prioritet'
         => 'Priority',
     'Prioritet: '
@@ -1854,6 +1880,8 @@ return [
         => 'Created',
     'Skapad via mail'
         => 'Created by email',
+    'Skapad {date} av {name}'
+        => 'Created {date} by {name}',
     'Skapas när första hemligheten sparas'
         => 'Created when the first secret is saved',
     'Skapat'
@@ -1906,6 +1934,8 @@ return [
         => 'Write a reply... (paste images directly)',
     'Skriv instruktionen.'
         => 'Write the guide.',
+    'Skriv kort vad som gjorts.'
+        => 'Write briefly what was done.',
     'Skriv något eller bifoga en fil.'
         => 'Write something or attach a file.',
     'Skriv steg för steg. Klistra in eller dra hit skärmdumpar så läggs de in automatiskt.'
@@ -2111,6 +2141,8 @@ return [
         => 'Remove the passkey?',
     'Ta bort rad'
         => 'Delete row',
+    'Ta bort tiden?'
+        => 'Remove the time?',
     'Ta bort token? Systemet som använder den slutar fungera.'
         => 'Delete the token? The system using it will stop working.',
     'Ta bort {count} oanvända bilder? Det går inte att ångra.'
@@ -2151,8 +2183,20 @@ return [
         => 'Text colour',
     'Tid'
         => 'Time',
+    'Tid i timmar'
+        => 'Time in hours',
+    'Tid, t.ex. 0,5'
+        => 'Time, e.g. 0.5',
     'Tider'
         => 'Times',
+    'Tidrapport'
+        => 'Time report',
+    'Tidrapportering'
+        => 'Time tracking',
+    'Tidrapportering är avstängd under Administration → Ärenden.'
+        => 'Time tracking is turned off under Administration → Tickets.',
+    'Tidrapportering är avstängd.'
+        => 'Time tracking is turned off.',
     'Till'
         => 'To',
     'Till beställningen'
@@ -2171,6 +2215,8 @@ return [
         => 'Allow users to create accounts themselves',
     'Tillåtna domäner'
         => 'Allowed domains',
+    'Timmar'
+        => 'Hours',
     'Timmar till första svar'
         => 'Hours to first response',
     'Timmar till klart'
@@ -2189,6 +2235,8 @@ return [
         => 'The token was not issued for this application.',
     'Tona ner bakgrundsbilden'
         => 'Dim the background image',
+    'Totalt'
+        => 'Total',
     'Tvåstegsverifiering'
         => 'Two-step verification',
     'Tvåstegsverifiering krävs'
@@ -2257,6 +2305,10 @@ return [
         => 'The appearance has been saved.',
     'Utskick'
         => 'Sending',
+    'Vad gjordes'
+        => 'What was done',
+    'Vad gjordes?'
+        => 'What was done?',
     'Vad löste problemet?'
         => 'What solved the problem?',
     'Vanlig arbetsplats (ingen särskild adress)'

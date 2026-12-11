@@ -888,7 +888,7 @@ class Tickets
             // Kommentarerna märks med varifrån de kommer, så att målets beskrivning förblir dess egen
             DB::query('UPDATE comments SET merged_from = ?, ticket_id = ? WHERE ticket_id = ?', [$sourceId, $targetId, $sourceId]);
 
-            foreach (['attachments', 'ticket_checklist', 'ticket_schedules', 'notifications', 'todo_items'] as $table) {
+            foreach (['attachments', 'ticket_checklist', 'ticket_schedules', 'notifications', 'todo_items', 'time_entries'] as $table) {
                 DB::query("UPDATE {$table} SET ticket_id = ? WHERE ticket_id = ?", [$targetId, $sourceId]);
             }
 

@@ -430,6 +430,51 @@ try {
         // -------------------------------------------------
         // Deltagare
         // -------------------------------------------------
+        // -------------------------------------------------
+        // Tidrapportering (operatörer)
+        // -------------------------------------------------
+        case 'add_time':
+            api_require_operator($isOperator);
+
+            if (!TimeEntries::enabled()) {
+                json_response(['ok' => false, 'error' => t('Tidrapportering är avstängd.')], 403);
+            }
+
+            $ticket = api_ticket($user);
+
+            try {
+                TimeEntries::add(
+                    (int) $ticket['id'],
+                    (int) $user['id'],
+                    (string) ($_POST['time'] ?? ''),
+                    (string) ($_POST['note'] ?? ''),
+                    (string) ($_POST['date'] ?? '')
+                );
+            } catch (InvalidArgumentException $e) {
+                json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+            }
+
+            json_response(['ok' => true]);
+
+        case 'delete_time':
+            api_require_operator($isOperator);
+
+            $ticket  = api_ticket($user);
+            $entryId = (int) ($_POST['entry_id'] ?? 0);
+
+            // Posten måste höra till ärendet som behörigheten kontrollerades för
+            if (!DB::value('SELECT 1 FROM time_entries WHERE id = ? AND ticket_id = ?', [$entryId, (int) $ticket['id']])) {
+                json_response(['ok' => false, 'error' => t('Posten finns inte.')], 404);
+            }
+
+            try {
+                TimeEntries::delete($entryId, $user);
+            } catch (InvalidArgumentException $e) {
+                json_response(['ok' => false, 'error' => $e->getMessage()], 403);
+            }
+
+            json_response(['ok' => true]);
+
         // Slå ihop: visa vilket ärende numret leder till innan operatören bekräftar
         case 'merge_preview':
             api_require_operator($isOperator);

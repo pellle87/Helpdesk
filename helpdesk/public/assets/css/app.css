@@ -4860,3 +4860,57 @@ fieldset.group-checks .hint {
     margin-top: 22px;
 }
 
+/* Tidrapportering på ärendet */
+.time-total {
+    font-weight: 600;
+}
+
+.time-list {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+}
+
+.time-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.time-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.time-line .muted {
+    flex: 1;
+}
+
+.time-note {
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+}
+
+.time-delete {
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.time-delete:hover {
+    color: var(--danger);
+}
+
+.time-form input {
+    margin: 0 0 8px;
+}
+
+.time-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 8px;
+}
+

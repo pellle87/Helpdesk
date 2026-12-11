@@ -72,6 +72,7 @@ return [
     'Ta bort den planerade tiden?',
     'Ta bort kolumn',
     'Ta bort rad',
+    'Ta bort tiden?',
     'Ta bort {count} oanvända bilder? Det går inte att ångra.',
     'Tema: följ systemet',
     'Tema: ljust',

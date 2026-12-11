@@ -14,6 +14,7 @@ if (is_post()) {
     DB::setSetting('tickets_auto_close_days', (string) $days);
     DB::setSetting('tickets_inbox', empty($_POST['inbox']) ? '0' : '1');
     DB::setSetting('tickets_pending_on_reply', empty($_POST['pending_on_reply']) ? '0' : '1');
+    DB::setSetting('time_tracking_enabled', empty($_POST['time_tracking']) ? '0' : '1');
     DB::setSetting('tickets_pending_reminder_days', (string) max(0, min(14, (int) ($_POST['pending_reminder_days'] ?? 3))));
 
     flash('success', t('Inställningarna är sparade.'));
@@ -63,6 +64,13 @@ admin_nav('tickets');
                 <?= t('Inga påminnelser skickas och ärenden som väntar på svar stängs inte automatiskt.') ?>
             <?php endif; ?>
         </p>
+
+        <h3><?= t('Tidrapportering') ?></h3>
+
+        <label class="checkbox">
+            <input type="checkbox" name="time_tracking" value="1" <?= TimeEntries::enabled() ? 'checked' : '' ?>>
+            <?= t('Operatörer kan ange tid och vad som gjorts på ärenden') ?>
+        </label>
 
         <h3><?= t('Automatisk stängning') ?></h3>
 

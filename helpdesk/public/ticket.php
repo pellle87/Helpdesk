@@ -529,6 +529,49 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                 </div>
             <?php endif; ?>
 
+            <?php if ($isOperator && TimeEntries::enabled()): ?>
+                <?php
+                $timeEntries = TimeEntries::forTicket($ticketId);
+                $timeTotal   = array_sum(array_column($timeEntries, 'minutes'));
+                ?>
+                <div class="card time-card">
+                    <div class="card-head">
+                        <h3><?= t('Tid') ?></h3>
+                        <?php if ($timeTotal > 0): ?>
+                            <span class="time-total"><?= h(TimeEntries::format((int) $timeTotal)) ?></span>
+                        <?php endif; ?>
+                    </div>
+
+                    <?php if ($timeEntries): ?>
+                        <ul class="time-list">
+                            <?php foreach ($timeEntries as $entry): ?>
+                                <li>
+                                    <div class="time-line">
+                                        <strong><?= h(TimeEntries::format((int) $entry['minutes'])) ?></strong>
+                                        <span class="muted small"><?= h($entry['work_date']) ?> &middot; <?= h($entry['user_name'] ?? t('Borttagen användare')) ?></span>
+                                        <?php if ((int) $entry['user_id'] === (int) $user['id'] || $user['role'] === 'admin'): ?>
+                                            <button type="button" class="time-delete" data-id="<?= (int) $entry['id'] ?>"
+                                                    title="<?= h(t('Ta bort')) ?>" aria-label="<?= h(t('Ta bort')) ?>">&times;</button>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="small time-note"><?= h($entry['note']) ?></div>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+
+                    <form class="form time-form">
+                        <div class="time-inputs">
+                            <input type="text" name="time" inputmode="decimal" placeholder="<?= h(t('Tid, t.ex. 0,5')) ?>"
+                                   aria-label="<?= h(t('Tid i timmar')) ?>" required>
+                            <input type="date" name="date" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" aria-label="<?= h(t('Datum')) ?>">
+                        </div>
+                        <input type="text" name="note" maxlength="500" placeholder="<?= h(t('Vad gjordes?')) ?>" aria-label="<?= h(t('Vad gjordes?')) ?>" required>
+                        <button type="submit" class="btn btn-small"><?= t('Lägg till tid') ?></button>
+                    </form>
+                </div>
+            <?php endif; ?>
+
             <div class="card">
                 <h3><?= t('Tider') ?></h3>
                 <dl class="details">

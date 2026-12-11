@@ -181,9 +181,13 @@ class Pdf
      * @param array<int, string> $headers
      * @param array<int, float>  $widths  kolumnbredder i punkter
      */
-    public function table(array $headers, array $rows, array $widths, float $size = 8): void
+    /**
+     * Tabell. Kolumner i $wrap bryts på flera rader i stället för att kortas av.
+     */
+    public function table(array $headers, array $rows, array $widths, float $size = 8, array $wrap = []): void
     {
-        $rowH = $size + 7;
+        $rowH  = $size + 7;
+        $lineH = $size + 3;
 
         $drawHeader = function () use ($headers, $widths, $size, $rowH) {
             $x = self::MARGIN;
@@ -201,26 +205,71 @@ class Pdf
         $drawHeader();
 
         foreach (array_values($rows) as $n => $row) {
-            if ($this->y - $rowH < self::MARGIN + 20) {
+            $cells = array_values($row);
+            $lines = [];
+
+            foreach ($cells as $i => $cell) {
+                $lines[$i] = in_array($i, $wrap, true)
+                    ? $this->wrap((string) $cell, $widths[$i] - 8, $size)
+                    : [$this->fit((string) $cell, $widths[$i] - 8, $size)];
+            }
+
+            $height = $rowH + (max(array_map('count', $lines)) - 1) * $lineH;
+
+            if ($this->y - $height < self::MARGIN + 20) {
                 $this->addPage();
                 $drawHeader();
             }
 
             if ($n % 2 === 1) {
-                $this->rect(self::MARGIN, $this->y - $rowH, array_sum($widths), $rowH, [248, 250, 252]);
+                $this->rect(self::MARGIN, $this->y - $height, array_sum($widths), $height, [248, 250, 252]);
             }
 
             $x = self::MARGIN;
 
-            foreach (array_values($row) as $i => $cell) {
-                $this->text($x + 4, $this->y - $rowH + 5, $this->fit((string) $cell, $widths[$i] - 8, $size), $size);
+            foreach ($lines as $i => $cellLines) {
+                foreach ($cellLines as $l => $line) {
+                    $this->text($x + 4, $this->y - $rowH + 5 - $l * $lineH, $line, $size);
+                }
+
                 $x += $widths[$i];
             }
 
-            $this->y -= $rowH;
+            $this->y -= $height;
         }
 
         $this->y -= 10;
+    }
+
+    /**
+     * Dela text i rader som får plats i bredden (ord som är för långa kortas av).
+     */
+    public function wrap(string $text, float $max, float $size): array
+    {
+        $text  = trim(preg_replace('/\s+/u', ' ', $text));
+        $lines = [];
+        $line  = '';
+
+        foreach ($text === '' ? [] : explode(' ', $text) as $word) {
+            $candidate = $line === '' ? $word : $line . ' ' . $word;
+
+            if ($this->width($candidate, $size) <= $max) {
+                $line = $candidate;
+                continue;
+            }
+
+            if ($line !== '') {
+                $lines[] = $line;
+            }
+
+            $line = $this->fit($word, $max, $size);
+        }
+
+        if ($line !== '') {
+            $lines[] = $line;
+        }
+
+        return $lines ?: [''];
     }
 
     // ---------------------------------------------------------

@@ -2,6 +2,14 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.80
+
+- Time tracking: operators can add time to a ticket in the new "Time" card on the ticket page, for example 0.5, 3 or 1:30 hours, with the date and a short note about what was done. The card shows the total. You can remove your own entries, and administrators can remove any.
+- Each entry is saved with the company of the person who created the ticket at the time, so earlier records do not change if someone moves to another company.
+- Time report (Reports → Time report): time per company and per operator for any period, with every entry and its note grouped by company. It can be filtered by company and operator and exported to Excel and PDF, to use as a basis for invoicing. In the PDF, long notes wrap instead of being cut off.
+- Time tracking can be turned off under Administration → Tickets. The card and the report are then hidden.
+- Merging tickets also moves their time.
+
 ## 0.79
 
 - Ticket replies: the status menu under the reply box is gone. A reply from an operator always sets the ticket to "Waiting for reply" (unless that is turned off under Administration → Tickets), and an internal note never changes the status.
