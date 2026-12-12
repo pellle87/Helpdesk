@@ -88,6 +88,7 @@ if (is_post()) {
             'mail_fetch.enabled'              => !empty($_POST['fetch_enabled']),
             'mail_fetch.method'               => $method,
             'mail_fetch.interval'             => in_array((int) ($_POST['fetch_interval'] ?? 1), MailSources::INTERVALS, true) ? (int) $_POST['fetch_interval'] : 1,
+            'mail_fetch.push'                 => !empty($_POST['fetch_push']),
             'mail_fetch.host'                 => $fetchHost,
             'mail_fetch.port'                 => max(1, min(65535, (int) ($_POST['fetch_port'] ?? 993))),
             'mail_fetch.encryption'           => $fetchEnc,
@@ -109,6 +110,17 @@ if (is_post()) {
             'mail.smtp.username'              => trim((string) ($_POST['smtp_username'] ?? '')),
             'mail.smtp.password'              => (string) ($_POST['smtp_password'] ?? ''),
         ]);
+
+        // Starta, ändra eller stoppa push från Microsoft 365 direkt
+        try {
+            $pushResult = GraphPush::ensure();
+
+            if ($pushResult !== null) {
+                flash('success', $pushResult);
+            }
+        } catch (Throwable $e) {
+            flash('error', t('Push från Microsoft 365 kunde inte startas: {error}', ['error' => mb_substr($e->getMessage(), 0, 300)]));
+        }
 
         // Vid test visas bara testets resultat, inte att inställningarna sparades
         if ($followUp !== null) {
@@ -235,6 +247,33 @@ admin_nav('mail');
                 <label for="mailbox"><?= t('Brevlåda') ?></label>
                 <input type="email" id="mailbox" name="mailbox" value="<?= h((string) config('mail_fetch.mailbox')) ?>" placeholder="support@example.se">
                 <p class="hint"><?= t('Kräver programbehörigheten') ?> <code>Mail.ReadWrite</code>.</p>
+
+                <?php $push = GraphPush::status(); ?>
+                <label class="checkbox">
+                    <input type="checkbox" name="fetch_push" value="1" <?= config('mail_fetch.push') ? 'checked' : '' ?>>
+                    <?= t('Push: hämta direkt när mail kommer') ?>
+                </label>
+                <p class="hint">
+                    <?= t('Microsoft 365 meddelar helpdesken så fort ett mail kommer, och det hämtas inom några sekunder. Den vanliga hämtningen fortsätter som reserv. Kräver att helpdesken nås från internet via https.') ?>
+                </p>
+                <?php if (config('mail_fetch.push')): ?>
+                    <p class="hint push-status">
+                        <?php if ($push['id'] !== ''): ?>
+                            <span class="badge badge-success"><?= t('Aktiv') ?></span>
+                            <?= t('Förnyas automatiskt, gäller till {date}.', ['date' => date('Y-m-d H:i', $push['expires'])]) ?>
+                            <?php if ($push['last'] > 0): ?>
+                                <?= t('Senaste push: {date}.', ['date' => date('Y-m-d H:i:s', $push['last'])]) ?>
+                            <?php endif; ?>
+                        <?php elseif (GraphPush::problem() !== null): ?>
+                            <span class="text-error"><?= h(GraphPush::problem()) ?></span>
+                        <?php else: ?>
+                            <span class="badge"><?= t('Inte startad') ?></span>
+                        <?php endif; ?>
+                        <?php if ($push['error'] !== ''): ?>
+                            <br><span class="text-error"><?= h($push['error']) ?></span>
+                        <?php endif; ?>
+                    </p>
+                <?php endif; ?>
             </div>
 
             <div class="fetch-method" data-method="imap pop3">

@@ -50,13 +50,16 @@ See the [README in the repository root](../README.md) for features, screenshots 
 6. Open the page in a browser and create the administrator account (or from the command line:
    `php install/create_admin.php admin@example.com "First Last"`).
 
-7. Background jobs (fetching email, the mail queue, reminders, automatic closing) run by themselves when someone uses the helpdesk. Each page view sends a small request in the background, at most once a minute, so no service in the operating system is needed. The status is shown under Administration → System.
-
-   If you want the jobs to run even when nobody is using the helpdesk, for example to fetch email at night, you can also add cron. When cron is running, the page views do nothing:
+7. Background jobs run by themselves, so cron is not needed. They fetch email, send the mail queue, send reminders and close tickets automatically.
+   - **Own background process (default):** the helpdesk starts `cron/worker.php` itself and it runs around the clock. If it stops, for example after the server restarts, the next page view starts it again and runs the jobs until it is back. After an update it restarts itself with the new code. PHP must be allowed to start programs (`proc_open`, or `popen` on Windows).
+   - **Page views:** the fallback. Each page view sends a small request in the background, at most once a minute.
+   - **Cron:** if you prefer, add cron. While it is running, the helpdesk uses it instead:
 
    ```
    * * * * * php /var/www/helpdesk/cron/run.php >> /var/log/helpdesk-cron.log 2>&1
    ```
+
+   The mode and the status are under Administration → System → Background jobs.
 
 ### nginx example
 
@@ -180,6 +183,8 @@ Under Administration → Email, choose how email is fetched:
 - **POP3**: email is fetched and either deleted from the server or left there. When it is left there, the helpdesk remembers which emails it has already fetched.
 - **Microsoft 365**: via Graph, as described above. It can only be chosen when the Microsoft 365 module is activated and the app registration is filled in.
 
+With Microsoft 365 you can also turn on **push**. Microsoft tells the helpdesk as soon as an email arrives, through `graph_notify.php`, and it is fetched within a few seconds. This requires the helpdesk to be reachable from the internet over https, with `app.base_url` set. The subscription is renewed automatically.
+
 IMAP and POP3 support SSL/TLS and STARTTLS, and the server's certificate is always checked. The password is stored encrypted.
 
 If sending email is not configured, meaning there is no sender address or no SMTP server or Microsoft 365, the helpdesk does not queue any email. Notifications still appear in the bell, but Forgot password, Create account and invitations are unavailable.
@@ -261,7 +266,8 @@ It requires HTTPS and that `app.base_url` matches the address in the browser exa
 ```
 helpdesk/
 ├── config.sample.php     Configuration template
-├── cron/run.php          Background jobs from cron (they also run via page views)
+├── cron/run.php          Background jobs from cron
+├── cron/worker.php       The helpdesk's own background process
 ├── install/
 │   ├── schema.sql        Database schema and initial data
 │   ├── upgrade_*.sql     Database migrations, run by the update

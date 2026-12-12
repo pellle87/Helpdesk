@@ -429,12 +429,24 @@ return [
         => 'Background jobs',
     'Bakgrundsjobben har körts.'
         => 'The background jobs have run.',
+    'Bakgrundsprocess'
+        => 'Background process',
+    'Bakgrundsprocessen startas av helpdesken själv och kör dygnet runt. Efter en omstart av servern startas den vid nästa sidvisning. När cron eller worker-containern kör används den i stället.'
+        => 'The helpdesk starts the background process itself, and it runs around the clock. After the server restarts, it starts again on the next page view. When cron or the worker container is running, that is used instead.',
+    'Bakgrundsprocessen startas om.'
+        => 'The background process is restarting.',
+    'Bakgrundsprocessen startas vid nästa sidvisning.'
+        => 'The background process starts on the next page view.',
     'Bara avklarade'
         => 'Completed only',
+    'Bara cron eller worker'
+        => 'Only cron or worker',
     'Bara du ser den här listan.'
         => 'Only you can see this list.',
     'Bara operatörer'
         => 'Operators only',
+    'Bara sidvisningar'
+        => 'Only page views',
     'Bara öppna'
         => 'Open only',
     'Befattning (jobTitle)'
@@ -453,6 +465,8 @@ return [
         => 'Permissions and instruction restrictions linked to the group are also removed.',
     'Behörigheterna är sparade.'
         => 'The permissions have been saved.',
+    'Behövs bara om helpdesken inte hittar PHP själv.'
+        => 'Only needed if the helpdesk cannot find PHP by itself.',
     'Bekräfta med lösenord'
         => 'Confirm with password',
     'Beskriv lösningen i svaret.'
@@ -738,6 +752,8 @@ return [
         => 'The email settings have been saved. Passwords are stored encrypted.',
     'Ed25519-signaturen är ogiltig. Uppdateringen stoppades.'
         => 'The Ed25519 signature is invalid. The update was stopped.',
+    'Egen bakgrundsprocess, sidvisningar som reserv (rekommenderas)'
+        => 'Own background process, with page views as a fallback (recommended)',
     'Ej godkänd av chef'
         => 'Not approved by manager',
     'Ej tilldelad'
@@ -937,6 +953,10 @@ return [
         => 'Preview',
     'Förhandsgranska import: {name}'
         => 'Preview import: {name}',
+    'Förnyade prenumerationen på push från Microsoft 365.'
+        => 'Renewed the subscription to push from Microsoft 365.',
+    'Förnyas automatiskt, gäller till {date}.'
+        => 'Renewed automatically, valid until {date}.',
     'Förra kvartalet'
         => 'Last quarter',
     'Förra månaden'
@@ -1039,12 +1059,18 @@ return [
         => 'The helpdesk is not connected to Fortnox.',
     'Helpdesken är kopplad till Fortnox.'
         => 'The helpdesk is connected to Fortnox.',
+    'Helpdeskens adress måste börja med https:// och nås från internet. Ange den som base_url under Administration → System.'
+        => 'The helpdesk\'s address must start with https:// and be reachable from the internet. Set it as base_url under Administration → System.',
     'Hittade ingen produktbild på sidan.'
         => 'No product image was found on the page.',
     'Hittade inte servern {host}.'
         => 'Could not find the server {host}.',
     'Hittades inte'
         => 'Not found',
+    'Hittar ingen körbar fil på {path}.'
+        => 'No executable file found at {path}.',
+    'Hittar inte PHP för kommandoraden. Ange sökvägen nedan.'
+        => 'Cannot find PHP for the command line. Enter the path below.',
     'Hoppa över svenska helgdagar (även midsommar-, jul- och nyårsafton)'
         => 'Skip Swedish public holidays (including Midsummer Eve, Christmas Eve and New Year\'s Eve)',
     'Hoppa över {count} händelser som redan finns (samma titel och start)'
@@ -1277,6 +1303,8 @@ return [
         => 'Not connected',
     'Inte med i någon av grupperna, så standardrollen gäller.'
         => 'Not a member of any of the groups, so the default role applies.',
+    'Inte startad'
+        => 'Not started',
     'Inte ännu'
         => 'Not yet',
     'Intern anteckning'
@@ -1710,6 +1738,8 @@ return [
         => 'Email fetching and sending via Graph use the app registration under',
     'Mailhämtning är avstängd.'
         => 'Mail fetching is turned off.',
+    'Mailhämtning, utskick, påminnelser och automatisk stängning. Jobben körs av helpdeskens egen bakgrundsprocess, av cron eller, som reserv, när någon använder helpdesken.'
+        => 'Mail fetching, sending, reminders and automatic closing. The jobs are run by the helpdesk\'s own background process, by cron, or as a fallback when someone uses the helpdesk.',
     'Mailhämtning, utskick, påminnelser och automatisk stängning. Utan cron körs jobben när någon använder helpdesken, högst en gång per minut.'
         => 'Mail fetching, sending, reminders and automatic closing. Without cron, the jobs run when someone uses the helpdesk, at most once a minute.',
     'Mailhämtningen från brevlådan stannar.'
@@ -1748,6 +1778,8 @@ return [
         => 'Microsoft 365 can be chosen when the module is activated and the app registration is filled in under',
     'Microsoft 365 kan bara väljas när modulen är aktiverad och app-registreringen är ifylld.'
         => 'Microsoft 365 can only be chosen when the module is activated and the app registration is filled in.',
+    'Microsoft 365 meddelar helpdesken så fort ett mail kommer, och det hämtas inom några sekunder. Den vanliga hämtningen fortsätter som reserv. Kräver att helpdesken nås från internet via https.'
+        => 'Microsoft 365 tells the helpdesk as soon as an email arrives, and it is fetched within a few seconds. The regular fetching continues as a fallback. Requires the helpdesk to be reachable from the internet over https.',
     'Microsoft 365 är avaktiverat under Administration → Moduler.'
         => 'Microsoft 365 is deactivated under Administration → Modules.',
     'Microsoft 365 är avaktiverat, så inga mail skickas via Graph. Välj SMTP nedan eller aktivera modulen under Administration → Moduler.'
@@ -1984,6 +2016,10 @@ return [
         => 'Reason',
     'Ort (city)'
         => 'City (city)',
+    'PHP får inte starta program ({function} är avstängd i php.ini).'
+        => 'PHP is not allowed to start programs ({function} is disabled in php.ini).',
+    'PHP för kommandoraden (valfritt)'
+        => 'PHP for the command line (optional)',
     'PHP-tillägget zip (ZipArchive) saknas på servern.'
         => 'The PHP extension zip (ZipArchive) is missing on the server.',
     'PHP-tillägget zip (ZipArchive) saknas.'
@@ -2046,6 +2082,10 @@ return [
         => 'Priority',
     'Prioritet: '
         => 'Priority: ',
+    'Process {pid} på {host}, startad {date}'
+        => 'Process {pid} on {host}, started {date}',
+    'Processen'
+        => 'The process',
     'Produktbilden kunde inte läsas.'
         => 'The product image could not be read.',
     'Produktbilden är hämtad från länken.'
@@ -2060,6 +2100,10 @@ return [
         => 'The item was not found.',
     'Punktlista'
         => 'Bulleted list',
+    'Push från Microsoft 365 kunde inte startas: {error}'
+        => 'Push from Microsoft 365 could not be started: {error}',
+    'Push: hämta direkt när mail kommer'
+        => 'Push: fetch as soon as mail arrives',
     'På'
         => 'On',
     'På &middot;'
@@ -2199,6 +2243,8 @@ return [
         => 'Latest local user accounts',
     'Senaste misslyckade utskick'
         => 'Latest failed sends',
+    'Senaste push: {date}.'
+        => 'Last push: {date}.',
     'Senaste versionen'
         => 'Latest version',
     'Serverfel.'
@@ -2447,6 +2493,12 @@ return [
         => 'Default language',
     'Standardspråket är sparat.'
         => 'The default language has been saved.',
+    'Starta bakgrundsprocessen'
+        => 'Start the background process',
+    'Starta om bakgrundsprocessen'
+        => 'Restart the background process',
+    'Startade push från Microsoft 365.'
+        => 'Started push from Microsoft 365.',
     'Starttid'
         => 'Start time',
     'Starttiden går inte att läsa. Skriv den som TT:MM.'
@@ -2937,6 +2989,8 @@ return [
         => 'by',
     'backuperna'
         => 'backups',
+    'bakgrundsprocess'
+        => 'background process',
     'beställare'
         => 'requester',
     'bild'
@@ -3040,6 +3094,8 @@ return [
         => 'post-quantum',
     'programbehörigheten'
         => 'the application permission',
+    'push från Microsoft 365'
+        => 'push from Microsoft 365',
     'påminnelser'
         => 'reminders',
     'rapportör'

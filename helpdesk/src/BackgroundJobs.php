@@ -2,11 +2,12 @@
 /**
  * Bakgrundsjobb: mailhämtning, mailkö, påminnelser, automatisk stängning m.m.
  *
- * Körs på två sätt:
+ * Körs på tre sätt:
+ *   worker    helpdeskens egen bakgrundsprocess (BackgroundWorker), som den startar själv
  *   cron      cron/run.php från operativsystemets cron eller worker-containern
  *   web       via vanliga sidvisningar: sidan skickar ett eget anrop till jobs.php
- *             i bakgrunden (som Nextclouds AJAX-läge). Används automatiskt när
- *             cron inte har kört på en stund, och kan stängas av.
+ *             i bakgrunden (som Nextclouds AJAX-läge), som reserv när varken
+ *             processen eller cron kör.
  *
  * Ett databaslås ser till att bara en körning pågår åt gången, även när
  * webbservern och worker-containern är olika maskiner.
@@ -23,11 +24,16 @@ class BackgroundJobs
     private const LOCK = 'helpdesk_background_jobs';
 
     /**
-     * Läge: 'auto' (sidvisningar när cron inte kör) eller 'cron' (bara cron/worker).
+     * Läge:
+     *   auto       egen bakgrundsprocess, med sidvisningar som reserv
+     *   pageviews  bara sidvisningar
+     *   cron       bara cron eller worker-containern
      */
     public static function mode(): string
     {
-        return DB::getSetting('jobs_mode') === 'cron' ? 'cron' : 'auto';
+        $mode = (string) DB::getSetting('jobs_mode');
+
+        return in_array($mode, ['pageviews', 'cron'], true) ? $mode : 'auto';
     }
 
     public static function cronActive(?int $now = null): bool
@@ -42,7 +48,11 @@ class BackgroundJobs
      */
     public static function webEnabled(): bool
     {
-        return self::mode() === 'auto' && !self::cronActive();
+        if (self::mode() === 'cron' || self::cronActive()) {
+            return false;
+        }
+
+        return self::mode() === 'pageviews' || !BackgroundWorker::alive();
     }
 
     public static function webDue(?int $now = null): bool
@@ -111,6 +121,7 @@ class BackgroundJobs
             'duration' => (string) DB::getSetting('jobs_last_duration'),
             'errors'   => (string) DB::getSetting('jobs_last_errors'),
             'cron'     => self::cronActive(),
+            'worker'   => BackgroundWorker::status(),
         ];
     }
 
@@ -144,6 +155,14 @@ class BackgroundJobs
                 MailSources::markRun($now);
 
                 return array_map(fn ($line) => t('Mail') . ': ' . $line, (new MailFetcher())->run());
+            },
+
+            t('push från Microsoft 365') => function (int $now) {
+                if (!self::every('graph_push', 15 * 60, $now)) {
+                    return null;
+                }
+
+                return GraphPush::ensure();
             },
 
             t('namnuppdatering') => function (int $now) {

@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '0.92');
+define('APP_VERSION', '0.93');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -43,6 +43,8 @@ require APP_ROOT . '/src/MimeParser.php';
 require APP_ROOT . '/src/MailboxClients.php';
 require APP_ROOT . '/src/MailSources.php';
 require APP_ROOT . '/src/BackgroundJobs.php';
+require APP_ROOT . '/src/BackgroundWorker.php';
+require APP_ROOT . '/src/GraphPush.php';
 require APP_ROOT . '/src/SpreadsheetReader.php';
 require APP_ROOT . '/src/CalendarEvents.php';
 require APP_ROOT . '/src/LoginThrottle.php';

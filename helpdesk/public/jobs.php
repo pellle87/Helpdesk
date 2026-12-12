@@ -16,8 +16,16 @@ csrf_check();
 // Släpp sessionen direkt så att användarens andra sidor inte väntar på den här
 session_write_close();
 
+// Egen bakgrundsprocess: starta den om ingen lever (högst ett försök i minuten)
+$spawned = false;
+
+if (BackgroundJobs::mode() === 'auto' && !BackgroundWorker::alive()) {
+    $spawned = BackgroundWorker::spawn();
+}
+
+// Sidvisningen kör jobben själv så länge processen inte har kommit igång
 if (!BackgroundJobs::webDue()) {
-    json_response(['ran' => false]);
+    json_response(['ran' => false, 'spawned' => $spawned]);
 }
 
 // Fortsätt även om användaren hinner lämna sidan

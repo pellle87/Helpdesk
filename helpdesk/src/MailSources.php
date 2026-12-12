@@ -52,7 +52,17 @@ class MailSources
         $now  = $now ?? time();
         $last = (int) DB::getSetting('mail_fetch_last_run');
 
-        return $now - $last >= self::interval() * 60 - 15;
+        return self::pushPending() || $now - $last >= self::interval() * 60 - 15;
+    }
+
+    /**
+     * Har Microsoft 365 meddelat att nytt mail kommit sedan senaste hämtningen?
+     */
+    public static function pushPending(): bool
+    {
+        $push = (int) DB::getSetting('mail_fetch_push_at');
+
+        return $push > 0 && $push >= (int) DB::getSetting('mail_fetch_last_run');
     }
 
     public static function markRun(?int $now = null): void

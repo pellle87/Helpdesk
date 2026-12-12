@@ -15,8 +15,32 @@ if (is_post()) {
 
     // Bakgrundsjobb: läge och manuell körning
     if ($action === 'jobs_mode') {
-        DB::setSetting('jobs_mode', ($_POST['jobs_mode'] ?? '') === 'cron' ? 'cron' : 'auto');
+        $mode = (string) ($_POST['jobs_mode'] ?? 'auto');
+        $php  = trim((string) ($_POST['jobs_php_binary'] ?? ''));
+
+        DB::setSetting('jobs_mode', in_array($mode, ['pageviews', 'cron'], true) ? $mode : 'auto');
+
+        // Sökvägen till PHP måste vara en befintlig körbar fil (ingen kommandorad)
+        if ($php !== '' && (!preg_match('~^[A-Za-z0-9_./\\\\:\- ]+$~', $php) || !is_file($php) || !is_executable($php))) {
+            flash('error', t('Hittar ingen körbar fil på {path}.', ['path' => $php]));
+        } else {
+            DB::setSetting('jobs_php_binary', $php !== '' ? $php : null);
+        }
+
+        if (BackgroundJobs::mode() === 'auto') {
+            BackgroundWorker::spawn(true);
+        } else {
+            BackgroundWorker::stop();
+        }
+
         flash('success', t('Inställningen för bakgrundsjobb är sparad.'));
+        redirect('admin/system.php');
+    }
+
+    if ($action === 'worker_restart') {
+        BackgroundWorker::stop();
+        $started = BackgroundWorker::spawn(true);
+        flash($started ? 'success' : 'error', $started ? t('Bakgrundsprocessen startas om.') : (string) BackgroundWorker::cannotSpawn());
         redirect('admin/system.php');
     }
 
@@ -213,12 +237,12 @@ admin_nav('system');
     <div class="stack">
         <?php
         $jobs     = BackgroundJobs::status();
-        $triggers = ['cron' => t('cron/worker'), 'web' => t('sidvisning'), 'manual' => t('manuellt')];
+        $triggers = ['cron' => t('cron/worker'), 'web' => t('sidvisning'), 'manual' => t('manuellt'), 'worker' => t('bakgrundsprocess'), 'push' => t('push från Microsoft 365')];
         ?>
         <div class="card jobs-card">
             <h3><?= t('Bakgrundsjobb') ?></h3>
             <p class="hint">
-                <?= t('Mailhämtning, utskick, påminnelser och automatisk stängning. Utan cron körs jobben när någon använder helpdesken, högst en gång per minut.') ?>
+                <?= t('Mailhämtning, utskick, påminnelser och automatisk stängning. Jobben körs av helpdeskens egen bakgrundsprocess, av cron eller, som reserv, när någon använder helpdesken.') ?>
             </p>
 
             <dl class="details">
@@ -226,8 +250,24 @@ admin_nav('system');
                 <dd>
                     <?php if ($jobs['cron']): ?>
                         <span class="badge badge-success"><?= t('Cron/worker') ?></span>
-                    <?php elseif ($jobs['mode'] === 'auto'): ?>
+                    <?php elseif ($jobs['worker']['alive']): ?>
+                        <span class="badge badge-success"><?= t('Bakgrundsprocess') ?></span>
+                        <div class="muted small">
+                            <?= t('Process {pid} på {host}, startad {date}', [
+                                'pid'  => $jobs['worker']['pid'],
+                                'host' => $jobs['worker']['host'],
+                                'date' => date('Y-m-d H:i', $jobs['worker']['started']),
+                            ]) ?>
+                        </div>
+                    <?php elseif ($jobs['mode'] !== 'cron'): ?>
                         <span class="badge"><?= t('Sidvisningar') ?></span>
+                        <?php if ($jobs['mode'] === 'auto'): ?>
+                            <div class="muted small">
+                                <?= $jobs['worker']['blocked'] !== null
+                                    ? h($jobs['worker']['blocked'])
+                                    : t('Bakgrundsprocessen startas vid nästa sidvisning.') ?>
+                            </div>
+                        <?php endif; ?>
                     <?php else: ?>
                         <span class="badge badge-danger"><?= t('Ingenting') ?></span>
                         <div class="muted small"><?= t('Cron har inte kört de senaste minuterna och sidvisningar är avstängda.') ?></div>
@@ -248,6 +288,10 @@ admin_nav('system');
                     <dt><?= t('Fel') ?></dt>
                     <dd class="jobs-errors"><?= nl2br(h($jobs['errors'])) ?></dd>
                 <?php endif; ?>
+                <?php if ($jobs['worker']['error'] !== '' && !$jobs['worker']['alive']): ?>
+                    <dt><?= t('Processen') ?></dt>
+                    <dd class="jobs-errors"><?= h($jobs['worker']['error']) ?></dd>
+                <?php endif; ?>
             </dl>
 
             <form method="post" class="form">
@@ -255,20 +299,36 @@ admin_nav('system');
                 <input type="hidden" name="action" value="jobs_mode">
                 <label for="jobs_mode"><?= t('Utan cron') ?></label>
                 <select id="jobs_mode" name="jobs_mode">
-                    <option value="auto" <?= $jobs['mode'] === 'auto' ? 'selected' : '' ?>><?= t('Kör jobben via sidvisningar (rekommenderas)') ?></option>
-                    <option value="cron" <?= $jobs['mode'] === 'cron' ? 'selected' : '' ?>><?= t('Kör bara via cron eller worker') ?></option>
+                    <option value="auto" <?= $jobs['mode'] === 'auto' ? 'selected' : '' ?>><?= t('Egen bakgrundsprocess, sidvisningar som reserv (rekommenderas)') ?></option>
+                    <option value="pageviews" <?= $jobs['mode'] === 'pageviews' ? 'selected' : '' ?>><?= t('Bara sidvisningar') ?></option>
+                    <option value="cron" <?= $jobs['mode'] === 'cron' ? 'selected' : '' ?>><?= t('Bara cron eller worker') ?></option>
                 </select>
-                <p class="hint"><?= t('När cron eller worker-containern kör används den, och sidvisningarna gör ingenting.') ?></p>
+                <p class="hint"><?= t('Bakgrundsprocessen startas av helpdesken själv och kör dygnet runt. Efter en omstart av servern startas den vid nästa sidvisning. När cron eller worker-containern kör används den i stället.') ?></p>
+
+                <label for="jobs_php_binary"><?= t('PHP för kommandoraden (valfritt)') ?></label>
+                <input type="text" id="jobs_php_binary" name="jobs_php_binary" class="mono"
+                       value="<?= h((string) DB::getSetting('jobs_php_binary')) ?>"
+                       placeholder="<?= h($jobs['worker']['php'] ?? '/usr/bin/php') ?>">
+                <p class="hint"><?= t('Behövs bara om helpdesken inte hittar PHP själv.') ?></p>
                 <div class="button-row">
                     <button type="submit" class="btn btn-small"><?= t('Spara') ?></button>
                 </div>
             </form>
 
-            <form method="post">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="jobs_run">
-                <button type="submit" class="btn btn-small"><?= t('Kör jobben nu') ?></button>
-            </form>
+            <div class="button-row">
+                <form method="post">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="jobs_run">
+                    <button type="submit" class="btn btn-small"><?= t('Kör jobben nu') ?></button>
+                </form>
+                <?php if ($jobs['mode'] === 'auto' && !$jobs['cron']): ?>
+                    <form method="post">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="worker_restart">
+                        <button type="submit" class="btn btn-small"><?= $jobs['worker']['alive'] ? t('Starta om bakgrundsprocessen') : t('Starta bakgrundsprocessen') ?></button>
+                    </form>
+                <?php endif; ?>
+            </div>
         </div>
 
         <div class="card">

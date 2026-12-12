@@ -2,6 +2,12 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.93
+
+- The helpdesk now has its own background process. It runs the background jobs around the clock without cron or any services in the operating system: mail fetching, the mail queue, reminders and so on. The helpdesk starts it itself. If it stops, for example after the server restarts, the next page view starts it again and runs the jobs until it is back. After an update it restarts itself with the new code. This is the default mode. You can also choose to use only page views, or only cron or the worker container.
+- Push from Microsoft 365. Turn it on under Administration → Email when mail is fetched via Microsoft 365. Microsoft then tells the helpdesk as soon as an email arrives, and it is fetched within a few seconds, whatever fetch interval is chosen. The subscription is created and renewed automatically, and its status is shown on the Email page. This requires the helpdesk to be reachable from the internet over https, with base_url set.
+- Administration → System → Background jobs shows whether the background process is running, with its process number and when it started, and any errors. It has buttons to start or restart the process, and an optional field for the path to PHP if the helpdesk cannot find it.
+
 ## 0.92
 
 - Shared calendar events, such as patch days, that all users see in the calendar. This includes users created after the event was added.
