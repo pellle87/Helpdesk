@@ -13,7 +13,13 @@ if (is_post() && ($_POST['action'] ?? '') === 'module_toggle') {
     $key = (string) ($_POST['module'] ?? '');
 
     if (Modules::exists($key)) {
-        $on = !empty($_POST['enabled']);
+        $on      = !empty($_POST['enabled']);
+        $blocked = $on ? null : Modules::blockedOff($key, Auth::user());
+
+        if ($blocked !== null) {
+            flash('error', $blocked);
+            redirect('admin/modules.php');
+        }
 
         Modules::set($key, $on);
         flash('success', $on ? t('Modulen är aktiverad.') : t('Modulen är avaktiverad.'));
@@ -37,7 +43,10 @@ modules_nav('overview');
 
 <div class="module-grid">
     <?php foreach ($modules as $key => $module): ?>
-        <?php $required = Modules::requires($key); ?>
+        <?php
+        $required = Modules::requires($key);
+        $warnings = Modules::switchedOn($key) ? Modules::warnings($key) : [];
+        ?>
         <form method="post" class="card module-card">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="module_toggle">
@@ -47,6 +56,7 @@ modules_nav('overview');
                 <h3><?= h($module['name']) ?></h3>
                 <label class="switch">
                     <input type="checkbox" name="enabled" value="1" class="module-switch"
+                           <?= $warnings ? 'data-confirm-off="' . h(t('Avaktivera {module}?', ['module' => $module['name']]) . "\n\n" . implode("\n", $warnings)) . '"' : '' ?>
                            <?= Modules::switchedOn($key) ? 'checked' : '' ?>
                            aria-label="<?= h(t('Aktivera {module}', ['module' => $module['name']])) ?>">
                     <span class="switch-slider"></span>

@@ -4419,7 +4419,306 @@
     // Moduler: reglaget sparar direkt
     // ------------------------------------------------------------------
     $(document).on('change', '.module-switch', function () {
-        $(this).closest('form').get(0).submit();
+        var $switch = $(this);
+        var form    = $switch.closest('form').get(0);
+        var message = $switch.data('confirm-off');
+
+        if ($switch.prop('checked') || !message) {
+            form.submit();
+            return;
+        }
+
+        uiConfirm(message).done(function (ok) {
+            if (ok) {
+                form.submit();
+            } else {
+                $switch.prop('checked', true);
+            }
+        });
     });
+
+
+    // ------------------------------------------------------------------
+    // Datum och tid: alltid ÅÅÅÅ-MM-DD och 24-timmars TT:MM, oavsett
+    // webbläsarens språk. Webbläsarens egna datumfält följer dess språk
+    // (t.ex. 12/12/2026), så de byts mot textfält med en egen kalender.
+    // ------------------------------------------------------------------
+    var dateLocale = document.documentElement.lang || 'sv';
+
+    function pad2(n) {
+        return (n < 10 ? '0' : '') + n;
+    }
+
+    function isoDate(date) {
+        return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
+    }
+
+    // "2026-12-12", "2026/12/12", "2026.12.12" eller "20261212" => "2026-12-12"
+    function normalizeDate(value) {
+        var m = $.trim(value).match(/^(\d{4})[-\/.]?(\d{1,2})[-\/.]?(\d{1,2})$/);
+
+        if (!m) {
+            return null;
+        }
+
+        var date = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+
+        if (date.getMonth() !== Number(m[2]) - 1) {
+            return null;
+        }
+
+        return isoDate(date);
+    }
+
+    // "8", "830", "8:30", "08.30" => "08:30"
+    function normalizeTime(value) {
+        var v = $.trim(value).replace('.', ':');
+        var m = v.match(/^(\d{1,2})(?::?(\d{2}))?$/);
+
+        if (!m || Number(m[1]) > 23 || Number(m[2] || 0) > 59) {
+            return null;
+        }
+
+        return pad2(Number(m[1])) + ':' + (m[2] || '00');
+    }
+
+    function normalizeField(input) {
+        var kind  = input.getAttribute('data-kind');
+        var value = $.trim(input.value);
+        var result;
+
+        if (value === '') {
+            input.setCustomValidity('');
+            return;
+        }
+
+        if (kind === 'time') {
+            result = normalizeTime(value);
+        } else if (kind === 'datetime') {
+            var parts = value.split(/[ T]+/);
+            var date  = normalizeDate(parts[0]);
+            var time  = normalizeTime(parts[1] || '00:00');
+
+            result = date && time ? date + ' ' + time : null;
+        } else {
+            result = normalizeDate(value);
+
+            if (result && input.getAttribute('data-max') && result > input.getAttribute('data-max')) {
+                result = null;
+            }
+        }
+
+        if (result) {
+            input.value = result;
+            input.setCustomValidity('');
+        } else {
+            input.setCustomValidity(kind === 'time'
+                ? t('Ange tid som TT:MM.')
+                : (kind === 'datetime' ? t('Ange datum och tid som ÅÅÅÅ-MM-DD TT:MM.') : t('Ange datum som ÅÅÅÅ-MM-DD.')));
+        }
+    }
+
+    // Kod som sätter värden med .val() kan ge "2026-12-12T09:00"
+    var textValHook = $.valHooks.text || {};
+
+    $.valHooks.text = $.extend({}, textValHook, {
+        set: function (el, value) {
+            if (el.getAttribute('data-kind') === 'datetime' && typeof value === 'string') {
+                el.value = value.replace('T', ' ').slice(0, 16);
+                return true;
+            }
+
+            // undefined: jQuery sätter värdet som vanligt
+            return textValHook.set ? textValHook.set(el, value) : undefined;
+        }
+    });
+
+    function enhanceDateFields(root) {
+        $(root).find('input[type=date], input[type=datetime-local], input[type=time]').each(function () {
+            var input = this;
+            var type  = input.type;
+            var kind  = type === 'date' ? 'date' : (type === 'time' ? 'time' : 'datetime');
+            var value = input.value;
+
+            input.setAttribute('data-kind', kind);
+
+            if (input.getAttribute('max')) {
+                input.setAttribute('data-max', input.getAttribute('max').slice(0, 10));
+            }
+
+            if (input.getAttribute('min')) {
+                input.setAttribute('data-min', input.getAttribute('min').slice(0, 10));
+            }
+
+            input.type = 'text';
+            input.removeAttribute('max');
+            input.removeAttribute('min');
+            input.setAttribute('autocomplete', 'off');
+            input.setAttribute('inputmode', 'numeric');
+            input.setAttribute('placeholder', kind === 'time' ? t('TT:MM') : (kind === 'date' ? t('ÅÅÅÅ-MM-DD') : t('ÅÅÅÅ-MM-DD TT:MM')));
+            input.className = (input.className + ' date-input').trim();
+            input.value = kind === 'datetime' ? value.replace('T', ' ').slice(0, 16) : value;
+
+            if (kind === 'time') {
+                return;
+            }
+
+            var $wrap = $('<span class="date-field"></span>');
+
+            $(input).wrap($wrap);
+            $(input).after(
+                $('<button type="button" class="date-pick"></button>')
+                    .attr('aria-label', t('Välj datum'))
+                    .attr('title', t('Välj datum'))
+                    .html('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+                        + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/>'
+                        + '<path d="M16 2v4M8 2v4M3 10h18"/></svg>')
+            );
+        });
+    }
+
+    enhanceDateFields(document);
+
+    $(document).on('blur change', 'input.date-input', function () {
+        normalizeField(this);
+    });
+
+    // Kalendern
+    var $datePopup  = null;
+    var dateTarget  = null;
+    var dateShown   = null;
+
+    function closeDatePopup() {
+        if ($datePopup) {
+            $datePopup.remove();
+            $datePopup = null;
+            dateTarget = null;
+        }
+    }
+
+    function renderDatePopup() {
+        var year     = dateShown.getFullYear();
+        var month    = dateShown.getMonth();
+        var first    = new Date(year, month, 1);
+        var offset   = (first.getDay() + 6) % 7;
+        var days     = new Date(year, month + 1, 0).getDate();
+        var selected = normalizeDate((dateTarget.value || '').slice(0, 10));
+        var today    = isoDate(new Date());
+        var max      = dateTarget.getAttribute('data-max');
+        var min      = dateTarget.getAttribute('data-min');
+        var title    = new Intl.DateTimeFormat(dateLocale, { month: 'long', year: 'numeric' }).format(first);
+        var html     = '';
+
+        html += '<div class="date-popup-head">';
+        html += '<button type="button" class="date-nav" data-step="-1" aria-label="' + t('Föregående månad') + '">&lsaquo;</button>';
+        html += '<strong>' + $('<span>').text(title).html() + '</strong>';
+        html += '<button type="button" class="date-nav" data-step="1" aria-label="' + t('Nästa månad') + '">&rsaquo;</button>';
+        html += '</div><div class="date-grid">';
+
+        for (var w = 0; w < 7; w++) {
+            // 2024-01-01 är en måndag
+            var dayName = new Intl.DateTimeFormat(dateLocale, { weekday: 'short' }).format(new Date(2024, 0, 1 + w));
+
+            html += '<span class="date-weekday">' + $('<span>').text(dayName.replace('.', '')).html() + '</span>';
+        }
+
+        for (var e = 0; e < offset; e++) {
+            html += '<span></span>';
+        }
+
+        for (var d = 1; d <= days; d++) {
+            var iso      = year + '-' + pad2(month + 1) + '-' + pad2(d);
+            var disabled = (max && iso > max) || (min && iso < min);
+            var classes  = 'date-day' + (iso === selected ? ' selected' : '') + (iso === today ? ' today' : '');
+
+            html += '<button type="button" class="' + classes + '" data-date="' + iso + '"' + (disabled ? ' disabled' : '') + '>' + d + '</button>';
+        }
+
+        html += '</div><div class="date-popup-foot">';
+        html += '<button type="button" class="btn btn-small date-today"' + (max && today > max ? ' disabled' : '') + '>' + t('Idag') + '</button>';
+        html += '</div>';
+
+        $datePopup.html(html);
+    }
+
+    function openDatePopup(input) {
+        closeDatePopup();
+
+        dateTarget = input;
+
+        var current = normalizeDate((input.value || '').slice(0, 10));
+        var base    = current ? current.split('-') : null;
+
+        dateShown = base ? new Date(Number(base[0]), Number(base[1]) - 1, 1) : new Date();
+        dateShown.setDate(1);
+
+        $datePopup = $('<div class="date-popup" role="dialog"></div>').attr('aria-label', t('Välj datum'));
+        renderDatePopup();
+
+        // I en öppen <dialog> måste kalendern ligga i dialogen för att synas
+        var $host = $(input).closest('dialog[open]');
+
+        $datePopup.appendTo($host.length ? $host : document.body);
+
+        var rect      = input.getBoundingClientRect();
+        var hostRect  = $host.length ? $host.get(0).getBoundingClientRect() : { left: -window.scrollX, top: -window.scrollY };
+        var width     = $datePopup.outerWidth();
+        var left      = Math.min(rect.left, window.innerWidth - width - 8) - hostRect.left;
+        var below     = rect.bottom + 4 - hostRect.top;
+
+        $datePopup.css({ left: Math.max(8 - hostRect.left, left), top: below });
+    }
+
+    $(document).on('click', '.date-pick', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        var input = $(this).siblings('input.date-input').get(0);
+
+        if (dateTarget === input) {
+            closeDatePopup();
+        } else {
+            openDatePopup(input);
+        }
+    });
+
+    $(document).on('click', '.date-popup', function (e) {
+        e.stopPropagation();
+    });
+
+    $(document).on('click', '.date-popup .date-nav', function () {
+        dateShown.setMonth(dateShown.getMonth() + Number($(this).data('step')));
+        renderDatePopup();
+    });
+
+    $(document).on('click', '.date-popup .date-day, .date-popup .date-today', function () {
+        var iso   = $(this).hasClass('date-today') ? isoDate(new Date()) : $(this).data('date');
+        var input = dateTarget;
+
+        if (input.getAttribute('data-kind') === 'datetime') {
+            var time = (input.value.split(/[ T]+/)[1] || '09:00').slice(0, 5);
+
+            input.value = iso + ' ' + time;
+        } else {
+            input.value = iso;
+        }
+
+        input.setCustomValidity('');
+        closeDatePopup();
+        $(input).trigger('input').trigger('change').trigger('focus');
+    });
+
+    $(document).on('click', function () {
+        closeDatePopup();
+    });
+
+    $(document).on('keydown', function (e) {
+        if (e.key === 'Escape' && $datePopup) {
+            e.preventDefault();
+            closeDatePopup();
+        }
+    });
+
+    $(window).on('resize', closeDatePopup);
 
 })(jQuery);

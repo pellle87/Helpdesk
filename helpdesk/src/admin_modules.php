@@ -17,7 +17,13 @@ function module_toggle_handle(string $key, string $page): void
 
     csrf_check();
 
-    $on = !empty($_POST['enabled']);
+    $on      = !empty($_POST['enabled']);
+    $blocked = $on ? null : Modules::blockedOff($key, Auth::user());
+
+    if ($blocked !== null) {
+        flash('error', $blocked);
+        redirect($page);
+    }
 
     Modules::set($key, $on);
     flash('success', $on ? t('Modulen är aktiverad.') : t('Modulen är avaktiverad.'));
@@ -53,9 +59,18 @@ function module_page_start(string $key, string $title): void
                         <?= t('Kräver modulen {module}, som är avaktiverad.', ['module' => $modules[$required]['name']]) ?>
                     </p>
                 <?php endif; ?>
+                <?php $warnings = Modules::switchedOn($key) ? Modules::warnings($key) : []; ?>
+                <?php if ($warnings): ?>
+                    <ul class="module-warnings small">
+                        <?php foreach ($warnings as $warning): ?>
+                            <li><?= h($warning) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
             </div>
             <label class="switch">
                 <input type="checkbox" name="enabled" value="1" class="module-switch"
+                       <?= $warnings ? 'data-confirm-off="' . h(t('Avaktivera {module}?', ['module' => $module['name']]) . "\n\n" . implode("\n", $warnings)) . '"' : '' ?>
                        <?= Modules::switchedOn($key) ? 'checked' : '' ?>
                        aria-label="<?= h(t('Aktivera {module}', ['module' => $module['name']])) ?>">
                 <span class="switch-slider"></span>

@@ -4910,25 +4910,14 @@ fieldset.group-checks .hint {
 
 .time-inputs {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     gap: 8px;
 }
 
-/* iOS ger datumfältet en egen minsta bredd och centrerad text */
 .time-inputs input {
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
-}
-
-.time-inputs input[type=date] {
-    -webkit-appearance: none;
-    appearance: none;
-    text-align: left;
-}
-
-.time-inputs input[type=date]::-webkit-date-and-time-value {
-    text-align: left;
 }
 
 .time-row + .time-row {
@@ -5229,4 +5218,142 @@ fieldset.group-checks .hint {
         flex-direction: column;
         align-items: flex-start;
     }
+}
+
+.module-warnings {
+    margin: 8px 0 0 18px;
+    padding: 0;
+    color: var(--warning-text);
+}
+
+/* ------------------------------------------------------------
+   Datumfält med egen kalender (alltid ÅÅÅÅ-MM-DD)
+   ------------------------------------------------------------ */
+
+.date-field {
+    position: relative;
+    display: block;
+    min-width: 0;
+}
+
+.date-field .date-input {
+    padding-right: 30px;
+    font-variant-numeric: tabular-nums;
+}
+
+.date-input {
+    font-variant-numeric: tabular-nums;
+}
+
+.date-pick {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    border: 0;
+    background: none;
+    padding: 4px;
+    display: flex;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--text-muted);
+    border-radius: 4px;
+}
+
+.date-pick:hover,
+.date-pick:focus-visible {
+    background: var(--surface-2);
+}
+
+.date-popup {
+    position: absolute;
+    z-index: 2000;
+    width: 264px;
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-lg, 0 10px 30px rgba(0, 0, 0, 0.25));
+    color: var(--text);
+}
+
+.date-popup-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.date-popup-head strong {
+    text-transform: capitalize;
+    font-size: 0.95rem;
+}
+
+.date-nav {
+    border: 0;
+    background: none;
+    color: var(--text);
+    font-size: 1.3rem;
+    line-height: 1;
+    padding: 2px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.date-nav:hover {
+    background: var(--surface-2);
+}
+
+.date-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    text-align: center;
+}
+
+.date-weekday {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: capitalize;
+    padding: 2px 0 4px;
+}
+
+.date-day {
+    border: 0;
+    background: none;
+    color: var(--text);
+    padding: 6px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.date-day:hover:not(:disabled) {
+    background: var(--surface-2);
+}
+
+.date-day.today {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.date-day.selected {
+    background: var(--primary);
+    color: #fff;
+}
+
+.date-day:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.date-popup-foot {
+    margin-top: 8px;
+    text-align: right;
+}
+
+.time-inputs .date-field {
+    width: 100%;
 }

@@ -37,7 +37,7 @@ class M365Login
 
     public static function enabled(): bool
     {
-        return (bool) config('m365.login_enabled', false);
+        return Modules::enabled('m365') && (bool) config('m365.login_enabled', false);
     }
 
     public static function redirectUri(): string

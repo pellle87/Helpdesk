@@ -2,6 +2,12 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.86
+
+- Microsoft 365 is now a module under Administration → Modules. When it is deactivated, the following stop: sign-in with Microsoft 365, mail fetching and sending via Graph, and roles and groups from Entra ID. The settings are kept.
+- Before Microsoft 365 is deactivated, the helpdesk warns about what will stop, such as users who can only sign in with Microsoft 365, or mail sent via Graph. An administrator who only signs in with Microsoft 365 cannot deactivate the module, so they cannot lock themselves out.
+- Dates are always shown as YYYY-MM-DD and times in 24-hour format, whatever the browser's language. The browser's own date fields, which for example showed 12/12/2026, are replaced by fields with the helpdesk's own calendar, where the week starts on Monday. You can also type the date, as 2026-12-12, 2026/12/12 or 20261212.
+
 ## 0.85
 
 - New menu, Administration → Modules, with an overview where each module is turned on and off with a switch: Time tracking, Response times (SLA), Fortnox and Order catalogue. Each module has its own settings page under the same menu, which also has the switch.

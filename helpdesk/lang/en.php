@@ -236,6 +236,10 @@ return [
         => 'All statuses',
     'Alla ärenden'
         => 'All tickets',
+    'Ange datum och tid som ÅÅÅÅ-MM-DD TT:MM.'
+        => 'Enter the date and time as YYYY-MM-DD HH:MM.',
+    'Ange datum som ÅÅÅÅ-MM-DD.'
+        => 'Enter the date as YYYY-MM-DD.',
     'Ange den 6-siffriga koden från din autentiseringsapp.'
         => 'Enter the 6-digit code from your authenticator app.',
     'Ange den 6-siffriga koden som appen visar.'
@@ -267,6 +271,8 @@ return [
         => 'Enter when it starts.',
     'Ange orsak och lösning.'
         => 'Enter a reason and a resolution.',
+    'Ange tid som TT:MM.'
+        => 'Enter the time as HH:MM.',
     'Ange tiden i timmar, t.ex. 0,5 eller 1:30.'
         => 'Enter the time in hours, e.g. 0.5 or 1:30.',
     'Ange vilken brevlåda som ska läsas.'
@@ -363,6 +369,8 @@ return [
         => 'Off',
     'Av: bara personer som redan finns under Användare kan logga in.'
         => 'Off: only people who already exist under Users can sign in.',
+    'Avaktivera {module}?'
+        => 'Deactivate {module}?',
     'Avaktiverad'
         => 'Deactivated',
     'Avbryt'
@@ -678,6 +686,8 @@ return [
         => 'You sign in to Fortnox and approve the connection with a user who is allowed to create invoices.',
     'Du loggar in med'
         => 'You sign in with',
+    'Du loggar in med Microsoft 365 och skulle låsa ute dig själv. Logga in med ett lokalt administratörskonto för att avaktivera modulen.'
+        => 'You sign in with Microsoft 365 and would lock yourself out. Sign in with a local administrator account to deactivate the module.',
     'Du saknar behörighet till denna sida.'
         => 'You do not have access to this page.',
     'Du är alltid med i listor du skapar.'
@@ -1115,6 +1125,8 @@ return [
         => 'Sign-in',
     'Inloggning med Microsoft 365 är avstängd, så reglerna används inte än.'
         => 'Sign-in with Microsoft 365 is turned off, so the rules are not used yet.',
+    'Inloggning med Microsoft 365, mailhämtning och utskick via Graph, roller och grupper från Entra ID.'
+        => 'Sign-in with Microsoft 365, mail fetching and sending via Graph, roles and groups from Entra ID.',
     'Inloggning som startas från IdP:n är inte tillåten. Logga in härifrån i stället.'
         => 'Sign-in started from the IdP is not allowed. Sign in from here instead.',
     'Inloggningar'
@@ -1562,10 +1574,14 @@ return [
         => 'The ML-DSA-65 (post-quantum) signature is invalid. The update was stopped.',
     'Mail'
         => 'Email',
+    'Mail skickas via Microsoft 365 (Graph). Byt till SMTP under Administration → E-post, annars skickas inga mail.'
+        => 'Mail is sent via Microsoft 365 (Graph). Switch to SMTP under Administration → Email, otherwise no mail is sent.',
     'Mailhämtning'
         => 'Email fetching',
     'Mailhämtning och utskick via Graph använder app-registreringen under'
         => 'Email fetching and sending via Graph use the app registration under',
+    'Mailhämtningen från brevlådan stannar.'
+        => 'Fetching mail from the mailbox stops.',
     'Mailkö'
         => 'Mail queue',
     'Mappen {dir} kan inte skapas eller skrivas av webbservern.'
@@ -1592,6 +1608,12 @@ return [
         => 'Member of:',
     'Meny'
         => 'Menu',
+    'Microsoft 365 är avaktiverat under Administration → Moduler.'
+        => 'Microsoft 365 is deactivated under Administration → Modules.',
+    'Microsoft 365 är avaktiverat, så inga mail skickas via Graph. Välj SMTP nedan eller aktivera modulen under Administration → Moduler.'
+        => 'Microsoft 365 is deactivated, so no mail is sent via Graph. Choose SMTP below or activate the module under Administration → Modules.',
+    'Microsoft 365 är avaktiverat. Mailhämtning och utskick via Graph fungerar inte.'
+        => 'Microsoft 365 is deactivated. Mail fetching and sending via Graph do not work.',
     'Microsoft Graph (rekommenderas)'
         => 'Microsoft Graph (recommended)',
     'Microsoft returnerade ett fel: '
@@ -2311,6 +2333,8 @@ return [
         => 'For example a department or a team. Companies are added under Companies and delivery addresses.',
     'T.ex. en avdelning eller ett team. Bolag skapas under Beställningskatalog och får en grupp automatiskt.'
         => 'E.g. a department or a team. Companies are created under Order catalog and get a group automatically.',
+    'TT:MM'
+        => 'HH:MM',
     'Ta backup nu'
         => 'Back up now',
     'Ta bort'
@@ -2601,6 +2625,8 @@ return [
         => 'Choose company',
     'Välj bolag.'
         => 'Choose a company.',
+    'Välj datum'
+        => 'Choose date',
     'Välj eller skriv en ny grupp'
         => 'Choose or type a new group',
     'Välj eller skriv en ny, t.ex. Nätverk'
@@ -2818,6 +2844,8 @@ return [
         => 'via email',
     '{browser} på {system}'
         => '{browser} on {system}',
+    '{count} aktiva användare loggar bara in med Microsoft 365 och kan inte logga in när modulen är avaktiverad.'
+        => '{count} active users only sign in with Microsoft 365 and cannot sign in while the module is deactivated.',
     '{count} artiklar'
         => '{count} items',
     '{count} bilder, {unused} oanvända'
@@ -3040,6 +3068,10 @@ return [
         => 'Won\'t fix',
     'Åtgärdat'
         => 'Fixed',
+    'ÅÅÅÅ-MM-DD'
+        => 'YYYY-MM-DD',
+    'ÅÅÅÅ-MM-DD TT:MM'
+        => 'YYYY-MM-DD HH:MM',
     'Öka'
         => 'Increase',
     'Öppna'

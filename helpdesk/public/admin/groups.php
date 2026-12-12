@@ -284,6 +284,7 @@ admin_nav('groups');
     </div>
 </div>
 
+<?php if (Modules::enabled('m365')): ?>
 <!-- Regler: fält i Entra ID ger grupper -->
 <?php
 $entraRules      = EntraGroupRules::all();
@@ -347,6 +348,7 @@ $ruleGroups      = Groups::all();
         <button type="submit" class="btn btn-primary"><?= t('Spara regler') ?></button>
     </div>
 </form>
+<?php endif; ?>
 
 <!-- En grupp öppnas här i stället för på en egen sida -->
 <dialog id="group-dialog" class="dialog group-dialog" aria-label="<?= h(t('Grupp')) ?>">

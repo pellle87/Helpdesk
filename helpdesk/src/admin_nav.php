@@ -6,7 +6,7 @@
 function admin_nav(string $active): void
 {
     // Modulsidorna hör till Moduler i menyn
-    if (in_array($active, ['catalog', 'fortnox'], true)) {
+    if (in_array($active, ['catalog', 'fortnox', 'm365'], true)) {
         $active = 'modules';
     }
 
@@ -16,7 +16,6 @@ function admin_nav(string $active): void
         'tickets'    => ['admin/tickets.php', t('Ärenden')],
         'categories' => ['admin/categories.php', t('Kategorier')],
         'modules'    => ['admin/modules.php', t('Moduler')],
-        'm365'       => ['admin/m365.php', t('Microsoft 365')],
         'mail'       => ['admin/mail.php', t('E-post')],
         'api'        => ['admin/api.php', 'API'],
         'branding'   => ['admin/branding.php', t('Utseende')],

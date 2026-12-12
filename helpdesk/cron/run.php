@@ -24,7 +24,7 @@ if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
     exit(0);
 }
 
-if (config('mail_fetch.enabled', false)) {
+if (config('mail_fetch.enabled', false) && Modules::enabled('m365')) {
     try {
         foreach ((new MailFetcher())->run() as $line) {
             echo "[{$stamp}] Mail: {$line}\n";

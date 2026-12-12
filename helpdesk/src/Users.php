@@ -280,7 +280,8 @@ class Users
 
     private static function graphConfigured(): bool
     {
-        return config('m365.tenant_id', '') !== ''
+        return Modules::enabled('m365')
+            && config('m365.tenant_id', '') !== ''
             && config('m365.client_id', '') !== ''
             && config('m365.client_secret', '') !== '';
     }

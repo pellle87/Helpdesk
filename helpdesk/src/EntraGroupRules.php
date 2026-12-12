@@ -84,7 +84,7 @@ class EntraGroupRules
     {
         $oid = (string) ($user['m365_oid'] ?? '');
 
-        if ($oid === '' || config('m365.client_secret', '') === '') {
+        if ($oid === '' || config('m365.client_secret', '') === '' || !Modules::enabled('m365')) {
             return;
         }
 

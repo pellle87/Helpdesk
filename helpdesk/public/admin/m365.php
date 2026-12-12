@@ -3,9 +3,11 @@
  * Administration: Microsoft 365-konton och roller via Entra ID-grupper.
  */
 require __DIR__ . '/../../src/bootstrap.php';
-require APP_ROOT . '/src/admin_nav.php';
+require APP_ROOT . '/src/admin_modules.php';
 
 $admin      = Auth::requireAdmin();
+
+module_toggle_handle('m365', 'admin/m365.php');
 $testResult = null;
 $testError  = null;
 $testValue  = '';
@@ -99,13 +101,8 @@ $defaultRole = M365Roles::defaultRole();
 $loginOn     = M365Login::enabled();
 $m365Count   = (int) DB::value("SELECT COUNT(*) FROM users WHERE auth_source = 'm365'");
 
-layout_header(t('Microsoft 365'), 'admin');
-admin_nav('m365');
+module_page_start('m365', t('Microsoft 365'));
 ?>
-
-<div class="page-head">
-    <h1><?= t('Microsoft 365') ?></h1>
-</div>
 
 <?php if (AppSettings::fromConfigFile('m365.client_secret')): ?>
     <div class="alert alert-error">

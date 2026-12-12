@@ -13,6 +13,10 @@ class Graph
      */
     public static function token(): string
     {
+        if (!Modules::enabled('m365')) {
+            throw new RuntimeException(t('Microsoft 365 är avaktiverat under Administration → Moduler.'));
+        }
+
         $cached = Secrets::getSetting('graph_token');
 
         if ($cached) {

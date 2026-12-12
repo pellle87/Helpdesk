@@ -130,7 +130,13 @@ admin_nav('mail');
     <div class="alert alert-<?= h($type) ?>"><?= h($message) ?></div>
 <?php endforeach; ?>
 
-<?php if (!$m365Set): ?>
+<?php if (!Modules::enabled('m365')): ?>
+    <div class="alert <?= $driver === 'graph' ? 'alert-error' : 'alert-info' ?>">
+        <?= $driver === 'graph'
+            ? t('Microsoft 365 är avaktiverat, så inga mail skickas via Graph. Välj SMTP nedan eller aktivera modulen under Administration → Moduler.')
+            : t('Microsoft 365 är avaktiverat. Mailhämtning och utskick via Graph fungerar inte.') ?>
+    </div>
+<?php elseif (!$m365Set): ?>
     <div class="alert alert-info">
         <?= t('Mailhämtning och utskick via Graph använder app-registreringen under') ?>
         <a href="<?= h(url('admin/m365.php')) ?>"><?= t('Microsoft 365') ?></a><?= t('. Fyll i den först.') ?>
