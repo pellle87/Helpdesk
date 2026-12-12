@@ -3,7 +3,8 @@
  * Inkommande API för system som skapar ärenden, t.ex. larm från VM Monitor.
  *
  * Anrop: POST med JSON och rubriken "Authorization: Bearer <token>".
- * Token skapas under Administration → API.
+ * Token skapas under Administration → API och behöver behörigheten "alerts".
+ * För allt annat (läsa ärenden, inkorg, statistik ...) finns rest.php.
  *
  * Fält:
  *   ref      Larmets id. Samma id ger samma ärende (krävs)
@@ -53,6 +54,10 @@ if (!$token) {
     integration_throttle(true);
     usleep(300000);
     json_response(['ok' => false, 'error' => t('Ogiltig token.')], 401);
+}
+
+if (!ApiTokens::can($token, 'alerts')) {
+    json_response(['ok' => false, 'error' => t('Token saknar behörigheten {scope}.', ['scope' => 'alerts'])], 403);
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {

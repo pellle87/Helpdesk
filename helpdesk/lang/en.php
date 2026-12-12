@@ -185,6 +185,10 @@ return [
         => 'Address (base_url)',
     'Adress (https://...)'
         => 'Address (https://...)',
+    'Adresser'
+        => 'Addresses',
+    'Adresser i REST-API:t'
+        => 'REST API endpoints',
     'Aktiv'
         => 'Active',
     'Aktiv {when}'
@@ -275,6 +279,8 @@ return [
         => 'Enter when it starts.',
     'Ange orsak och lösning.'
         => 'Enter a reason and a resolution.',
+    'Ange resolution_code: {codes}'
+        => 'Provide resolution_code: {codes}',
     'Ange tid som TT:MM.'
         => 'Enter the time as HH:MM.',
     'Ange tiden i timmar, t.ex. 0,5 eller 1:30.'
@@ -301,6 +307,10 @@ return [
         => 'Managers',
     'Antal medlemmar'
         => 'Members',
+    'Antal ärenden i inkorgen'
+        => 'Number of tickets in the inbox',
+    'Antal ärenden per status, prioritet och typ, försenade, skapade och lösta'
+        => 'Tickets by status, priority and type, overdue, created and resolved',
     'Anteckning'
         => 'Note',
     'Använd din adress på'
@@ -315,6 +325,10 @@ return [
         => 'Users with the role Manager, Operator or Administrator. What the manager may do is set under Administration > Groups.',
     'Användare med rollen Chef, Operatör eller Administratör. Vad chefen får göra ställs in under Administration > Grupper/bolag.'
         => 'Users with the role Manager, Operator or Administrator. What the manager may do is set under Administration > Groups/companies.',
+    'Användare och handläggare'
+        => 'Users and agents',
+    'Användare. Filter: q, role, active'
+        => 'Users. Filters: q, role, active',
     'Användaren '
         => 'The user ',
     'Användaren anger namn och e-post och får ett mail med en länk där lösenordet väljs. Utan länken går kontot inte att använda.'
@@ -489,6 +503,8 @@ return [
         => 'Requester',
     'Beställare: '
         => 'Requester: ',
+    'Beställaren är inaktiverad.'
+        => 'The requester is deactivated.',
     'Beställd'
         => 'Ordered',
     'Beställd {date} av {name}'
@@ -662,6 +678,8 @@ return [
         => 'A user with that email address already exists.',
     'Det finns redan en grupp med det namnet.'
         => 'A group with that name already exists.',
+    'Det som token skapar står på ett eget konto med tokens namn. Kontot har inget lösenord och får inga mail.'
+        => 'Anything the token creates is posted by its own account with the token\'s name. The account has no password and receives no email.',
     'Detaljer'
         => 'Details',
     'Detaljer finns i PHP:s fellogg. Sätt {setting} till true i config.php för att visa dem här.'
@@ -770,6 +788,8 @@ return [
         => 'Unassigned',
     'Eller'
         => 'Or',
+    'En IP-adress eller ett nät (CIDR) per rad. Tomt = alla adresser.'
+        => 'One IP address or network (CIDR) per line. Empty = all addresses.',
     'En annan körning pågår, avbryter.'
         => 'Another run is in progress, stopping.',
     'En användare kan inte vara sin egen chef.'
@@ -801,6 +821,8 @@ return [
         => 'A reply from an operator sets the ticket to Waiting for reply',
     'Ett utkast skapas per bolag, med en rad per tidpost: datum, ärendenummer och anteckning. Tidposterna markeras som fakturerade så att de inte kommer med igen.'
         => 'One draft is created per company, with one row per time entry: date, ticket number and note. The time entries are marked as invoiced so that they are not included again.',
+    'Ett ärende med beskrivning, kommentarer, bilagor och checklista'
+        => 'One ticket with description, comments, attachments and checklist',
     'Ett ärende per larm'
         => 'One ticket per alert',
     'Exportera till Outlook (.ics)'
@@ -933,12 +955,16 @@ return [
         => 'The field cannot be changed: ',
     'Fältet ref saknas.'
         => 'The field ref is missing.',
+    'Fältet {name} saknas.'
+        => 'The field {name} is missing.',
     'Får rollen'
         => 'Gets the role',
     'Följ systemet'
         => 'Follow system',
     'Följ upp svarstider för ärenden'
         => 'Track response times for tickets',
+    'För många anrop. Vänta en stund.'
+        => 'Too many requests. Please wait a moment.',
     'För många felaktiga försök. Vänta en stund.'
         => 'Too many failed attempts. Please wait a moment.',
     'För många felaktiga koder. Vänta 15 minuter och logga in igen.'
@@ -959,6 +985,8 @@ return [
         => 'Previous month',
     'Företag (companyName)'
         => 'Company (companyName)',
+    'Författare'
+        => 'Author',
     'Förhandsgranska'
         => 'Preview',
     'Förhandsgranska import: {name}'
@@ -997,8 +1025,16 @@ return [
         => 'Shared events',
     'Gemensamma händelser och dina planerade tider som en .ics-fil, som Outlook kan importera'
         => 'Shared events and your scheduled times as an .ics file that Outlook can import',
+    'Gemensamma händelser. Filter: from, to'
+        => 'Shared events. Filters: from, to',
+    'Gemensamma kalenderhändelser'
+        => 'Shared calendar events',
     'Genomstruken'
         => 'Strikethrough',
+    'Giltig till'
+        => 'Valid until',
+    'Giltig till och med'
+        => 'Valid through',
     'Glömt lösenord'
         => 'Forgot password',
     'Glömt lösenordet eller har inget?'
@@ -1037,6 +1073,8 @@ return [
         => 'Groups/companies',
     'Grupper:'
         => 'Groups:',
+    'Gränser'
+        => 'Limits',
     'Grå'
         => 'Grey',
     'Grön'
@@ -1077,6 +1115,8 @@ return [
         => 'Could not find the server {host}.',
     'Hittades inte'
         => 'Not found',
+    'Hittades inte.'
+        => 'Not found.',
     'Hittar ingen körbar fil på {path}.'
         => 'No executable file found at {path}.',
     'Hittar inte PHP för kommandoraden. Ange sökvägen nedan.'
@@ -1247,6 +1287,8 @@ return [
         => 'The inbox is turned off. New tickets are created directly.',
     'Inkorgen är tom.'
         => 'The inbox is empty.',
+    'Inkorgen: antal och ärenden'
+        => 'Inbox: count and tickets',
     'Inloggad {when}'
         => 'Signed in {when}',
     'Inloggning'
@@ -1291,8 +1333,14 @@ return [
         => 'The guide has been saved.',
     'Instruktioner'
         => 'Guides',
+    'Instruktioner som alla får läsa'
+        => 'Instructions that everyone may read',
+    'Instruktioner. Filter: q, category'
+        => 'Instructions. Filters: q, category',
     'Inställningar'
         => 'Settings',
+    'Inställningar för larm och nya ärenden'
+        => 'Settings for alerts and new tickets',
     'Inställningar i Entra ID'
         => 'Settings in Entra ID',
     'Inställningarna för utskick och hämtning finns under'
@@ -1444,6 +1492,8 @@ return [
         => 'Comments, attachments, checklist and participants are moved to the ticket you choose. This ticket is closed as a duplicate and points there, and the user gets an email about it.',
     'Kommentera'
         => 'Comment',
+    'Kommentera: body, internal'
+        => 'Comment: body, internal',
     'Konto från M365/SSO: namn skrivs över vid nästa inloggning.'
         => 'Account from M365/SSO: the name is overwritten at the next sign-in.',
     'Konto:'
@@ -1560,6 +1610,8 @@ return [
         => 'Run by',
     'Ladda ner'
         => 'Download',
+    'Ladda ner en bilaga'
+        => 'Download an attachment',
     'Ladda ner mall'
         => 'Download template',
     'Ladda ner {name} så att supporten kan hjälpa dig på din dator'
@@ -1570,6 +1622,10 @@ return [
         => 'Stored encrypted and never shown again. Remember to renew it before it expires in Entra.',
     'Land (country)'
         => 'Country (country)',
+    'Larm'
+        => 'Alerts',
+    'Larm: skapa och uppdatera ärenden från övervakning (VM Monitor)'
+        => 'Alerts: create and update tickets from monitoring (VM Monitor)',
     'Larmet fortsätter.'
         => 'The alert continues.',
     'Larmet har ett id ('
@@ -1584,6 +1640,8 @@ return [
         => 'Delivery addresses (one per line)',
     'Lila'
         => 'Purple',
+    'Lista ärenden. Filter: status, priority, type, assigned_to, requester_id, category_id, in_inbox, q, created_since, updated_since, page, per_page'
+        => 'List tickets. Filters: status, priority, type, assigned_to, requester_id, category_id, in_inbox, q, created_since, updated_since, page, per_page',
     'Listan hittades inte.'
         => 'The list was not found.',
     'Listan är borttagen.'
@@ -1692,6 +1750,8 @@ return [
         => 'Read from the folder',
     'Läs mer'
         => 'Read more',
+    'Läsa ärenden, kommentarer och bilagor'
+        => 'Read tickets, comments and attachments',
     'Låg'
         => 'Low',
     'Låt'
@@ -1916,6 +1976,8 @@ return [
         => 'New recovery codes have been created. The old ones no longer work.',
     'Nyckeldata saknas i svaret.'
         => 'Key data is missing in the response.',
+    'Nyckeln är densamma, så systemet som använder den behöver inte ändras.'
+        => 'The key stays the same, so the system that uses it does not need to change.',
     'Nyckeltal'
         => 'Key figures',
     'Nyheter i'
@@ -1956,6 +2018,8 @@ return [
         => 'Required',
     'Ofakturerad tid'
         => 'Uninvoiced time',
+    'Ogiltig adress: {value}'
+        => 'Invalid address: {value}',
     'Ogiltig authenticatorData.'
         => 'Invalid authenticatorData.',
     'Ogiltig clientData.'
@@ -1988,10 +2052,16 @@ return [
         => 'Invalid characters in the username, password or folder name.',
     'Ogiltigt artikelnummer.'
         => 'Invalid article number.',
+    'Ogiltigt datum i {name}.'
+        => 'Invalid date in {name}.',
+    'Ogiltigt datum. Använd ÅÅÅÅ-MM-DD.'
+        => 'Invalid date. Use YYYY-MM-DD.',
     'Ogiltigt kundnummer: {number}'
         => 'Invalid customer number: {number}',
     'Ogiltigt state. Försök logga in igen.'
         => 'Invalid state. Please try signing in again.',
+    'Ogiltigt värde i {name}.'
+        => 'Invalid value in {name}.',
     'Ogiltigt värde.'
         => 'Invalid value.',
     'Okänd'
@@ -2156,6 +2226,8 @@ return [
         => 'Reminders before the ticket is closed (one a day at 08:00)',
     'Påslagen'
         => 'On',
+    'REST-API'
+        => 'REST API',
     'Rad'
         => 'Row',
     'Rad {n}: {error}'
@@ -2348,6 +2420,10 @@ return [
         => 'Create token',
     'Skapa ärende'
         => 'Create ticket',
+    'Skapa ärende: subject, body, requester_email, priority, type, category_ids'
+        => 'Create a ticket: subject, body, requester_email, priority, type, category_ids',
+    'Skapa ärenden, kommentera och ändra status, prioritet, handläggare och kategori'
+        => 'Create tickets, comment and change status, priority, agent and category',
     'Skapad'
         => 'Created',
     'Skapad via mail'
@@ -2535,6 +2611,8 @@ return [
         => 'Start time',
     'Starttiden går inte att läsa. Skriv den som TT:MM.'
         => 'The start time cannot be read. Write it as HH:MM.',
+    'Statistik: antal ärenden per status, prioritet och typ'
+        => 'Statistics: tickets by status, priority and type',
     'Storlek'
         => 'Size',
     'Stäng'
@@ -2743,6 +2821,10 @@ return [
         => 'Times',
     'Tidrapport'
         => 'Time report',
+    'Tidrapporter'
+        => 'Time reports',
+    'Tidrapporter. Filter: from, to, user_id, invoiced'
+        => 'Time reports. Filters: from, to, user_id, invoiced',
     'Tidrapportering'
         => 'Time tracking',
     'Tidrapportering är avaktiverad under Administration → Moduler.'
@@ -2769,6 +2851,8 @@ return [
         => 'Workaround',
     'Tillåt att användare skapar konto själva'
         => 'Allow users to create accounts themselves',
+    'Tillåtna adresser'
+        => 'Allowed addresses',
     'Tillåtna domäner'
         => 'Allowed domains',
     'Timmar'
@@ -2783,14 +2867,28 @@ return [
         => 'Title',
     'Titel saknas.'
         => 'The title is missing.',
+    'Tjänstekontot saknas.'
+        => 'The service account is missing.',
+    'Token borttagen. Systemet som använde den kan inte längre anropa API:t.'
+        => 'Token deleted. The system that used it can no longer call the API.',
     'Token borttagen. Systemet som använde den kan inte längre skapa ärenden.'
         => 'Token deleted. The system that used it can no longer create tickets.',
     'Token för'
         => 'Token for',
     'Token har gått ut.'
         => 'The token has expired.',
+    'Token hittades inte.'
+        => 'Token not found.',
+    'Token saknar behörigheten {scope}.'
+        => 'The token lacks the permission {scope}.',
+    'Token sparad.'
+        => 'Token saved.',
     'Token är inte utfärdad för denna applikation.'
         => 'The token was not issued for this application.',
+    'Tokens namn och behörigheter'
+        => 'The token\'s name and permissions',
+    'Tomt = ingen sista dag.'
+        => 'Empty = no end date.',
     'Tona ner bakgrundsbilden'
         => 'Dim the background image',
     'Totalt'
@@ -2865,6 +2963,8 @@ return [
         => 'With nothing selected, everyone sees Order. If you select groups or people, only they see the page. Operators always see it.',
     'Utgående HTTPS (GitHub, Microsoft 365, mail m.m.)'
         => 'Outgoing HTTPS (GitHub, Microsoft 365, mail etc.)',
+    'Utgången'
+        => 'Expired',
     'Utkast {number} skapat'
         => 'Draft {number} created',
     'Utkasten ligger som ej bokförda fakturor i Fortnox. Granska och skicka dem därifrån.'
@@ -2965,6 +3065,8 @@ return [
         => 'Choose a different ticket than this one.',
     'Välj ett lösenord här'
         => 'Choose a password here',
+    'Välj högst två år åt gången.'
+        => 'Choose at most two years at a time.',
     'Välj kategori'
         => 'Choose category',
     'Välj kategori och prioritet. Användaren får sin bekräftelse när ärendet skapas.'
@@ -2979,6 +3081,8 @@ return [
         => 'Choose a password and sign in',
     'Välj minst en artikel.'
         => 'Choose at least one item.',
+    'Välj minst en behörighet.'
+        => 'Choose at least one permission.',
     'Välj minst ett bolag.'
         => 'Choose at least one company.',
     'Välj nytt lösenord'
@@ -3156,6 +3260,8 @@ return [
         => 'page view',
     'svarstider'
         => 'response times',
+    'sökväg'
+        => 'path',
     'sön'
         => 'Sun',
     't.ex. 123'
@@ -3268,6 +3374,8 @@ return [
         => '{name} is too large (max {size}).',
     '{n} valda'
         => '{n} selected',
+    '{requests} anrop och {writes} ändringar per token och 10 minuter.'
+        => '{requests} requests and {writes} changes per token per 10 minutes.',
     '{time} kvar'
         => '{time} left',
     '{who} angav orsak: {new}'
@@ -3334,6 +3442,10 @@ return [
         => 'Edit scheduled time',
     'Ändra status samtidigt'
         => 'Change status at the same time',
+    'Ändra token'
+        => 'Edit token',
+    'Ändra: status, priority, assigned_to, category_ids, subject (resolution_code och resolution_text vid Löst/Stängd)'
+        => 'Change: status, priority, assigned_to, category_ids, subject (resolution_code and resolution_text for Resolved/Closed)',
     'Är du säker?'
         => 'Are you sure?',
     'Är någon grupp tillagd sätts rollen vid varje inloggning: den högsta rollen bland användarens grupper,
@@ -3362,6 +3474,8 @@ return [
         => 'Tickets per page',
     'Ärenden som skickades in under perioden. Pågående som redan passerat målet räknas som missade.'
         => 'Tickets submitted during the period. Open tickets that have already passed the target count as missed.',
+    'Ärendena i inkorgen'
+        => 'The tickets in the inbox',
     'Ärendena skapas av ett eget konto med tokens namn. Kontot har inget lösenord och får inga mail.'
         => 'The tickets are created by a dedicated account with the token\'s name. The account has no password and gets no emails.',
     'Ärendenummer'
@@ -3378,6 +3492,8 @@ return [
         => 'The ticket has been marked as resolved. Reply to this email if the problem persists and the ticket will be reopened.',
     'Ärendet har slagits ihop med'
         => 'This ticket has been merged into',
+    'Ärendet har slagits ihop med #{id}.'
+        => 'The ticket has been merged into #{id}.',
     'Ärendet har slagits ihop med #{id}. Svara där i stället.'
         => 'The ticket has been merged into #{id}. Reply there instead.',
     'Ärendet har slagits ihop med ett annat ärende.'
@@ -3420,6 +3536,8 @@ return [
         => 'The ticket is closed. Create a new ticket if you need more help.',
     'Ärendet är uppdaterat.'
         => 'The ticket has been updated.',
+    'Även interna anteckningar'
+        => 'Internal notes too',
     'Återställ'
         => 'Restore',
     'Återställ ditt lösenord - {app}'

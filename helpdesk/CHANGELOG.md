@@ -2,6 +2,20 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.97
+
+- **General REST API** (`rest.php`) for other systems, documented in `API.md` and on Administration → API:
+  - Tickets: list with filters and paging, read one ticket with comments, attachments and checklist, download attachments, create tickets, comment, and change status, priority, assignee and categories.
+  - Inbox (count and tickets), statistics, categories, users and agents, instructions, shared calendar events and time entries.
+- **Permissions per API token.** Each token gets exactly the scopes it needs, for example only `inbox.read` to show the inbox count, or `tickets.read` to fetch all tickets. Internal notes need their own scope (`tickets.internal`).
+- Tokens can be limited to certain IP addresses or networks (CIDR) and given a last valid day. Existing tokens can now be edited without changing the key.
+- Rate limits per token: 1200 requests and 120 changes per 10 minutes.
+- Existing tokens keep working: they get the `alerts` scope, which `integration.php` (VM Monitor alerts) now requires.
+
+### Upgrade
+
+Run `install/upgrade_0.97.sql`.
+
 ## 0.96
 
 - Two new themes: **Monokai dark** and **Nord dark**. They use the same text and accent colours as Monokai and Nord, but with darker backgrounds and cards.

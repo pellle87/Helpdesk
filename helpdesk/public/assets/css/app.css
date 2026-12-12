@@ -5688,3 +5688,53 @@ fieldset.group-checks .hint {
     --topbar-hover:  #2a303b;
     --shadow:        0 1px 3px rgba(0, 0, 0, 0.5);
 }
+
+/* ============================================================
+   Administration → API
+   ============================================================ */
+.api-scopes {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px 10px;
+    margin: 12px 0 4px;
+}
+
+.api-scopes legend {
+    font-weight: 600;
+    padding: 0 4px;
+}
+
+.api-scopes .checkbox {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 6px 0;
+    font-weight: normal;
+}
+
+.api-scopes .checkbox input {
+    margin-top: 3px;
+}
+
+.api-scopes .api-scope-sub {
+    margin-left: 26px;
+}
+
+.api-alert-settings {
+    margin: 10px 0;
+}
+
+.api-alert-settings summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.api-endpoints td {
+    vertical-align: top;
+    font-size: 0.86rem;
+}
+
+.api-token-actions {
+    display: inline-block;
+    margin: 0 0 0 4px;
+}

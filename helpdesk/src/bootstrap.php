@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '0.96');
+define('APP_VERSION', '0.97');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -76,6 +76,7 @@ require APP_ROOT . '/src/RichText.php';
 require APP_ROOT . '/src/Branding.php';
 require APP_ROOT . '/src/Schedules.php';
 require APP_ROOT . '/src/ApiTokens.php';
+require APP_ROOT . '/src/RestApi.php';
 require APP_ROOT . '/src/Backup.php';
 require APP_ROOT . '/src/Updater.php';
 require APP_ROOT . '/src/layout.php';

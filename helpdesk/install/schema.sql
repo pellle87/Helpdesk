@@ -176,6 +176,9 @@ CREATE TABLE IF NOT EXISTS api_tokens (
     category_id   INT UNSIGNED NULL,
     priority      ENUM('low', 'normal', 'high', 'urgent') NOT NULL DEFAULT 'normal',
     auto_resolve  TINYINT(1) NOT NULL DEFAULT 1,
+    scopes        VARCHAR(500) NOT NULL DEFAULT 'alerts',
+    allowed_ips   TEXT NULL,
+    expires_at    DATETIME NULL,
     created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     last_used_at  DATETIME NULL,
     PRIMARY KEY (id),
@@ -731,4 +734,4 @@ CREATE TABLE IF NOT EXISTS kb_attachments (
     CONSTRAINT fk_kb_attachments_user    FOREIGN KEY (uploaded_by) REFERENCES users (id)      ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.95');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.97');
