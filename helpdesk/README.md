@@ -172,13 +172,23 @@ Email is sent from `mail.from_email`. That address must be in the same group.
 
 ### How incoming email is handled
 
-- New email in the inbox is fetched every minute by `cron/run.php`.
+Under Administration → Email, choose how email is fetched:
+
+- **IMAP**: unread email is fetched from the chosen folder (INBOX by default), marked as read and optionally moved to a folder.
+- **POP3**: email is fetched and either deleted from the server or left there. When it is left there, the helpdesk remembers which emails it has already fetched.
+- **Microsoft 365**: via Graph, as described above. It can only be chosen when the Microsoft 365 module is activated and the app registration is filled in.
+
+IMAP and POP3 support SSL/TLS and STARTTLS, and the server's certificate is always checked. The password is stored encrypted.
+
+If sending email is not configured, meaning there is no sender address or no SMTP server or Microsoft 365, the helpdesk does not queue any email. Notifications still appear in the bell, but Forgot password, Create account and invitations are unavailable.
+
+- New email is fetched every minute by `cron/run.php`.
 - If `[Ärende #123]` is in the subject and the sender takes part in the ticket, the email becomes a comment. Only the new reply is saved, not the quoted text.
 - Otherwise a new ticket is created. Recipients in CC become participants.
 - Unknown senders get an account without a password (can be turned off with `mail_fetch.create_unknown_users`).
 - Auto-replies and email from the helpdesk's own address are ignored.
 - Attachments are saved. Small embedded images, such as logos in signatures, are skipped.
-- Handled email is marked as read and moved to the folder in `mail_fetch.processed_folder`.
+- Handled email is marked as read and moved to the chosen folder (Microsoft 365 and IMAP).
 
 ## Fortnox (invoicing time)
 

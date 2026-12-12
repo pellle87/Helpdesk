@@ -2,6 +2,16 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.87
+
+- Mail fetching can now use IMAP or POP3, as well as Microsoft 365. Choose the method under Administration → Email. Both support SSL/TLS and STARTTLS, and the server certificate is always checked. The password is stored encrypted.
+  - IMAP reads unread mail from the chosen folder, marks it as read and can move it to a folder.
+  - POP3 can delete fetched mail from the server, or leave it there and remember which mail has already been fetched.
+- "Save and test the connection" checks the server and sign-in and shows how many unread emails are waiting.
+- Microsoft 365 can only be chosen, for both fetching and sending, when the module is activated and the app registration is filled in.
+- If sending email is not configured, the helpdesk no longer queues any notification emails. Configured means a sender address and either an SMTP server or Microsoft 365. Notifications still appear in the bell. Forgot password and Create account are hidden. When an administrator invites a user or sends a link, they are told that no email was sent.
+- Email from IMAP and POP3 is read with a new MIME parser. It handles encoded headers, different character sets, HTML-only email, attachments with international file names and attached emails. Auto-replies are recognised by their headers.
+
 ## 0.86
 
 - Microsoft 365 is now a module under Administration → Modules. When it is deactivated, the following stop: sign-in with Microsoft 365, mail fetching and sending via Graph, and roles and groups from Entra ID. The settings are kept.

@@ -279,6 +279,8 @@ return [
         => 'Enter which mailbox to read.',
     'Anslutningen fungerar. Helpdesk fick en token från Microsoft.'
         => 'The connection works. Helpdesk got a token from Microsoft.',
+    'Anslutningen fungerar. {count} olästa mail väntar.'
+        => 'The connection works. {count} unread emails are waiting.',
     'Anslutningen misslyckades: '
         => 'The connection failed: ',
     'Anställda'
@@ -861,6 +863,12 @@ return [
         => 'Fill in the Client ID and Client Secret first.',
     'Fyll i katalog-id, program-id och klienthemlighet innan inloggningen slås på.'
         => 'Fill in tenant ID, application ID and client secret before enabling sign-in.',
+    'Fyll i server och användarnamn för IMAP.'
+        => 'Fill in the server and username for IMAP.',
+    'Fyll i server och användarnamn för POP3.'
+        => 'Fill in the server and username for POP3.',
+    'Fyll i server och användarnamn för att hämta mail.'
+        => 'Fill in the server and username to fetch mail.',
     'Fält'
         => 'Field',
     'Fältet kan inte ändras: '
@@ -1013,10 +1021,14 @@ return [
         => 'Fetch email into tickets',
     'Hämta nya mail och gör dem till ärenden'
         => 'Fetch new emails and turn them into tickets',
+    'Hämta via'
+        => 'Fetch via',
     'Hämtar bilder...'
         => 'Loading images...',
     'Hämtar...'
         => 'Loading...',
+    'Hämtningen sker varje minut via cron eller worker-containern. Lösenordet lagras krypterat.'
+        => 'Mail is fetched every minute by cron or the worker container. The password is stored encrypted.',
     'Hög'
         => 'High',
     'I år'
@@ -1059,6 +1071,8 @@ return [
         => 'No guides yet.',
     'Inga instruktioner ännu. Skapa den första med knappen ovan.'
         => 'No guides yet. Create the first one with the button above.',
+    'Inga mail skickas förrän utskicket är konfigurerat med avsändare och SMTP-server eller Microsoft 365. Notiser syns ändå i klockan i helpdesken, men Glömt lösenord, Skapa konto och inbjudningar fungerar inte.'
+        => 'No email is sent until sending is configured with a sender and an SMTP server or Microsoft 365. Notifications still appear in the bell in the helpdesk, but Forgot password, Create account and invitations do not work.',
     'Inga notiser än.'
         => 'No notifications yet.',
     'Inga nya mail.'
@@ -1085,10 +1099,14 @@ return [
         => 'No image',
     'Ingen färg'
         => 'No colour',
+    'Ingen inbjudan skickades eftersom utskick av mail inte är konfigurerat under Administration → E-post.'
+        => 'No invitation was sent because sending email is not configured under Administration → Email.',
     'Ingen kategori'
         => 'No category',
     'Ingen kod mottogs från Microsoft.'
         => 'No code was received from Microsoft.',
+    'Ingen länk skickades eftersom utskick av mail inte är konfigurerat under Administration → E-post.'
+        => 'No link was sent because sending email is not configured under Administration → Email.',
     'Ingen ofakturerad tid under perioden.'
         => 'No uninvoiced time during the period.',
     'Ingen tid registrerad under perioden.'
@@ -1133,6 +1151,8 @@ return [
         => 'Sessions',
     'Inloggningen hör inte till en förfrågan härifrån. Försök igen.'
         => 'The sign-in does not belong to a request from here. Please try again.',
+    'Inloggningen till brevlådan misslyckades. Kontrollera användarnamn och lösenord.'
+        => 'Signing in to the mailbox failed. Check the username and password.',
     'Inloggningen tog för lång tid. Logga in igen.'
         => 'Signing in took too long. Please sign in again.',
     'Inlägg'
@@ -1350,6 +1370,8 @@ return [
         => 'The two-step verification requirements have been saved.',
     'Kryptering'
         => 'Encryption',
+    'Krypteringen (STARTTLS) misslyckades. Kontrollera certifikatet på servern.'
+        => 'Encryption (STARTTLS) failed. Check the certificate on the server.',
     'Krypteringsnyckel'
         => 'Encryption key',
     'Kryssa i'
@@ -1364,8 +1386,12 @@ return [
         => 'Customer for {company}',
     'Kund i Fortnox'
         => 'Customer in Fortnox',
+    'Kunde inte ansluta till {server}: {error}'
+        => 'Could not connect to {server}: {error}',
     'Kunde inte hämta Graph-token: '
         => 'Could not get a Graph token: ',
+    'Kunde inte hämta mailet: {error}'
+        => 'Could not fetch the email: {error}',
     'Kunde inte hämta senaste release från GitHub: '
         => 'Could not get the latest release from GitHub: ',
     'Kunde inte hämta token från Microsoft.'
@@ -1522,6 +1548,8 @@ return [
         => 'The remote support link has been saved.',
     'Länken visas i menyn och uppe till höger på inloggningssidan.'
         => 'The link is shown in the menu and in the top right corner of the login page.',
+    'Läs från mappen'
+        => 'Read from the folder',
     'Läs mer'
         => 'Read more',
     'Låg'
@@ -1576,16 +1604,22 @@ return [
         => 'Email',
     'Mail skickas via Microsoft 365 (Graph). Byt till SMTP under Administration → E-post, annars skickas inga mail.'
         => 'Mail is sent via Microsoft 365 (Graph). Switch to SMTP under Administration → Email, otherwise no mail is sent.',
+    'Mailet är för stort för att hämtas.'
+        => 'The email is too large to fetch.',
     'Mailhämtning'
         => 'Email fetching',
     'Mailhämtning och utskick via Graph använder app-registreringen under'
         => 'Email fetching and sending via Graph use the app registration under',
+    'Mailhämtning är avstängd.'
+        => 'Mail fetching is turned off.',
     'Mailhämtningen från brevlådan stannar.'
         => 'Fetching mail from the mailbox stops.',
     'Mailkö'
         => 'Mail queue',
     'Mappen {dir} kan inte skapas eller skrivas av webbservern.'
         => 'The folder {dir} cannot be created or written by the web server.',
+    'Mappen {folder} finns inte.'
+        => 'The folder {folder} does not exist.',
     'Markera alla som lästa'
         => 'Mark all as read',
     'Markera som löst'
@@ -1608,12 +1642,20 @@ return [
         => 'Member of:',
     'Meny'
         => 'Menu',
+    'Microsoft 365 (inte konfigurerat)'
+        => 'Microsoft 365 (not configured)',
+    'Microsoft 365 blir valbart när modulen är aktiverad och app-registreringen är ifylld under'
+        => 'Microsoft 365 can be chosen when the module is activated and the app registration is filled in under',
+    'Microsoft 365 kan bara väljas när modulen är aktiverad och app-registreringen är ifylld.'
+        => 'Microsoft 365 can only be chosen when the module is activated and the app registration is filled in.',
     'Microsoft 365 är avaktiverat under Administration → Moduler.'
         => 'Microsoft 365 is deactivated under Administration → Modules.',
     'Microsoft 365 är avaktiverat, så inga mail skickas via Graph. Välj SMTP nedan eller aktivera modulen under Administration → Moduler.'
         => 'Microsoft 365 is deactivated, so no mail is sent via Graph. Choose SMTP below or activate the module under Administration → Modules.',
     'Microsoft 365 är avaktiverat. Mailhämtning och utskick via Graph fungerar inte.'
         => 'Microsoft 365 is deactivated. Mail fetching and sending via Graph do not work.',
+    'Microsoft 365 är inte aktiverat eller konfigurerat. Välj IMAP eller POP3.'
+        => 'Microsoft 365 is not activated or configured. Choose IMAP or POP3.',
     'Microsoft Graph (rekommenderas)'
         => 'Microsoft Graph (recommended)',
     'Microsoft returnerade ett fel: '
@@ -1646,6 +1688,8 @@ return [
         => 'The module has been deactivated.',
     'Moduler'
         => 'Modules',
+    'Moduler → Microsoft 365'
+        => 'Modules → Microsoft 365',
     'Mottagare'
         => 'Recipient',
     'Mål'
@@ -1774,6 +1818,8 @@ return [
         => 'Invalid row.',
     'Ogiltig roll.'
         => 'Invalid role.',
+    'Ogiltig serveradress.'
+        => 'Invalid server address.',
     'Ogiltig status.'
         => 'Invalid status.',
     'Ogiltig säkerhetstoken. Ladda om sidan och försök igen.'
@@ -1782,6 +1828,8 @@ return [
         => 'Invalid token.',
     'Ogiltiga domäner: '
         => 'Invalid domains: ',
+    'Ogiltiga tecken i användarnamn, lösenord eller mappnamn.'
+        => 'Invalid characters in the username, password or folder name.',
     'Ogiltigt artikelnummer.'
         => 'Invalid article number.',
     'Ogiltigt kundnummer: {number}'
@@ -1838,6 +1886,8 @@ return [
         => 'The PHP extension zip is missing. Install php-zip to be able to update from here.',
     'PNG, JPG, WebP eller GIF, högst {size}. Bakgrunder krymps automatiskt så att sidorna laddar snabbt.'
         => 'PNG, JPG, WebP or GIF, at most {size}. Backgrounds are shrunk automatically so pages load quickly.',
+    'POP3 har inga mappar. Lämnas mailen kvar kommer helpdesken ihåg vilka som redan hämtats.'
+        => 'POP3 has no folders. If the emails are left on the server, the helpdesk remembers which ones it has already fetched.',
     'Passkey-åtgärden misslyckades.'
         => 'The passkey action failed.',
     'Passkeyn hör inte till denna webbplats.'
@@ -2031,6 +2081,12 @@ return [
         => 'Latest version',
     'Serverfel.'
         => 'Server error.',
+    'Servern stängde anslutningen.'
+        => 'The server closed the connection.',
+    'Servern svarade inte i tid.'
+        => 'The server did not reply in time.',
+    'Servern svarade: {error}'
+        => 'The server replied: {error}',
     'Sida {page} av {total}'
         => 'Page {page} of {total}',
     'Sidan svarade med felkod {status}. Butiken kan blockera automatisk hämtning, ladda då upp bilden själv.'
@@ -2227,6 +2283,8 @@ return [
         => 'Save and sign in',
     'Spara och skicka testmail till'
         => 'Save and send test email to',
+    'Spara och testa anslutningen'
+        => 'Save and test the connection',
     'Spara regler'
         => 'Save rules',
     'Spara tid'
@@ -2363,6 +2421,8 @@ return [
         => 'Delete group',
     'Ta bort gruppen?'
         => 'Delete the group?',
+    'Ta bort hämtade mail från servern'
+        => 'Delete fetched emails from the server',
     'Ta bort instruktionen'
         => 'Delete guide',
     'Ta bort instruktionen och dess bilder?'

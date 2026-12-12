@@ -18,14 +18,44 @@ if (is_post()) {
     $followUp = [
         'save_test_mail'  => 'test_mail',
         'save_fetch_mail' => 'fetch_mail',
+        'save_test_fetch' => 'test_fetch',
     ][$action] ?? null;
 
     if ($action === 'save' || $followUp !== null) {
         $mailbox = mb_strtolower(trim((string) ($_POST['mailbox'] ?? '')));
         $from    = mb_strtolower(trim((string) ($_POST['from_email'] ?? '')));
-        $driver  = (string) ($_POST['driver'] ?? 'graph');
+        $driver  = (string) ($_POST['driver'] ?? 'none');
         $enc     = (string) ($_POST['smtp_encryption'] ?? 'tls');
+        $method  = (string) ($_POST['fetch_method'] ?? 'imap');
+        $fetchEnc = (string) ($_POST['fetch_encryption'] ?? 'ssl');
+        $fetchHost = mb_strtolower(trim((string) ($_POST['fetch_host'] ?? '')));
+        $fetchUser = trim((string) ($_POST['fetch_username'] ?? ''));
         $errors  = [];
+
+        if (!in_array($method, MailSources::METHODS, true)) {
+            $method = 'imap';
+        }
+
+        // Microsoft 365 går bara att välja när modulen är aktiverad och konfigurerad
+        if ($method === 'graph' && !MailSources::graphAvailable()) {
+            $errors[] = t('Microsoft 365 kan bara väljas när modulen är aktiverad och app-registreringen är ifylld.');
+        }
+
+        if ($driver === 'graph' && !MailSources::graphAvailable()) {
+            $errors[] = t('Microsoft 365 kan bara väljas när modulen är aktiverad och app-registreringen är ifylld.');
+        }
+
+        if (!in_array($fetchEnc, ['ssl', 'tls', ''], true)) {
+            $fetchEnc = 'ssl';
+        }
+
+        if ($fetchHost !== '' && !preg_match('/^[a-z0-9.-]{1,253}$/', $fetchHost)) {
+            $errors[] = t('Ogiltig serveradress.');
+        }
+
+        if (!empty($_POST['fetch_enabled']) && $method !== 'graph' && ($fetchHost === '' || $fetchUser === '')) {
+            $errors[] = t('Fyll i server och användarnamn för att hämta mail.');
+        }
 
         if ($mailbox !== '' && !filter_var($mailbox, FILTER_VALIDATE_EMAIL)) {
             $errors[] = t('Brevlådan ska vara en e-postadress.');
@@ -35,12 +65,12 @@ if (is_post()) {
             $errors[] = t('Avsändaren ska vara en e-postadress.');
         }
 
-        if (!empty($_POST['fetch_enabled']) && $mailbox === '') {
+        if (!empty($_POST['fetch_enabled']) && $method === 'graph' && $mailbox === '') {
             $errors[] = t('Ange vilken brevlåda som ska läsas.');
         }
 
         if (!in_array($driver, ['graph', 'smtp', 'none'], true)) {
-            $driver = 'graph';
+            $driver = 'none';
         }
 
         if (!in_array($enc, ['tls', 'ssl', ''], true)) {
@@ -56,8 +86,16 @@ if (is_post()) {
 
         AppSettings::save([
             'mail_fetch.enabled'              => !empty($_POST['fetch_enabled']),
+            'mail_fetch.method'               => $method,
+            'mail_fetch.host'                 => $fetchHost,
+            'mail_fetch.port'                 => max(1, min(65535, (int) ($_POST['fetch_port'] ?? 993))),
+            'mail_fetch.encryption'           => $fetchEnc,
+            'mail_fetch.username'             => $fetchUser,
+            'mail_fetch.password'             => (string) ($_POST['fetch_password'] ?? ''),
+            'mail_fetch.folder'               => trim(str_replace(["\r", "\n"], '', (string) ($_POST['fetch_folder'] ?? ''))) ?: 'INBOX',
+            'mail_fetch.pop3_delete'          => !empty($_POST['pop3_delete']),
             'mail_fetch.mailbox'              => $mailbox,
-            'mail_fetch.processed_folder'     => trim((string) ($_POST['processed_folder'] ?? '')),
+            'mail_fetch.processed_folder'     => trim(str_replace(["\r", "\n"], '', (string) ($_POST['processed_folder'] ?? ''))),
             'mail_fetch.create_unknown_users' => !empty($_POST['create_unknown_users']),
             'mail_fetch.batch_size'           => max(1, min(100, (int) ($_POST['batch_size'] ?? 25))),
             'mail.driver'                     => $driver,
@@ -104,6 +142,10 @@ if ($runTest !== null) {
             $results[] = ['success', t('Testmail skickat till ') . $admin['email'] . '.'];
         }
 
+        if ($action === 'test_fetch') {
+            $results[] = ['success', MailSources::test()];
+        }
+
         if ($action === 'fetch_mail') {
             foreach ((new MailFetcher())->run() as $line) {
                 $results[] = ['info', $line];
@@ -114,7 +156,15 @@ if ($runTest !== null) {
     }
 }
 
-$driver   = (string) config('mail.driver', 'graph');
+$driver   = (string) config('mail.driver', 'none');
+$method   = MailSources::method();
+$graphOk  = MailSources::graphAvailable();
+$fetchEnc = (string) config('mail_fetch.encryption', 'ssl');
+
+// Microsoft 365 är inte valbart: visa något som går att använda i stället
+if (!$graphOk && $method === 'graph') {
+    $method = 'imap';
+}
 $smtpEnc  = (string) config('mail.smtp.encryption', 'tls');
 $m365Set  = (string) config('m365.tenant_id') !== '' && (string) config('m365.client_id') !== '';
 
@@ -157,7 +207,7 @@ admin_nav('mail');
     <button type="submit" name="action" value="save" class="default-submit" tabindex="-1" aria-hidden="true"><?= t('Spara') ?></button>
 
     <div class="grid-2">
-        <div class="card">
+        <div class="card fetch-card">
             <h3><?= t('Hämta mail till ärenden') ?></h3>
 
             <label class="checkbox">
@@ -165,11 +215,82 @@ admin_nav('mail');
                 <?= t('Hämta nya mail och gör dem till ärenden') ?>
             </label>
 
-            <label for="mailbox"><?= t('Brevlåda') ?></label>
-            <input type="email" id="mailbox" name="mailbox" value="<?= h((string) config('mail_fetch.mailbox')) ?>" placeholder="support@example.se">
+            <label for="fetch_method"><?= t('Hämta via') ?></label>
+            <select id="fetch_method" name="fetch_method">
+                <option value="imap" <?= $method === 'imap' ? 'selected' : '' ?>>IMAP</option>
+                <option value="pop3" <?= $method === 'pop3' ? 'selected' : '' ?>>POP3</option>
+                <option value="graph" <?= $method === 'graph' ? 'selected' : '' ?> <?= $graphOk ? '' : 'disabled' ?>>
+                    <?= $graphOk ? t('Microsoft 365') : t('Microsoft 365 (inte konfigurerat)') ?>
+                </option>
+            </select>
+            <?php if (!$graphOk): ?>
+                <p class="hint">
+                    <?= t('Microsoft 365 blir valbart när modulen är aktiverad och app-registreringen är ifylld under') ?>
+                    <a href="<?= h(url('admin/m365.php')) ?>"><?= t('Moduler → Microsoft 365') ?></a>.
+                </p>
+            <?php endif; ?>
 
-            <label for="processed_folder"><?= t('Flytta hanterade mail till mappen') ?></label>
-            <input type="text" id="processed_folder" name="processed_folder" value="<?= h((string) config('mail_fetch.processed_folder')) ?>" placeholder="<?= t('Lämna tomt för att bara markera som lästa') ?>">
+            <div class="fetch-method" data-method="graph">
+                <label for="mailbox"><?= t('Brevlåda') ?></label>
+                <input type="email" id="mailbox" name="mailbox" value="<?= h((string) config('mail_fetch.mailbox')) ?>" placeholder="support@example.se">
+                <p class="hint"><?= t('Kräver programbehörigheten') ?> <code>Mail.ReadWrite</code>.</p>
+            </div>
+
+            <div class="fetch-method" data-method="imap pop3">
+                <div class="row">
+                    <div>
+                        <label for="fetch_host"><?= t('Server') ?></label>
+                        <input type="text" id="fetch_host" name="fetch_host" value="<?= h((string) config('mail_fetch.host')) ?>"
+                               placeholder="imap.example.se" autocomplete="off">
+                    </div>
+                    <div class="row row-tight">
+                        <div>
+                            <label for="fetch_port"><?= t('Port') ?></label>
+                            <input type="number" id="fetch_port" name="fetch_port" min="1" max="65535"
+                                   value="<?= (int) config('mail_fetch.port', 993) ?>">
+                        </div>
+                        <div>
+                            <label for="fetch_encryption"><?= t('Kryptering') ?></label>
+                            <select id="fetch_encryption" name="fetch_encryption">
+                                <option value="ssl" <?= $fetchEnc === 'ssl' ? 'selected' : '' ?>><?= t('SSL/TLS') ?></option>
+                                <option value="tls" <?= $fetchEnc === 'tls' ? 'selected' : '' ?>><?= t('STARTTLS') ?></option>
+                                <option value=""    <?= $fetchEnc === '' ? 'selected' : '' ?>><?= t('Ingen') ?></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div>
+                        <label for="fetch_username"><?= t('Användarnamn') ?></label>
+                        <input type="text" id="fetch_username" name="fetch_username" value="<?= h((string) config('mail_fetch.username')) ?>"
+                               autocomplete="off" placeholder="support@example.se">
+                    </div>
+                    <div>
+                        <label for="fetch_password"><?= t('Lösenord') ?></label>
+                        <input type="password" id="fetch_password" name="fetch_password" autocomplete="new-password"
+                               placeholder="<?= AppSettings::secretIsSet('mail_fetch.password') ? t('•••••••• sparat, lämna tomt för att behålla') : '' ?>">
+                    </div>
+                </div>
+            </div>
+
+            <div class="fetch-method" data-method="imap">
+                <label for="fetch_folder"><?= t('Läs från mappen') ?></label>
+                <input type="text" id="fetch_folder" name="fetch_folder" value="<?= h((string) config('mail_fetch.folder', 'INBOX')) ?>" placeholder="INBOX">
+            </div>
+
+            <div class="fetch-method" data-method="graph imap">
+                <label for="processed_folder"><?= t('Flytta hanterade mail till mappen') ?></label>
+                <input type="text" id="processed_folder" name="processed_folder" value="<?= h((string) config('mail_fetch.processed_folder')) ?>" placeholder="<?= t('Lämna tomt för att bara markera som lästa') ?>">
+            </div>
+
+            <div class="fetch-method" data-method="pop3">
+                <label class="checkbox">
+                    <input type="checkbox" name="pop3_delete" value="1" <?= config('mail_fetch.pop3_delete', true) ? 'checked' : '' ?>>
+                    <?= t('Ta bort hämtade mail från servern') ?>
+                </label>
+                <p class="hint"><?= t('POP3 har inga mappar. Lämnas mailen kvar kommer helpdesken ihåg vilka som redan hämtats.') ?></p>
+            </div>
 
             <label class="checkbox">
                 <input type="checkbox" name="create_unknown_users" value="1" <?= config('mail_fetch.create_unknown_users', true) ? 'checked' : '' ?>>
@@ -179,9 +300,10 @@ admin_nav('mail');
             <label for="batch_size"><?= t('Max antal mail per hämtning') ?></label>
             <input type="number" id="batch_size" name="batch_size" min="1" max="100" value="<?= (int) config('mail_fetch.batch_size', 25) ?>" class="input-small">
 
-            <p class="hint"><?= t('Kräver programbehörigheten') ?> <code>Mail.ReadWrite</code><?= t('. Hämtningen sker varje minut via cron eller worker-containern.') ?></p>
+            <p class="hint"><?= t('Hämtningen sker varje minut via cron eller worker-containern. Lösenordet lagras krypterat.') ?></p>
 
             <div class="card-actions">
+                <button type="submit" name="action" value="save_test_fetch" class="btn btn-small"><?= t('Spara och testa anslutningen') ?></button>
                 <button type="submit" name="action" value="save_fetch_mail" class="btn btn-small"><?= t('Spara och hämta mail nu') ?></button>
             </div>
         </div>
@@ -191,10 +313,18 @@ admin_nav('mail');
 
             <label for="driver"><?= t('Skicka via') ?></label>
             <select id="driver" name="driver">
-                <option value="graph" <?= $driver === 'graph' ? 'selected' : '' ?>><?= t('Microsoft Graph (rekommenderas)') ?></option>
-                <option value="smtp"  <?= $driver === 'smtp' ? 'selected' : '' ?>><?= t('SMTP') ?></option>
                 <option value="none"  <?= $driver === 'none' ? 'selected' : '' ?>><?= t('Skicka inga mail') ?></option>
+                <option value="smtp"  <?= $driver === 'smtp' ? 'selected' : '' ?>><?= t('SMTP') ?></option>
+                <option value="graph" <?= $driver === 'graph' ? 'selected' : '' ?> <?= $graphOk ? '' : 'disabled' ?>>
+                    <?= $graphOk ? t('Microsoft 365 (Graph)') : t('Microsoft 365 (inte konfigurerat)') ?>
+                </option>
             </select>
+
+            <?php if (!Mailer::configured()): ?>
+                <p class="hint mail-off-hint">
+                    <?= t('Inga mail skickas förrän utskicket är konfigurerat med avsändare och SMTP-server eller Microsoft 365. Notiser syns ändå i klockan i helpdesken, men Glömt lösenord, Skapa konto och inbjudningar fungerar inte.') ?>
+                </p>
+            <?php endif; ?>
 
             <div class="row">
                 <div>

@@ -5357,3 +5357,16 @@ fieldset.group-checks .hint {
 .time-inputs .date-field {
     width: 100%;
 }
+
+/* E-post: fält för vald hämtmetod */
+.fetch-method[hidden] {
+    display: none;
+}
+
+.row.row-tight {
+    gap: 8px;
+}
+
+.mail-off-hint {
+    color: var(--warning-text);
+}

@@ -9,7 +9,8 @@ if (Auth::check()) {
     redirect('index.php');
 }
 
-if (!Registration::enabled()) {
+// Kontot aktiveras via mail, så det kräver fungerande utskick
+if (!Registration::enabled() || !Mailer::configured()) {
     redirect('login.php');
 }
 

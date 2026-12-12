@@ -9,7 +9,8 @@ if (Auth::check()) {
     redirect('profile.php');
 }
 
-if (!config('auth.password_reset_enabled', true) || !config('auth.local_enabled', true)) {
+// Länken skickas med mail, så det kräver fungerande utskick
+if (!config('auth.password_reset_enabled', true) || !config('auth.local_enabled', true) || !Mailer::configured()) {
     redirect('login.php');
 }
 

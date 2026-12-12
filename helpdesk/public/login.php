@@ -98,13 +98,13 @@ layout_header(t('Logga in'));
             <button type="submit" class="btn btn-primary btn-block"><?= t('Logga in') ?></button>
         </form>
 
-        <?php if (config('auth.password_reset_enabled', true)): ?>
+        <?php if (config('auth.password_reset_enabled', true) && Mailer::configured()): ?>
             <p class="small center" style="margin-top: 16px;">
                 <a href="<?= h(url('forgot_password.php')) ?>"><?= t('Glömt lösenordet eller har inget?') ?></a>
             </p>
         <?php endif; ?>
 
-        <?php if (Registration::enabled()): ?>
+        <?php if (Registration::enabled() && Mailer::configured()): ?>
             <p class="small center">
                 <?= t('Inget konto?') ?> <a href="<?= h(url('register.php')) ?>"><?= t('Skapa ett konto') ?></a>
             </p>

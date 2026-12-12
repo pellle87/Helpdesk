@@ -1,18 +1,13 @@
 <?php
 /**
- * Hämtar olästa mail från en M365-brevlåda via Microsoft Graph och
+ * Hämtar olästa mail från brevlådan (Microsoft 365, IMAP eller POP3) och
  * skapar ärenden eller lägger till kommentarer i befintliga ärenden.
  */
 
 class MailFetcher
 {
-    private string $mailbox;
+    private ?MailSource $source = null;
     private array $log = [];
-
-    public function __construct()
-    {
-        $this->mailbox = (string) config('mail_fetch.mailbox');
-    }
 
     /**
      * Kör en hämtning. Returnerar en logg med vad som hände.
@@ -20,32 +15,23 @@ class MailFetcher
     public function run(): array
     {
         if (!config('mail_fetch.enabled', false)) {
-            return ['Mailhämtning är avstängd i config.php'];
+            return [t('Mailhämtning är avstängd.')];
         }
 
-        $top = (int) config('mail_fetch.batch_size', 25);
+        $this->source = MailSources::create();
 
-        // Graph kräver att fältet i $orderby också finns först i $filter
-        $query = http_build_query([
-            '$filter'  => 'receivedDateTime ge 1900-01-01T00:00:00Z and isRead eq false',
-            '$orderby' => 'receivedDateTime asc',
-            '$top'     => $top,
-            '$select'  => 'id,subject,from,body,uniqueBody,internetMessageId,hasAttachments,ccRecipients,toRecipients',
-        ]);
+        try {
+            $top = max(1, min(100, (int) config('mail_fetch.batch_size', 25)));
 
-        $result = Graph::call(
-            'GET',
-            $this->mailboxPath('/mailFolders/inbox/messages?' . $query),
-            null,
-            ['Prefer' => 'outlook.body-content-type="text"']
-        );
-
-        foreach ($result['value'] ?? [] as $message) {
-            try {
-                $this->processMessage($message);
-            } catch (Throwable $e) {
-                $this->log[] = t('FEL för "') . ($message['subject'] ?? '') . '": ' . $e->getMessage();
+            foreach ($this->source->fetch($top) as $message) {
+                try {
+                    $this->processMessage($message);
+                } catch (Throwable $e) {
+                    $this->log[] = t('FEL för "') . $message['subject'] . '": ' . $e->getMessage();
+                }
             }
+        } finally {
+            $this->source->close();
         }
 
         if (!$this->log) {
@@ -57,10 +43,10 @@ class MailFetcher
 
     private function processMessage(array $message): void
     {
-        $messageId = $message['internetMessageId'] ?? $message['id'];
-        $subject   = trim((string) ($message['subject'] ?? '')) ?: t('(inget ämne)');
-        $fromEmail = mb_strtolower($message['from']['emailAddress']['address'] ?? '');
-        $fromName  = $message['from']['emailAddress']['name'] ?? '';
+        $messageId = self::messageKey($message);
+        $subject   = trim($message['subject']) ?: t('(inget ämne)');
+        $fromEmail = mb_strtolower($message['from_email']);
+        $fromName  = $message['from_name'];
 
         // Redan hanterat?
         if (DB::value('SELECT 1 FROM processed_mail WHERE internet_message_id = ?', [$messageId])) {
@@ -69,7 +55,7 @@ class MailFetcher
         }
 
         // Undvik mailloopar och autosvar
-        if ($fromEmail === '' || $this->isOwnAddress($fromEmail) || $this->isAutoReply($subject)) {
+        if ($fromEmail === '' || $this->isOwnAddress($fromEmail) || !empty($message['auto']) || $this->isAutoReply($subject)) {
             $this->finish($message, null, 'ignored');
             $this->log[] = "Ignorerade: {$subject} ({$fromEmail})";
             return;
@@ -101,8 +87,8 @@ class MailFetcher
             $cleanSubject = trim(preg_replace('/\[(?:Ärende|Arende|Ticket)\s*#\d+\]/iu', '', $subject));
             $cleanSubject = preg_replace('/^((sv|re|vb|fw|fwd)\s*:\s*)+/iu', '', $cleanSubject);
 
-            $message['body']['content'] = t('Uppföljning av stängt ärende #') . $ticket['id'] . "\n\n"
-                . self::stripReply((string) ($message['uniqueBody']['content'] ?? $message['body']['content'] ?? ''));
+            $message['body'] = t('Uppföljning av stängt ärende #') . $ticket['id'] . "\n\n"
+                . self::stripReply((string) ($message['unique_body'] ?? $message['body']));
 
             $this->createTicket($sender, t('Uppföljning: ') . ($cleanSubject !== '' ? $cleanSubject : $ticket['subject']), $message);
         } elseif ($ticket && Tickets::canView($ticket, $sender)) {
@@ -120,7 +106,7 @@ class MailFetcher
         $ticketId = (int) $ticket['id'];
 
         // uniqueBody innehåller bara den nya delen av ett svar
-        $body = $message['uniqueBody']['content'] ?? ($message['body']['content'] ?? '');
+        $body = $message['unique_body'] ?? $message['body'];
         $body = self::stripReply($body);
 
         if ($body === '') {
@@ -142,7 +128,7 @@ class MailFetcher
      */
     private function createTicket(array $sender, string $subject, array $message): void
     {
-        $body = trim(self::normalizeText($message['body']['content'] ?? ''));
+        $body = trim(self::normalizeText($message['body']));
 
         if ($body === '') {
             $body = t('(inget innehåll)');
@@ -161,8 +147,8 @@ class MailFetcher
 
         $ticketId = $result['ticket_id'];
 
-        foreach ($message['ccRecipients'] ?? [] as $cc) {
-            $email = mb_strtolower($cc['emailAddress']['address'] ?? '');
+        foreach ($message['cc'] as $cc) {
+            $email = mb_strtolower($cc['email']);
 
             if ($email === '' || $this->isOwnAddress($email)) {
                 continue;
@@ -171,7 +157,7 @@ class MailFetcher
             $ccUser = Users::findByEmail($email);
 
             if (!$ccUser && config('mail_fetch.create_unknown_users', true)) {
-                $ccUser = Users::findOrCreate($email, $cc['emailAddress']['name'] ?? '', 'email');
+                $ccUser = Users::findOrCreate($email, $cc['name'], 'email');
             }
 
             if ($ccUser) {
@@ -192,100 +178,54 @@ class MailFetcher
      */
     private function saveAttachments(array $message, int $ticketId, int $commentId, int $userId): void
     {
-        $result = Graph::call('GET', $this->mailboxPath('/messages/' . rawurlencode($message['id']) . '/attachments'));
+        // Graph säger om det finns bilagor, så att vi slipper ett anrop per mail
+        if (isset($message['has_files']) && !$message['has_files']) {
+            return;
+        }
 
-        foreach ($result['value'] ?? [] as $att) {
-            if (($att['@odata.type'] ?? '') !== '#microsoft.graph.fileAttachment') {
+        foreach ($this->source->attachments($message) as $file) {
+            if ($file['inline'] && $file['size'] < 15000) {
                 continue;
             }
 
-            if (!empty($att['isInline']) && (int) ($att['size'] ?? 0) < 15000) {
+            if ($file['content'] === '' || strlen($file['content']) > (int) config('uploads.max_size_mb', 15) * 1024 * 1024) {
                 continue;
             }
 
-            $content = base64_decode($att['contentBytes'] ?? '', true);
-
-            if ($content === false || $content === '') {
-                continue;
-            }
-
-            if (strlen($content) > (int) config('uploads.max_size_mb', 15) * 1024 * 1024) {
-                continue;
-            }
-
-            Attachments::store($att['name'] ?? 'bilaga', $content, $ticketId, $commentId, $userId);
+            Attachments::store($file['name'], $file['content'], $ticketId, $commentId, $userId);
         }
     }
 
     /**
-     * Markera som läst, flytta till mapp och spara att mailet är hanterat.
+     * Spara att mailet är hanterat och markera det i brevlådan.
      */
     private function finish(array $message, ?int $ticketId, string $result): void
     {
-        $messageId = $message['internetMessageId'] ?? $message['id'];
-
         DB::query(
             'INSERT IGNORE INTO processed_mail (internet_message_id, ticket_id, result) VALUES (?, ?, ?)',
-            [mb_substr($messageId, 0, 255), $ticketId, $result]
+            [self::messageKey($message), $ticketId, $result]
         );
 
-        $path = $this->mailboxPath('/messages/' . rawurlencode($message['id']));
-
-        Graph::call('PATCH', $path, ['isRead' => true]);
-
-        $folderId = $this->processedFolderId();
-
-        if ($folderId) {
-            Graph::call('POST', $path . '/move', ['destinationId' => $folderId]);
-        }
+        $this->source->done($message);
     }
 
     /**
-     * Id för mappen dit hanterade mail flyttas. Skapas om den saknas.
+     * Message-ID, eller ett id från källan om mailet saknar ett.
      */
-    private function processedFolderId(): ?string
+    private static function messageKey(array $message): string
     {
-        $name = trim((string) config('mail_fetch.processed_folder', ''));
+        $id = trim((string) $message['message_id']);
 
-        if ($name === '') {
-            return null;
+        if ($id === '') {
+            $id = MailSources::method() . ':' . sha1($message['key'] . '|' . $message['subject'] . '|' . $message['from_email']);
         }
 
-        $cacheKey = 'mail_folder_' . md5($this->mailbox . '|' . $name);
-        $cached   = DB::getSetting($cacheKey);
-
-        if ($cached) {
-            return $cached;
-        }
-
-        $filter = http_build_query(['$filter' => "displayName eq '" . str_replace("'", "''", $name) . "'"]);
-        $result = Graph::call('GET', $this->mailboxPath('/mailFolders?' . $filter));
-
-        $folderId = $result['value'][0]['id'] ?? null;
-
-        if (!$folderId) {
-            $created  = Graph::call('POST', $this->mailboxPath('/mailFolders'), ['displayName' => $name]);
-            $folderId = $created['id'] ?? null;
-        }
-
-        if ($folderId) {
-            DB::setSetting($cacheKey, $folderId);
-        }
-
-        return $folderId;
-    }
-
-    private function mailboxPath(string $suffix): string
-    {
-        return '/users/' . rawurlencode($this->mailbox) . $suffix;
+        return mb_substr($id, 0, 255);
     }
 
     private function isOwnAddress(string $email): bool
     {
-        $own = [
-            mb_strtolower($this->mailbox),
-            mb_strtolower((string) config('mail.from_email')),
-        ];
+        $own = array_merge($this->source->ownAddresses(), [mb_strtolower((string) config('mail.from_email'))]);
 
         return in_array($email, $own, true);
     }

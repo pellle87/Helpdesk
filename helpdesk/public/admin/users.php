@@ -45,7 +45,10 @@ if (is_post()) {
             'password_hash' => $form['password'] !== '' ? password_hash($form['password'], PASSWORD_DEFAULT) : null,
         ]);
 
-        if ($invite) {
+        if ($invite && !Mailer::configured()) {
+            flash('success', t('Användaren ') . $form['name'] . t(' har skapats.'));
+            flash('error', t('Ingen inbjudan skickades eftersom utskick av mail inte är konfigurerat under Administration → E-post.'));
+        } elseif ($invite) {
             PasswordTokens::sendInvite(Users::find($newId), $admin);
             flash('success', t('Användaren ') . $form['name'] . t(' har skapats och fått en inbjudan via mail.'));
         } else {

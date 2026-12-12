@@ -10,9 +10,27 @@ class Mailer
     /**
      * Lägg ett mail i kön.
      */
+    /**
+     * Går det att skicka mail? Kräver avsändare och antingen en SMTP-server
+     * eller Microsoft 365 (aktiverad modul och app-registrering).
+     */
+    public static function configured(): bool
+    {
+        if (!filter_var((string) config('mail.from_email', ''), FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+
+        return match ((string) config('mail.driver', 'none')) {
+            'smtp'  => trim((string) config('mail.smtp.host', '')) !== '',
+            'graph' => MailSources::graphAvailable(),
+            default => false,
+        };
+    }
+
     public static function queue(string $toEmail, string $toName, string $subject, string $html): void
     {
-        if (config('mail.driver', 'none') === 'none') {
+        // Utan fungerande utskick köas inga mail (notiser i klockan fungerar ändå)
+        if (!self::configured()) {
             return;
         }
 
@@ -37,6 +55,12 @@ class Mailer
         }
 
         $sent = 0;
+
+        if (!self::configured()) {
+            DB::value("SELECT RELEASE_LOCK('helpdesk_mail_queue')");
+
+            return 0;
+        }
 
         try {
             $rows = DB::all(

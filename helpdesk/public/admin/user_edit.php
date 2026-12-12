@@ -91,7 +91,9 @@ if (is_post()) {
     }
 
     if ($action === 'send_link' && PasswordTokens::userCanUsePassword($target)) {
-        if (empty($target['password_hash'])) {
+        if (!Mailer::configured()) {
+            flash('error', t('Ingen länk skickades eftersom utskick av mail inte är konfigurerat under Administration → E-post.'));
+        } elseif (empty($target['password_hash'])) {
             PasswordTokens::sendInvite($target, $admin);
             flash('success', t('En inbjudan har skickats till ') . $target['email'] . '.');
         } else {

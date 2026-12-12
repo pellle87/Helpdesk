@@ -1601,6 +1601,43 @@
         $('.driver-hint').prop('hidden', driver !== 'graph');
     }).trigger('change');
 
+    // Mailhämtning: visa fälten för vald metod och föreslå standardport
+    var fetchPorts = { imap: { ssl: 993, tls: 143, '': 143 }, pop3: { ssl: 995, tls: 110, '': 110 } };
+
+    function suggestFetchPort(previousMethod, previousEnc) {
+        var method = $('#fetch_method').val();
+        var enc    = $('#fetch_encryption').val();
+        var $port  = $('#fetch_port');
+        var old    = fetchPorts[previousMethod] ? fetchPorts[previousMethod][previousEnc] : null;
+
+        // Byt bara om porten fortfarande är en standardport
+        if (fetchPorts[method] && (String($port.val()) === String(old) || $port.val() === '')) {
+            $port.val(fetchPorts[method][enc]);
+        }
+    }
+
+    function showFetchMethod() {
+        var method = $('#fetch_method').val();
+
+        $('.fetch-method').each(function () {
+            var methods = String($(this).data('method')).split(' ');
+
+            $(this).prop('hidden', methods.indexOf(method) === -1);
+        });
+    }
+
+    var lastFetchMethod = $('#fetch_method').val();
+    var lastFetchEnc    = $('#fetch_encryption').val();
+
+    $('#fetch_method, #fetch_encryption').on('change', function () {
+        suggestFetchPort(lastFetchMethod, lastFetchEnc);
+        lastFetchMethod = $('#fetch_method').val();
+        lastFetchEnc    = $('#fetch_encryption').val();
+        showFetchMethod();
+    });
+
+    showFetchMethod();
+
     // ---------------------------------------------------------
     // Passkeys (WebAuthn)
     // ---------------------------------------------------------
