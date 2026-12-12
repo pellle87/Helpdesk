@@ -239,6 +239,8 @@ return [
         => 'Enter a name.',
     'Ange ett ämne.'
         => 'Enter a subject.',
+    'Ange mellan 1 och 50 rader.'
+        => 'Enter between 1 and 50 rows.',
     'Ange minst en domän för att kunna slå på registrering.'
         => 'Enter at least one domain to enable registration.',
     'Ange namn.'
@@ -1556,6 +1558,8 @@ return [
         => 'New local user',
     'Ny punkt, tryck Enter för att lägga till'
         => 'New item, press Enter to add',
+    'Ny rad'
+        => 'New row',
     'Ny token'
         => 'New token',
     'Ny version av Helpdesk: '
@@ -1620,6 +1624,8 @@ return [
         => 'Invalid nonce.',
     'Ogiltig publik nyckel.'
         => 'Invalid public key.',
+    'Ogiltig rad.'
+        => 'Invalid row.',
     'Ogiltig roll.'
         => 'Invalid role.',
     'Ogiltig status.'
@@ -1762,6 +1768,8 @@ return [
         => 'Reminders before the ticket is closed (one a day at 08:00)',
     'Påslagen'
         => 'On',
+    'Rad {n}: {error}'
+        => 'Row {n}: {error}',
     'Rapporter'
         => 'Reports',
     'Rapportör'
@@ -2045,6 +2053,8 @@ return [
         => 'Save and send test email to',
     'Spara regler'
         => 'Save rules',
+    'Spara tid'
+        => 'Save time',
     'Spara ändringar'
         => 'Save changes',
     'Språk'
@@ -2193,6 +2203,8 @@ return [
         => 'Remove the passkey?',
     'Ta bort rad'
         => 'Delete row',
+    'Ta bort raden'
+        => 'Remove the row',
     'Ta bort tiden?'
         => 'Remove the time?',
     'Ta bort token? Systemet som använder den slutar fungera.'

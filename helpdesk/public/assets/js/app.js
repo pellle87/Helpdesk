@@ -3812,17 +3812,62 @@
     // ------------------------------------------------------------------
     // Tidrapportering på ärendet
     // ------------------------------------------------------------------
+    // Tidrader: flera rader kan fyllas i och sparas på en gång
+    function updateTimeRows($form) {
+        var $rows = $form.find('.time-row');
+
+        $rows.find('.time-row-remove').prop('hidden', $rows.length < 2);
+    }
+
+    $('.time-form').on('click', '.time-row-add', function () {
+        var $form = $(this).closest('.time-form');
+        var $last = $form.find('.time-row').last();
+        var $row  = $last.clone();
+
+        $row.find('[name=time], [name=note]').val('');
+        $row.find('[name=date]').val($last.find('[name=date]').val());
+        $form.find('.time-rows').append($row);
+        updateTimeRows($form);
+        $row.find('[name=time]').trigger('focus');
+    });
+
+    $('.time-form').on('click', '.time-row-remove', function () {
+        var $form = $(this).closest('.time-form');
+
+        $(this).closest('.time-row').remove();
+        updateTimeRows($form);
+    });
+
     $('.time-form').on('submit', function (e) {
         e.preventDefault();
 
-        var $form   = $(this);
+        var $form = $(this);
+        var rows  = [];
+
+        $form.find('.time-row').each(function () {
+            var $row = $(this);
+            var row  = {
+                time: $.trim($row.find('[name=time]').val()),
+                date: $row.find('[name=date]').val(),
+                note: $.trim($row.find('[name=note]').val())
+            };
+
+            // Helt tomma rader hoppas över
+            if (row.time !== '' || row.note !== '') {
+                rows.push(row);
+            }
+        });
+
+        if (!rows.length) {
+            $form.find('[name=time]').first().trigger('focus');
+            return;
+        }
+
         var $button = $form.find('button[type=submit]').prop('disabled', true);
 
         api('add_time', {
             ticket_id: ticketId,
-            time: $form.find('[name=time]').val(),
-            date: $form.find('[name=date]').val(),
-            note: $form.find('[name=note]').val()
+            rows: JSON.stringify(rows)
         }).done(function () {
             window.location.reload();
         }).always(function () {

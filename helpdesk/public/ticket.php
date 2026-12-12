@@ -561,13 +561,24 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                     <?php endif; ?>
 
                     <form class="form time-form">
-                        <div class="time-inputs">
-                            <input type="text" name="time" inputmode="decimal" placeholder="<?= h(t('Tid, t.ex. 0,5')) ?>"
-                                   aria-label="<?= h(t('Tid i timmar')) ?>" required>
-                            <input type="date" name="date" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" aria-label="<?= h(t('Datum')) ?>">
+                        <div class="time-rows">
+                            <div class="time-row">
+                                <div class="time-inputs">
+                                    <input type="text" name="time" inputmode="decimal" placeholder="<?= h(t('Tid, t.ex. 0,5')) ?>"
+                                           aria-label="<?= h(t('Tid i timmar')) ?>">
+                                    <input type="date" name="date" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" aria-label="<?= h(t('Datum')) ?>">
+                                </div>
+                                <div class="time-note-line">
+                                    <input type="text" name="note" maxlength="500" placeholder="<?= h(t('Anteckning')) ?>" aria-label="<?= h(t('Anteckning')) ?>">
+                                    <button type="button" class="time-row-remove" title="<?= h(t('Ta bort raden')) ?>"
+                                            aria-label="<?= h(t('Ta bort raden')) ?>" hidden>&times;</button>
+                                </div>
+                            </div>
                         </div>
-                        <input type="text" name="note" maxlength="500" placeholder="<?= h(t('Vad gjordes?')) ?>" aria-label="<?= h(t('Vad gjordes?')) ?>" required>
-                        <button type="submit" class="btn btn-small"><?= t('Lägg till tid') ?></button>
+                        <div class="time-actions">
+                            <button type="button" class="btn btn-small time-row-add">+ <?= t('Ny rad') ?></button>
+                            <button type="submit" class="btn btn-small btn-primary"><?= t('Spara tid') ?></button>
+                        </div>
                     </form>
                 </div>
             <?php endif; ?>

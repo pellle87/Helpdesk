@@ -441,20 +441,51 @@ try {
             }
 
             $ticket = api_ticket($user);
+            $rows   = json_decode((string) ($_POST['rows'] ?? ''), true);
+
+            // Äldre klient: en enda rad i vanliga fält
+            if (!is_array($rows)) {
+                $rows = [[
+                    'time' => $_POST['time'] ?? '',
+                    'date' => $_POST['date'] ?? '',
+                    'note' => $_POST['note'] ?? '',
+                ]];
+            }
+
+            if (!$rows || count($rows) > 50) {
+                json_response(['ok' => false, 'error' => t('Ange mellan 1 och 50 rader.')], 422);
+            }
 
             try {
-                TimeEntries::add(
-                    (int) $ticket['id'],
-                    (int) $user['id'],
-                    (string) ($_POST['time'] ?? ''),
-                    (string) ($_POST['note'] ?? ''),
-                    (string) ($_POST['date'] ?? '')
-                );
+                // Alla rader sparas, eller ingen
+                DB::transaction(function () use ($rows, $ticket, $user) {
+                    foreach (array_values($rows) as $i => $row) {
+                        if (!is_array($row)) {
+                            throw new InvalidArgumentException(t('Ogiltig rad.'));
+                        }
+
+                        try {
+                            TimeEntries::add(
+                                (int) $ticket['id'],
+                                (int) $user['id'],
+                                (string) ($row['time'] ?? ''),
+                                (string) ($row['note'] ?? ''),
+                                (string) ($row['date'] ?? '')
+                            );
+                        } catch (InvalidArgumentException $e) {
+                            $message = count($rows) > 1
+                                ? t('Rad {n}: {error}', ['n' => $i + 1, 'error' => $e->getMessage()])
+                                : $e->getMessage();
+
+                            throw new InvalidArgumentException($message);
+                        }
+                    }
+                });
             } catch (InvalidArgumentException $e) {
                 json_response(['ok' => false, 'error' => $e->getMessage()], 422);
             }
 
-            json_response(['ok' => true]);
+            json_response(['ok' => true, 'added' => count($rows)]);
 
         case 'delete_time':
             api_require_operator($isOperator);

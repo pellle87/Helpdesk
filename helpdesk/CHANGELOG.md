@@ -2,6 +2,12 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.83
+
+- Time tracking: you can now fill in several rows at once with "+ New row", each with its own time, date and note, and save them together. If one row is wrong, the error says which row and nothing is saved until it is fixed.
+- The "What was done?" field is now called "Note".
+- On mobile, the time and date fields now stay inside the card.
+
 ## 0.82
 
 - Users' email addresses are now encrypted in the database with XChaCha20-Poly1305, using the same key as the other saved secrets. Sign-in and other lookups use a keyed hash (HMAC-SHA256), so the address never has to be stored in plain text. Everything that shows or searches email addresses works as before, including partial matches.

@@ -4910,8 +4910,66 @@ fieldset.group-checks .hint {
 
 .time-inputs {
     display: grid;
-    grid-template-columns: 1fr 1.4fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
+}
+
+/* iOS ger datumfältet en egen minsta bredd och centrerad text */
+.time-inputs input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.time-inputs input[type=date] {
+    -webkit-appearance: none;
+    appearance: none;
+    text-align: left;
+}
+
+.time-inputs input[type=date]::-webkit-date-and-time-value {
+    text-align: left;
+}
+
+.time-row + .time-row {
+    border-top: 1px dashed var(--border);
+    padding-top: 8px;
+}
+
+.time-note-line {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+}
+
+.time-note-line input {
+    flex: 1;
+    min-width: 0;
+}
+
+.time-row-remove {
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font-size: 1.3rem;
+    line-height: 1;
+    padding: 8px 4px;
+    cursor: pointer;
+}
+
+.time-row-remove[hidden] {
+    display: none;
+}
+
+.time-row-remove:hover {
+    color: var(--danger);
+}
+
+.time-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 
