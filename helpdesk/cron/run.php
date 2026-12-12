@@ -45,6 +45,17 @@ try {
     echo "[{$stamp}] FEL vid namnuppdatering: " . $e->getMessage() . "\n";
 }
 
+// Kryptera e-postadresser som ligger i klartext (efter uppgradering)
+try {
+    $encrypted = Users::encryptEmails();
+
+    if ($encrypted > 0) {
+        echo "[{$stamp}] Krypterade e-postadressen för {$encrypted} användare.\n";
+    }
+} catch (Throwable $e) {
+    echo "[{$stamp}] FEL vid kryptering av e-post: " . $e->getMessage() . "\n";
+}
+
 // Svarstider: räkna fram deadlines för befintliga ärenden en gång efter uppgradering
 try {
     $backfilled = Sla::backfill();

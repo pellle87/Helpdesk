@@ -2,6 +2,13 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.82
+
+- Users' email addresses are now encrypted in the database with XChaCha20-Poly1305, using the same key as the other saved secrets. Sign-in and other lookups use a keyed hash (HMAC-SHA256), so the address never has to be stored in plain text. Everything that shows or searches email addresses works as before, including partial matches.
+- Failed sign-ins and the limits on "Forgot password" and "Create account" emails are stored with the hash instead of the address. Old rows are removed during the upgrade.
+- Existing addresses are encrypted automatically by cron within a minute of the upgrade. Until then, sign-in works as before.
+- Important: back up the encryption key (`storage/secret.key`, or `/data/storage/secret.key` in Docker, or `HELPDESK_SECRET_KEY`) together with the database. A database backup without the key has no readable email addresses. Administration → System shows where the key is kept.
+
 ## 0.81
 
 - Response times (SLA): targets for first response and resolution per priority. The defaults are Urgent 1/4 h, High 2/8 h, Normal 4/24 h and Low 8/40 h, and you can change them under Administration → Tickets.

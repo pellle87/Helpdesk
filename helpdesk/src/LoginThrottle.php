@@ -2,7 +2,8 @@
 /**
  * Skydd mot lösenordsgissning.
  *
- * Misslyckade inloggningar sparas i databasen per konto (e-post) och per IP-adress.
+ * Misslyckade inloggningar sparas i databasen per konto och per IP-adress.
+ * Kontot sparas som en hash, så att adresserna inte ligger i klartext.
  * Efter för många misslyckade försök spärras inloggning med lösenord en stund.
  * Passkeys, Microsoft 365 och SAML påverkas inte.
  */
@@ -29,7 +30,7 @@ class LoginThrottle
 
             $perAccount = (int) DB::value(
                 'SELECT COUNT(*) FROM login_attempts WHERE email = ? AND created_at > ?',
-                [$email, $since]
+                [self::accountKey($email), $since]
             );
 
             $perIp = (int) DB::value(
@@ -46,9 +47,14 @@ class LoginThrottle
 
     public static function fail(string $email): void
     {
+        self::record(self::accountKey($email));
+    }
+
+    private static function record(string $key): void
+    {
         try {
             DB::insert('login_attempts', [
-                'email'      => mb_substr($email, 0, 255),
+                'email'      => mb_substr($key, 0, 255),
                 'ip'         => self::ip(),
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
@@ -90,18 +96,23 @@ class LoginThrottle
 
     public static function mailSent(string $email): void
     {
-        self::fail(self::mailKey($email));
+        self::record(self::mailKey($email));
     }
 
     private static function mailKey(string $email): string
     {
-        return 'mail:' . mb_strtolower(trim($email));
+        return 'mail:' . Secrets::blindIndex(mb_strtolower(trim($email)));
+    }
+
+    private static function accountKey(string $email): string
+    {
+        return 'h:' . Secrets::blindIndex(mb_strtolower(trim($email)));
     }
 
     public static function clear(string $email): void
     {
         try {
-            DB::query('DELETE FROM login_attempts WHERE email = ?', [$email]);
+            DB::query('DELETE FROM login_attempts WHERE email = ?', [self::accountKey($email)]);
         } catch (Throwable $e) {
             // Ingen åtgärd
         }

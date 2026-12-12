@@ -11,7 +11,8 @@ SET NAMES utf8mb4;
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS users (
     id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    email           VARCHAR(255) NOT NULL,
+    email           VARCHAR(512) NOT NULL,
+    email_hash      CHAR(64) NULL,
     name            VARCHAR(255) NOT NULL,
     password_hash   VARCHAR(255) NULL,
     role            ENUM('user', 'manager', 'operator', 'admin') NOT NULL DEFAULT 'user',
@@ -34,7 +35,7 @@ CREATE TABLE IF NOT EXISTS users (
     totp_recovery    TEXT NULL,
     totp_enabled_at  DATETIME NULL,
     PRIMARY KEY (id),
-    UNIQUE KEY uq_users_email (email),
+    UNIQUE KEY uq_users_email_hash (email_hash),
     UNIQUE KEY uq_users_m365_oid (m365_oid)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -695,4 +696,4 @@ CREATE TABLE IF NOT EXISTS kb_attachments (
     CONSTRAINT fk_kb_attachments_user    FOREIGN KEY (uploaded_by) REFERENCES users (id)      ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.81');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.82');

@@ -76,7 +76,7 @@ if (is_post()) {
             $errors[] = t('Ogiltig e-postadress.');
         } elseif (!profile_check_password($user, (string) ($_POST['current_password'] ?? ''))) {
             $errors[] = t('Lösenordet stämmer inte.');
-        } elseif (DB::value('SELECT 1 FROM users WHERE email = ? AND id <> ?', [$email, $user['id']])) {
+        } elseif (Users::emailTaken($email, (int) $user['id'])) {
             $errors[] = t('E-postadressen används redan av ett annat konto.');
         } else {
             DB::update('users', ['email' => $email], 'id = :id', ['id' => $user['id']]);

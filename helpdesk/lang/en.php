@@ -2101,6 +2101,8 @@ return [
         => 'The system',
     'Systeminformation'
         => 'System information',
+    'Säkerhetskopiera nyckeln tillsammans med databasen. Utan den går användarnas e-postadresser och sparade hemligheter inte att läsa.'
+        => 'Back up the key together with the database. Without it, users\' email addresses and saved secrets cannot be read.',
     'Sätt ett lösenord först. Tvåstegsverifiering gäller inloggning med lösenord.'
         => 'Set a password first. Two-step verification applies to signing in with a password.',
     'Sätt lösenord'

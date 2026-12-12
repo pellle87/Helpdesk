@@ -106,7 +106,8 @@ takes a backup, replaces the files and runs the database migrations. Older versi
 | Passkeys | Only the public key is stored |
 | Two-step verification (TOTP) | The secret is encrypted. Recovery codes are stored as SHA-256 hashes. A code cannot be used twice |
 | Entra client secret, SMTP password, Graph token | Encrypted with XChaCha20-Poly1305 in the database |
-| The encryption key | `storage/secret.key` (permissions 0600), or the environment variable `HELPDESK_SECRET_KEY` |
+| Users' email addresses | Encrypted with XChaCha20-Poly1305. Lookups use a keyed hash (HMAC-SHA256) in `email_hash`. Failed sign-ins are stored with the hash, not the address |
+| The encryption key | `storage/secret.key` (permissions 0600), or the environment variable `HELPDESK_SECRET_KEY`. **Back it up together with the database**: without the key, a database backup has no readable email addresses |
 | The database password | In config.php or an environment variable, since it is needed to reach the database |
 | Password guessing | At most 5 failed attempts per account and 30 per IP address in 15 minutes, stored in the database. Emails from "Forgot password" and "Create account" are limited per address and IP address too |
 | Browser protection | Content-Security-Policy (own scripts only), X-Frame-Options, nosniff, HSTS on HTTPS. All forms use CSRF tokens |

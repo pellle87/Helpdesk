@@ -175,9 +175,10 @@ class Tickets
                 $params[] = (int) $m[1];
             } else {
                 $like     = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
-                $where[]  = '(t.subject LIKE ? OR r.name LIKE ? OR r.email LIKE ?
+                // Rapportörens e-post är krypterad, så delsökning på adressen görs i PHP
+                $where[]  = '(t.subject LIKE ? OR r.name LIKE ? OR ' . Users::idListSql('r.id', Users::idsWithEmailLike($q)) . '
                               OR t.id IN (SELECT ticket_id FROM comments WHERE body LIKE ?))';
-                array_push($params, $like, $like, $like, $like);
+                array_push($params, $like, $like, $like);
             }
         }
 

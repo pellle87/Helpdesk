@@ -61,8 +61,8 @@ $where  = [];
 $params = [];
 
 if ($q !== '') {
-    $where[]  = '(name LIKE ? OR email LIKE ?)';
-    $params[] = '%' . $q . '%';
+    // E-post är krypterad, så delsökning på adressen görs i PHP
+    $where[]  = '(name LIKE ? OR ' . Users::idListSql('u.id', Users::idsWithEmailLike($q)) . ')';
     $params[] = '%' . $q . '%';
 }
 

@@ -116,10 +116,11 @@ class Auth
      */
     public static function attemptLocal(string $email, string $password): ?array
     {
-        $user = DB::one(
-            'SELECT * FROM users WHERE email = ? AND is_active = 1',
-            [mb_strtolower(trim($email))]
-        );
+        $user = Users::findByEmail($email);
+
+        if ($user && (int) $user['is_active'] !== 1) {
+            $user = null;
+        }
 
         // Konton från Microsoft 365 eller SSO loggar bara in där. Ett gammalt lösenord från tiden
         // innan kontot kopplades får inte fungera, annars kringgås MFA och avstängning i Entra ID.

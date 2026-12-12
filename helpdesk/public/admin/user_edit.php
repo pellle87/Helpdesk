@@ -44,7 +44,7 @@ if (is_post()) {
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = t('Ogiltig e-postadress.');
-        } elseif (DB::value('SELECT 1 FROM users WHERE email = ? AND id <> ?', [$email, $target['id']])) {
+        } elseif (Users::emailTaken($email, (int) $target['id'])) {
             $errors[] = t('E-postadressen används av ett annat konto.');
         }
         if (!array_key_exists($role, role_labels())) {

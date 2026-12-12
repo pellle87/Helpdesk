@@ -275,6 +275,7 @@ admin_nav('system');
                     <?php else: ?>
                         <span class="muted"><?= t('Skapas när första hemligheten sparas') ?></span>
                     <?php endif; ?>
+                    <br><span class="muted small"><?= t('Säkerhetskopiera nyckeln tillsammans med databasen. Utan den går användarnas e-postadresser och sparade hemligheter inte att läsa.') ?></span>
                 </dd>
                 <dt><?= t('Version') ?></dt>
                 <dd><?= APP_VERSION ?></dd>

@@ -16,6 +16,12 @@ class Secrets
 {
     private const PREFIX = 'enc:v1:';
 
+    /**
+     * Krypterade fält i vanliga tabeller (t.ex. users.email). Eget prefix, så att
+     * databaslagret kan dekryptera dem automatiskt utan att röra hemligheterna ovan.
+     */
+    public const FIELD_PREFIX = 'enc:f1:';
+
     private static ?string $key = null;
 
     public static function keyFile(): string
@@ -85,10 +91,7 @@ class Secrets
 
     public static function encrypt(string $plain): string
     {
-        $nonce  = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
-        $cipher = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($plain, self::PREFIX, $nonce, self::key());
-
-        return self::PREFIX . base64_encode($nonce . $cipher);
+        return self::seal($plain, self::PREFIX);
     }
 
     /**
@@ -100,7 +103,60 @@ class Secrets
             return $value;
         }
 
-        $raw = base64_decode(substr($value, strlen(self::PREFIX)), true);
+        return self::open($value, self::PREFIX);
+    }
+
+    // ---------------------------------------------------------
+    // Krypterade fält
+    // ---------------------------------------------------------
+
+    public static function encryptField(string $plain): string
+    {
+        return self::seal($plain, self::FIELD_PREFIX);
+    }
+
+    public static function isEncryptedField(mixed $value): bool
+    {
+        return is_string($value) && str_starts_with($value, self::FIELD_PREFIX);
+    }
+
+    public static function decryptField(?string $value): ?string
+    {
+        if ($value === null || !self::isEncryptedField($value)) {
+            return $value;
+        }
+
+        return self::open($value, self::FIELD_PREFIX);
+    }
+
+    /**
+     * Sökbar hash (blind index) av ett värde, för uppslag och unika index utan
+     * att lagra värdet i klartext. Nyckeln härleds från krypteringsnyckeln.
+     */
+    public static function blindIndex(string $value): string
+    {
+        static $indexKey = null;
+
+        $indexKey ??= hash_hmac('sha256', 'helpdesk-blind-index-v1', self::key(), true);
+
+        return hash_hmac('sha256', $value, $indexKey);
+    }
+
+    // ---------------------------------------------------------
+    // Gemensamt
+    // ---------------------------------------------------------
+
+    private static function seal(string $plain, string $prefix): string
+    {
+        $nonce  = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+        $cipher = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($plain, $prefix, $nonce, self::key());
+
+        return $prefix . base64_encode($nonce . $cipher);
+    }
+
+    private static function open(string $value, string $prefix): string
+    {
+        $raw = base64_decode(substr($value, strlen($prefix)), true);
         $len = SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES;
 
         if ($raw === false || strlen($raw) <= $len) {
@@ -109,7 +165,7 @@ class Secrets
 
         $plain = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt(
             substr($raw, $len),
-            self::PREFIX,
+            $prefix,
             substr($raw, 0, $len),
             self::key()
         );

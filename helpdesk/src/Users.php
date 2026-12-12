@@ -29,7 +29,107 @@ class Users
 
     public static function findByEmail(string $email): ?array
     {
-        return DB::one('SELECT * FROM users WHERE email = ?', [mb_strtolower(trim($email))]);
+        $email = mb_strtolower(trim($email));
+
+        if ($email === '') {
+            return null;
+        }
+
+        // Rader som inte hunnit krypteras efter uppgraderingen saknar hash
+        return DB::one(
+            'SELECT * FROM users WHERE email_hash = ? OR (email_hash IS NULL AND email = ?) LIMIT 1',
+            [self::emailHash($email), $email]
+        );
+    }
+
+    /**
+     * Sökbar hash av en e-postadress (adressen sparas krypterad).
+     */
+    public static function emailHash(string $email): string
+    {
+        return Secrets::blindIndex(mb_strtolower(trim($email)));
+    }
+
+    /**
+     * Finns adressen redan hos en annan användare?
+     */
+    public static function emailTaken(string $email, int $exceptUserId = 0): bool
+    {
+        $user = self::findByEmail($email);
+
+        return $user !== null && (int) $user['id'] !== $exceptUserId;
+    }
+
+    /**
+     * Id för användare vars e-post innehåller $term. Adresserna är krypterade,
+     * så delsökning görs här i stället för med LIKE i SQL.
+     */
+    public static function idsWithEmailLike(string $term, bool $activeOnly = false, int $limit = 500): array
+    {
+        $term = mb_strtolower(trim($term));
+
+        if ($term === '') {
+            return [];
+        }
+
+        static $cache = [];
+
+        if (!isset($cache[$activeOnly ? 1 : 0])) {
+            $cache[$activeOnly ? 1 : 0] = DB::all(
+                'SELECT id, email FROM users' . ($activeOnly ? ' WHERE is_active = 1' : '')
+            );
+        }
+
+        $ids = [];
+
+        foreach ($cache[$activeOnly ? 1 : 0] as $row) {
+            if (str_contains(mb_strtolower((string) $row['email']), $term)) {
+                $ids[] = (int) $row['id'];
+
+                if (count($ids) >= $limit) {
+                    break;
+                }
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * SQL-villkor för "id finns i listan" som alltid är giltigt, även för en tom lista.
+     */
+    public static function idListSql(string $column, array $ids): string
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+
+        return $ids ? $column . ' IN (' . implode(',', $ids) . ')' : '0 = 1';
+    }
+
+    /**
+     * Kryptera e-postadresser som ligger i klartext (efter uppgradering). Körs av cron.
+     * Returnerar antal krypterade.
+     */
+    public static function encryptEmails(): int
+    {
+        // Saknar hash, eller ligger i klartext och är inte ett tjänstekonto
+        $rows  = DB::all(
+            'SELECT id, email FROM users
+             WHERE email_hash IS NULL OR (email NOT LIKE ? AND email NOT LIKE ?)',
+            [Secrets::FIELD_PREFIX . '%', '%@' . self::SERVICE_DOMAIN]
+        );
+        $count = 0;
+
+        foreach ($rows as $row) {
+            try {
+                DB::update('users', ['email' => (string) $row['email']], 'id = :id', ['id' => (int) $row['id']]);
+                $count++;
+            } catch (Throwable $e) {
+                // Till exempel två konton med samma adress i olika skiftläge
+                error_log('Helpdesk: kunde inte kryptera e-post för användare ' . $row['id'] . ': ' . $e->getMessage());
+            }
+        }
+
+        return $count;
     }
 
     /**
@@ -211,16 +311,17 @@ class Users
             );
         }
 
-        $like   = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $term) . '%';
-        $prefix = str_replace(['%', '_'], ['\\%', '\\_'], $term) . '%';
+        $like     = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $term) . '%';
+        $prefix   = str_replace(['%', '_'], ['\\%', '\\_'], $term) . '%';
+        $emailIds = self::idListSql('id', self::idsWithEmailLike($term, true));
 
-        // Träffar i början av namn eller e-post visas först
+        // Träffar i början av namnet visas först
         return DB::all(
             "SELECT id, name, email, role FROM users
-             WHERE {$where} AND (name LIKE ? OR email LIKE ?)
-             ORDER BY CASE WHEN name LIKE ? OR email LIKE ? THEN 0 ELSE 1 END, name
+             WHERE {$where} AND (name LIKE ? OR {$emailIds})
+             ORDER BY CASE WHEN name LIKE ? THEN 0 ELSE 1 END, name
              LIMIT " . (int) $limit,
-            array_merge($params, [$like, $like, $prefix, $prefix])
+            array_merge($params, [$like, $prefix])
         );
     }
 
