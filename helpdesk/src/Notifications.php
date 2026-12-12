@@ -8,7 +8,7 @@
 
 class Notifications
 {
-    public const TYPES = ['assigned', 'mentioned', 'scheduled', 'reminder', 'inbox', 'accepted', 'approval', 'approved', 'waiting'];
+    public const TYPES = ['assigned', 'mentioned', 'scheduled', 'reminder', 'inbox', 'accepted', 'approval', 'approved', 'waiting', 'event'];
 
     /**
      * Skapa en notis. Ingen notis för det man gör själv.
@@ -30,6 +30,20 @@ class Notifications
         ]);
     }
 
+    /**
+     * Påminnelse om en gemensam kalenderhändelse.
+     */
+    public static function addEvent(int $userId, int $eventId): void
+    {
+        DB::insert('notifications', [
+            'user_id'    => $userId,
+            'type'       => 'event',
+            'ticket_id'  => null,
+            'event_id'   => $eventId,
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
     public static function unreadCount(int $userId): int
     {
         return (int) DB::value('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read_at IS NULL', [$userId]);
@@ -42,13 +56,16 @@ class Notifications
     {
         $rows = DB::all(
             'SELECT n.*, t.subject, a.name AS actor_name, c.body AS comment_body,
-                    s.title AS schedule_title, s.starts_at, s.ends_at
+                    s.title AS schedule_title, s.starts_at, s.ends_at,
+                    e.title AS event_title, e.description AS event_description,
+                    e.starts_at AS event_starts_at, e.ends_at AS event_ends_at, e.all_day AS event_all_day
              FROM notifications n
-             JOIN tickets t       ON t.id = n.ticket_id
+             LEFT JOIN tickets t  ON t.id = n.ticket_id
+             LEFT JOIN calendar_events e ON e.id = n.event_id
              LEFT JOIN users a    ON a.id = n.actor_id
              LEFT JOIN comments c ON c.id = n.comment_id
              LEFT JOIN ticket_schedules s ON s.id = n.schedule_id
-             WHERE n.user_id = ?
+             WHERE n.user_id = ? AND (t.id IS NOT NULL OR e.id IS NOT NULL)
              ORDER BY n.created_at DESC, n.id DESC
              LIMIT ' . (int) $limit,
             [$userId]
@@ -111,6 +128,26 @@ class Notifications
 
     private static function present(array $row): array
     {
+        // Påminnelse om en gemensam kalenderhändelse
+        if ($row['type'] === 'event') {
+            $event = [
+                'starts_at' => $row['event_starts_at'],
+                'ends_at'   => $row['event_ends_at'],
+                'all_day'   => (int) $row['event_all_day'],
+            ];
+
+            return [
+                'id'      => (int) $row['id'],
+                'type'    => 'event',
+                'text'    => t('Påminnelse: {title}', ['title' => $row['event_title']]),
+                'subject' => $row['event_title'],
+                'snippet' => CalendarEvents::formatRange($event) . ($row['event_description'] ? ' · ' . mb_strimwidth(preg_replace('/\s+/u', ' ', $row['event_description']), 0, 110, '...') : ''),
+                'url'     => url('calendar.php', ['month' => substr($row['event_starts_at'], 0, 7)]),
+                'unread'  => $row['read_at'] === null,
+                'ago'     => time_ago($row['created_at']),
+            ];
+        }
+
         $vars = [
             'name'    => $row['actor_name'] ?: t('Någon'),
             'id'      => (int) $row['ticket_id'],

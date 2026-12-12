@@ -289,12 +289,16 @@ CREATE TABLE IF NOT EXISTS calendar_events (
     all_day     TINYINT(1) NOT NULL DEFAULT 0,
     import_id   VARCHAR(40) NULL,
     uid         VARCHAR(40) NOT NULL,
+    notify_at   DATETIME NULL,
+    notify_mail TINYINT(1) NOT NULL DEFAULT 0,
+    notified_at DATETIME NULL,
     created_by  INT UNSIGNED NULL,
     created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_calendar_events_uid (uid),
     KEY idx_calendar_events_start (starts_at),
     KEY idx_calendar_events_import (import_id),
+    KEY idx_calendar_events_notify (notify_at, notified_at),
     CONSTRAINT fk_calendar_events_user FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -404,9 +408,10 @@ CREATE TABLE IF NOT EXISTS notifications (
     id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id     INT UNSIGNED NOT NULL,
     type        VARCHAR(20) NOT NULL,
-    ticket_id   INT UNSIGNED NOT NULL,
+    ticket_id   INT UNSIGNED NULL,
     comment_id  INT UNSIGNED NULL,
     schedule_id INT UNSIGNED NULL,
+    event_id    INT UNSIGNED NULL,
     actor_id    INT UNSIGNED NULL,
     created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     read_at     DATETIME NULL,
@@ -416,7 +421,8 @@ CREATE TABLE IF NOT EXISTS notifications (
     CONSTRAINT fk_notif_user    FOREIGN KEY (user_id)    REFERENCES users (id)    ON DELETE CASCADE,
     CONSTRAINT fk_notif_ticket  FOREIGN KEY (ticket_id)  REFERENCES tickets (id)  ON DELETE CASCADE,
     CONSTRAINT fk_notif_comment FOREIGN KEY (comment_id) REFERENCES comments (id) ON DELETE CASCADE,
-    CONSTRAINT fk_notif_actor   FOREIGN KEY (actor_id)   REFERENCES users (id)    ON DELETE SET NULL
+    CONSTRAINT fk_notif_actor   FOREIGN KEY (actor_id)   REFERENCES users (id)    ON DELETE SET NULL,
+    CONSTRAINT fk_notif_event   FOREIGN KEY (event_id)   REFERENCES calendar_events (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
@@ -725,4 +731,4 @@ CREATE TABLE IF NOT EXISTS kb_attachments (
     CONSTRAINT fk_kb_attachments_user    FOREIGN KEY (uploaded_by) REFERENCES users (id)      ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.92');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.94');

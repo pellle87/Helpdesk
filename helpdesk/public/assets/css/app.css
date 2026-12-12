@@ -5522,3 +5522,16 @@ fieldset.group-checks .hint {
 .import-errors li {
     margin-bottom: 2px;
 }
+
+.reminder-fields {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px 4px;
+    margin: 14px 0 6px;
+    min-width: 0;
+}
+
+.reminder-fields legend {
+    font-weight: 600;
+    padding: 0 6px;
+}

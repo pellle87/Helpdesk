@@ -187,6 +187,12 @@ class BackgroundJobs
                 return $backfilled > 0 ? t('Räknade fram svarstider för {count} ärenden.', ['count' => $backfilled]) : null;
             },
 
+            t('kalenderpåminnelser') => function (int $now) {
+                $sent = CalendarEvents::sendDueReminders($now);
+
+                return $sent > 0 ? t('Skickade påminnelser om {count} kalenderhändelser.', ['count' => $sent]) : null;
+            },
+
             t('påminnelser') => function () {
                 $reminded = Schedules::sendDueReminders();
 

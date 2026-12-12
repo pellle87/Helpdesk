@@ -8,6 +8,38 @@ require __DIR__ . '/../src/bootstrap.php';
 $user    = Auth::requireOperator();
 $preview = null;
 
+/**
+ * Val för påminnelse till alla användare (samma i formuläret och vid import).
+ */
+function reminder_fields(string $prefix): void
+{
+    ?>
+    <fieldset class="reminder-fields">
+        <legend><?= t('Påminnelse till alla användare') ?></legend>
+        <div class="row">
+            <div>
+                <label for="<?= h($prefix) ?>-remind"><?= t('När') ?></label>
+                <select id="<?= h($prefix) ?>-remind" name="remind" class="remind-select">
+                    <option value=""><?= t('Ingen påminnelse') ?></option>
+                    <?php foreach (array_keys(CalendarEvents::REMINDERS) as $when): ?>
+                        <option value="<?= h($when) ?>"><?= h(CalendarEvents::reminderLabel($when)) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div>
+                <label for="<?= h($prefix) ?>-remind-time"><?= t('Klockan') ?></label>
+                <input type="time" id="<?= h($prefix) ?>-remind-time" name="remind_time" value="08:00">
+            </div>
+        </div>
+        <label class="checkbox">
+            <input type="checkbox" name="remind_mail" value="1">
+            <?= t('Skicka även som mail') ?>
+        </label>
+        <p class="hint"><?= t('Alla aktiva användare får en notis i klockan. Har tiden redan passerat skickas påminnelsen direkt, så länge händelsen inte har börjat.') ?></p>
+    </fieldset>
+    <?php
+}
+
 // Mall för importen
 if (($_GET['template'] ?? '') === 'xlsx') {
     $xlsx = new Xlsx();
@@ -28,7 +60,7 @@ if (is_post()) {
         switch ($action) {
             case 'add':
                 $event = CalendarEvents::normalize($_POST);
-                CalendarEvents::create($event, (int) $user['id']);
+                CalendarEvents::create($event, (int) $user['id'], null, CalendarEvents::reminderFromInput($_POST));
                 flash('success', t('Händelsen är tillagd i kalendern.'));
                 redirect('calendar_events.php');
 
@@ -83,15 +115,16 @@ if (is_post()) {
 
                 $skipDuplicates = !empty($_POST['skip_duplicates']);
                 $importId       = bin2hex(random_bytes(8));
+                $reminder       = CalendarEvents::reminderFromInput($_POST);
                 $count          = 0;
 
-                DB::transaction(function () use ($import, $skipDuplicates, $importId, $user, &$count) {
+                DB::transaction(function () use ($import, $skipDuplicates, $importId, $user, $reminder, &$count) {
                     foreach ($import['events'] as $event) {
                         if ($skipDuplicates && CalendarEvents::exists($event)) {
                             continue;
                         }
 
-                        CalendarEvents::create($event, (int) $user['id'], $importId);
+                        CalendarEvents::create($event, (int) $user['id'], $importId, $reminder);
                         $count++;
                     }
                 });
@@ -204,6 +237,8 @@ layout_header(t('Gemensamma händelser'), 'calendar');
                 </label>
             <?php endif; ?>
 
+            <?php reminder_fields('import'); ?>
+
             <div class="form-actions">
                 <a href="<?= h(url('calendar_events.php')) ?>" class="btn"><?= t('Avbryt') ?></a>
                 <button type="submit" class="btn btn-primary"><?= t('Importera till kalendern') ?></button>
@@ -266,6 +301,8 @@ layout_header(t('Gemensamma händelser'), 'calendar');
         <label for="event-description"><?= t('Beskrivning') ?></label>
         <textarea id="event-description" name="description" rows="3" maxlength="2000"></textarea>
 
+        <?php reminder_fields('add'); ?>
+
         <div class="form-actions">
             <button type="submit" class="btn btn-primary"><?= t('Lägg till') ?></button>
         </div>
@@ -284,6 +321,7 @@ layout_header(t('Gemensamma händelser'), 'calendar');
                     <th><?= t('När') ?></th>
                     <th><?= t('Titel') ?></th>
                     <th><?= t('Beskrivning') ?></th>
+                    <th><?= t('Påminnelse') ?></th>
                     <th></th>
                 </tr>
             </thead>
@@ -293,6 +331,18 @@ layout_header(t('Gemensamma händelser'), 'calendar');
                         <td class="nowrap"><?= h(CalendarEvents::formatRange($event)) ?></td>
                         <td><?= h($event['title']) ?></td>
                         <td class="muted small"><?= h(mb_strimwidth((string) $event['description'], 0, 80, '…')) ?></td>
+                        <td class="nowrap small">
+                            <?php if ($event['notified_at']): ?>
+                                <span class="muted"><?= t('Skickad {date}', ['date' => date('Y-m-d H:i', strtotime($event['notified_at']))]) ?></span>
+                            <?php elseif ($event['notify_at']): ?>
+                                &#128276; <?= h(date('Y-m-d H:i', strtotime($event['notify_at']))) ?>
+                                <?php if ((int) $event['notify_mail'] === 1): ?>
+                                    <span class="muted">+ <?= t('mail') ?></span>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <span class="muted">–</span>
+                            <?php endif; ?>
+                        </td>
                         <td class="nowrap">
                             <form method="post" class="confirm inline-form" data-confirm="<?= h(t('Ta bort händelsen "{title}"?', ['title' => $event['title']])) ?>">
                                 <?= csrf_field() ?>

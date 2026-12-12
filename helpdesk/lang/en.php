@@ -215,6 +215,8 @@ return [
         => 'All',
     'Alla (välj bolag eller grupper för att begränsa)'
         => 'Everyone (pick companies or groups to restrict)',
+    'Alla aktiva användare får en notis i klockan. Har tiden redan passerat skickas påminnelsen direkt, så länge händelsen inte har börjat.'
+        => 'All active users get a notification in the bell. If the time has already passed, the reminder is sent straight away, as long as the event has not started.',
     'Alla bilder'
         => 'All images',
     'Alla bilder som laddats upp till instruktionerna. Bilder som inte används i någon instruktion kan tas bort.'
@@ -611,6 +613,8 @@ return [
         => 'Credential id does not match.',
     'Cron har inte kört de senaste minuterna och sidvisningar är avstängda.'
         => 'Cron has not run in the last few minutes and page views are turned off.',
+    'Dagen före'
+        => 'The day before',
     'Databas'
         => 'Database',
     'Databasen migreras automatiskt när containern startar. Här kan du fortfarande se om det finns en ny version
@@ -779,6 +783,8 @@ return [
         => 'A resolution has been delivered and is awaiting confirmation. The user can reply, which reopens the ticket. Closed automatically after the number of days to the left.',
     'En operatör'
         => 'An operator',
+    'En vecka före'
+        => 'A week before',
     'En återställningslänk har skickats till '
         => 'A reset link has been sent to ',
     'Enheten är utloggad.'
@@ -1203,6 +1209,8 @@ return [
         => 'No link was sent because sending email is not configured under Administration → Email.',
     'Ingen ofakturerad tid under perioden.'
         => 'No uninvoiced time during the period.',
+    'Ingen påminnelse'
+        => 'No reminder',
     'Ingen rubrikrad hittades, så kolumnerna läses i ordningen Titel, Datum, Starttid, Slutdatum, Sluttid, Beskrivning.'
         => 'No header row was found, so the columns are read in the order Title, Date, Start time, End date, End time, Description.',
     'Ingen tid registrerad under perioden.'
@@ -1400,6 +1408,8 @@ return [
         => 'The client secret is stored in plain text in config.php. Paste it below and save, and it will be stored encrypted. Then remove the value from config.php.',
     'Klistra in hemlighetens Value'
         => 'Paste the secret\'s Value',
+    'Klockan'
+        => 'At',
     'Klockan står still tills användaren svarar'
         => 'The clock is stopped until the user replies',
     'Kod'
@@ -2118,12 +2128,18 @@ return [
         => 'In progress',
     'Påminnelse'
         => 'Reminder',
+    'Påminnelse om en händelse i kalendern:'
+        => 'Reminder about an event in the calendar:',
+    'Påminnelse till alla användare'
+        => 'Reminder to all users',
     'Påminnelse {new} om att ärendet väntar på svar skickades'
         => 'Reminder {new} that the ticket is waiting for a reply was sent',
     'Påminnelse: börjar {when}'
         => 'Reminder: starts {when}',
     'Påminnelse: vi väntar på svar från dig för att kunna gå vidare. Svara på detta mail eller logga in och svara i ärendet.'
         => 'Reminder: we are waiting for your reply before we can continue. Reply to this email or sign in and reply in the ticket.',
+    'Påminnelse: {title}'
+        => 'Reminder: {title}',
     'Påminnelse: {title} börjar {when}.'
         => 'Reminder: {title} starts {when}.',
     'Påminnelsen kommer som notis här och som mail.'
@@ -2219,6 +2235,8 @@ return [
         => 'SSO sign-in failed. Contact support.',
     'SSO-inloggningen misslyckades: '
         => 'SSO sign-in failed: ',
+    'Samma dag'
+        => 'The same day',
     'Sammanfattning'
         => 'Summary',
     'Sammanslaget med ärende #{id}.'
@@ -2368,10 +2386,16 @@ return [
         => 'Send test email to me',
     'Skicka via'
         => 'Send via',
+    'Skicka även som mail'
+        => 'Also send as email',
     'Skicka återställningslänk'
         => 'Send reset link',
+    'Skickad {date}'
+        => 'Sent {date}',
     'Skickade'
         => 'Sent',
+    'Skickade påminnelser om {count} kalenderhändelser.'
+        => 'Sent reminders about {count} calendar events.',
     'Skickade {count} mail.'
         => 'Sent {count} emails.',
     'Skickade {count} påminnelser.'
@@ -2761,6 +2785,8 @@ return [
         => 'Dim the background image',
     'Totalt'
         => 'Total',
+    'Två dagar före'
+        => 'Two days before',
     'Tvåstegsverifiering'
         => 'Two-step verification',
     'Tvåstegsverifiering krävs'
@@ -2883,6 +2909,8 @@ return [
         => 'View',
     'Visa "Logga in med Microsoft 365" på inloggningssidan'
         => 'Show "Sign in with Microsoft 365" on the sign-in page',
+    'Visa kalendern'
+        => 'View the calendar',
     'Visa loggan i menyn i stället för ikonen och namnet'
         => 'Show the logo in the menu instead of the icon and name',
     'Visa ärende #{id}'
@@ -3045,6 +3073,8 @@ return [
         => 'July',
     'juni'
         => 'June',
+    'kalenderpåminnelser'
+        => 'calendar reminders',
     'klassisk nyckelutväxling (kräver OpenSSL 3.5 för post-kvant)'
         => 'classic key exchange (needs OpenSSL 3.5 for post-quantum)',
     'konton loggar in med Microsoft 365.'
@@ -3059,6 +3089,8 @@ return [
         => 'Sat',
     'lösta ärenden som väntar.'
         => 'resolved tickets waiting.',
+    'mail'
+        => 'email',
     'mailhämtning'
         => 'mail fetching',
     'maj'

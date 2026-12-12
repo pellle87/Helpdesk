@@ -2,6 +2,13 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.94
+
+- Reminders for shared calendar events. When you add an event or import from Excel, you can send a reminder to all users: the same day, the day before, two days before or a week before, at a time you choose, such as 08:00. You can also send it as an email.
+- Every active user gets the reminder in the bell. It links to the calendar. If the reminder is also sent by email, the email has links to the calendar and "Add to Outlook".
+- If the chosen time has already passed when the event is created, the reminder is sent straight away, as long as the event has not started. A reminder is never sent twice.
+- The list of shared events shows when each reminder will be sent, or when it was sent.
+
 ## 0.93
 
 - The helpdesk now has its own background process. It runs the background jobs around the clock without cron or any services in the operating system: mail fetching, the mail queue, reminders and so on. The helpdesk starts it itself. If it stops, for example after the server restarts, the next page view starts it again and runs the jobs until it is back. After an update it restarts itself with the new code. This is the default mode. You can also choose to use only page views, or only cron or the worker container.

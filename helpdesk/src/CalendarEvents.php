@@ -17,6 +17,14 @@ class CalendarEvents
         'description' => ['beskrivning', 'info', 'information', 'kommentar', 'anteckning', 'description', 'notes', 'note'],
     ];
 
+    /** Påminnelse till alla användare: antal dagar före händelsen */
+    public const REMINDERS = [
+        'same_day'   => 0,
+        'day_before' => 1,
+        'two_days'   => 2,
+        'week'       => 7,
+    ];
+
     /** Kolumnordning när filen saknar rubrikrad, och i mallen */
     public const COLUMNS = ['title', 'date', 'start_time', 'end_date', 'end_time', 'description'];
 
@@ -79,9 +87,13 @@ class CalendarEvents
     /**
      * Spara en händelse. $event kommer från normalize().
      */
-    public static function create(array $event, int $userId, ?string $importId = null): int
+    public static function create(array $event, int $userId, ?string $importId = null, ?array $reminder = null): int
     {
+        $notifyAt = $reminder ? self::notifyAt($event, $reminder['when'], $reminder['time']) : null;
+
         return DB::insert('calendar_events', [
+            'notify_at'   => $notifyAt,
+            'notify_mail' => $notifyAt !== null && !empty($reminder['mail']) ? 1 : 0,
             'title'       => $event['title'],
             'description' => $event['description'] !== '' ? $event['description'] : null,
             'starts_at'   => $event['starts_at'],
@@ -91,6 +103,156 @@ class CalendarEvents
             'uid'         => bin2hex(random_bytes(12)),
             'created_by'  => $userId,
         ]);
+    }
+
+    /**
+     * Påminnelseval från ett formulär: ['when' => 'day_before', 'time' => '08:00', 'mail' => bool], eller null.
+     */
+    public static function reminderFromInput(array $input): ?array
+    {
+        $when = (string) ($input['remind'] ?? '');
+
+        if (!isset(self::REMINDERS[$when])) {
+            return null;
+        }
+
+        $time = self::parseTime((string) ($input['remind_time'] ?? '')) ?? '08:00';
+
+        return ['when' => $when, 'time' => $time, 'mail' => !empty($input['remind_mail'])];
+    }
+
+    /**
+     * När påminnelsen skickas. Har tiden redan passerat skickas den så snart
+     * som möjligt, så länge händelsen inte har börjat.
+     */
+    public static function notifyAt(array $event, string $when, string $time): ?string
+    {
+        $days = self::REMINDERS[$when] ?? null;
+
+        if ($days === null) {
+            return null;
+        }
+
+        $startDay = substr($event['starts_at'], 0, 10);
+        $at       = date('Y-m-d', strtotime($startDay . ' -' . $days . ' days')) . ' ' . $time . ':00';
+        $start    = $event['all_day'] ? $startDay . ' 23:59:59' : $event['starts_at'];
+
+        // Påminnelsen ska aldrig komma efter att händelsen har börjat
+        if ($at > $start) {
+            $at = $event['all_day'] ? $startDay . ' 00:00:00' : $event['starts_at'];
+        }
+
+        if ($start < date('Y-m-d H:i:s')) {
+            return null;
+        }
+
+        return max($at, date('Y-m-d H:i:s'));
+    }
+
+    public static function reminderLabel(string $when): string
+    {
+        return match ($when) {
+            'same_day'   => t('Samma dag'),
+            'day_before' => t('Dagen före'),
+            'two_days'   => t('Två dagar före'),
+            'week'       => t('En vecka före'),
+            default      => t('Ingen påminnelse'),
+        };
+    }
+
+    /**
+     * Skicka påminnelser som är dags (körs av bakgrundsjobben).
+     * Alla aktiva användare får en notis, och ett mail om det valts.
+     */
+    public static function sendDueReminders(?int $now = null): int
+    {
+        $now    = $now ?? time();
+        $events = DB::all(
+            'SELECT * FROM calendar_events WHERE notify_at IS NOT NULL AND notified_at IS NULL AND notify_at <= ? ORDER BY notify_at LIMIT 20',
+            [date('Y-m-d H:i:s', $now)]
+        );
+
+        if (!$events) {
+            return 0;
+        }
+
+        // Riktiga användare (inte API-konton)
+        $users = DB::all(
+            "SELECT id, name, email, language FROM users WHERE is_active = 1 AND email NOT LIKE ?",
+            ['%@' . Users::SERVICE_DOMAIN]
+        );
+        $sent = 0;
+
+        foreach ($events as $event) {
+            // Markera först, så att påminnelsen aldrig skickas två gånger
+            $claimed = DB::query(
+                'UPDATE calendar_events SET notified_at = ? WHERE id = ? AND notified_at IS NULL',
+                [date('Y-m-d H:i:s', $now), (int) $event['id']]
+            )->rowCount();
+
+            if ($claimed !== 1) {
+                continue;
+            }
+
+            $end = $event['all_day'] ? substr((string) ($event['ends_at'] ?? $event['starts_at']), 0, 10) . ' 23:59:59' : ($event['ends_at'] ?? $event['starts_at']);
+
+            // Händelsen är redan över, t.ex. om helpdesken stått still
+            if ($end < date('Y-m-d H:i:s', $now)) {
+                continue;
+            }
+
+            $mail = (int) $event['notify_mail'] === 1 && Mailer::configured();
+
+            foreach ($users as $user) {
+                Notifications::addEvent((int) $user['id'], (int) $event['id']);
+
+                if ($mail && filter_var($user['email'], FILTER_VALIDATE_EMAIL)) {
+                    $html = I18n::with(I18n::forUser($user), fn () => self::reminderMail($user, $event));
+                    Mailer::queue($user['email'], $user['name'], t('Påminnelse: {title}', ['title' => $event['title']]), $html);
+                }
+            }
+
+            $sent++;
+        }
+
+        return $sent;
+    }
+
+    private static function reminderMail(array $user, array $event): string
+    {
+        $appName = h(config('app.name', 'Helpdesk'));
+        $lang    = h(I18n::locale());
+        $title   = h($event['title']);
+        $when    = h(self::formatRange($event));
+        $hello   = h(t('Hej {name},', ['name' => $user['name']]));
+        $intro   = h(t('Påminnelse om en händelse i kalendern:'));
+        $link    = h(url('calendar.php', ['month' => substr($event['starts_at'], 0, 7)]));
+        $view    = h(t('Visa kalendern'));
+        $ics     = h(url('calendar_ics.php', ['event' => (int) $event['id']]));
+        $add     = h(t('Lägg till i Outlook'));
+        $details = $event['description'] ? '<p style="white-space:pre-line;">' . h($event['description']) . '</p>' : '';
+
+        return <<<HTML
+<!DOCTYPE html>
+<html lang="{$lang}">
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1f2937;">
+    <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:8px;padding:24px;">
+        <div style="font-size:12px;color:#64748b;margin-bottom:4px;">{$appName}</div>
+        <p>{$hello}</p>
+        <p>{$intro}</p>
+        <div style="border-left:3px solid #f59e0b;padding:8px 14px;margin:16px 0;background:#fffbeb;">
+            <div style="font-size:16px;font-weight:600;">{$title}</div>
+            <div style="color:#64748b;">{$when}</div>
+            {$details}
+        </div>
+        <p style="margin-top:24px;">
+            <a href="{$link}" style="background:#2563eb;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;display:inline-block;">{$view}</a>
+            &nbsp; <a href="{$ics}" style="color:#2563eb;">{$add}</a>
+        </p>
+    </div>
+</body>
+</html>
+HTML;
     }
 
     public static function delete(int $id): void
