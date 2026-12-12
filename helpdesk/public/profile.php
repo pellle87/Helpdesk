@@ -32,7 +32,7 @@ if (is_post()) {
         $name  = trim((string) ($_POST['name'] ?? ''));
         $theme = (string) ($_POST['theme'] ?? 'auto');
 
-        if (!in_array($theme, ['auto', 'light', 'dark'], true)) {
+        if (!array_key_exists($theme, themes())) {
             $theme = 'auto';
         }
 
@@ -245,9 +245,9 @@ layout_header(t('Min profil'), 'profile');
 
             <label for="theme"><?= t('Tema') ?></label>
             <select id="theme" name="theme">
-                <option value="auto"  <?= $user['theme'] === 'auto' ? 'selected' : '' ?>><?= t('Följ systemet') ?></option>
-                <option value="light" <?= $user['theme'] === 'light' ? 'selected' : '' ?>><?= t('Ljust') ?></option>
-                <option value="dark"  <?= $user['theme'] === 'dark' ? 'selected' : '' ?>><?= t('Mörkt') ?></option>
+                <?php foreach (themes() as $themeKey => $themeName): ?>
+                    <option value="<?= h($themeKey) ?>" <?= $user['theme'] === $themeKey ? 'selected' : '' ?>><?= h($themeName) ?></option>
+                <?php endforeach; ?>
             </select>
 
             <label for="language"><?= t('Språk') ?></label>

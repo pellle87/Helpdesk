@@ -242,6 +242,33 @@ function csrf_check(): void
     }
 }
 
+/**
+ * Teman: nyckel => namn. Mörka teman delar grundfärgerna (data-scheme="dark").
+ */
+function themes(): array
+{
+    return [
+        'auto'    => t('Följ systemet'),
+        'light'   => t('Ljust'),
+        'dark'    => t('Mörkt'),
+        'black'   => t('Extra mörkt'),
+        'monokai' => 'Monokai',
+        'nord'    => 'Nord',
+    ];
+}
+
+/**
+ * Ljust eller mörkt för ett tema, eller null för "följ systemet".
+ */
+function theme_scheme(string $theme): ?string
+{
+    return match ($theme) {
+        'auto'  => null,
+        'light' => 'light',
+        default => 'dark',
+    };
+}
+
 function is_post(): bool
 {
     return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';

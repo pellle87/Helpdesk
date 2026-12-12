@@ -254,11 +254,12 @@ class Branding
         $color = self::color();
 
         if ($color) {
-            $css[] = ':root, [data-theme="light"], [data-theme="dark"], [data-theme="auto"] {'
+            // Monokai och Nord har egna accentfärger och behåller dem
+            $css[] = ':root, [data-theme="light"], [data-theme="dark"], [data-theme="black"], [data-theme="auto"] {'
                 . ' --primary: ' . $color . ';'
                 . ' --staff-line: ' . $color . ';'
                 . ' --primary-hover: color-mix(in srgb, ' . $color . ' 82%, #000); }';
-            $css[] = '[data-theme="dark"] { --primary-hover: color-mix(in srgb, ' . $color . ' 75%, #fff); }';
+            $css[] = '[data-theme="dark"], [data-theme="black"] { --primary-hover: color-mix(in srgb, ' . $color . ' 75%, #fff); }';
         }
 
         $background = $loggedIn ? self::imageUrl('app_bg') : (self::imageUrl('login_bg') ?? self::imageUrl('app_bg'));

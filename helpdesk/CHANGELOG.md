@@ -2,6 +2,15 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.95
+
+- Three new themes:
+  - **Extra dark:** black, for OLED screens and dark rooms.
+  - **Monokai:** green, pink and orange on a dark olive background.
+  - **Nord:** frosty blue on a grey-blue background.
+- The theme button in the menu now steps through all six themes, and you can also choose a theme under My profile. Status and priority badges, comment colours and highlights follow each theme's palette.
+- The organisation's own brand colour is still used in Light, Dark and Extra dark. Monokai and Nord keep their own accent colours.
+
 ## 0.94
 
 - Reminders for shared calendar events. When you add an event or import from Excel, you can send a reminder to all users: the same day, the day before, two days before or a week before, at a time you choose, such as 08:00. You can also send it as an email.

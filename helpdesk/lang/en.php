@@ -579,6 +579,8 @@ return [
         => 'Change password',
     'Byt tema (följ systemet / ljust / mörkt)'
         => 'Change theme (follow system / light / dark)',
+    'Byt tema ({themes})'
+        => 'Change theme ({themes})',
     'Byter du namn byter bolaget också namn.'
         => 'Renaming the group also renames the company.',
     'Både Löst och Stängd kräver orsak och lösning. Lösningen mailas till användaren.'
@@ -803,6 +805,8 @@ return [
         => 'One ticket per alert',
     'Exportera till Outlook (.ics)'
         => 'Export to Outlook (.ics)',
+    'Extra mörkt'
+        => 'Extra dark',
     'FEL för "'
         => 'ERROR for "',
     'FEL i SQL: '
@@ -2701,6 +2705,8 @@ return [
         => 'Theme: light',
     'Tema: mörkt'
         => 'Theme: dark',
+    'Tema: {name}'
+        => 'Theme: {name}',
     'Testa'
         => 'Test',
     'Testa anslutningen'

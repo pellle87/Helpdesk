@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS users (
     m365_oid        VARCHAR(64) NULL,
     is_active       TINYINT(1) NOT NULL DEFAULT 1,
     notify_email    TINYINT(1) NOT NULL DEFAULT 1,
-    theme           ENUM('auto', 'light', 'dark') NOT NULL DEFAULT 'auto',
+    theme           VARCHAR(20) NOT NULL DEFAULT 'auto',
     language        VARCHAR(5) NULL DEFAULT NULL,
     list_columns    TEXT NULL,
     session_epoch   INT UNSIGNED NOT NULL DEFAULT 0,
@@ -731,4 +731,4 @@ CREATE TABLE IF NOT EXISTS kb_attachments (
     CONSTRAINT fk_kb_attachments_user    FOREIGN KEY (uploaded_by) REFERENCES users (id)      ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.94');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.95');

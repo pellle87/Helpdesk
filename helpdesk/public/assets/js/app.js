@@ -201,17 +201,24 @@
         $('.update-form button').prop('disabled', true);
     });
 
-    // Tema: auto -> ljust -> mörkt -> auto
+    // Tema: bläddra mellan alla teman (följ systemet, ljust, mörkt, extra mörkt, Monokai, Nord)
     $('.theme-toggle').on('click', function () {
-        var $btn  = $(this);
-        var order = ['auto', 'light', 'dark'];
-        var next  = order[(order.indexOf($btn.attr('data-theme')) + 1) % order.length];
-
-        var labels = { auto: t('Tema: följ systemet'), light: t('Tema: ljust'), dark: t('Tema: mörkt') };
+        var $btn   = $(this);
+        var themes = $btn.data('themes') || { auto: '', light: '', dark: '' };
+        var order  = Object.keys(themes);
+        var next   = order[(order.indexOf($btn.attr('data-theme')) + 1) % order.length];
 
         $('html').attr('data-theme', next);
+
+        // Alla teman utom "följ systemet" och ljust bygger på de mörka grundfärgerna
+        if (next === 'auto') {
+            $('html').removeAttr('data-scheme');
+        } else {
+            $('html').attr('data-scheme', next === 'light' ? 'light' : 'dark');
+        }
+
         $btn.attr('data-theme', next);
-        $btn.find('.theme-label').text(labels[next]);
+        $btn.find('.theme-label').text(t('Tema: {name}').replace('{name}', themes[next]));
 
         api('set_theme', { theme: next });
     });

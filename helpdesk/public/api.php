@@ -676,7 +676,7 @@ try {
         case 'set_theme':
             $theme = (string) ($_POST['theme'] ?? 'auto');
 
-            if (!in_array($theme, ['auto', 'light', 'dark'], true)) {
+            if (!array_key_exists($theme, themes())) {
                 $theme = 'auto';
             }
 

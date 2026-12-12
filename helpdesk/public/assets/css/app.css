@@ -1,7 +1,9 @@
 /* ============================================================
    Helpdesk - stilmall
-   Ljust och mörkt tema styrs med data-theme på <html>:
-   auto (följer systemet), light eller dark.
+   Tema styrs med data-theme på <html>: auto (följer systemet), light,
+   dark, black, monokai eller nord. Alla mörka teman har dessutom
+   data-scheme="dark" och delar de mörka grundfärgerna; varje tema
+   har sedan egna färger längst ner i filen.
    ============================================================ */
 
 :root,
@@ -46,7 +48,7 @@
     color-scheme: light;
 }
 
-[data-theme="dark"] {
+[data-scheme="dark"] {
     --bg:            #0b1120;
     --surface:       #111827;
     --surface-2:     #1a2332;
@@ -317,6 +319,9 @@ h3 {
 .theme-toggle[data-theme="auto"] .theme-icon::before  { content: "\25D0"; }
 .theme-toggle[data-theme="light"] .theme-icon::before { content: "\2600"; }
 .theme-toggle[data-theme="dark"] .theme-icon::before  { content: "\263E"; }
+.theme-toggle[data-theme="black"] .theme-icon::before { content: "\25CF"; }
+.theme-toggle[data-theme="monokai"] .theme-icon::before { content: "\25C6"; }
+.theme-toggle[data-theme="nord"] .theme-icon::before  { content: "\2744"; }
 
 .subnav {
     display: flex;
@@ -2267,7 +2272,7 @@ details.card summary {
     --p7: #0d9488;
 }
 
-[data-theme="dark"] {
+[data-scheme="dark"] {
     --own-bg:   rgba(59, 130, 246, 0.12);
     --own-line: #3b82f6;
     --p0: #22d3ee;
@@ -5534,4 +5539,126 @@ fieldset.group-checks .hint {
 .reminder-fields legend {
     font-weight: 600;
     padding: 0 6px;
+}
+
+
+/* ============================================================
+   Fler teman. Bygger på de mörka grundfärgerna (data-scheme="dark")
+   och byter palett.
+   ============================================================ */
+
+/* Extra mörkt: svart, för OLED-skärmar och mörka rum */
+[data-theme="black"] {
+    --bg:            #000000;
+    --surface:       #0a0a0a;
+    --surface-2:     #141414;
+    --border:        #222222;
+    --text:          #e5e5e5;
+    --text-muted:    #8f8f8f;
+    --topbar-bg:     #050505;
+    --topbar-text:   #e5e5e5;
+    --topbar-hover:  #161616;
+    --shadow:        0 0 0 1px rgba(255, 255, 255, 0.03);
+    --user-line:     #3f3f46;
+    --own-bg:        rgba(59, 130, 246, 0.10);
+}
+
+/* Monokai */
+[data-theme="monokai"] {
+    --bg:            #1e1f1c;
+    --surface:       #272822;
+    --surface-2:     #2f302a;
+    --border:        #3e3d32;
+    --text:          #f8f8f2;
+    --text-muted:    #a59f85;
+    --primary:       #a6e22e;
+    --primary-hover: #bdf060;
+    --primary-text:  #1e1f1c;
+    --danger:        #f92672;
+    --success-bg:    rgba(166, 226, 46, 0.14);
+    --success-text:  #a6e22e;
+    --error-bg:      rgba(249, 38, 114, 0.15);
+    --error-text:    #ff6f9f;
+    --info-bg:       rgba(102, 217, 239, 0.13);
+    --info-text:     #66d9ef;
+    --warning-bg:    rgba(230, 219, 116, 0.13);
+    --warning-text:  #e6db74;
+    --internal-bg:   rgba(230, 219, 116, 0.08);
+    --internal-line: #e6db74;
+    --staff-line:    #a6e22e;
+    --user-line:     #75715e;
+    --topbar-bg:     #272822;
+    --topbar-text:   #f8f8f2;
+    --topbar-hover:  #3e3d32;
+    --shadow:        0 1px 3px rgba(0, 0, 0, 0.45);
+    --own-bg:        rgba(166, 226, 46, 0.08);
+    --own-line:      #a6e22e;
+
+    --st-new-bg:      rgba(102, 217, 239, 0.14); --st-new-fg:      #66d9ef; --st-new-bd:      rgba(102, 217, 239, 0.35);
+    --st-open-bg:     rgba(253, 151, 31, 0.14);  --st-open-fg:     #fd971f; --st-open-bd:     rgba(253, 151, 31, 0.35);
+    --st-pending-bg:  rgba(174, 129, 255, 0.15); --st-pending-fg:  #ae81ff; --st-pending-bd:  rgba(174, 129, 255, 0.35);
+    --st-resolved-bg: rgba(166, 226, 46, 0.14);  --st-resolved-fg: #a6e22e; --st-resolved-bd: rgba(166, 226, 46, 0.35);
+    --st-closed-bg:   rgba(117, 113, 94, 0.20);  --st-closed-fg:   #cfcfc2; --st-closed-bd:   rgba(117, 113, 94, 0.45);
+    --pr-high-bg:     rgba(253, 151, 31, 0.15);  --pr-high-fg:     #fd971f; --pr-high-bd:     rgba(253, 151, 31, 0.35);
+    --pr-urgent-bg:   #f92672;                   --pr-urgent-fg:   #ffffff; --pr-urgent-bd:   #f92672;
+    --order-bg:       rgba(102, 217, 239, 0.12); --order-fg:       #66d9ef; --order-bd:       rgba(102, 217, 239, 0.35);
+
+    --p0: #66d9ef;
+    --p1: #ae81ff;
+    --p2: #f92672;
+    --p3: #a6e22e;
+    --p4: #e6db74;
+    --p5: #fd971f;
+    --p6: #ff6188;
+    --p7: #78dce8;
+}
+
+/* Nord */
+[data-theme="nord"] {
+    --bg:            #242933;
+    --surface:       #2e3440;
+    --surface-2:     #3b4252;
+    --border:        #434c5e;
+    --text:          #eceff4;
+    --text-muted:    #a7b1c2;
+    --primary:       #88c0d0;
+    --primary-hover: #8fbcbb;
+    --primary-text:  #2e3440;
+    --danger:        #bf616a;
+    --success-bg:    rgba(163, 190, 140, 0.16);
+    --success-text:  #a3be8c;
+    --error-bg:      rgba(191, 97, 106, 0.18);
+    --error-text:    #e2939a;
+    --info-bg:       rgba(129, 161, 193, 0.16);
+    --info-text:     #81a1c1;
+    --warning-bg:    rgba(235, 203, 139, 0.15);
+    --warning-text:  #ebcb8b;
+    --internal-bg:   rgba(235, 203, 139, 0.08);
+    --internal-line: #ebcb8b;
+    --staff-line:    #88c0d0;
+    --user-line:     #4c566a;
+    --topbar-bg:     #2e3440;
+    --topbar-text:   #eceff4;
+    --topbar-hover:  #3b4252;
+    --shadow:        0 1px 3px rgba(0, 0, 0, 0.35);
+    --own-bg:        rgba(136, 192, 208, 0.10);
+    --own-line:      #88c0d0;
+
+    --st-new-bg:      rgba(129, 161, 193, 0.18); --st-new-fg:      #81a1c1; --st-new-bd:      rgba(129, 161, 193, 0.40);
+    --st-open-bg:     rgba(235, 203, 139, 0.15); --st-open-fg:     #ebcb8b; --st-open-bd:     rgba(235, 203, 139, 0.38);
+    --st-pending-bg:  rgba(180, 142, 173, 0.18); --st-pending-fg:  #b48ead; --st-pending-bd:  rgba(180, 142, 173, 0.40);
+    --st-resolved-bg: rgba(163, 190, 140, 0.16); --st-resolved-fg: #a3be8c; --st-resolved-bd: rgba(163, 190, 140, 0.38);
+    --st-closed-bg:   rgba(76, 86, 106, 0.35);   --st-closed-fg:   #d8dee9; --st-closed-bd:   rgba(76, 86, 106, 0.70);
+    --pr-high-bg:     rgba(208, 135, 112, 0.16); --pr-high-fg:     #d08770; --pr-high-bd:     rgba(208, 135, 112, 0.40);
+    --pr-urgent-bg:   #bf616a;                   --pr-urgent-fg:   #ffffff; --pr-urgent-bd:   #bf616a;
+    --order-bg:       rgba(143, 188, 187, 0.15); --order-fg:       #8fbcbb; --order-bd:       rgba(143, 188, 187, 0.38);
+
+    --p0: #88c0d0;
+    --p1: #b48ead;
+    --p2: #bf616a;
+    --p3: #a3be8c;
+    --p4: #ebcb8b;
+    --p5: #81a1c1;
+    --p6: #d08770;
+    --p7: #8fbcbb;
 }

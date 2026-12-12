@@ -15,7 +15,14 @@ function layout_header(string $title, string $active = ''): void
     $theme   = $user['theme'] ?? 'auto';
     ?>
 <!DOCTYPE html>
-<html lang="<?= h(I18n::locale()) ?>" data-theme="<?= h($theme) ?>">
+<?php
+if (!array_key_exists($theme, themes())) {
+    $theme = 'auto';
+}
+
+$scheme = theme_scheme($theme);
+?>
+<html lang="<?= h(I18n::locale()) ?>" data-theme="<?= h($theme) ?>"<?= $scheme ? ' data-scheme="' . h($scheme) . '"' : '' ?>>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -107,9 +114,10 @@ function layout_header(string $title, string $active = ''): void
                     <ul class="notif-list"></ul>
                 </div>
             </div>
-            <button type="button" class="theme-toggle" title="<?= t('Byt tema (följ systemet / ljust / mörkt)') ?>" data-theme="<?= h($theme) ?>">
+            <button type="button" class="theme-toggle" title="<?= h(t('Byt tema ({themes})', ['themes' => implode(' / ', themes())])) ?>"
+                    data-theme="<?= h($theme) ?>" data-themes="<?= h(json_encode(themes(), JSON_UNESCAPED_UNICODE)) ?>">
                 <span class="theme-icon"></span>
-                <span class="theme-label"><?= h(['auto' => t('Tema: följ systemet'), 'light' => t('Tema: ljust'), 'dark' => t('Tema: mörkt')][$theme] ?? '') ?></span>
+                <span class="theme-label"><?= h(t('Tema: {name}', ['name' => themes()[$theme]])) ?></span>
             </button>
             <a href="<?= h(url('profile.php')) ?>" class="<?= $active === 'profile' ? 'active' : '' ?>">
                 <?= h($user['name']) ?>
