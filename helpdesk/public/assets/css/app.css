@@ -5370,3 +5370,19 @@ fieldset.group-checks .hint {
 .mail-off-hint {
     color: var(--warning-text);
 }
+
+/* Bakgrundsjobb */
+.jobs-card .form {
+    margin: 12px 0;
+}
+
+.jobs-errors {
+    color: var(--error-text);
+    font-size: 0.85rem;
+    word-break: break-word;
+}
+
+.badge-danger {
+    background: var(--error-bg);
+    color: var(--error-text);
+}

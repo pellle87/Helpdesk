@@ -50,7 +50,9 @@ See the [README in the repository root](../README.md) for features, screenshots 
 6. Open the page in a browser and create the administrator account (or from the command line:
    `php install/create_admin.php admin@example.com "First Last"`).
 
-7. Add the cron job that fetches email and sends the mail queue every minute:
+7. Background jobs (fetching email, the mail queue, reminders, automatic closing) run by themselves when someone uses the helpdesk. Each page view sends a small request in the background, at most once a minute, so no service in the operating system is needed. The status is shown under Administration → System.
+
+   If you want the jobs to run even when nobody is using the helpdesk, for example to fetch email at night, you can also add cron. When cron is running, the page views do nothing:
 
    ```
    * * * * * php /var/www/helpdesk/cron/run.php >> /var/log/helpdesk-cron.log 2>&1
@@ -182,7 +184,7 @@ IMAP and POP3 support SSL/TLS and STARTTLS, and the server's certificate is alwa
 
 If sending email is not configured, meaning there is no sender address or no SMTP server or Microsoft 365, the helpdesk does not queue any email. Notifications still appear in the bell, but Forgot password, Create account and invitations are unavailable.
 
-- New email is fetched every minute by `cron/run.php`.
+- New email is fetched at the chosen interval, by page views or by `cron/run.php`.
 - If `[Ärende #123]` is in the subject and the sender takes part in the ticket, the email becomes a comment. Only the new reply is saved, not the quoted text.
 - Otherwise a new ticket is created. Recipients in CC become participants.
 - Unknown senders get an account without a password (can be turned off with `mail_fetch.create_unknown_users`).
@@ -259,7 +261,7 @@ It requires HTTPS and that `app.base_url` matches the address in the browser exa
 ```
 helpdesk/
 ├── config.sample.php     Configuration template
-├── cron/run.php          Fetching email and the mail queue (cron)
+├── cron/run.php          Background jobs from cron (they also run via page views)
 ├── install/
 │   ├── schema.sql        Database schema and initial data
 │   ├── upgrade_*.sql     Database migrations, run by the update

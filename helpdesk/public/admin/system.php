@@ -13,6 +13,20 @@ if (is_post()) {
 
     $action = $_POST['action'] ?? '';
 
+    // Bakgrundsjobb: läge och manuell körning
+    if ($action === 'jobs_mode') {
+        DB::setSetting('jobs_mode', ($_POST['jobs_mode'] ?? '') === 'cron' ? 'cron' : 'auto');
+        flash('success', t('Inställningen för bakgrundsjobb är sparad.'));
+        redirect('admin/system.php');
+    }
+
+    if ($action === 'jobs_run') {
+        @set_time_limit(300);
+        $lines = BackgroundJobs::run('manual');
+        flash('success', t('Bakgrundsjobben har körts.') . ($lines ? ' ' . implode(' ', array_slice($lines, 0, 5)) : ''));
+        redirect('admin/system.php');
+    }
+
     // Standardspråk för alla som inte valt eget språk på sin profil
     if ($action === 'language') {
         $language = (string) ($_POST['language'] ?? 'sv');
@@ -197,6 +211,66 @@ admin_nav('system');
     </div>
 
     <div class="stack">
+        <?php
+        $jobs     = BackgroundJobs::status();
+        $triggers = ['cron' => t('cron/worker'), 'web' => t('sidvisning'), 'manual' => t('manuellt')];
+        ?>
+        <div class="card jobs-card">
+            <h3><?= t('Bakgrundsjobb') ?></h3>
+            <p class="hint">
+                <?= t('Mailhämtning, utskick, påminnelser och automatisk stängning. Utan cron körs jobben när någon använder helpdesken, högst en gång per minut.') ?>
+            </p>
+
+            <dl class="details">
+                <dt><?= t('Körs av') ?></dt>
+                <dd>
+                    <?php if ($jobs['cron']): ?>
+                        <span class="badge badge-success"><?= t('Cron/worker') ?></span>
+                    <?php elseif ($jobs['mode'] === 'auto'): ?>
+                        <span class="badge"><?= t('Sidvisningar') ?></span>
+                    <?php else: ?>
+                        <span class="badge badge-danger"><?= t('Ingenting') ?></span>
+                        <div class="muted small"><?= t('Cron har inte kört de senaste minuterna och sidvisningar är avstängda.') ?></div>
+                    <?php endif; ?>
+                </dd>
+                <dt><?= t('Senast') ?></dt>
+                <dd>
+                    <?php if ($jobs['last_run'] > 0): ?>
+                        <?= h(date('Y-m-d H:i:s', $jobs['last_run'])) ?>
+                        <span class="muted">&middot; <?= h($triggers[$jobs['trigger']] ?? $jobs['trigger']) ?>, <?= h($jobs['duration']) ?> s</span>
+                    <?php else: ?>
+                        <span class="muted"><?= t('Aldrig') ?></span>
+                    <?php endif; ?>
+                </dd>
+                <dt><?= t('Senaste cron') ?></dt>
+                <dd><?= $jobs['last_cron'] > 0 ? h(date('Y-m-d H:i:s', $jobs['last_cron'])) : '<span class="muted">' . h(t('Aldrig')) . '</span>' ?></dd>
+                <?php if ($jobs['errors'] !== ''): ?>
+                    <dt><?= t('Fel') ?></dt>
+                    <dd class="jobs-errors"><?= nl2br(h($jobs['errors'])) ?></dd>
+                <?php endif; ?>
+            </dl>
+
+            <form method="post" class="form">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="jobs_mode">
+                <label for="jobs_mode"><?= t('Utan cron') ?></label>
+                <select id="jobs_mode" name="jobs_mode">
+                    <option value="auto" <?= $jobs['mode'] === 'auto' ? 'selected' : '' ?>><?= t('Kör jobben via sidvisningar (rekommenderas)') ?></option>
+                    <option value="cron" <?= $jobs['mode'] === 'cron' ? 'selected' : '' ?>><?= t('Kör bara via cron eller worker') ?></option>
+                </select>
+                <p class="hint"><?= t('När cron eller worker-containern kör används den, och sidvisningarna gör ingenting.') ?></p>
+                <div class="button-row">
+                    <button type="submit" class="btn btn-small"><?= t('Spara') ?></button>
+                </div>
+            </form>
+
+            <form method="post">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="jobs_run">
+                <button type="submit" class="btn btn-small"><?= t('Kör jobben nu') ?></button>
+            </form>
+        </div>
+
         <div class="card">
             <h3><?= t('Mailkö') ?></h3>
             <dl class="details">

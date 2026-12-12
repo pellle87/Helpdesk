@@ -160,7 +160,15 @@ function layout_footer(): void
     <script type="application/json" id="i18n"><?= json_encode($i18n, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endif; ?>
 <script src="<?= h($base) ?>/assets/js/qr.js?v=<?= APP_VERSION ?>"></script>
-<script src="<?= h($base) ?>/assets/js/app.js?v=<?= APP_VERSION ?>"></script>
+<?php
+// Bakgrundsjobb via sidvisningar när cron inte kör (hoppas över om databasen inte svarar)
+try {
+    $jobs = BackgroundJobs::webEnabled() ? (BackgroundJobs::webDue() ? 'due' : 'on') : '';
+} catch (Throwable $e) {
+    $jobs = '';
+}
+?>
+<script src="<?= h($base) ?>/assets/js/app.js?v=<?= APP_VERSION ?>"<?= $jobs !== '' ? ' data-jobs="' . h($jobs) . '"' : '' ?> id="app-script"></script>
 </body>
 </html>
 <?php

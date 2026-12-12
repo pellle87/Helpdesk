@@ -2,6 +2,13 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.90
+
+- Background jobs no longer need cron. The jobs are fetching email, the mail queue, reminders, waiting for reply, automatic closing, clean-up and the version check. Like Nextcloud's AJAX mode, each page view sends a small request in the background when it is time, at most once a minute. Nobody has to wait for it, and pages that stay open check again every minute.
+- When cron or the worker container is running, it is used automatically and the page views do nothing. You can also choose to run the jobs only via cron.
+- New card, Administration → System → Background jobs. It shows what runs the jobs, when they last ran and how long it took, when cron last ran, and any errors. It also has a "Run the jobs now" button.
+- Only one run happens at a time, even when the web server and the worker are separate containers. The nightly clean-up and the name update no longer depend on a run happening at an exact minute.
+
 ## 0.89
 
 - Replies in an email thread now end up in the right ticket even without "[Ticket #123]" in the subject, for example when someone replies in their own original thread. The helpdesk uses the thread headers In-Reply-To and References, which works for IMAP, POP3 and Microsoft 365. The sender must still be allowed to see the ticket. Otherwise a new ticket is created.

@@ -4758,4 +4758,30 @@
 
     $(window).on('resize', closeDatePopup);
 
+
+    // ------------------------------------------------------------------
+    // Bakgrundsjobb via sidvisningar (när cron inte kör). Servern avgör
+    // om det är dags; anropet körs i bakgrunden och sidan väntar inte.
+    // Sidor som står öppna länge frågar igen varje minut när de syns.
+    // ------------------------------------------------------------------
+    var jobsMode = $('#app-script').data('jobs');
+
+    function triggerJobs() {
+        if (document.hidden) {
+            return;
+        }
+
+        $.ajax({ url: baseUrl + '/jobs.php', method: 'POST', global: false }).fail(function () {
+            // Ingen åtgärd: nästa sidvisning försöker igen
+        });
+    }
+
+    if (jobsMode === 'due') {
+        setTimeout(triggerJobs, 1500);
+    }
+
+    if (jobsMode === 'due' || jobsMode === 'on') {
+        setInterval(triggerJobs, 60000);
+    }
+
 })(jQuery);

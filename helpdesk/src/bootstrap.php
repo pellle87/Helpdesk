@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '0.89');
+define('APP_VERSION', '0.90');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -42,6 +42,7 @@ require APP_ROOT . '/src/Modules.php';
 require APP_ROOT . '/src/MimeParser.php';
 require APP_ROOT . '/src/MailboxClients.php';
 require APP_ROOT . '/src/MailSources.php';
+require APP_ROOT . '/src/BackgroundJobs.php';
 require APP_ROOT . '/src/LoginThrottle.php';
 require APP_ROOT . '/src/Http.php';
 require APP_ROOT . '/src/Graph.php';

@@ -421,6 +421,10 @@ return [
         => 'Sign-in background',
     'Bakgrund för sidorna'
         => 'Page background',
+    'Bakgrundsjobb'
+        => 'Background jobs',
+    'Bakgrundsjobben har körts.'
+        => 'The background jobs have run.',
     'Bara avklarade'
         => 'Completed only',
     'Bara du ser den här listan.'
@@ -587,6 +591,8 @@ return [
         => 'The Client ID does not look like a valid Fortnox ID.',
     'Credential-id stämmer inte.'
         => 'Credential id does not match.',
+    'Cron har inte kört de senaste minuterna och sidvisningar är avstängda.'
+        => 'Cron has not run in the last few minutes and page views are turned off.',
     'Databas'
         => 'Database',
     'Databasen migreras automatiskt när containern startar. Här kan du fortfarande se om det finns en ny version
@@ -734,6 +740,8 @@ return [
         => 'Unassigned',
     'Eller'
         => 'Or',
+    'En annan körning pågår, avbryter.'
+        => 'Another run is in progress, stopping.',
     'En användare kan inte vara sin egen chef.'
         => 'A user cannot be their own manager.',
     'En domän per rad.'
@@ -767,6 +775,8 @@ return [
         => 'ERROR for "',
     'FEL i SQL: '
         => 'ERROR in SQL: ',
+    'FEL vid {job}: {error}'
+        => 'ERROR in {job}: {error}',
     'Faktura'
         => 'Invoice',
     'Faktura {number}'
@@ -1117,6 +1127,8 @@ return [
         => 'No time recorded in the period.',
     'Ingen träff. Skriv hela e-postadressen för att skapa en ny användare.'
         => 'No match. Type the full email address to create a new user.',
+    'Ingenting'
+        => 'Nothing',
     'Inget att göra här. &#127881;'
         => 'Nothing to do here. &#127881;',
     'Inget att visa.'
@@ -1195,6 +1207,8 @@ return [
         => 'The settings have been saved.',
     'Inställningarna är sparade. De gäller från nästa inloggning.'
         => 'The settings have been saved. They apply from the next sign-in.',
+    'Inställningen för bakgrundsjobb är sparad.'
+        => 'The background job setting has been saved.',
     'Inte beställd ännu'
         => 'Not ordered yet',
     'Inte ett IT-ärende'
@@ -1372,6 +1386,8 @@ return [
         => 'Require two-step verification',
     'Kraven på tvåstegsverifiering är sparade.'
         => 'The two-step verification requirements have been saved.',
+    'Krypterade e-postadressen för {count} användare.'
+        => 'Encrypted the email address for {count} users.',
     'Kryptering'
         => 'Encryption',
     'Krypteringen (STARTTLS) misslyckades. Kontrollera certifikatet på servern.'
@@ -1426,8 +1442,16 @@ return [
         => 'Italic (Ctrl+I)',
     'Källa'
         => 'Source',
+    'Kör bara via cron eller worker'
+        => 'Run only via cron or worker',
+    'Kör jobben nu'
+        => 'Run the jobs now',
+    'Kör jobben via sidvisningar (rekommenderas)'
+        => 'Run the jobs via page views (recommended)',
     'Kör {file}'
         => 'Running {file}',
+    'Körs av'
+        => 'Run by',
     'Ladda ner'
         => 'Download',
     'Ladda ner {name} så att supporten kan hjälpa dig på din dator'
@@ -1608,6 +1632,8 @@ return [
         => 'Email',
     'Mail skickas via Microsoft 365 (Graph). Byt till SMTP under Administration → E-post, annars skickas inga mail.'
         => 'Mail is sent via Microsoft 365 (Graph). Switch to SMTP under Administration → Email, otherwise no mail is sent.',
+    'Mail: '
+        => 'Mail:  ',
     'Mailet är för stort för att hämtas.'
         => 'The email is too large to fetch.',
     'Mailhämtning'
@@ -1616,6 +1642,8 @@ return [
         => 'Email fetching and sending via Graph use the app registration under',
     'Mailhämtning är avstängd.'
         => 'Mail fetching is turned off.',
+    'Mailhämtning, utskick, påminnelser och automatisk stängning. Utan cron körs jobben när någon använder helpdesken, högst en gång per minut.'
+        => 'Mail fetching, sending, reminders and automatic closing. Without cron, the jobs run when someone uses the helpdesk, at most once a minute.',
     'Mailhämtningen från brevlådan stannar.'
         => 'Fetching mail from the mailbox stops.',
     'Mailkö'
@@ -1754,6 +1782,8 @@ return [
         => 'New token',
     'Ny version av Helpdesk: '
         => 'New version of Helpdesk: ',
+    'Ny version finns: {version}'
+        => 'A new version is available: {version}',
     'Nya'
         => 'New',
     'Nya konton'
@@ -1778,6 +1808,8 @@ return [
         => 'New password (at least',
     'Nytt ärende'
         => 'New ticket',
+    'När cron eller worker-containern kör används den, och sidvisningarna gör ingenting.'
+        => 'When cron or the worker container is running, it is used and page views do nothing.',
     'När det börjar'
         => 'When it starts',
     'När du sparar räknas målen om för alla ärenden som inte är klara.'
@@ -2046,6 +2078,8 @@ return [
         => 'Heading',
     'Räkna bara kontorstid (måndag–fredag)'
         => 'Count office hours only (Monday–Friday)',
+    'Räknade fram svarstider för {count} ärenden.'
+        => 'Calculated response times for {count} tickets.',
     'Röd'
         => 'Red',
     'SMTP-lösenordet ligger i klartext i config.php. Fyll i det nedan och spara, så lagras det krypterat.
@@ -2067,6 +2101,8 @@ return [
         => 'Merged into ticket #{id}.',
     'Se vilken roll någon skulle få vid nästa inloggning. Frågar Entra ID direkt.'
         => 'See which role someone would get at the next sign-in. Queries Entra ID directly.',
+    'Senast'
+        => 'Last run',
     'Senast använd'
         => 'Last used',
     'Senast hämtade mail'
@@ -2077,6 +2113,8 @@ return [
         => 'Last 30 days',
     'Senaste aktivitet'
         => 'Latest activity',
+    'Senaste cron'
+        => 'Last cron run',
     'Senaste lokala användarkonton'
         => 'Latest local user accounts',
     'Senaste misslyckade utskick'
@@ -2097,6 +2135,8 @@ return [
         => 'The page responded with error code {status}. The store may block automatic fetching; upload the image yourself instead.',
     'Sidan är för stor.'
         => 'The page is too large.',
+    'Sidvisningar'
+        => 'Page views',
     'Signaturen gäller en annan fil.'
         => 'The signature is for a different file.',
     'Signaturen kan inte kontrolleras: PHP saknar sodium och openssl-kommandot finns inte. Ladda ner zip-filen och ladda upp den manuellt.'
@@ -2204,6 +2244,10 @@ return [
         => 'Send reset link',
     'Skickade'
         => 'Sent',
+    'Skickade {count} mail.'
+        => 'Sent {count} emails.',
+    'Skickade {count} påminnelser.'
+        => 'Sent {count} reminders.',
     'Skickar...'
         => 'Sending...',
     'Skriv'
@@ -2327,6 +2371,8 @@ return [
         => 'Turn off two-step verification for the user? Only do this if you know the person asked for it themselves.',
     'Stängd'
         => 'Closed',
+    'Stängde {count} lösta ärenden automatiskt.'
+        => 'Automatically closed {count} resolved tickets.',
     'Stängdes automatiskt efter {days} påminnelser utan svar.'
         => 'Closed automatically after {days} reminders without a reply.',
     'Stängt'
@@ -2585,6 +2631,8 @@ return [
         => 'Update to',
     'Uppdaterad'
         => 'Updated',
+    'Uppdaterade namn på {count} användare.'
+        => 'Updated the names of {count} users.',
     'Uppdaterar: hämtar, tar backup och installerar. Det kan ta en minut, stäng inte sidan.'
         => 'Updating: downloading, backing up and installing. This can take a minute, do not close the page.',
     'Uppdatering'
@@ -2613,6 +2661,8 @@ return [
         => 'Repeat the password',
     'Upprepa nytt lösenord'
         => 'Repeat new password',
+    'Utan cron'
+        => 'Without cron',
     'Utan orsak'
         => 'No reason',
     'Utan val ser alla Beställ. Väljer du grupper eller personer ser bara de sidan. Operatörer ser den alltid.'
@@ -2751,6 +2801,8 @@ return [
         => 'Waiting for my approval',
     'Väntar på svar'
         => 'Waiting for reply',
+    'Väntar på svar: {reminded} påminnelser, {closed} stängda.'
+        => 'Waiting for reply: {reminded} reminders, {closed} closed.',
     'Värde'
         => 'Value',
     'Värde, t.ex. Ekonomi'
@@ -2767,6 +2819,8 @@ return [
         => 'April',
     'augusti'
         => 'August',
+    'automatisk stängning'
+        => 'automatic closing',
     'av'
         => 'by',
     'backuperna'
@@ -2827,6 +2881,8 @@ return [
         => 'classic key exchange (needs OpenSSL 3.5 for post-quantum)',
     'konton loggar in med Microsoft 365.'
         => 'accounts sign in with Microsoft 365.',
+    'kryptering av e-post'
+        => 'email encryption',
     'kräver OpenSSL 3.5'
         => 'needs OpenSSL 3.5',
     'kvantsäker nyckelutväxling (X25519MLKEM768) när mottagaren stöder det'
@@ -2835,8 +2891,12 @@ return [
         => 'Sat',
     'lösta ärenden som väntar.'
         => 'resolved tickets waiting.',
+    'mailhämtning'
+        => 'mail fetching',
     'maj'
         => 'May',
+    'manuellt'
+        => 'manually',
     'mars'
         => 'March',
     'med en länk där du väljer lösenord.
@@ -2846,6 +2906,8 @@ return [
         => 'Mon',
     'namn, fält som avdelning och testet här'
         => 'names, fields such as department, and the test on this page',
+    'namnuppdatering'
+        => 'name update',
     'november'
         => 'November',
     'nyss'
@@ -2864,16 +2926,24 @@ return [
         => 'post-quantum',
     'programbehörigheten'
         => 'the application permission',
+    'påminnelser'
+        => 'reminders',
     'rapportör'
         => 'reporter',
     'redigerad {date}'
         => 'edited {date}',
+    'rensning'
+        => 'clean-up',
     'se medlemmarnas ärenden'
         => 'see the members\' tickets',
     'senast'
         => 'due',
     'september'
         => 'September',
+    'sidvisning'
+        => 'page view',
+    'svarstider'
+        => 'response times',
     'sön'
         => 'Sun',
     't.ex. 123'
@@ -2906,12 +2976,18 @@ return [
                 med administratörsmedgivande. Den används också för sökningen och testet på den här sidan,
                 och när någon är med i fler än 200 grupper.'
         => 'under API permissions, with admin consent. It is also used for the search and the test on this page, and when someone is a member of more than 200 groups.',
+    'utskick'
+        => 'sending',
     'valfri'
         => 'optional',
     'vara valt under ID, Access och SAML, och kryssa inte i något annat.'
         => 'selected under ID, Access and SAML, and do not tick anything else.',
+    'versionskontroll'
+        => 'version check',
     'via mail'
         => 'via email',
+    'väntar på svar'
+        => 'waiting for reply',
     '{browser} på {system}'
         => '{browser} on {system}',
     '{count} aktiva användare loggar bara in med Microsoft 365 och kan inte logga in när modulen är avaktiverad.'
