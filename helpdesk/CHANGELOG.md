@@ -2,6 +2,16 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.81
+
+- Response times (SLA): targets for first response and resolution per priority. The defaults are Urgent 1/4 h, High 2/8 h, Normal 4/24 h and Low 8/40 h, and you can change them under Administration → Tickets.
+- By default only office hours count: Monday–Friday, 08:00–17:00, skipping Swedish public holidays including Midsummer Eve, Christmas Eve and New Year's Eve. All of this can be changed, or time can be counted around the clock.
+- The resolution clock stops while a ticket is waiting for a reply from the user or is resolved. The time it was stopped is added to the target when the ticket opens again.
+- The first response is the operator's first public reply, or the resolution if that comes first. Internal notes do not count, and neither do replies from the person who reported the ticket.
+- The ticket list has a new "Response time" column for operators, showing the time left, overdue or paused. You can sort by it to see the most urgent tickets first. The ticket page shows both targets under Times.
+- Reports show the share of tickets that met each target, per priority. This is also included in the Excel and PDF exports, and the Excel ticket list says for each ticket whether its targets were met.
+- Orders are not counted. Deadlines for existing tickets are calculated automatically by cron after the upgrade.
+
 ## 0.80
 
 - Time tracking: operators can add time to a ticket in the new "Time" card on the ticket page, for example 0.5, 3 or 1:30 hours, with the date and a short note about what was done. The card shows the total. You can remove your own entries, and administrators can remove any.

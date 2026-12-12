@@ -6,7 +6,7 @@
 class TicketColumns
 {
     /** Alla kolumner i standardordning */
-    public const ALL = ['id', 'subject', 'status', 'priority', 'category', 'requester', 'assignee', 'created', 'updated'];
+    public const ALL = ['id', 'subject', 'status', 'priority', 'sla', 'category', 'requester', 'assignee', 'created', 'updated'];
 
     /** Dolda tills man slår på dem */
     public const DEFAULT_HIDDEN = ['category'];
@@ -15,7 +15,7 @@ class TicketColumns
     public const LOCKED = ['subject'];
 
     /** Bara för operatörer (användare ser bara sina egna ärenden) */
-    public const OPERATOR_ONLY = ['requester', 'assignee'];
+    public const OPERATOR_ONLY = ['requester', 'assignee', 'sla'];
 
     /** Antal ärenden per sida som går att välja, och standard */
     public const PER_PAGE_OPTIONS = [20, 50, 100, 150, 200];
@@ -32,7 +32,8 @@ class TicketColumns
 
         $available = array_values(array_filter(
             self::ALL,
-            fn ($key) => $isOperator || !in_array($key, self::OPERATOR_ONLY, true)
+            fn ($key) => ($isOperator || !in_array($key, self::OPERATOR_ONLY, true))
+                && ($key !== 'sla' || Sla::enabled())
         ));
 
         // Sparad ordning först, sedan nya kolumner som tillkommit sedan dess

@@ -230,6 +230,9 @@ class Tickets
         'created'   => 't.created_at',
         'updated'   => 't.last_activity_at',
         'done'      => 'COALESCE(t.resolved_at, t.closed_at, t.last_activity_at)',
+        // Närmaste deadline först: första svar om det inte kommit, annars lösning. Klara sist.
+        'sla'       => "CASE WHEN t.status IN ('resolved', 'closed') THEN 1 ELSE 0 END ASC,
+                        COALESCE(CASE WHEN t.first_response_at IS NULL THEN t.sla_first_due END, t.sla_resolve_due, '9999-12-31')",
     ];
 
     private static function orderBy(string $sort, string $dir, bool $done): string
@@ -311,6 +314,8 @@ class Tickets
                 DB::update('tickets', ['category_id' => $first], 'id = :id', ['id' => $ticketId]);
             }
 
+            Sla::refresh($ticketId);
+
             return ['ticket_id' => $ticketId, 'comment_id' => $commentId];
         });
     }
@@ -342,6 +347,11 @@ class Tickets
 
         if (!$internal && $ticket) {
             $isOperator = $author && Auth::isOperator($author);
+
+            // Första publika svaret från en operatör (inte rapportören själv) räknas för svarstiden
+            if ($isOperator && (int) $userId !== (int) $ticket['requester_id']) {
+                Sla::markResponded($ticketId);
+            }
 
             if (!$isOperator && in_array($ticket['status'], ['pending', 'resolved'], true)) {
                 self::setField($ticketId, 'status', 'open', $userId);
@@ -532,6 +542,18 @@ class Tickets
 
         DB::update('tickets', $update, 'id = :id', ['id' => $ticketId]);
 
+        // Svarstider: ny prioritet ger nya mål. Tiden som ärendet väntade på
+        // användaren eller låg som löst läggs till lösningsmålet när det öppnas igen.
+        if ($field === 'priority') {
+            Sla::refresh($ticketId);
+        } elseif ($field === 'status' && $value !== 'closed') {
+            if ($ticket['status'] === 'pending' && $value !== 'pending') {
+                Sla::resume($ticketId, $ticket['pending_since']);
+            } elseif ($ticket['status'] === 'resolved' && $value !== 'resolved') {
+                Sla::resume($ticketId, $ticket['resolved_at']);
+            }
+        }
+
         self::logEvent(
             $ticketId,
             $userId,
@@ -704,6 +726,8 @@ class Tickets
             }
 
             self::setField($ticketId, 'status', $status, $userId);
+
+            Sla::markResponded($ticketId);
 
             DB::update('tickets', [
                 'resolution_code'  => $code,

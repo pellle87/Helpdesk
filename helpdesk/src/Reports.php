@@ -168,6 +168,7 @@ class Reports
         $rows = DB::all(
             "SELECT t.id, t.subject, t.status, t.priority, t.ticket_type, t.source,
                     t.created_at, t.resolved_at, t.closed_at, t.resolution_code, t.resolution_text,
+                    t.sla_first_due, t.sla_resolve_due, t.merged_into,
                     c.name AS category_name,
                     " . Tickets::CATEGORY_NAMES_SQL . " AS category_names,
                     r.name AS requester_name, r.email AS requester_email,
@@ -264,6 +265,7 @@ class Reports
             'by_requester'  => array_slice(self::group($tickets, fn ($t) => $t['requester_name']), 0, 10),
             'per_day'       => self::perDay($tickets, $f),
             'order_items'   => self::orderItems($f),
+            'sla'           => Sla::enabled() ? Sla::summary($tickets) : null,
         ];
     }
 

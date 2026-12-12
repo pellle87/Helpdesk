@@ -45,6 +45,17 @@ try {
     echo "[{$stamp}] FEL vid namnuppdatering: " . $e->getMessage() . "\n";
 }
 
+// Svarstider: räkna fram deadlines för befintliga ärenden en gång efter uppgradering
+try {
+    $backfilled = Sla::backfill();
+
+    if ($backfilled > 0) {
+        echo "[{$stamp}] Räknade fram svarstider för {$backfilled} ärenden.\n";
+    }
+} catch (Throwable $e) {
+    echo "[{$stamp}] FEL vid svarstider: " . $e->getMessage() . "\n";
+}
+
 // Påminnelser om planerade tider
 try {
     $reminded = Schedules::sendDueReminders();

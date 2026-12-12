@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '0.80');
+define('APP_VERSION', '0.81');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -36,6 +36,7 @@ require APP_ROOT . '/src/Mfa.php';
 require APP_ROOT . '/src/Sessions.php';
 require APP_ROOT . '/src/EntraGroupRules.php';
 require APP_ROOT . '/src/TimeEntries.php';
+require APP_ROOT . '/src/Sla.php';
 require APP_ROOT . '/src/LoginThrottle.php';
 require APP_ROOT . '/src/Http.php';
 require APP_ROOT . '/src/Graph.php';

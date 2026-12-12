@@ -581,6 +581,40 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                     <dd><?= h(format_datetime($ticket['last_activity_at'])) ?></dd>
                     <dt><?= t('Klarmarkerat') ?></dt>
                     <dd><?= $doneAt ? h(format_datetime($doneAt)) : '<span class="muted">' . h(t('Inte ännu')) . '</span>' ?></dd>
+
+                    <?php if ($isOperator && Sla::enabled() && Sla::applies($ticket)): ?>
+                        <?php
+                        $slaStatus = Sla::status($ticket);
+                        $slaLabels = ['first' => t('Första svar'), 'resolve' => t('Lösning')];
+                        ?>
+                        <?php foreach ($slaLabels as $slaKind => $slaLabel): ?>
+                            <?php $part = $slaStatus[$slaKind]; ?>
+                            <?php if ($part['state'] === 'none') {
+                                continue;
+                            } ?>
+                            <dt><?= h($slaLabel) ?></dt>
+                            <dd class="sla-detail">
+                                <span class="sla-badge sla-<?= h($part['state']) ?>">
+                                    <?php if ($part['state'] === 'met'): ?>
+                                        &#10003; <?= t('Inom tid') ?>
+                                    <?php elseif ($part['state'] === 'breached'): ?>
+                                        <?= t('Försenat {time}', ['time' => Sla::duration($part['left'])]) ?>
+                                    <?php elseif ($part['state'] === 'paused'): ?>
+                                        &#10074;&#10074; <?= t('Pausad, väntar på svar') ?>
+                                    <?php else: ?>
+                                        <?= t('{time} kvar', ['time' => Sla::duration($part['left'])]) ?>
+                                    <?php endif; ?>
+                                </span>
+                                <span class="muted small">
+                                    <?php if ($part['state'] === 'paused'): ?>
+                                        <?= t('Klockan står still tills användaren svarar') ?>
+                                    <?php else: ?>
+                                        <?= t('Mål') ?> <?= h(date('Y-m-d H:i', $part['due'])) ?>
+                                    <?php endif; ?>
+                                </span>
+                            </dd>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </dl>
             </div>
 

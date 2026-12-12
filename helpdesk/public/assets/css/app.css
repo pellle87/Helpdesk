@@ -4914,3 +4914,59 @@ fieldset.group-checks .hint {
     gap: 8px;
 }
 
+
+/* ------------------------------------------------------------
+   Svarstider (SLA)
+   ------------------------------------------------------------ */
+
+.sla-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.sla-kind {
+    font-weight: 400;
+    opacity: 0.8;
+}
+
+.sla-running  { background: var(--surface-2);   color: var(--text-muted);   border-color: var(--border); }
+.sla-warning  { background: var(--warning-bg);  color: var(--warning-text); }
+.sla-breached { background: var(--error-bg);    color: var(--error-text); }
+.sla-met      { background: var(--success-bg);  color: var(--success-text); }
+.sla-paused   { background: var(--info-bg);     color: var(--info-text); }
+
+.sla-detail {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.sla-targets input {
+    width: 90px;
+}
+
+.sla-targets td,
+.sla-targets th {
+    padding: 6px 10px 6px 0;
+}
+
+.sla-hours {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.sla-hours label {
+    display: block;
+}
+
+.sla-hours input {
+    width: 110px;
+}

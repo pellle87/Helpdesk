@@ -21,6 +21,7 @@ $filters['requesters'] = Access::reportScope($user);
 $export  = (string) ($_GET['export'] ?? '');
 $report  = Reports::build($filters);
 $s       = $report['summary'];
+$sla     = $report['sla'];
 
 /**
  * Tid i timmar som tal med en decimal (för Excel), eller tomt.
@@ -50,13 +51,17 @@ if ($export === 'xlsx') {
         [t('Klara inom 24 timmar (%)'), $s['within_24h_pct']],
         [t('Beställningar'), $s['orders']],
         [t('Inkomna via mail'), $s['via_email']],
+        ...($sla ? [
+            [t('Första svar inom mål'), Sla::rateText($sla['first'])],
+            [t('Löst inom mål'), Sla::rateText($sla['resolve'])],
+        ] : []),
         [t('Skapad'), date('Y-m-d H:i') . ' av ' . $user['name']],
     ], [38, 60]);
 
     $ticketRows = [[
         '#', t('Ämne'), t('Typ'), t('Kategori'), t('Prioritet'), t('Status'), t('Rapportör'), t('E-post'), t('Handläggare'),
         t('Källa'), t('Inskickat'), t('Första svar'), t('Klart'), t('Timmar till första svar'), t('Timmar till klart'),
-        t('Orsak'), t('Lösning'), t('Inlägg'),
+        t('Orsak'), t('Lösning'), t('Inlägg'), t('Första svar inom mål'), t('Löst inom mål'),
     ]];
 
     foreach ($report['tickets'] as $t) {
@@ -79,10 +84,30 @@ if ($export === 'xlsx') {
             resolution_label($t['resolution_code']),
             (string) $t['resolution_text'],
             (int) $t['comment_count'],
+            $sla && Sla::applies($t) ? Sla::stateText(Sla::status($t)['first']['state']) : '',
+            $sla && Sla::applies($t) ? Sla::stateText(Sla::status($t)['resolve']['state']) : '',
         ];
     }
 
-    $xlsx->addSheet(t('Ärenden'), $ticketRows, [7, 45, 12, 18, 10, 14, 20, 26, 18, 10, 16, 16, 16, 12, 12, 22, 50, 8]);
+    $xlsx->addSheet(t('Ärenden'), $ticketRows, [7, 45, 12, 18, 10, 14, 20, 26, 18, 10, 16, 16, 16, 12, 12, 22, 50, 8, 14, 14]);
+
+    if ($sla) {
+        $slaRows = [[t('Prioritet'), t('Första svar inom mål'), t('Första svar pågår'), t('Löst inom mål'), t('Lösning pågår')]];
+
+        foreach ($sla['priorities'] as $priority => $counts) {
+            $slaRows[] = [
+                priority_label($priority),
+                Sla::rateText($counts['first']),
+                $counts['first']['open'],
+                Sla::rateText($counts['resolve']),
+                $counts['resolve']['open'],
+            ];
+        }
+
+        $slaRows[] = [t('Totalt'), Sla::rateText($sla['first']), $sla['first']['open'], Sla::rateText($sla['resolve']), $sla['resolve']['open']];
+
+        $xlsx->addSheet(t('Svarstider'), $slaRows, [14, 22, 16, 22, 16]);
+    }
 
     $groupSheet = function (string $title, array $groups, string $label) use ($xlsx) {
         $rows = [[$label, t('Antal'), t('Klara'), t('Snittid till klart (timmar)')]];
@@ -138,6 +163,28 @@ if ($export === 'pdf') {
         [t('Snittid till första svar'), Reports::duration($s['avg_first_hours'])],
         [t('Klara inom 24 tim'), $s['within_24h_pct'] === null ? '–' : $s['within_24h_pct'] . ' %'],
     ]);
+
+    if ($sla) {
+        $pdf->heading(t('Svarstider (SLA)'));
+        $pdf->tiles([
+            [t('Första svar inom mål'), Sla::rate($sla['first']) === null ? '–' : Sla::rate($sla['first']) . ' %'],
+            [t('Löst inom mål'), Sla::rate($sla['resolve']) === null ? '–' : Sla::rate($sla['resolve']) . ' %'],
+        ]);
+        $pdf->table(
+            [t('Prioritet'), t('Första svar inom mål'), t('Pågår'), t('Löst inom mål'), t('Pågår')],
+            array_merge(
+                array_map(fn ($priority, $counts) => [
+                    priority_label($priority),
+                    Sla::rateText($counts['first']),
+                    $counts['first']['open'],
+                    Sla::rateText($counts['resolve']),
+                    $counts['resolve']['open'],
+                ], array_keys($sla['priorities']), $sla['priorities']),
+                [[t('Totalt'), Sla::rateText($sla['first']), $sla['first']['open'], Sla::rateText($sla['resolve']), $sla['resolve']['open']]]
+            ),
+            [120, 150, 70, 150, 70]
+        );
+    }
 
     // Två diagram bredvid varandra
     $toBars = fn (array $groups) => array_map(fn ($g) => [$g['name'], (int) $g['count']], array_slice($groups, 0, 10));
@@ -332,7 +379,47 @@ layout_header(t('Rapporter'), 'reports');
     <div class="stat"><span class="stat-value"><?= h(Reports::duration($s['avg_first_hours'])) ?></span><span class="stat-label"><?= t('Snittid till första svar') ?></span></div>
     <div class="stat"><span class="stat-value"><?= $s['within_24h_pct'] === null ? '–' : $s['within_24h_pct'] . ' %' ?></span><span class="stat-label"><?= t('Klara inom 24 tim') ?></span></div>
     <div class="stat"><span class="stat-value"><?= $s['orders'] ?></span><span class="stat-label"><?= t('Beställningar') ?></span></div>
+    <?php if ($sla): ?>
+        <div class="stat"><span class="stat-value"><?= Sla::rate($sla['first']) === null ? '–' : Sla::rate($sla['first']) . ' %' ?></span><span class="stat-label"><?= t('Första svar inom mål') ?></span></div>
+        <div class="stat"><span class="stat-value"><?= Sla::rate($sla['resolve']) === null ? '–' : Sla::rate($sla['resolve']) . ' %' ?></span><span class="stat-label"><?= t('Löst inom mål') ?></span></div>
+    <?php endif; ?>
 </div>
+
+<?php if ($sla): ?>
+    <div class="card table-wrap">
+        <h3><?= t('Svarstider (SLA)') ?></h3>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th><?= t('Prioritet') ?></th>
+                    <th><?= t('Första svar inom mål') ?></th>
+                    <th class="num"><?= t('Pågår') ?></th>
+                    <th><?= t('Löst inom mål') ?></th>
+                    <th class="num"><?= t('Pågår') ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($sla['priorities'] as $priority => $counts): ?>
+                    <tr>
+                        <td><?= priority_badge($priority) ?></td>
+                        <td><?= h(Sla::rateText($counts['first'])) ?></td>
+                        <td class="num"><?= (int) $counts['first']['open'] ?></td>
+                        <td><?= h(Sla::rateText($counts['resolve'])) ?></td>
+                        <td class="num"><?= (int) $counts['resolve']['open'] ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                <tr class="total-row">
+                    <td><strong><?= t('Totalt') ?></strong></td>
+                    <td><strong><?= h(Sla::rateText($sla['first'])) ?></strong></td>
+                    <td class="num"><?= (int) $sla['first']['open'] ?></td>
+                    <td><strong><?= h(Sla::rateText($sla['resolve'])) ?></strong></td>
+                    <td class="num"><?= (int) $sla['resolve']['open'] ?></td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="hint"><?= t('Ärenden som skickades in under perioden. Pågående som redan passerat målet räknas som missade.') ?></p>
+    </div>
+<?php endif; ?>
 
 <div class="card">
     <h3><?= t('Inskickade och klara över tid') ?></h3>

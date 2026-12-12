@@ -149,6 +149,7 @@ layout_header(t('Ärenden'), 'tickets');
         'subject'   => t('Ämne'),
         'status'    => t('Status'),
         'priority'  => t('Prioritet'),
+        'sla'       => t('Svarstid'),
         'category'  => t('Kategori'),
         'requester' => t('Rapportör'),
         'assignee'  => t('Handläggare'),
@@ -263,6 +264,8 @@ layout_header(t('Ärenden'), 'tickets');
                                 </td>
                             <?php elseif ($key === 'priority'): ?>
                                 <td class="col-badge<?= $hidden ?>" data-col="priority"><?= priority_badge($row['priority']) ?></td>
+                            <?php elseif ($key === 'sla'): ?>
+                                <td class="col-badge nowrap<?= $hidden ?>" data-col="sla" data-label="<?= t('Svarstid') ?>"><?= Sla::badge($row) ?></td>
                             <?php elseif ($key === 'category'): ?>
                                 <td class="col-meta<?= $hidden ?>" data-col="category" data-label="<?= t('Kategori') ?>">
                                     <?php if ($row['category_names']): ?>

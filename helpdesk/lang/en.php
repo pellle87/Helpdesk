@@ -140,6 +140,8 @@ return [
         => '. Write e.g. example.se or *.example.se.',
     '. Ta bort den ur texten först.'
         => '. Remove it from the text first.',
+    '0 = inget mål. Första svar är operatörens första publika svar eller lösningen. Medan ärendet väntar på svar från användaren, eller ligger som löst, står klockan för lösning still.'
+        => '0 = no target. The first response is the operator\'s first public reply or the resolution. While the ticket is waiting for a reply from the user, or is resolved, the resolution clock is stopped.',
     '0 = stäng aldrig automatiskt. Svarar användaren innan dess öppnas ärendet igen.
             Just nu finns'
         => '0 = never close automatically. If the user replies before then, the ticket is reopened. Right now there are',
@@ -793,6 +795,8 @@ return [
         => 'Gets the role',
     'Följ systemet'
         => 'Follow system',
+    'Följ upp svarstider för ärenden'
+        => 'Track response times for tickets',
     'För många felaktiga försök. Vänta en stund.'
         => 'Too many failed attempts. Please wait a moment.',
     'För många felaktiga koder. Vänta 15 minuter och logga in igen.'
@@ -821,8 +825,18 @@ return [
         => 'Last month',
     'Förra året'
         => 'Last year',
+    'Försenat'
+        => 'Overdue',
+    'Försenat {time}'
+        => 'Overdue {time}',
     'Första svar'
         => 'First response',
+    'Första svar (timmar)'
+        => 'First response (hours)',
+    'Första svar inom mål'
+        => 'First response on target',
+    'Första svar pågår'
+        => 'First response in progress',
     'Försök igen med misslyckade'
         => 'Retry failed',
     'Gata 1, 123 45 Ort'
@@ -903,6 +917,8 @@ return [
         => 'Could not find the server {host}.',
     'Hittades inte'
         => 'Not found',
+    'Hoppa över svenska helgdagar (även midsommar-, jul- och nyårsafton)'
+        => 'Skip Swedish public holidays (including Midsummer Eve, Christmas Eve and New Year\'s Eve)',
     'Hur lösta och stängda ärenden hanteras.'
         => 'How resolved and closed tickets are handled.',
     'Huvudfärg'
@@ -1033,6 +1049,8 @@ return [
         => 'Signing in took too long. Please sign in again.',
     'Inlägg'
         => 'Posts',
+    'Inom tid'
+        => 'On time',
     'Inskickade'
         => 'Submitted',
     'Inskickade och klara över tid'
@@ -1166,6 +1184,8 @@ return [
         => 'The client secret is stored in plain text in config.php. Paste it below and save, and it will be stored encrypted. Then remove the value from config.php.',
     'Klistra in hemlighetens Value'
         => 'Paste the secret\'s Value',
+    'Klockan står still tills användaren svarar'
+        => 'The clock is stopped until the user replies',
     'Kod'
         => 'Code',
     'Kod från appen'
@@ -1196,6 +1216,8 @@ return [
         => 'Account:',
     'Kontor (officeLocation)'
         => 'Office (officeLocation)',
+    'Kontorstiden måste sluta efter att den börjar.'
+        => 'Office hours must end after they start.',
     'Kontot tillhör inte rätt organisation.'
         => 'The account does not belong to the right organization.',
     'Kontot är avstängt i Microsoft 365.'
@@ -1406,10 +1428,16 @@ return [
         => 'Resolves on OK',
     'Lösning'
         => 'Resolution',
+    'Lösning (timmar)'
+        => 'Resolution (hours)',
+    'Lösning pågår'
+        => 'Resolution in progress',
     'Lösningen ska synas för användaren. Avmarkera intern anteckning.'
         => 'The resolution must be visible to the user. Uncheck internal note.',
     'Löst'
         => 'Resolved',
+    'Löst inom mål'
+        => 'Resolved on target',
     'Löst och stängt'
         => 'Resolved and closed',
     'Löste det inte problemet?'
@@ -1480,6 +1508,8 @@ return [
         => 'Failed emails are back in the queue.',
     'Mottagare'
         => 'Recipient',
+    'Mål'
+        => 'Target',
     'Mörkt'
         => 'Dark',
     'Namn'
@@ -1556,6 +1586,8 @@ return [
         => 'New ticket',
     'När det börjar'
         => 'When it starts',
+    'När du sparar räknas målen om för alla ärenden som inte är klara.'
+        => 'When you save, the targets are recalculated for all tickets that are not done.',
     'Närmaste chef'
         => 'Line manager',
     'Nästa bild'
@@ -1626,6 +1658,8 @@ return [
         => 'Operators can enter time and what was done on tickets',
     'Operatörer och administratörer'
         => 'Operators and administrators',
+    'Operatörer ser hur lång tid som är kvar i ärendelistan och på ärendet, och rapporterna visar hur stor andel som klarades. Beställningar räknas inte.'
+        => 'Operators see the time left in the ticket list and on the ticket, and the reports show the share that met the target. Orders are not counted.',
     'Ordningen på kategorierna på beställningssidan. Dra eller använd pilarna, och ändra namn direkt i listan. Kategorier utan artiklar kan tas bort.'
         => 'The order of the categories on the order page. Drag or use the arrows, and rename directly in the list. Categories without items can be deleted.',
     'Orsak'
@@ -1650,6 +1684,10 @@ return [
         => 'The passkey has been removed.',
     'Passkeys är avstängda.'
         => 'Passkeys are disabled.',
+    'Pausad'
+        => 'Paused',
+    'Pausad, väntar på svar'
+        => 'Paused, waiting for reply',
     'Per bolag'
         => 'Per company',
     'Per handläggare'
@@ -1705,6 +1743,8 @@ return [
     'På ('
         => 'On (',
     'Pågående'
+        => 'In progress',
+    'Pågår'
         => 'In progress',
     'Påminnelse'
         => 'Reminder',
@@ -1778,6 +1818,8 @@ return [
         => 'Label, e.g. Name',
     'Rubriken'
         => 'Heading',
+    'Räkna bara kontorstid (måndag–fredag)'
+        => 'Count office hours only (Monday–Friday)',
     'Röd'
         => 'Red',
     'SMTP-lösenordet ligger i klartext i config.php. Fyll i det nedan och spara, så lagras det krypterat.
@@ -2045,6 +2087,14 @@ return [
         => 'The response has already been used.',
     'Svaret ovan sparas som lösning och mailas till användaren.'
         => 'The reply above is saved as the resolution and emailed to the user.',
+    'Svarstid'
+        => 'Response time',
+    'Svarstider'
+        => 'Response times',
+    'Svarstider (SLA)'
+        => 'Response times (SLA)',
+    'Svarstiderna är sparade.'
+        => 'The response times have been saved.',
     'Synlig för användare (annars bara för operatörer)'
         => 'Visible to users (otherwise operators only)',
     'Systemet'
@@ -2524,6 +2574,8 @@ return [
         => 'edited {date}',
     'se medlemmarnas ärenden'
         => 'see the members\' tickets',
+    'senast'
+        => 'due',
     'september'
         => 'September',
     'sön'
@@ -2618,6 +2670,8 @@ return [
         => '{name} is too large (max {size}).',
     '{n} valda'
         => '{n} selected',
+    '{time} kvar'
+        => '{time} left',
     '{who} angav orsak: {new}'
         => '{who} set the reason: {new}',
     '{who} avvisade ärendet'
@@ -2708,6 +2762,8 @@ return [
         => 'Tickets and orders',
     'Ärenden per sida'
         => 'Tickets per page',
+    'Ärenden som skickades in under perioden. Pågående som redan passerat målet räknas som missade.'
+        => 'Tickets submitted during the period. Open tickets that have already passed the target count as missed.',
     'Ärendena skapas av ett eget konto med tokens namn. Kontot har inget lösenord och får inga mail.'
         => 'The tickets are created by a dedicated account with the token\'s name. The account has no password and gets no emails.',
     'Ärendenummer'
