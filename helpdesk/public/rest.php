@@ -25,7 +25,7 @@ header('Cache-Control: no-store');
  */
 function rest_auth_throttle(bool $failed): bool
 {
-    $file = sys_get_temp_dir() . '/helpdesk-api-' . md5((string) ($_SERVER['REMOTE_ADDR'] ?? '')) . '.json';
+    $file = sys_get_temp_dir() . '/helpdesk-api-' . md5(client_ip()) . '.json';
     $data = @json_decode((string) @file_get_contents($file), true);
     $now  = time();
     $list = array_values(array_filter(

@@ -59,44 +59,7 @@ class ApiTokens
      */
     public static function cleanIps(string $input): string
     {
-        $entries = preg_split('/[\s,;]+/', trim($input), -1, PREG_SPLIT_NO_EMPTY);
-        $clean   = [];
-
-        foreach ($entries as $entry) {
-            if (self::parseCidr($entry) === null) {
-                throw new InvalidArgumentException(t('Ogiltig adress: {value}', ['value' => mb_substr($entry, 0, 60)]));
-            }
-
-            $clean[] = $entry;
-        }
-
-        return implode("\n", array_unique($clean));
-    }
-
-    /**
-     * [binär adress, antal bitar] för "1.2.3.4", "10.0.0.0/8" eller "2001:db8::/32".
-     */
-    private static function parseCidr(string $entry): ?array
-    {
-        $parts = explode('/', $entry, 2);
-        $addr  = @inet_pton($parts[0]);
-
-        if ($addr === false) {
-            return null;
-        }
-
-        $max  = strlen($addr) * 8;
-        $bits = $max;
-
-        if (isset($parts[1])) {
-            if (!ctype_digit($parts[1]) || (int) $parts[1] > $max) {
-                return null;
-            }
-
-            $bits = (int) $parts[1];
-        }
-
-        return [$addr, $bits];
+        return ip_ranges_clean($input);
     }
 
     /**
@@ -106,43 +69,7 @@ class ApiTokens
     {
         $list = trim((string) ($token['allowed_ips'] ?? ''));
 
-        if ($list === '') {
-            return true;
-        }
-
-        $client = @inet_pton($ip);
-
-        if ($client === false) {
-            return false;
-        }
-
-        foreach (preg_split('/\s+/', $list, -1, PREG_SPLIT_NO_EMPTY) as $entry) {
-            $range = self::parseCidr($entry);
-
-            if ($range === null || strlen($range[0]) !== strlen($client)) {
-                continue;
-            }
-
-            [$net, $bits] = $range;
-            $bytes        = intdiv($bits, 8);
-            $rest         = $bits % 8;
-
-            if (substr($net, 0, $bytes) !== substr($client, 0, $bytes)) {
-                continue;
-            }
-
-            if ($rest === 0) {
-                return true;
-            }
-
-            $mask = (0xFF << (8 - $rest)) & 0xFF;
-
-            if ((ord($net[$bytes]) & $mask) === (ord($client[$bytes]) & $mask)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $list === '' || ip_in_ranges($ip, $list);
     }
 
     public static function all(): array
@@ -325,7 +252,7 @@ class ApiTokens
         }
 
         // Utgången token, eller anrop från en adress som inte är tillåten
-        if (self::isExpired($row) || !self::ipAllowed($row, (string) ($_SERVER['REMOTE_ADDR'] ?? ''))) {
+        if (self::isExpired($row) || !self::ipAllowed($row, client_ip())) {
             return null;
         }
 

@@ -20,7 +20,7 @@ class LoginThrottle
 
     public static function ip(): string
     {
-        return substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+        return client_ip();
     }
 
     public static function isBlocked(string $email): bool

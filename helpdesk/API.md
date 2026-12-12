@@ -1,7 +1,8 @@
 # Helpdesk REST API
 
 Tokens are created under **Administration → API**. Each token has its own permissions (scopes),
-optional allowed IP addresses (IP or CIDR) and an optional last valid day.
+optional allowed IP addresses (IP or CIDR) and an optional last valid day. Behind a reverse proxy, add the
+proxy under Administration → System → Reverse proxy so that the client's real address is checked.
 
 ## Calling the API
 

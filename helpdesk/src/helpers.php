@@ -532,3 +532,168 @@ function ticket_tag(int $ticketId): string
 {
     return '[Ärende #' . $ticketId . ']';
 }
+
+
+// -------------------------------------------------------------
+// Klientens IP-adress och IP-nät
+// -------------------------------------------------------------
+
+/**
+ * Privata nät, där en omvänd proxy oftast står.
+ */
+const PRIVATE_NETWORKS = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '127.0.0.0/8', 'fc00::/7', '::1'];
+
+/**
+ * [binär adress, antal bitar] för "1.2.3.4", "10.0.0.0/8" eller "2001:db8::/32". Null om ogiltig.
+ */
+function ip_parse_range(string $entry): ?array
+{
+    $parts = explode('/', trim($entry), 2);
+    $addr  = @inet_pton($parts[0]);
+
+    if ($addr === false) {
+        return null;
+    }
+
+    $max  = strlen($addr) * 8;
+    $bits = $max;
+
+    if (isset($parts[1])) {
+        if (!ctype_digit($parts[1]) || (int) $parts[1] > $max) {
+            return null;
+        }
+
+        $bits = (int) $parts[1];
+    }
+
+    return [$addr, $bits];
+}
+
+/**
+ * Lista med adresser och nät från text (rader, mellanslag, komma eller semikolon).
+ */
+function ip_range_list(string $text): array
+{
+    return preg_split('/[\s,;]+/', trim($text), -1, PREG_SPLIT_NO_EMPTY);
+}
+
+/**
+ * Kontrollera och städa en lista med adresser och nät. Ett per rad.
+ *
+ * @throws InvalidArgumentException för ogiltiga värden
+ */
+function ip_ranges_clean(string $text): string
+{
+    $clean = [];
+
+    foreach (ip_range_list($text) as $entry) {
+        if (ip_parse_range($entry) === null) {
+            throw new InvalidArgumentException(t('Ogiltig adress: {value}', ['value' => mb_substr($entry, 0, 60)]));
+        }
+
+        $clean[] = $entry;
+    }
+
+    return implode("\n", array_unique($clean));
+}
+
+/**
+ * Ligger $ip i något av näten?
+ */
+function ip_in_ranges(string $ip, array|string $ranges): bool
+{
+    $client = @inet_pton(trim($ip));
+
+    if ($client === false) {
+        return false;
+    }
+
+    foreach (is_array($ranges) ? $ranges : ip_range_list($ranges) as $entry) {
+        $range = ip_parse_range($entry);
+
+        if ($range === null || strlen($range[0]) !== strlen($client)) {
+            continue;
+        }
+
+        [$net, $bits] = $range;
+        $bytes        = intdiv($bits, 8);
+        $rest         = $bits % 8;
+
+        if (substr($net, 0, $bytes) !== substr($client, 0, $bytes)) {
+            continue;
+        }
+
+        if ($rest === 0) {
+            return true;
+        }
+
+        $mask = (0xFF << (8 - $rest)) & 0xFF;
+
+        if ((ord($net[$bytes]) & $mask) === (ord($client[$bytes]) & $mask)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Betrodda proxyservrar (Administration → System).
+ */
+function trusted_proxies(): string
+{
+    try {
+        return (string) DB::getSetting('trusted_proxies');
+    } catch (Throwable $e) {
+        return '';
+    }
+}
+
+/**
+ * Klientens riktiga IP-adress.
+ *
+ * Kommer anropet från en betrodd proxy läses X-Forwarded-For (eller X-Real-IP)
+ * bakifrån: den första adressen som inte själv är en betrodd proxy är klienten.
+ * Från alla andra adresser används anslutningens adress, så att ingen kan
+ * förfalska sin adress med en egen rubrik.
+ */
+function client_ip(): string
+{
+    static $ip = null;
+
+    if ($ip !== null) {
+        return $ip;
+    }
+
+    $remote  = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $trusted = ip_range_list(trusted_proxies());
+    $ip      = $remote;
+
+    if (!$trusted || !ip_in_ranges($remote, $trusted)) {
+        return $ip = substr($ip, 0, 45);
+    }
+
+    $chain = array_map('trim', explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '')));
+
+    if ($chain === [''] && !empty($_SERVER['HTTP_X_REAL_IP'])) {
+        $chain = [trim((string) $_SERVER['HTTP_X_REAL_IP'])];
+    }
+
+    foreach (array_reverse($chain) as $hop) {
+        // Port eller hakparenteser kan följa med: "1.2.3.4:5678", "[2001:db8::1]"
+        $hop = preg_replace('/^\[(.+)\](:\d+)?$/', '$1', $hop);
+        $hop = preg_replace('/^(\d+\.\d+\.\d+\.\d+):\d+$/', '$1', $hop);
+
+        if (!filter_var($hop, FILTER_VALIDATE_IP)) {
+            break;
+        }
+
+        $ip = $hop;
+
+        if (!ip_in_ranges($hop, $trusted)) {
+            break;
+        }
+    }
+
+    return $ip = substr($ip, 0, 45);
+}

@@ -51,6 +51,24 @@ if (is_post()) {
         redirect('admin/system.php');
     }
 
+    // Omvänd proxy: vilka adresser som får ange klientens adress i X-Forwarded-For
+    if ($action === 'proxies') {
+        $text = (string) ($_POST['trusted_proxies'] ?? '');
+
+        if (($_POST['preset'] ?? '') === 'private') {
+            $text .= "\n" . implode("\n", PRIVATE_NETWORKS);
+        }
+
+        try {
+            DB::setSetting('trusted_proxies', ip_ranges_clean($text));
+            flash('success', t('Proxyinställningen är sparad.'));
+        } catch (InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+
+        redirect('admin/system.php');
+    }
+
     // Standardspråk för alla som inte valt eget språk på sin profil
     if ($action === 'language') {
         $language = (string) ($_POST['language'] ?? 'sv');
@@ -364,6 +382,36 @@ admin_nav('system');
             </div>
             <p class="hint"><?= t('Inställningarna för utskick och hämtning finns under') ?> <a href="<?= h(url('admin/mail.php')) ?>"><?= t('E-post') ?></a>.</p>
         </div>
+
+        <form method="post" class="card form proxy-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="proxies">
+
+            <h3><?= t('Omvänd proxy') ?></h3>
+            <p class="hint"><?= t('Står helpdesken bakom en omvänd proxy (t.ex. nginx, Traefik, HAProxy eller Cloudflare) anger du proxyns adress här. Då läses användarens riktiga adress från X-Forwarded-For. Den används för inloggningsspärrar, sessioner och tillåtna adresser för API-nycklar.') ?></p>
+
+            <?php if (getenv('HELPDESK_CONTAINER')): ?>
+                <p class="hint"><?= t('Containern litar redan på proxyservrar i privata nät. Ange bara proxyservrar med publika adresser här, t.ex. Cloudflare.') ?></p>
+            <?php endif; ?>
+
+            <label for="trusted_proxies"><?= t('Betrodda proxyservrar') ?></label>
+            <textarea id="trusted_proxies" name="trusted_proxies" rows="3" placeholder="192.168.1.10&#10;10.0.0.0/8"><?= h(trusted_proxies()) ?></textarea>
+            <p class="hint"><?= t('En IP-adress eller ett nät (CIDR) per rad. Tomt = ingen proxy, anslutningens adress används.') ?></p>
+
+            <dl class="details proxy-diagnostics">
+                <dt><?= t('Anslutningen kommer från') ?></dt>
+                <dd><code><?= h((string) ($_SERVER['REMOTE_ADDR'] ?? '')) ?></code></dd>
+                <dt>X-Forwarded-For</dt>
+                <dd><code><?= h(mb_substr((string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '–'), 0, 300)) ?></code></dd>
+                <dt><?= t('Din adress enligt helpdesken') ?></dt>
+                <dd><strong><code><?= h(client_ip()) ?></code></strong></dd>
+            </dl>
+
+            <div class="form-actions">
+                <button type="submit" name="preset" value="private" class="btn"><?= t('Lägg till privata nät') ?></button>
+                <button type="submit" class="btn btn-primary"><?= t('Spara') ?></button>
+            </div>
+        </form>
 
         <form method="post" class="card form mfa-form">
             <?= csrf_field() ?>

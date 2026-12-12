@@ -213,7 +213,7 @@ class Sessions
 
     private static function ip(): string
     {
-        return substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+        return client_ip();
     }
 
     private static function userAgent(): string

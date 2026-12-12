@@ -291,6 +291,8 @@ return [
         => 'The connection works. Helpdesk got a token from Microsoft.',
     'Anslutningen fungerar. {count} olästa mail väntar.'
         => 'The connection works. {count} unread emails are waiting.',
+    'Anslutningen kommer från'
+        => 'The connection comes from',
     'Anslutningen misslyckades: '
         => 'The connection failed: ',
     'Anställda'
@@ -537,6 +539,8 @@ return [
         => 'Order for',
     'Beställs till: '
         => 'Order for: ',
+    'Betrodda proxyservrar'
+        => 'Trusted proxies',
     'Bifoga filer: dra hit, klicka eller klistra in en bild.'
         => 'Attach files: drag here, click or paste an image.',
     'Bilagan hittades inte.'
@@ -627,6 +631,8 @@ return [
         => 'The managers see the employees\' tickets',
     'Client-ID ser inte ut som ett giltigt id från Fortnox.'
         => 'The Client ID does not look like a valid Fortnox ID.',
+    'Containern litar redan på proxyservrar i privata nät. Ange bara proxyservrar med publika adresser här, t.ex. Cloudflare.'
+        => 'The container already trusts proxies on private networks. Only enter proxies with public addresses here, e.g. Cloudflare.',
     'Credential-id stämmer inte.'
         => 'Credential id does not match.',
     'Cron har inte kört de senaste minuterna och sidvisningar är avstängda.'
@@ -686,6 +692,8 @@ return [
         => 'Details are in PHP\'s error log. Set {setting} to true in config.php to show them here.',
     'Detta kvartal'
         => 'This quarter',
+    'Din adress enligt helpdesken'
+        => 'Your address according to the helpdesk',
     'Din beställning'
         => 'Your order',
     'Din beställning #{id} är godkänd av {name}'
@@ -790,6 +798,8 @@ return [
         => 'Or',
     'En IP-adress eller ett nät (CIDR) per rad. Tomt = alla adresser.'
         => 'One IP address or network (CIDR) per line. Empty = all addresses.',
+    'En IP-adress eller ett nät (CIDR) per rad. Tomt = ingen proxy, anslutningens adress används.'
+        => 'One IP address or network (CIDR) per line. Empty = no proxy, the connection\'s address is used.',
     'En annan körning pågår, avbryter.'
         => 'Another run is in progress, stopping.',
     'En användare kan inte vara sin egen chef.'
@@ -1698,6 +1708,8 @@ return [
         => 'Add column',
     'Lägg till passkey'
         => 'Add passkey',
+    'Lägg till privata nät'
+        => 'Add private networks',
     'Lägg till rad'
         => 'Add row',
     'Lägg till tid'
@@ -2084,6 +2096,8 @@ return [
         => 'Redirect URI',
     'Omdirigerings-URI (lägg in under Authentication → Web i app-registreringen)'
         => 'Redirect URI (add under Authentication → Web in the app registration)',
+    'Omvänd proxy'
+        => 'Reverse proxy',
     'Operatör'
         => 'Operator',
     'Operatörer'
@@ -2184,6 +2198,8 @@ return [
         => 'Application (client) ID',
     'Program-id (client) ska vara ett GUID.'
         => 'The application (client) ID must be a GUID.',
+    'Proxyinställningen är sparad.'
+        => 'The proxy setting has been saved.',
     'Punkten hittades inte.'
         => 'The item was not found.',
     'Punktlista'
@@ -2635,6 +2651,8 @@ return [
         => 'Closed automatically after {days} reminders without a reply.',
     'Stängt'
         => 'Closed',
+    'Står helpdesken bakom en omvänd proxy (t.ex. nginx, Traefik, HAProxy eller Cloudflare) anger du proxyns adress här. Då läses användarens riktiga adress från X-Forwarded-For. Den används för inloggningsspärrar, sessioner och tillåtna adresser för API-nycklar.'
+        => 'If the helpdesk is behind a reverse proxy (e.g. nginx, Traefik, HAProxy or Cloudflare), enter the proxy\'s address here. The user\'s real address is then read from X-Forwarded-For. It is used for login lockouts, sessions and allowed addresses for API keys.',
     'Support enligt tidrapport {from} – {to}'
         => 'Support according to time report {from} – {to}',
     'Svaret har redan använts.'

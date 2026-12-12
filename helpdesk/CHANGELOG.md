@@ -2,6 +2,13 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.98
+
+- **Real client address behind a reverse proxy.** New setting under Administration → System → Reverse proxy: list the trusted proxies (IP or CIDR), or add all private networks with one click. Requests from a trusted proxy take the client address from `X-Forwarded-For` (or `X-Real-IP`), read from the right so that addresses a client adds itself are ignored. Requests from any other address cannot change their address with a header.
+- The client address is used for login lockouts, the session list, API rate limits and the allowed addresses of API tokens.
+- The card shows the connection address, `X-Forwarded-For` and the address the helpdesk uses, so the setting is easy to check.
+- The Docker image still trusts proxies on private networks by default; the setting is for proxies with public addresses (e.g. Cloudflare) and for installations without the container.
+
 ## 0.97
 
 - **General REST API** (`rest.php`) for other systems, documented in `API.md` and on Administration → API:
