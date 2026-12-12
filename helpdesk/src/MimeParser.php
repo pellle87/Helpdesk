@@ -37,7 +37,18 @@ class MimeParser
             'body'           => $text,
             'attachments'    => $state['attachments'],
             'auto_submitted' => self::isAutomatic($headers),
+            'references'     => self::messageIds(($headers['in-reply-to'] ?? '') . ' ' . ($headers['references'] ?? '')),
         ];
+    }
+
+    /**
+     * Message-ID:n i In-Reply-To och References, senaste först.
+     */
+    public static function messageIds(string $value): array
+    {
+        preg_match_all('/<[^<>\s]{1,250}>/', $value, $m);
+
+        return array_slice(array_reverse(array_values(array_unique($m[0]))), 0, 50);
     }
 
     /**

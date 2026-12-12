@@ -134,6 +134,7 @@ class MailSources
             'cc'          => $parsed['cc'],
             'auto'        => $parsed['auto_submitted'],
             'files'       => $parsed['attachments'],
+            'references'  => $parsed['references'],
         ];
     }
 }
@@ -161,7 +162,7 @@ class GraphMailSource implements MailSource
             '$filter'  => 'receivedDateTime ge 1900-01-01T00:00:00Z and isRead eq false',
             '$orderby' => 'receivedDateTime asc',
             '$top'     => $limit,
-            '$select'  => 'id,subject,from,body,uniqueBody,internetMessageId,hasAttachments,ccRecipients,toRecipients',
+            '$select'  => 'id,subject,from,body,uniqueBody,internetMessageId,hasAttachments,ccRecipients,toRecipients,internetMessageHeaders',
         ]);
 
         $result = Graph::call(
@@ -188,10 +189,27 @@ class GraphMailSource implements MailSource
                 ], $message['ccRecipients'] ?? []),
                 'auto'        => false,
                 'has_files'   => !empty($message['hasAttachments']),
+                'references'  => self::threadIds($message['internetMessageHeaders'] ?? []),
             ];
         }
 
         return $messages;
+    }
+
+    /**
+     * In-Reply-To och References ur Graphs rubriklista.
+     */
+    private static function threadIds(array $headers): array
+    {
+        $value = '';
+
+        foreach ($headers as $header) {
+            if (in_array(strtolower((string) ($header['name'] ?? '')), ['in-reply-to', 'references'], true)) {
+                $value .= ' ' . (string) ($header['value'] ?? '');
+            }
+        }
+
+        return MimeParser::messageIds($value);
     }
 
     public function pending(): int

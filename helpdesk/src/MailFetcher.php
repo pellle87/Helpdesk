@@ -79,7 +79,9 @@ class MailFetcher
         }
 
         // Svar på befintligt ärende?
-        $ticketId = $this->findTicketId($subject);
+        // Ärendenumret i ämnet ([Ärende #123]), oavsett hur många SV:/RE: som står före.
+        // Annars: svar i samma mailtråd som ett tidigare hämtat mail.
+        $ticketId = $this->findTicketId($subject) ?? $this->findTicketByThread($message['references'] ?? []);
         $ticket   = $ticketId ? Tickets::find($ticketId) : null;
 
         if ($ticket && $ticket['status'] === 'closed') {
@@ -128,6 +130,8 @@ class MailFetcher
      */
     private function createTicket(array $sender, string $subject, array $message): void
     {
+        $subject = self::cleanSubject($subject);
+
         $body = trim(self::normalizeText($message['body']));
 
         if ($body === '') {
@@ -238,6 +242,36 @@ class MailFetcher
         );
     }
 
+    /**
+     * "SV: SV: RE: Skrivaren" => "Skrivaren". Svars- och vidarebefordringsprefix på flera språk.
+     */
+    public static function cleanSubject(string $subject): string
+    {
+        $clean = preg_replace('/^\s*((sv|re|vb|fw|fwd|aw|wg|vs|tr|antw|rif|res)(\[\d+\])?\s*:\s*)+/iu', '', $subject);
+        $clean = trim((string) $clean);
+
+        return $clean !== '' ? $clean : $subject;
+    }
+
+    /**
+     * Ärende för ett tidigare hämtat mail i samma tråd (In-Reply-To/References).
+     */
+    private function findTicketByThread(array $references): ?int
+    {
+        if (!$references) {
+            return null;
+        }
+
+        $ticketId = DB::value(
+            'SELECT ticket_id FROM processed_mail
+             WHERE ticket_id IS NOT NULL AND internet_message_id IN (' . implode(',', array_fill(0, count($references), '?')) . ')
+             ORDER BY id DESC LIMIT 1',
+            array_values($references)
+        );
+
+        return $ticketId ? Tickets::resolveMerged((int) $ticketId) : null;
+    }
+
     private function findTicketId(string $subject): ?int
     {
         if (preg_match('/\[(?:Ärende|Arende|Ticket)\s*#(\d+)\]/iu', $subject, $m)) {
@@ -280,7 +314,7 @@ class MailFetcher
             '/^-{2,}\s*(Original Message|Ursprungligt meddelande|Originalmeddelande)/iu',
             '/^_{5,}/u',
             '/^(From|Från|Von):\s/iu',
-            '/^(On|Den)\s.+(wrote|skrev):\s*$/iu',
+            '/^(On|Den|Am|Le)\s.+\b(wrote|skrev|schrieb|a écrit)\b.*:\s*$/iu',
             '/^>/u',
         ];
 

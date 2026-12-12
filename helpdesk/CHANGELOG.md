@@ -2,6 +2,12 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.89
+
+- Replies in an email thread now end up in the right ticket even without "[Ticket #123]" in the subject, for example when someone replies in their own original thread. The helpdesk uses the thread headers In-Reply-To and References, which works for IMAP, POP3 and Microsoft 365. The sender must still be allowed to see the ticket. Otherwise a new ticket is created.
+- Reply and forward prefixes such as "SV: SV: RE: AW: VB:" are removed from the subject of new tickets. A ticket number in the subject is still found however many prefixes come before it.
+- More quote lines are recognised and removed from replies, such as Gmail's "Den lör 12 dec. 2026 kl 14:00 skrev Per <…>:" and the English and German equivalents.
+
 ## 0.88
 
 - You can now choose how often mail is fetched: every minute, every 2, 5, 10, 15 or 30 minutes, or every hour. The setting is under Administration → Email and applies to IMAP, POP3 and Microsoft 365. "Save and fetch mail now" still fetches straight away.
