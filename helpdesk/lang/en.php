@@ -317,6 +317,8 @@ return [
         => 'The user enters name and email and gets an email with a link to choose a password. Without the link the account cannot be used.',
     'Användaren bekräftade inte.'
         => 'The user did not confirm.',
+    'Användaren får sin bekräftelse när ärendet skapas.'
+        => 'The user gets their confirmation when the ticket is created.',
     'Användaren hittades inte i Entra ID.'
         => 'The user was not found in Entra ID.',
     'Användaren hittades inte.'
@@ -1109,6 +1111,8 @@ return [
         => 'None (25)',
     'Ingen ansvarig'
         => 'No owner',
+    'Ingen beskrivning.'
+        => 'No description.',
     'Ingen bild'
         => 'No image',
     'Ingen färg'
@@ -1231,6 +1235,8 @@ return [
         => 'Yes',
     'Jag'
         => 'Me',
+    'Jag ({name})'
+        => 'Me ({name})',
     'Kalender'
         => 'Calendar',
     'Kan inte läsa '
@@ -1632,8 +1638,6 @@ return [
         => 'Email',
     'Mail skickas via Microsoft 365 (Graph). Byt till SMTP under Administration → E-post, annars skickas inga mail.'
         => 'Mail is sent via Microsoft 365 (Graph). Switch to SMTP under Administration → Email, otherwise no mail is sent.',
-    'Mail: '
-        => 'Mail:  ',
     'Mailet är för stort för att hämtas.'
         => 'The email is too large to fetch.',
     'Mailhämtning'
@@ -2725,6 +2729,8 @@ return [
         => 'Show "Sign in with Microsoft 365" on the sign-in page',
     'Visa loggan i menyn i stället för ikonen och namnet'
         => 'Show the logo in the menu instead of the icon and name',
+    'Visa ärende #{id}'
+        => 'Show ticket #{id}',
     'Visa ärendet'
         => 'View ticket',
     'Visas bakom inloggningsrutan. Saknas den används bakgrunden för sidorna.'
@@ -3228,6 +3234,8 @@ return [
         => 'Open the time report',
     'Öppna vid periodens slut'
         => 'Open at end of period',
+    'Öppna ärendesidan'
+        => 'Open the ticket page',
     'Över tid'
         => 'Over time',
     'Översikt'

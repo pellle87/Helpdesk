@@ -83,13 +83,15 @@ class Inbox
      *
      * @param int[]|null  $categoryIds Kategorier att sätta, null = lämna som de är
      * @param string|null $priority    Prioritet att sätta, null = lämna som den är
+     * @param int|null    $assigneeId  Handläggare (operatör), null = ingen
      */
     public static function accept(
         int $ticketId,
         int $operatorId,
         bool $assignToSelf = false,
         ?array $categoryIds = null,
-        ?string $priority = null
+        ?string $priority = null,
+        ?int $assigneeId = null
     ): bool {
         $ticket = Tickets::find($ticketId);
 
@@ -109,7 +111,16 @@ class Inbox
         }
 
         if ($assignToSelf) {
-            Tickets::setField($ticketId, 'assigned_to', $operatorId, $operatorId);
+            $assigneeId = $operatorId;
+        }
+
+        if ($assigneeId !== null && $assigneeId > 0) {
+            $assignee = Users::find($assigneeId);
+
+            // Bara aktiva operatörer och administratörer kan bli handläggare
+            if ($assignee && (int) $assignee['is_active'] === 1 && Auth::isOperator($assignee)) {
+                Tickets::setField($ticketId, 'assigned_to', $assigneeId, $operatorId);
+            }
         }
 
         $description = Tickets::description($ticketId);

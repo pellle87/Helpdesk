@@ -2,6 +2,12 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.91
+
+- Inbox: click a ticket to see it in full, as it looks on the ticket page, with formatting, images and attachments. Next to it you choose categories, priority and handler, then create or reject the ticket straight away. "Create and take the ticket" opens the same view with yourself chosen as handler.
+- The handler can be any active operator, not just yourself.
+- Ctrl/Cmd-click on the subject still opens the ticket page.
+
 ## 0.90
 
 - Background jobs no longer need cron. The jobs are fetching email, the mail queue, reminders, waiting for reply, automatic closing, clean-up and the version check. Like Nextcloud's AJAX mode, each page view sends a small request in the background when it is time, at most once a minute. Nobody has to wait for it, and pages that stay open check again every minute.

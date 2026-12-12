@@ -143,7 +143,7 @@ class BackgroundJobs
 
                 MailSources::markRun($now);
 
-                return array_map(fn ($line) => t('Mail: ') . $line, (new MailFetcher())->run());
+                return array_map(fn ($line) => t('Mail') . ': ' . $line, (new MailFetcher())->run());
             },
 
             t('namnuppdatering') => function (int $now) {

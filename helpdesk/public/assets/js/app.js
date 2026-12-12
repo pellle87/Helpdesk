@@ -3789,10 +3789,101 @@
     var inboxAcceptDialog = document.getElementById('inbox-accept-dialog');
     var $inboxAcceptButton = null;
 
+    // ------------------------------------------------------------------
+    // Inkorgen: hela ärendet i en ruta, med kategori, prioritet och handläggare
+    // ------------------------------------------------------------------
+    var inboxViewDialog = document.getElementById('inbox-view-dialog');
+    var $inboxViewItem  = null;
+
+    function openInboxView($item, assignToMe) {
+        var $actions   = $item.find('.inbox-actions');
+        var $form      = $('#inbox-view-form');
+        var categories = String($actions.data('categories') || '').split(',');
+        var ticketId   = $item.data('ticket');
+        var template   = $item.find('template.inbox-view-content').get(0);
+
+        $inboxViewItem = $item;
+
+        $('.inbox-view-main').empty().append(document.importNode(template.content, true));
+
+        // Bildvisaren ligger under rutan, så bilder öppnas i en ny flik här
+        $('.inbox-view-main a.lightbox').removeClass('lightbox').attr({ target: '_blank', rel: 'noopener' });
+
+        $form[0].reset();
+        $form.find('input[name=ticket_id]').val(ticketId);
+        $form.find('select[name=priority]').val($actions.data('priority') || 'normal');
+        $form.find('select[name=assignee_id]').val(
+            assignToMe ? $form.find('select[name=assignee_id] option').eq(1).val() : String($actions.data('assignee') || '0') === '0' ? '' : String($actions.data('assignee'))
+        );
+        $form.find('input[name="category_ids[]"]').each(function () {
+            this.checked = categories.indexOf(this.value) !== -1;
+        });
+        $form.find('.inbox-view-open').attr('href', baseUrl + '/ticket.php?id=' + encodeURIComponent(ticketId));
+
+        inboxViewDialog.showModal();
+        $('.inbox-view-main').scrollTop(0);
+    }
+
+    if (inboxViewDialog) {
+        // Klick på ärendet (men inte på knapparna) öppnar rutan
+        $(document).on('click', '.inbox-item', function (e) {
+            if ($(e.target).closest('button, .inbox-actions, a:not(.inbox-subject)').length) {
+                return;
+            }
+
+            // Ctrl/Cmd-klick på rubriken öppnar ärendesidan som vanligt
+            if ($(e.target).closest('.inbox-subject').length && (e.ctrlKey || e.metaKey || e.shiftKey)) {
+                return;
+            }
+
+            e.preventDefault();
+            openInboxView($(this), false);
+        });
+
+        $(document).on('keydown', '.inbox-item', function (e) {
+            if ((e.key === 'Enter' || e.key === ' ') && e.target === this) {
+                e.preventDefault();
+                openInboxView($(this), false);
+            }
+        });
+
+        $(document).on('click', '.inbox-view-close', function () {
+            inboxViewDialog.close();
+        });
+
+        $(document).on('click', '.inbox-view-reject', function () {
+            var $item = $inboxViewItem;
+
+            inboxViewDialog.close();
+            $item.find('.inbox-reject').trigger('click');
+        });
+
+        $('#inbox-view-form').on('submit', function (e) {
+            e.preventDefault();
+
+            var $form = $(this);
+
+            $form.find('button').prop('disabled', true);
+
+            api('inbox_accept', $form.serialize()).done(function (res) {
+                inboxViewDialog.close();
+                inboxDone($inboxViewItem.find('.inbox-accept').first(), res);
+            }).always(function () {
+                $form.find('button').prop('disabled', false);
+            });
+        });
+    }
+
     // Skapa ärende: operatören väljer kategori och prioritet i en dialog först
     $(document).on('click', '.inbox-accept', function () {
         var $button  = $(this);
         var $actions = $button.closest('.inbox-actions');
+
+        // På inkorgen öppnas hela ärendet i rutan
+        if (inboxViewDialog && $button.closest('.inbox-item').length) {
+            openInboxView($button.closest('.inbox-item'), !!$button.data('assign'));
+            return;
+        }
 
         if (!inboxAcceptDialog) {
             $actions.find('button').prop('disabled', true);

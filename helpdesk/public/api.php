@@ -318,7 +318,8 @@ try {
                 (int) $user['id'],
                 !empty($_POST['assign']),
                 $acceptCategories,
-                $acceptPriority
+                $acceptPriority,
+                !empty($_POST['assignee_id']) ? (int) $_POST['assignee_id'] : null
             );
 
             if (!$accepted) {

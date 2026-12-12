@@ -5386,3 +5386,98 @@ fieldset.group-checks .hint {
     background: var(--error-bg);
     color: var(--error-text);
 }
+
+/* ------------------------------------------------------------
+   Inkorgen: hela ärendet i en ruta
+   ------------------------------------------------------------ */
+
+.inbox-item {
+    cursor: pointer;
+}
+
+.inbox-item:hover {
+    border-color: var(--primary);
+}
+
+.inbox-item:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.dialog.dialog-wide {
+    width: min(1100px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    padding: 0;
+    overflow: hidden;
+}
+
+.inbox-view {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    max-height: calc(100vh - 50px);
+}
+
+.inbox-view-main {
+    padding: 22px 24px;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.inbox-view-head h2 {
+    margin: 0 0 4px;
+    font-size: 1.3rem;
+}
+
+.inbox-view-head {
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.inbox-view-body img {
+    max-width: 100%;
+    height: auto;
+}
+
+.inbox-view-side {
+    padding: 22px 20px;
+    border-left: 1px solid var(--border);
+    background: var(--surface-2);
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.inbox-view-side .inbox-accept-categories {
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.inbox-view-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.inbox-view-actions .btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+}
+
+@media (max-width: 760px) {
+    .inbox-view {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+    }
+
+    .inbox-view-main,
+    .inbox-view-side {
+        overflow: visible;
+    }
+
+    .inbox-view-side {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+    }
+}
