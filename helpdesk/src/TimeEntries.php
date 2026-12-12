@@ -13,7 +13,7 @@ class TimeEntries
 
     public static function enabled(): bool
     {
-        return DB::getSetting('time_tracking_enabled') !== '0';
+        return Modules::enabled('time');
     }
 
     /**

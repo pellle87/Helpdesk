@@ -6,6 +6,14 @@ require __DIR__ . '/../src/bootstrap.php';
 
 $user = Auth::requireLogin();
 
+if (!Modules::enabled('catalog')) {
+    http_response_code(404);
+    layout_header(t('Beställ'), 'order');
+    echo '<div class="card empty"><p>' . h(t('Beställningar används inte.')) . '</p></div>';
+    layout_footer();
+    exit;
+}
+
 if (!Access::can($user, 'order')) {
     http_response_code(403);
     layout_header(t('Beställ'), 'order');

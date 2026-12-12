@@ -189,8 +189,16 @@ return [
         => 'Active {when}',
     'Aktiva'
         => 'Active',
+    'Aktivera Fortnox, koppla och välj en artikel för tid under Administration → Moduler → Fortnox först.'
+        => 'Activate Fortnox, connect and choose an article for time under Administration → Modules → Fortnox first.',
+    'Aktivera de delar ni använder. En avaktiverad modul syns inte någonstans i helpdesken, men data finns kvar.'
+        => 'Activate the parts you use. A deactivated module is not shown anywhere in the helpdesk, but its data is kept.',
     'Aktivera ditt konto - {app}'
         => 'Activate your account - {app}',
+    'Aktivera {module}'
+        => 'Activate {module}',
+    'Aktiverad'
+        => 'Activated',
     'Aktivering'
         => 'Activation',
     'Aktivt konto'
@@ -289,6 +297,8 @@ return [
         => 'Use a Helpdesk_x.xx.zip from GitHub. A backup is taken before the files are replaced.',
     'Användare'
         => 'Users',
+    'Användare beställer artiklar, till exempel hårdvara och licenser, från en katalog. Beställningen blir ett ärende.'
+        => 'Users order items, such as hardware and licences, from a catalogue. The order becomes a ticket.',
     'Användare med rollen Chef, Operatör eller Administratör. Vad chefen får göra ställs in under Administration > Grupper.'
         => 'Users with the role Manager, Operator or Administrator. What the manager may do is set under Administration > Groups.',
     'Användare med rollen Chef, Operatör eller Administratör. Vad chefen får göra ställs in under Administration > Grupper/bolag.'
@@ -353,6 +363,8 @@ return [
         => 'Off',
     'Av: bara personer som redan finns under Användare kan logga in.'
         => 'Off: only people who already exist under Users can sign in.',
+    'Avaktiverad'
+        => 'Deactivated',
     'Avbryt'
         => 'Cancel',
     'Avbryt och logga in på annat sätt'
@@ -455,6 +467,8 @@ return [
         => 'Order: ',
     'Beställningar'
         => 'Orders',
+    'Beställningar används inte.'
+        => 'Orders are not used.',
     'Beställningar kan inte slås ihop med andra ärenden.'
         => 'Orders cannot be merged with other tickets.',
     'Beställningar måste godkännas av chefen'
@@ -1310,6 +1324,8 @@ return [
         => 'The links between companies and customers have been saved.',
     'Kopplingen till Fortnox har gått ut. Koppla igen under Administration → Fortnox.'
         => 'The connection to Fortnox has expired. Connect again under Administration → Fortnox.',
+    'Kopplingen till Fortnox har gått ut. Koppla igen under Administration → Moduler → Fortnox.'
+        => 'The connection to Fortnox has expired. Connect again under Administration → Modules → Fortnox.',
     'Kopplingen till Fortnox kunde inte verifieras. Försök igen.'
         => 'The connection to Fortnox could not be verified. Try again.',
     'Kopplingen till Fortnox är borttagen.'
@@ -1326,6 +1342,8 @@ return [
         => 'Encryption key',
     'Kryssa i'
         => 'Tick',
+    'Kräver modulen {module}, som är avaktiverad.'
+        => 'Requires the module {module}, which is deactivated.',
     'Kräver programbehörigheten'
         => 'Requires the application permission',
     'Kräver text'
@@ -1600,10 +1618,20 @@ return [
         => 'Failed',
     'Misslyckade mail är tillbaka i kön.'
         => 'Failed emails are back in the queue.',
+    'Modulen är aktiverad.'
+        => 'The module has been activated.',
+    'Modulen är avaktiverad.'
+        => 'The module has been deactivated.',
+    'Moduler'
+        => 'Modules',
     'Mottagare'
         => 'Recipient',
     'Mål'
         => 'Target',
+    'Mål för första svar och lösning per prioritet. Tid kvar visas i ärendelistan och utfallet i rapporterna.'
+        => 'Targets for first response and resolution per priority. The time left is shown in the ticket list and the results in the reports.',
+    'Mål per prioritet'
+        => 'Targets per priority',
     'Mörkt'
         => 'Dark',
     'Namn'
@@ -1684,6 +1712,8 @@ return [
         => 'When it starts',
     'När du sparar räknas målen om för alla ärenden som inte är klara.'
         => 'When you save, the targets are recalculated for all tickets that are not done.',
+    'När modulen är avaktiverad döljs tidkortet och tidrapporten, men redan registrerad tid finns kvar.'
+        => 'When the module is deactivated, the time card and the time report are hidden, but time already entered is kept.',
     'Närmaste chef'
         => 'Line manager',
     'Nästa bild'
@@ -1762,8 +1792,12 @@ return [
         => 'Operator',
     'Operatörer'
         => 'Operators',
+    'Operatörer anger tid och en anteckning på ärenden. Tidrapporten visar tid per bolag och operatör och kan exporteras som debiteringsunderlag.'
+        => 'Operators enter time and a note on tickets. The time report shows time per company and operator and can be exported as a basis for invoicing.',
     'Operatörer kan ange tid och vad som gjorts på ärenden'
         => 'Operators can enter time and what was done on tickets',
+    'Operatörer lägger till en eller flera tidrader med tid, datum och anteckning i kortet Tid.'
+        => 'Operators add one or more time rows with time, date and note in the Time card.',
     'Operatörer och administratörer'
         => 'Operators and administrators',
     'Operatörer ser hur lång tid som är kvar i ärendelistan och på ärendet, och rapporterna visar hur stor andel som klarades. Beställningar räknas inte.'
@@ -1850,6 +1884,8 @@ return [
         => 'On &middot;',
     'På ('
         => 'On (',
+    'På ärendet'
+        => 'On the ticket',
     'Pågående'
         => 'In progress',
     'Pågår'
@@ -1872,8 +1908,12 @@ return [
         => 'On',
     'Rad {n}: {error}'
         => 'Row {n}: {error}',
+    'Rapport'
+        => 'Report',
     'Rapporter'
         => 'Reports',
+    'Rapporter → Tidrapport visar tid per bolag och operatör med anteckningar, och kan exporteras till Excel och PDF.'
+        => 'Reports → Time report shows time per company and operator with notes, and can be exported to Excel and PDF.',
     'Rapportör'
         => 'Reporter',
     'Redigera'
@@ -2040,6 +2080,8 @@ return [
         => 'Created {date} by {name}',
     'Skapade fakturautkast'
         => 'Created invoice drafts',
+    'Skapar fakturautkast i Fortnox av den rapporterade tiden, ett per bolag.'
+        => 'Creates invoice drafts in Fortnox from the reported time, one per company.',
     'Skapas när första hemligheten sparas'
         => 'Created when the first secret is saved',
     'Skapat'
@@ -2369,6 +2411,8 @@ return [
         => 'Time, e.g. 0.5',
     'Tiden faktureras redan av någon annan. Ladda om sidan.'
         => 'The time is already being invoiced by someone else. Reload the page.',
+    'Tiden kopplas till rapportörens bolag när den registreras.'
+        => 'The time is linked to the reporter\'s company when it is entered.',
     'Tiden är fakturerad och kan inte tas bort.'
         => 'The time has been invoiced and cannot be removed.',
     'Tider'
@@ -2377,6 +2421,8 @@ return [
         => 'Time report',
     'Tidrapportering'
         => 'Time tracking',
+    'Tidrapportering är avaktiverad under Administration → Moduler.'
+        => 'Time tracking is deactivated under Administration → Modules.',
     'Tidrapportering är avstängd under Administration → Ärenden.'
         => 'Time tracking is turned off under Administration → Tickets.',
     'Tidrapportering är avstängd.'
@@ -3000,6 +3046,8 @@ return [
         => 'Open',
     'Öppna original'
         => 'Open original',
+    'Öppna tidrapporten'
+        => 'Open the time report',
     'Öppna vid periodens slut'
         => 'Open at end of period',
     'Över tid'

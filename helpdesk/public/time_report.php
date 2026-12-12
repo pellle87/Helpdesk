@@ -10,7 +10,7 @@ $user = Auth::requireOperator();
 if (!TimeEntries::enabled()) {
     http_response_code(404);
     layout_header(t('Tidrapport'), 'reports');
-    echo '<div class="card empty"><p>' . h(t('Tidrapportering är avstängd under Administration → Ärenden.')) . '</p></div>';
+    echo '<div class="card empty"><p>' . h(t('Tidrapportering är avaktiverad under Administration → Moduler.')) . '</p></div>';
     layout_footer();
     exit;
 }

@@ -41,7 +41,9 @@ layout_header(t('Ärenden'), 'tickets');
 <div class="page-head">
     <h1><?= $isOperator ? t('Ärenden') : t('Mina ärenden') ?></h1>
     <div class="actions">
-        <a class="btn" href="<?= h(url('order.php')) ?>"><?= t('Ny beställning') ?></a>
+        <?php if (Access::can($user, 'order')): ?>
+            <a class="btn" href="<?= h(url('order.php')) ?>"><?= t('Ny beställning') ?></a>
+        <?php endif; ?>
         <a class="btn btn-primary" href="<?= h(url('ticket_new.php')) ?>"><?= t('+ Nytt ärende') ?></a>
     </div>
 </div>

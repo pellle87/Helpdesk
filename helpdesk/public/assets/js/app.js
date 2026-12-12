@@ -4414,4 +4414,12 @@
         });
     }
 
+
+    // ------------------------------------------------------------------
+    // Moduler: reglaget sparar direkt
+    // ------------------------------------------------------------------
+    $(document).on('change', '.module-switch', function () {
+        $(this).closest('form').get(0).submit();
+    });
+
 })(jQuery);

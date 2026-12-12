@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '0.84');
+define('APP_VERSION', '0.85');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -38,6 +38,7 @@ require APP_ROOT . '/src/EntraGroupRules.php';
 require APP_ROOT . '/src/TimeEntries.php';
 require APP_ROOT . '/src/Sla.php';
 require APP_ROOT . '/src/Fortnox.php';
+require APP_ROOT . '/src/Modules.php';
 require APP_ROOT . '/src/LoginThrottle.php';
 require APP_ROOT . '/src/Http.php';
 require APP_ROOT . '/src/Graph.php';

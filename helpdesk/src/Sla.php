@@ -30,7 +30,7 @@ class Sla
 
     public static function enabled(): bool
     {
-        return DB::getSetting('sla_enabled') !== '0';
+        return Modules::enabled('sla');
     }
 
     /**
@@ -104,7 +104,6 @@ class Sla
      */
     public static function save(array $input): void
     {
-        DB::setSetting('sla_enabled', empty($input['sla_enabled']) ? '0' : '1');
         DB::setSetting('sla_business_hours', empty($input['sla_business_hours']) ? '0' : '1');
         DB::setSetting('sla_holidays', empty($input['sla_holidays']) ? '0' : '1');
 

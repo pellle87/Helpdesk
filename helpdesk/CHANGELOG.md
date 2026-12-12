@@ -2,6 +2,13 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.85
+
+- New menu, Administration → Modules, with an overview where each module is turned on and off with a switch: Time tracking, Response times (SLA), Fortnox and Order catalogue. Each module has its own settings page under the same menu, which also has the switch.
+- A deactivated module is not shown anywhere: no time card, time report, response time column, Fortnox button, "Order" menu or "New order" button, and the order page cannot be opened. The data is kept and comes back when the module is activated again.
+- Fortnox requires Time tracking, and the Fortnox page says so if Time tracking is deactivated.
+- The time tracking and SLA settings have moved from Administration → Tickets to their module pages. The Order catalogue and Fortnox pages are now under Modules.
+
 ## 0.84
 
 - Fortnox: the time report can be sent to Fortnox as invoice drafts, one per company. Each time entry becomes an invoice row with the chosen article, the hours as quantity and the date, ticket number and note as text. Long notes continue on extra text rows. Prices come from the article or the customer's price list in Fortnox.

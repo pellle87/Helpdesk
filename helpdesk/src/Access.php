@@ -28,6 +28,11 @@ class Access
         }
 
         if ($permission === 'order') {
+            // Beställningskatalogen är en modul som kan vara avstängd
+            if (!Modules::enabled('catalog')) {
+                return false;
+            }
+
             if (Auth::isOperator($user) || !self::hasGrants('order')) {
                 return true;
             }

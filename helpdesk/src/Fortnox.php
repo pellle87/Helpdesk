@@ -59,7 +59,7 @@ class Fortnox
      */
     public static function ready(): bool
     {
-        return TimeEntries::enabled() && self::connected() && self::article() !== '';
+        return Modules::enabled('fortnox') && self::connected() && self::article() !== '';
     }
 
     public static function companyName(): string
@@ -201,7 +201,7 @@ class Fortnox
                 // Refresh-token har gått ut eller återkallats: kopplingen måste göras om
                 self::disconnect();
 
-                throw new FortnoxException(t('Kopplingen till Fortnox har gått ut. Koppla igen under Administration → Fortnox.'));
+                throw new FortnoxException(t('Kopplingen till Fortnox har gått ut. Koppla igen under Administration → Moduler → Fortnox.'));
             }
 
             return (string) Secrets::getSetting('fortnox_access_token');

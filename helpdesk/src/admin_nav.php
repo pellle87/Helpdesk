@@ -5,15 +5,19 @@
 
 function admin_nav(string $active): void
 {
+    // Modulsidorna hör till Moduler i menyn
+    if (in_array($active, ['catalog', 'fortnox'], true)) {
+        $active = 'modules';
+    }
+
     $links = [
         'users'      => ['admin/users.php', t('Användare')],
         'groups'     => ['admin/groups.php', t('Grupper/bolag')],
         'tickets'    => ['admin/tickets.php', t('Ärenden')],
         'categories' => ['admin/categories.php', t('Kategorier')],
-        'catalog'    => ['admin/catalog.php', t('Beställningskatalog')],
+        'modules'    => ['admin/modules.php', t('Moduler')],
         'm365'       => ['admin/m365.php', t('Microsoft 365')],
         'mail'       => ['admin/mail.php', t('E-post')],
-        'fortnox'    => ['admin/fortnox.php', 'Fortnox'],
         'api'        => ['admin/api.php', 'API'],
         'branding'   => ['admin/branding.php', t('Utseende')],
         'system'     => ['admin/system.php', t('System')],

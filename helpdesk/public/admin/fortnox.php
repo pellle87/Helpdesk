@@ -3,9 +3,11 @@
  * Administration: koppling till Fortnox för fakturautkast från tidrapporteringen.
  */
 require __DIR__ . '/../../src/bootstrap.php';
-require APP_ROOT . '/src/admin_nav.php';
+require APP_ROOT . '/src/admin_modules.php';
 
 $admin = Auth::requireAdmin();
+
+module_toggle_handle('fortnox', 'admin/fortnox.php');
 
 if (is_post()) {
     csrf_check();
@@ -95,19 +97,8 @@ foreach (array_keys($mapping) as $company) {
     }
 }
 
-layout_header('Fortnox', 'admin');
-admin_nav('fortnox');
+module_page_start('fortnox', 'Fortnox');
 ?>
-
-<div class="page-head">
-    <h1>Fortnox</h1>
-</div>
-
-<?php if (!TimeEntries::enabled()): ?>
-    <div class="alert alert-info">
-        <?= t('Tidrapporteringen är avstängd. Slå på den under Administration → Ärenden för att kunna fakturera tid.') ?>
-    </div>
-<?php endif; ?>
 
 <form method="post" class="card form">
     <?= csrf_field() ?>

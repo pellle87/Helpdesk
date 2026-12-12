@@ -3,9 +3,11 @@
  * Administration: beställningskatalog.
  */
 require __DIR__ . '/../../src/bootstrap.php';
-require APP_ROOT . '/src/admin_nav.php';
+require APP_ROOT . '/src/admin_modules.php';
 
 Auth::requireAdmin();
+
+module_toggle_handle('catalog', 'admin/catalog.php');
 
 $editId = (int) ($_GET['edit'] ?? 0);
 $item   = $editId ? Catalog::find($editId) : null;
@@ -112,13 +114,8 @@ $item   = $item ?? [
     'product_url' => '', 'image_file' => null,
 ];
 
-layout_header(t('Beställningskatalog'), 'admin');
-admin_nav('catalog');
+module_page_start('catalog', t('Beställningskatalog'));
 ?>
-
-<div class="page-head">
-    <h1><?= t('Beställningskatalog') ?></h1>
-</div>
 
 <?php foreach ($errors as $error): ?>
     <div class="alert alert-error"><?= h($error) ?></div>

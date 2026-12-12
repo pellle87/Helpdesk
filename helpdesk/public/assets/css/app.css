@@ -5088,3 +5088,145 @@ fieldset.group-checks .hint {
 .invoice-result-error {
     color: var(--error-text);
 }
+
+/* ------------------------------------------------------------
+   Moduler
+   ------------------------------------------------------------ */
+
+.subnav-secondary {
+    padding-top: 8px;
+}
+
+.subnav-secondary a {
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.module-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.module-dot.on {
+    background: var(--success-text);
+}
+
+.module-dot.off {
+    background: var(--border);
+}
+
+.module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.module-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+}
+
+.module-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.module-card-head h3 {
+    margin: 0;
+}
+
+.module-description {
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.module-settings-link {
+    margin-top: auto;
+    font-weight: 500;
+}
+
+.module-toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.module-toggle .hint {
+    margin: 6px 0 0;
+}
+
+/* Reglage (på/av). Även inne i .form, där etiketter annars blir block. */
+.switch,
+.form label.switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin: 0;
+    font-weight: normal;
+}
+
+.switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.switch-slider {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--border);
+    transition: background 0.15s;
+}
+
+.switch-slider::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    transition: transform 0.15s;
+}
+
+.switch input:checked + .switch-slider {
+    background: var(--primary);
+}
+
+.switch input:checked + .switch-slider::after {
+    transform: translateX(18px);
+}
+
+.switch input:focus-visible + .switch-slider {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.switch-label {
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    .module-toggle-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

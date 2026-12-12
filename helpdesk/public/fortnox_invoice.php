@@ -7,7 +7,7 @@ require __DIR__ . '/../src/bootstrap.php';
 $user = Auth::requireAdmin();
 
 if (!Fortnox::ready()) {
-    flash('error', t('Koppla Fortnox och välj en artikel för tid under Administration → Fortnox först.'));
+    flash('error', t('Aktivera Fortnox, koppla och välj en artikel för tid under Administration → Moduler → Fortnox först.'));
     redirect('admin/fortnox.php');
 }
 
