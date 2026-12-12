@@ -1015,6 +1015,8 @@ return [
         => 'Main colour',
     'Hämta bilden från länken igen'
         => 'Fetch the image from the link again',
+    'Hämta mail'
+        => 'Fetch mail',
     'Hämta mail nu'
         => 'Fetch email now',
     'Hämta mail till ärenden'
@@ -1027,6 +1029,8 @@ return [
         => 'Loading images...',
     'Hämtar...'
         => 'Loading...',
+    'Hämtningen görs av cron eller worker-containern. Lösenordet lagras krypterat.'
+        => 'Mail is fetched by cron or the worker container. The password is stored encrypted.',
     'Hämtningen sker varje minut via cron eller worker-containern. Lösenordet lagras krypterat.'
         => 'Mail is fetched every minute by cron or the worker container. The password is stored encrypted.',
     'Hög'
@@ -2635,12 +2639,18 @@ return [
         => 'What solved the problem?',
     'Vanlig arbetsplats (ingen särskild adress)'
         => 'Regular workplace (no specific address)',
+    'Var {minutes}:e minut'
+        => 'Every {minutes} minutes',
     'Varav klara'
         => 'Of which done',
     'Varje kod fungerar en gång om du tappar bort telefonen. De visas bara nu.'
         => 'Each code works once if you lose your phone. They are only shown now.',
+    'Varje minut'
+        => 'Every minute',
     'Varje tidpost blir en fakturarad med den här artikeln. Antalet är timmarna, och priset kommer från artikeln eller kundens prislista i Fortnox.'
         => 'Each time entry becomes an invoice row with this article. The quantity is the hours, and the price comes from the article or the customer\'s price list in Fortnox.',
+    'Varje timme'
+        => 'Every hour',
     'Vem får se instruktionen'
         => 'Who may see the instruction',
     'Version {version} finns'

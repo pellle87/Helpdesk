@@ -87,6 +87,7 @@ if (is_post()) {
         AppSettings::save([
             'mail_fetch.enabled'              => !empty($_POST['fetch_enabled']),
             'mail_fetch.method'               => $method,
+            'mail_fetch.interval'             => in_array((int) ($_POST['fetch_interval'] ?? 1), MailSources::INTERVALS, true) ? (int) $_POST['fetch_interval'] : 1,
             'mail_fetch.host'                 => $fetchHost,
             'mail_fetch.port'                 => max(1, min(65535, (int) ($_POST['fetch_port'] ?? 993))),
             'mail_fetch.encryption'           => $fetchEnc,
@@ -297,10 +298,24 @@ admin_nav('mail');
                 <?= t('Skapa användare automatiskt för okända avsändare') ?>
             </label>
 
-            <label for="batch_size"><?= t('Max antal mail per hämtning') ?></label>
-            <input type="number" id="batch_size" name="batch_size" min="1" max="100" value="<?= (int) config('mail_fetch.batch_size', 25) ?>" class="input-small">
+            <div class="row">
+                <div>
+                    <label for="fetch_interval"><?= t('Hämta mail') ?></label>
+                    <select id="fetch_interval" name="fetch_interval">
+                        <?php foreach (MailSources::INTERVALS as $minutes): ?>
+                            <option value="<?= $minutes ?>" <?= MailSources::interval() === $minutes ? 'selected' : '' ?>>
+                                <?= $minutes === 1 ? t('Varje minut') : ($minutes === 60 ? t('Varje timme') : t('Var {minutes}:e minut', ['minutes' => $minutes])) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <label for="batch_size"><?= t('Max antal mail per hämtning') ?></label>
+                    <input type="number" id="batch_size" name="batch_size" min="1" max="100" value="<?= (int) config('mail_fetch.batch_size', 25) ?>">
+                </div>
+            </div>
 
-            <p class="hint"><?= t('Hämtningen sker varje minut via cron eller worker-containern. Lösenordet lagras krypterat.') ?></p>
+            <p class="hint"><?= t('Hämtningen görs av cron eller worker-containern. Lösenordet lagras krypterat.') ?></p>
 
             <div class="card-actions">
                 <button type="submit" name="action" value="save_test_fetch" class="btn btn-small"><?= t('Spara och testa anslutningen') ?></button>

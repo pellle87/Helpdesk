@@ -2,6 +2,11 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.88
+
+- You can now choose how often mail is fetched: every minute, every 2, 5, 10, 15 or 30 minutes, or every hour. The setting is under Administration → Email and applies to IMAP, POP3 and Microsoft 365. "Save and fetch mail now" still fetches straight away.
+- Placeholders for embedded images, such as "[image: image.png]" from Gmail and "[cid:image001.png@…]" from Outlook, are removed from the text of emails. The images are still saved as attachments.
+
 ## 0.87
 
 - Mail fetching can now use IMAP or POP3, as well as Microsoft 365. Choose the method under Administration → Email. Both support SSL/TLS and STARTTLS, and the server certificate is always checked. The password is stored encrypted.

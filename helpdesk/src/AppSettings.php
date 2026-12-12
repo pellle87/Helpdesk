@@ -23,6 +23,7 @@ class AppSettings
 
         'mail_fetch.enabled'            => 'bool',
         'mail_fetch.method'             => 'string',
+        'mail_fetch.interval'           => 'int',
         'mail_fetch.host'               => 'string',
         'mail_fetch.port'               => 'int',
         'mail_fetch.encryption'         => 'string',

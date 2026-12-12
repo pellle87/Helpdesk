@@ -255,6 +255,11 @@ class MailFetcher
     public static function normalizeText(string $text): string
     {
         $text = str_replace(["\r\n", "\r"], "\n", $text);
+
+        // Platshållare för inbäddade bilder: "[image: bild.png]" (Gmail) och "[cid:image001.png@...]" (Outlook).
+        // Bilderna sparas som bilagor.
+        $text = preg_replace('/^[ \t]*\[(?:image: [^\]\n]*|cid:[^\]\n]*)\][ \t]*$\n?/mu', '', $text);
+        $text = preg_replace('/[ \t]*\[(?:image: [^\]\n]*|cid:[^\]\n]*)\]/u', '', $text);
         $text = preg_replace("/\n{3,}/", "\n\n", $text);
 
         return trim($text);

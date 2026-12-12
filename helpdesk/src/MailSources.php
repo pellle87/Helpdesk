@@ -33,6 +33,33 @@ class MailSources
 {
     public const METHODS = ['imap', 'pop3', 'graph'];
 
+    /** Valbara intervall i minuter */
+    public const INTERVALS = [1, 2, 5, 10, 15, 30, 60];
+
+    public static function interval(): int
+    {
+        $minutes = (int) config('mail_fetch.interval', 1);
+
+        return in_array($minutes, self::INTERVALS, true) ? $minutes : 1;
+    }
+
+    /**
+     * Är det dags att hämta? Cron körs varje minut. Några sekunders marginal,
+     * så att en körning som startar lite tidigt inte hoppar över en hel period.
+     */
+    public static function due(?int $now = null): bool
+    {
+        $now  = $now ?? time();
+        $last = (int) DB::getSetting('mail_fetch_last_run');
+
+        return $now - $last >= self::interval() * 60 - 15;
+    }
+
+    public static function markRun(?int $now = null): void
+    {
+        DB::setSetting('mail_fetch_last_run', (string) ($now ?? time()));
+    }
+
     public static function method(): string
     {
         $method = (string) config('mail_fetch.method', 'graph');
