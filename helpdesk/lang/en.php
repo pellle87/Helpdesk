@@ -47,6 +47,8 @@ return [
         => '&larr; Groups',
     '&larr; Instruktioner'
         => '&larr; Guides',
+    '&larr; Kalender'
+        => '&larr; Calendar',
     '&larr; Rapporter'
         => '&larr; Reports',
     '&larr; Tidrapport'
@@ -602,8 +604,12 @@ return [
         => 'The database is migrated automatically when the container starts. Here you can still see whether there is a new version and take backups.',
     'Databasen återställd ({count} SQL-satser).'
         => 'Database restored ({count} SQL statements).',
+    'Datorer startar om efter uppdatering.'
+        => 'Computers restart after updating.',
     'Datum'
         => 'Date',
+    'Datumet saknas eller går inte att läsa. Skriv det som ÅÅÅÅ-MM-DD.'
+        => 'The date is missing or cannot be read. Write it as YYYY-MM-DD.',
     'De anställdas beställningar måste godkännas av en chef'
         => 'The employees\' orders must be approved by a manager',
     'De publika signeringsnycklarna saknas i keys/.'
@@ -773,6 +779,8 @@ return [
         => 'One draft is created per company, with one row per time entry: date, ticket number and note. The time entries are marked as invoiced so that they are not included again.',
     'Ett ärende per larm'
         => 'One ticket per alert',
+    'Exportera till Outlook (.ics)'
+        => 'Export to Outlook (.ics)',
     'FEL för "'
         => 'ERROR for "',
     'FEL i SQL: '
@@ -813,18 +821,28 @@ return [
         => 'Bold (Ctrl+B)',
     'Fil'
         => 'File',
+    'Fil (.xlsx eller .csv)'
+        => 'File (.xlsx or .csv)',
     'Filen '
         => 'The file ',
     'Filen finns inte eller så saknar du behörighet.'
         => 'The file does not exist or you do not have access.',
+    'Filen kunde inte läsas som en Excel-fil.'
+        => 'The file could not be read as an Excel file.',
+    'Filen måste vara en Excel-fil (.xlsx) eller CSV.'
+        => 'The file must be an Excel file (.xlsx) or CSV.',
     'Filen saknas på disken.'
         => 'The file is missing on disk.',
+    'Filen är för stor (högst 5 MB).'
+        => 'The file is too large (5 MB at most).',
     'Filen är ingen bild (PNG, JPG, GIF eller WebP).'
         => 'The file is not an image (PNG, JPG, GIF or WebP).',
     'Filen är ingen giltig zip-fil.'
         => 'The file is not a valid zip file.',
     'Filen är inte en bild (PNG, JPG, GIF eller WebP).'
         => 'The file is not an image (PNG, JPG, GIF or WebP).',
+    'Filen är tom.'
+        => 'The file is empty.',
     'Filer som användarna kan ladda ner, t.ex. PDF, Word eller Excel. Högst {size} per fil.'
         => 'Files users can download, e.g. PDF, Word or Excel. At most {size} per file.',
     'Filerna återställdes från backupen.'
@@ -839,6 +857,8 @@ return [
         => 'If there are companies here, the orderer must pick one. If the list is empty, no choice is shown. Every company also becomes a group, and new groups become companies. Add several delivery addresses per company, one per line. The orderer then picks from the company\'s addresses.',
     'Finns inte adressen skapas användaren automatiskt och får mail om ärendet.'
         => 'If the address does not exist, the user is created automatically and gets an email about the ticket.',
+    'Finns redan'
+        => 'Already exists',
     'Fjärrsupport'
         => 'Remote support',
     'Flest ärenden'
@@ -915,6 +935,8 @@ return [
         => 'Company (companyName)',
     'Förhandsgranska'
         => 'Preview',
+    'Förhandsgranska import: {name}'
+        => 'Preview import: {name}',
     'Förra kvartalet'
         => 'Last quarter',
     'Förra månaden'
@@ -941,6 +963,10 @@ return [
         => 'Street, postcode and city. Leave empty for your usual workplace.',
     'Ge integrationen behörigheterna Faktura, Kund, Artikel och Företagsinformation.'
         => 'Give the integration the permissions Invoice, Customer, Article and Company information.',
+    'Gemensamma händelser'
+        => 'Shared events',
+    'Gemensamma händelser och dina planerade tider som en .ics-fil, som Outlook kan importera'
+        => 'Shared events and your scheduled times as an .ics file that Outlook can import',
     'Genomstruken'
         => 'Strikethrough',
     'Glömt lösenord'
@@ -1021,6 +1047,8 @@ return [
         => 'Not found',
     'Hoppa över svenska helgdagar (även midsommar-, jul- och nyårsafton)'
         => 'Skip Swedish public holidays (including Midsummer Eve, Christmas Eve and New Year\'s Eve)',
+    'Hoppa över {count} händelser som redan finns (samma titel och start)'
+        => 'Skip {count} events that already exist (same title and start)',
     'Hur lösta och stängda ärenden hanteras.'
         => 'How resolved and closed tickets are handled.',
     'Huvudfärg'
@@ -1045,6 +1073,16 @@ return [
         => 'Mail is fetched by cron or the worker container. The password is stored encrypted.',
     'Hämtningen sker varje minut via cron eller worker-containern. Lösenordet lagras krypterat.'
         => 'Mail is fetched every minute by cron or the worker container. The password is stored encrypted.',
+    'Händelsen finns inte.'
+        => 'The event does not exist.',
+    'Händelsen är borttagen.'
+        => 'The event has been removed.',
+    'Händelsen är tillagd i kalendern.'
+        => 'The event has been added to the calendar.',
+    'Händelser'
+        => 'Events',
+    'Händelser som alla användare ser i kalendern, till exempel patchdagar. Nya användare ser dem också.'
+        => 'Events that all users see in the calendar, such as patch days. New users see them too.',
     'Hög'
         => 'High',
     'I år'
@@ -1053,6 +1091,16 @@ return [
         => 'Today',
     'Identitetsleverantören skickade ingen giltig e-postadress.'
         => 'The identity provider did not send a valid email address.',
+    'Importen har gått ut. Välj filen igen.'
+        => 'The import has expired. Choose the file again.',
+    'Importer'
+        => 'Imports',
+    'Importera från Excel'
+        => 'Import from Excel',
+    'Importera till kalendern'
+        => 'Import to the calendar',
+    'Importerad'
+        => 'Imported',
     'Inaktiv'
         => 'Inactive',
     'Inbjudan till {app}'
@@ -1087,6 +1135,8 @@ return [
         => 'No guides yet.',
     'Inga instruktioner ännu. Skapa den första med knappen ovan.'
         => 'No guides yet. Create the first one with the button above.',
+    'Inga kommande händelser.'
+        => 'No upcoming events.',
     'Inga mail skickas förrän utskicket är konfigurerat med avsändare och SMTP-server eller Microsoft 365. Notiser syns ändå i klockan i helpdesken, men Glömt lösenord, Skapa konto och inbjudningar fungerar inte.'
         => 'No email is sent until sending is configured with a sender and an SMTP server or Microsoft 365. Notifications still appear in the bell in the helpdesk, but Forgot password, Create account and invitations do not work.',
     'Inga notiser än.'
@@ -1127,6 +1177,8 @@ return [
         => 'No link was sent because sending email is not configured under Administration → Email.',
     'Ingen ofakturerad tid under perioden.'
         => 'No uninvoiced time during the period.',
+    'Ingen rubrikrad hittades, så kolumnerna läses i ordningen Titel, Datum, Starttid, Slutdatum, Sluttid, Beskrivning.'
+        => 'No header row was found, so the columns are read in the order Title, Date, Start time, End date, End time, Description.',
     'Ingen tid registrerad under perioden.'
         => 'No time recorded in the period.',
     'Ingen träff. Skriv hela e-postadressen för att skapa en ny användare.'
@@ -1307,6 +1359,8 @@ return [
         => 'Done',
     'Klart senast'
         => 'Due by',
+    'Klicka för att lägga till i Outlook'
+        => 'Click to add to Outlook',
     'Klicka på en bild för att infoga den där markören står. Du kan också klistra in eller dra bilder direkt till texten.'
         => 'Click an image to insert it at the cursor. You can also paste or drag images directly into the text.',
     'Klicka sedan på'
@@ -1326,8 +1380,12 @@ return [
         => 'Code from the app',
     'Kolumner'
         => 'Columns',
+    'Kolumner: Titel, Datum, Starttid, Slutdatum, Sluttid och Beskrivning. Bara titel och datum krävs. Utan starttid blir det en heldagshändelse.'
+        => 'Columns: Title, Date, Start time, End date, End time and Description. Only title and date are required. Without a start time it becomes an all-day event.',
     'Kom igång'
         => 'Getting started',
+    'Kommande händelser'
+        => 'Upcoming events',
     'Kommande två veckor'
         => 'Next two weeks',
     'Kommentar'
@@ -1460,6 +1518,8 @@ return [
         => 'Run by',
     'Ladda ner'
         => 'Download',
+    'Ladda ner mall'
+        => 'Download template',
     'Ladda ner {name} så att supporten kan hjälpa dig på din dator'
         => 'Download {name} so support can help you on your computer',
     'Ladda upp och installera'
@@ -1526,8 +1586,12 @@ return [
         => 'Add the redirect URI below.',
     'Lägg till'
         => 'Add',
+    'Lägg till en händelse'
+        => 'Add an event',
     'Lägg till grupp'
         => 'Add group',
+    'Lägg till i Outlook'
+        => 'Add to Outlook',
     'Lägg till id'
         => 'Add id',
     'Lägg till kolumn'
@@ -1812,6 +1876,8 @@ return [
         => 'New password (at least',
     'Nytt ärende'
         => 'New ticket',
+    'När'
+        => 'When',
     'När cron eller worker-containern kör används den, och sidvisningarna gör ingenting.'
         => 'When cron or the worker container is running, it is used and page views do nothing.',
     'När det börjar'
@@ -1938,6 +2004,10 @@ return [
         => 'The passkey has been removed.',
     'Passkeys är avstängda.'
         => 'Passkeys are disabled.',
+    'Patchdag klienter'
+        => 'Patch day clients',
+    'Patchdag servrar'
+        => 'Patch day servers',
     'Pausad'
         => 'Paused',
     'Pausad, väntar på svar'
@@ -2018,8 +2088,14 @@ return [
         => 'Reminders before the ticket is closed (one a day at 08:00)',
     'Påslagen'
         => 'On',
+    'Rad'
+        => 'Row',
     'Rad {n}: {error}'
         => 'Row {n}: {error}',
+    'Rad {row}'
+        => 'Row {row}',
+    'Rader med fel'
+        => 'Rows with errors',
     'Rapport'
         => 'Report',
     'Rapporter'
@@ -2133,6 +2209,8 @@ return [
         => 'The server did not reply in time.',
     'Servern svarade: {error}'
         => 'The server replied: {error}',
+    'Servrar kan starta om under kvällen.'
+        => 'Servers may restart during the evening.',
     'Sida {page} av {total}'
         => 'Page {page} of {total}',
     'Sidan svarade med felkod {status}. Butiken kan blockera automatisk hämtning, ladda då upp bilden själv.'
@@ -2278,11 +2356,21 @@ return [
         => 'Protect your account with a one-time code from an authenticator app when you sign in with a password. Passkeys already count as two-step verification.',
     'Slutar'
         => 'Ends',
+    'Slutdatum'
+        => 'End date',
+    'Slutdatumet går inte att läsa. Skriv det som ÅÅÅÅ-MM-DD.'
+        => 'The end date cannot be read. Write it as YYYY-MM-DD.',
     'Slutet måste vara efter starten.'
         => 'The end must be after the start.',
+    'Slutet är före starten.'
+        => 'The end is before the start.',
     'Slutgiltigt. Användaren kan inte kommentera, och ett mailsvar blir ett nytt ärende
                 med hänvisning till det gamla. Operatörer kan öppna det igen genom att byta status.'
         => 'Final. The user cannot comment, and an email reply becomes a new ticket referring to the old one. Operators can reopen it by changing the status.',
+    'Sluttid'
+        => 'End time',
+    'Sluttiden går inte att läsa. Skriv den som TT:MM.'
+        => 'The end time cannot be read. Write it as HH:MM.',
     'Släpp'
         => 'Release',
     'Släppa tidposterna på faktura {number}? Gör bara det om utkastet är borttaget i Fortnox, annars kan tiden faktureras två gånger.'
@@ -2359,6 +2447,10 @@ return [
         => 'Default language',
     'Standardspråket är sparat.'
         => 'The default language has been saved.',
+    'Starttid'
+        => 'Start time',
+    'Starttiden går inte att läsa. Skriv den som TT:MM.'
+        => 'The start time cannot be read. Write it as HH:MM.',
     'Storlek'
         => 'Size',
     'Stäng'
@@ -2441,6 +2533,8 @@ return [
         => 'The search failed.',
     'T.ex. Namn och Domän för en e-postadress. Lämna tomt om inget behövs.'
         => 'E.g. Name and Domain for an email address. Leave empty if nothing is needed.',
+    'T.ex. Patchdag servrar'
+        => 'E.g. Patch day servers',
     'T.ex. en avdelning eller ett team. Bolag läggs till under Bolag och leveransadresser.'
         => 'For example a department or a team. Companies are added under Companies and delivery addresses.',
     'T.ex. en avdelning eller ett team. Bolag skapas under Beställningskatalog och får en grupp automatiskt.'
@@ -2459,6 +2553,8 @@ return [
         => 'Remove all passkeys',
     'Ta bort alla passkeys för användaren?'
         => 'Remove all passkeys for the user?',
+    'Ta bort alla {count} händelser från den här importen?'
+        => 'Remove all {count} events from this import?',
     'Ta bort backupen?'
         => 'Delete the backup?',
     'Ta bort bilden'
@@ -2477,6 +2573,10 @@ return [
         => 'Delete the group?',
     'Ta bort hämtade mail från servern'
         => 'Delete fetched emails from the server',
+    'Ta bort händelsen "{title}"?'
+        => 'Remove the event "{title}"?',
+    'Ta bort importen'
+        => 'Remove the import',
     'Ta bort instruktionen'
         => 'Delete guide',
     'Ta bort instruktionen och dess bilder?'
@@ -2595,6 +2695,8 @@ return [
         => 'Tip: check',
     'Titel'
         => 'Title',
+    'Titel saknas.'
+        => 'The title is missing.',
     'Token borttagen. Systemet som använde den kan inte längre skapa ärenden.'
         => 'Token deleted. The system that used it can no longer create tickets.',
     'Token för'
@@ -2669,6 +2771,8 @@ return [
         => 'Without cron',
     'Utan orsak'
         => 'No reason',
+    'Utan starttid blir det en heldagshändelse.'
+        => 'Without a start time it becomes an all-day event.',
     'Utan val ser alla Beställ. Väljer du grupper eller personer ser bara de sidan. Operatörer ser den alltid.'
         => 'With nothing selected, everyone sees Order. If you select groups or people, only they see the page. Operators always see it.',
     'Utgående HTTPS (GitHub, Microsoft 365, mail m.m.)'
@@ -2759,6 +2863,8 @@ return [
         => 'Choose or type a new one, e.g. Network',
     'Välj en av bolagets leveransadresser.'
         => 'Pick one of the company\'s delivery addresses.',
+    'Välj en fil att importera.'
+        => 'Choose a file to import.',
     'Välj en orsak.'
         => 'Choose a reason.',
     'Välj en person i listan eller skriv en e-postadress.'
@@ -2871,6 +2977,8 @@ return [
         => 'approve orders',
     'grupper för roller och sökningen här'
         => 'groups for roles, and the search on this page',
+    'heldag'
+        => 'all day',
     'i config.php), så registrering fungerar inte.'
         => 'in config.php), so registration does not work.',
     'ingen'
@@ -3004,10 +3112,18 @@ return [
         => '{count} images, {unused} unused',
     '{count} filer ersatta (config.php och storage/ rördes inte).'
         => '{count} files replaced (config.php and storage/ were not touched).',
+    '{count} händelser importerades till kalendern.'
+        => '{count} events were imported to the calendar.',
+    '{count} händelser kan importeras.'
+        => '{count} events can be imported.',
+    '{count} händelser togs bort.'
+        => '{count} events were removed.',
     '{count} inlägg'
         => '{count} posts',
     '{count} per sida'
         => '{count} per page',
+    '{count} rader har fel och hoppas över.'
+        => '{count} rows have errors and are skipped.',
     '{count} tidposter i perioden saknar bolag och kan inte faktureras. Rapportören tillhör inget bolag.'
         => '{count} time entries in the period have no company and cannot be invoiced. The reporter does not belong to a company.',
     '{count} tidposter kan faktureras igen.'

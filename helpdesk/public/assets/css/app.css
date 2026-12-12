@@ -5481,3 +5481,44 @@ fieldset.group-checks .hint {
         border-top: 1px solid var(--border);
     }
 }
+
+/* ------------------------------------------------------------
+   Gemensamma kalenderhändelser
+   ------------------------------------------------------------ */
+
+.calendar-event.calendar-shared {
+    background: color-mix(in srgb, #f59e0b 20%, transparent);
+    border-left-color: #f59e0b;
+}
+
+.calendar-event.calendar-shared:hover {
+    background: color-mix(in srgb, #f59e0b 32%, transparent);
+}
+
+.calendar-event.calendar-shared.all-day {
+    font-weight: 600;
+}
+
+.shared-list {
+    margin-bottom: 18px;
+}
+
+.shared-list .schedule-item {
+    border-left: 3px solid #f59e0b;
+    padding-left: 10px;
+}
+
+.text-error {
+    color: var(--error-text);
+}
+
+.import-errors {
+    margin: 0 0 12px 18px;
+    padding: 0;
+    color: var(--error-text);
+    font-size: 0.9rem;
+}
+
+.import-errors li {
+    margin-bottom: 2px;
+}

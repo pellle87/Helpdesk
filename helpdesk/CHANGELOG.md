@@ -2,6 +2,16 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.92
+
+- Shared calendar events, such as patch days, that all users see in the calendar. This includes users created after the event was added.
+- Operators can add events one at a time or import them from Excel (.xlsx) or CSV under Calendar → Shared events. A template can be downloaded. The columns are Title, Date, Start time, End date, End time and Description. Only title and date are required, and without a start time the event lasts all day.
+  - Dates and times in Excel's own format are read correctly, as are text such as 2026-12-15 and 18:00.
+  - The import shows a preview first. Rows with errors are listed with their Excel row number and a reason, and events that already exist can be skipped.
+  - Each import can be removed in one go.
+- Everyone can export the calendar to Outlook with "Export to Outlook (.ics)". The file contains the shared events and the user's own scheduled times. Each shared event also has an "Add to Outlook" link. Importing again updates the same events instead of creating duplicates.
+- Shared events are shown in orange in the calendar, with an "upcoming" list next to it.
+
 ## 0.91
 
 - Inbox: click a ticket to see it in full, as it looks on the ticket page, with formatting, images and attachments. Next to it you choose categories, priority and handler, then create or reject the ticket straight away. "Create and take the ticket" opens the same view with yourself chosen as handler.
