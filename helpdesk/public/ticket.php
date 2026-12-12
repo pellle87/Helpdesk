@@ -549,7 +549,11 @@ layout_header('#' . $ticketId . ' ' . $ticket['subject'], 'tickets');
                                     <div class="time-line">
                                         <strong><?= h(TimeEntries::format((int) $entry['minutes'])) ?></strong>
                                         <span class="muted small"><?= h($entry['work_date']) ?> &middot; <?= h($entry['user_name'] ?? t('Borttagen användare')) ?></span>
-                                        <?php if ((int) $entry['user_id'] === (int) $user['id'] || $user['role'] === 'admin'): ?>
+                                        <?php if ($entry['fortnox_invoice'] !== null): ?>
+                                            <span class="time-invoiced" title="<?= h(t('Fakturerad')) ?>">
+                                                <?= $entry['fortnox_invoice'] === 'pending' ? h(t('Faktureras')) : h(t('Faktura {number}', ['number' => $entry['fortnox_invoice']])) ?>
+                                            </span>
+                                        <?php elseif ((int) $entry['user_id'] === (int) $user['id'] || $user['role'] === 'admin'): ?>
                                             <button type="button" class="time-delete" data-id="<?= (int) $entry['id'] ?>"
                                                     title="<?= h(t('Ta bort')) ?>" aria-label="<?= h(t('Ta bort')) ?>">&times;</button>
                                         <?php endif; ?>

@@ -121,6 +121,10 @@ class TimeEntries
             throw new InvalidArgumentException(t('Du kan bara ta bort din egen tid.'));
         }
 
+        if ($entry['fortnox_invoice'] !== null) {
+            throw new InvalidArgumentException(t('Tiden är fakturerad och kan inte tas bort.'));
+        }
+
         DB::query('DELETE FROM time_entries WHERE id = ?', [$entryId]);
 
         return true;

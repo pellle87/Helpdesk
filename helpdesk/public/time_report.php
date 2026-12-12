@@ -54,7 +54,7 @@ if ($export === 'xlsx') {
     $summary[] = [t('Totalt'), TimeEntries::hours($report['total'])];
     $xlsx->addSheet(t('Per bolag'), $summary, [36, 12]);
 
-    $details = [[t('Datum'), t('Bolag'), t('Ärende'), t('Ämne'), t('Rapportör'), t('Operatör'), t('Timmar'), t('Vad gjordes')]];
+    $details = [[t('Datum'), t('Bolag'), t('Ärende'), t('Ämne'), t('Rapportör'), t('Operatör'), t('Timmar'), t('Anteckning'), t('Faktura')]];
 
     foreach ($report['rows'] as $row) {
         $details[] = [
@@ -66,10 +66,11 @@ if ($export === 'xlsx') {
             $row['user_name'] ?? '',
             TimeEntries::hours((int) $row['minutes']),
             $row['note'],
+            $row['fortnox_invoice'] === 'pending' ? '' : (string) $row['fortnox_invoice'],
         ];
     }
 
-    $xlsx->addSheet(t('Detaljer'), $details, [12, 26, 9, 40, 22, 22, 9, 70]);
+    $xlsx->addSheet(t('Detaljer'), $details, [12, 26, 9, 40, 22, 22, 9, 70, 10]);
 
     $people = [[t('Operatör'), t('Timmar')]];
 
@@ -103,7 +104,7 @@ if ($export === 'pdf') {
 
         $pdf->heading($company . ' – ' . TimeEntries::format((int) $minutes));
         $pdf->table(
-            [t('Datum'), '#', t('Ämne'), t('Operatör'), t('Tid'), t('Vad gjordes')],
+            [t('Datum'), '#', t('Ämne'), t('Operatör'), t('Tid'), t('Anteckning')],
             array_map(fn ($row) => [
                 $row['work_date'],
                 $row['ticket_id'],
@@ -139,6 +140,11 @@ layout_header(t('Tidrapport'), 'reports');
     <div class="actions">
         <a class="btn" href="<?= h(url('time_report.php', array_merge($query, ['export' => 'xlsx']))) ?>"><?= t('&#128200; Excel') ?></a>
         <a class="btn" href="<?= h(url('time_report.php', array_merge($query, ['export' => 'pdf']))) ?>"><?= t('&#128196; PDF') ?></a>
+        <?php if ($user['role'] === 'admin' && Fortnox::ready()): ?>
+            <a class="btn btn-primary" href="<?= h(url('fortnox_invoice.php', ['from' => $filters['from'], 'to' => $filters['to']])) ?>">
+                <?= t('Fakturera i Fortnox') ?>
+            </a>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -248,7 +254,8 @@ layout_header(t('Tidrapport'), 'reports');
                         <th><?= t('Ärende') ?></th>
                         <th><?= t('Operatör') ?></th>
                         <th class="num"><?= t('Tid') ?></th>
-                        <th><?= t('Vad gjordes') ?></th>
+                        <th><?= t('Anteckning') ?></th>
+                        <th><?= t('Faktura') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -263,6 +270,15 @@ layout_header(t('Tidrapport'), 'reports');
                             <td><?= h($row['user_name'] ?? '') ?></td>
                             <td class="num nowrap"><?= h(TimeEntries::format((int) $row['minutes'])) ?></td>
                             <td><?= h($row['note']) ?></td>
+                            <td class="nowrap">
+                                <?php if ($row['fortnox_invoice'] === null): ?>
+                                    <span class="muted">–</span>
+                                <?php elseif ($row['fortnox_invoice'] === 'pending'): ?>
+                                    <?= t('Pågår') ?>
+                                <?php else: ?>
+                                    <?= h($row['fortnox_invoice']) ?>
+                                <?php endif; ?>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

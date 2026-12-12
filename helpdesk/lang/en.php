@@ -49,6 +49,8 @@ return [
         => '&larr; Guides',
     '&larr; Rapporter'
         => '&larr; Reports',
+    '&larr; Tidrapport'
+        => '&larr; Time report',
     '&larr; Tillbaka'
         => '&larr; Back',
     '&larr; Tillbaka till inloggningen'
@@ -153,10 +155,18 @@ return [
         => '1 post',
     '1 timme före'
         => '1 hour before',
+    '1. Integration i Fortnox'
+        => '1. Integration in Fortnox',
     '1. Steg'
         => '1. Step',
     '15 minuter före'
         => '15 minutes before',
+    '2. Koppling'
+        => '2. Connection',
+    '3. Artikel för tid'
+        => '3. Article for time',
+    '4. Bolag och kunder'
+        => '4. Companies and customers',
     '6 siffror'
         => '6 digits',
     'API-konton kan bara skapa ärenden via API:t.'
@@ -333,6 +343,8 @@ return [
         => 'The item was saved, but the image could not be fetched: {error}',
     'Artikeln är sparad.'
         => 'The item has been saved.',
+    'Artikelnummer'
+        => 'Article number',
     'Att göra'
         => 'To do',
     'Automatisk stängning'
@@ -503,6 +515,8 @@ return [
         => 'Company:',
     'Bolagen är sparade.'
         => 'The companies have been saved.',
+    'Bolaget är inte kopplat till någon kund i Fortnox.'
+        => 'The company is not linked to a customer in Fortnox.',
     'Bolagets grupp tas bort genom att ta bort bolaget under Beställningskatalog.'
         => 'A company group is removed by removing the company under Order catalog.',
     'Borttagen användare'
@@ -545,6 +559,8 @@ return [
         => 'Managers may',
     'Cheferna ser de anställdas ärenden'
         => 'The managers see the employees\' tickets',
+    'Client-ID ser inte ut som ett giltigt id från Fortnox.'
+        => 'The Client ID does not look like a valid Fortnox ID.',
     'Credential-id stämmer inte.'
         => 'Credential id does not match.',
     'Databas'
@@ -576,6 +592,8 @@ return [
         => 'This month',
     'Det finns inga artiklar att beställa just nu.'
         => 'There are no items to order right now.',
+    'Det finns inga bolag ännu. Bolag är grupper av typen bolag, eller beställarbolag på användarna.'
+        => 'There are no companies yet. Companies are groups of the company type, or the ordering company on users.',
     'Det finns inga publicerade releaser på GitHub ännu.'
         => 'There are no published releases on GitHub yet.',
     'Det finns ingen nyare version att installera.'
@@ -642,6 +660,8 @@ return [
         => 'You can reply directly to this email. Keep the ticket number in the subject line.',
     'Du loggade in med en återställningskod. {count} koder återstår. Skapa nya under Min profil om du tappat bort telefonen.'
         => 'You signed in with a recovery code. {count} codes remain. Create new ones under My profile if you have lost your phone.',
+    'Du loggar in i Fortnox och godkänner kopplingen med en användare som får skapa fakturor.'
+        => 'You sign in to Fortnox and approve the connection with a user who is allowed to create invoices.',
     'Du loggar in med'
         => 'You sign in with',
     'Du saknar behörighet till denna sida.'
@@ -713,12 +733,26 @@ return [
         => 'An OK message resolves the ticket (if enabled on the token) or adds a comment.',
     'Ett svar från en operatör sätter ärendet till Väntar på svar'
         => 'A reply from an operator sets the ticket to Waiting for reply',
+    'Ett utkast skapas per bolag, med en rad per tidpost: datum, ärendenummer och anteckning. Tidposterna markeras som fakturerade så att de inte kommer med igen.'
+        => 'One draft is created per company, with one row per time entry: date, ticket number and note. The time entries are marked as invoiced so that they are not included again.',
     'Ett ärende per larm'
         => 'One ticket per alert',
     'FEL för "'
         => 'ERROR for "',
     'FEL i SQL: '
         => 'ERROR in SQL: ',
+    'Faktura'
+        => 'Invoice',
+    'Faktura {number}'
+        => 'Invoice {number}',
+    'Fakturera i Fortnox'
+        => 'Invoice in Fortnox',
+    'Fakturera tid under Rapporter → Tidrapport. Om ett utkast tas bort i Fortnox kan du släppa tidposterna här, så att de kan faktureras igen.'
+        => 'Invoice time under Reports → Time report. If a draft is deleted in Fortnox, you can release its time entries here so that they can be invoiced again.',
+    'Fakturerad'
+        => 'Invoiced',
+    'Faktureras'
+        => 'Being invoiced',
     'Fel'
         => 'Error',
     'Fel adress i config.php:'
@@ -779,12 +813,28 @@ return [
         => 'Move up',
     'Flyttad hit när ärendena slogs ihop'
         => 'Moved here when the tickets were merged',
+    'Fortnox avbröt kopplingen: {reason}'
+        => 'Fortnox cancelled the connection: {reason}',
+    'Fortnox godkände inte inloggningen: {reason}'
+        => 'Fortnox did not accept the sign-in: {reason}',
+    'Fortnox returnerade inget fakturanummer.'
+        => 'Fortnox did not return an invoice number.',
+    'Fortnox skickade ingen kod. Försök igen.'
+        => 'Fortnox did not send a code. Try again.',
+    'Fortnox svarade: {message}'
+        => 'Fortnox replied: {message}',
+    'Fortnox är inte konfigurerat.'
+        => 'Fortnox is not configured.',
+    'Fortnox är inte kopplat, eller så saknas artikel för tid.'
+        => 'Fortnox is not connected, or the article for time is missing.',
     'Fortsätt där.'
         => 'Continue there.',
     'Från'
         => 'From',
     'Fyll i "{field}" för {item}.'
         => 'Fill in "{field}" for {item}.',
+    'Fyll i Client-ID och Client-Secret först.'
+        => 'Fill in the Client ID and Client Secret first.',
     'Fyll i katalog-id, program-id och klienthemlighet innan inloggningen slås på.'
         => 'Fill in tenant ID, application ID and client secret before enabling sign-in.',
     'Fält'
@@ -845,6 +895,8 @@ return [
         => 'Street 1, 123 45 City',
     'Gata, postnummer och ort. Lämna tomt för vanlig arbetsplats.'
         => 'Street, postcode and city. Leave empty for your usual workplace.',
+    'Ge integrationen behörigheterna Faktura, Kund, Artikel och Företagsinformation.'
+        => 'Give the integration the permissions Invoice, Customer, Article and Company information.',
     'Genomstruken'
         => 'Strikethrough',
     'Glömt lösenord'
@@ -913,6 +965,10 @@ return [
         => 'Helpdesk is running in a container',
     'Helpdesk är uppdaterad från {old} till {new}.'
         => 'Helpdesk has been updated from {old} to {new}.',
+    'Helpdesken är inte kopplad till Fortnox.'
+        => 'The helpdesk is not connected to Fortnox.',
+    'Helpdesken är kopplad till Fortnox.'
+        => 'The helpdesk is connected to Fortnox.',
     'Hittade ingen produktbild på sidan.'
         => 'No product image was found on the page.',
     'Hittade inte servern {host}.'
@@ -963,6 +1019,8 @@ return [
         => 'No backups yet.',
     'Inga bilder uppladdade ännu.'
         => 'No images uploaded yet.',
+    'Inga fakturautkast ännu.'
+        => 'No invoice drafts yet.',
     'Inga grupper hittades.'
         => 'No groups found.',
     'Inga grupper tillagda. Rollerna sätts för hand.'
@@ -1007,6 +1065,8 @@ return [
         => 'No category',
     'Ingen kod mottogs från Microsoft.'
         => 'No code was received from Microsoft.',
+    'Ingen ofakturerad tid under perioden.'
+        => 'No uninvoiced time during the period.',
     'Ingen tid registrerad under perioden.'
         => 'No time recorded in the period.',
     'Ingen träff. Skriv hela e-postadressen för att skapa en ny användare.'
@@ -1093,6 +1153,8 @@ return [
         => 'Not signed in.',
     'Inte kontrollerad ännu'
         => 'Not checked yet',
+    'Inte kopplad'
+        => 'Not connected',
     'Inte med i någon av grupperna, så standardrollen gäller.'
         => 'Not a member of any of the groups, so the default role applies.',
     'Inte ännu'
@@ -1232,8 +1294,26 @@ return [
         => 'Checked ',
     'Kopiera'
         => 'Copy',
+    'Kopiera Client-ID och Client-Secret hit och spara. Klicka sedan på Koppla till Fortnox.'
+        => 'Copy the Client ID and Client Secret here and save. Then click Connect to Fortnox.',
     'Kopierat!'
         => 'Copied!',
+    'Koppla Fortnox och välj en artikel för tid under Administration → Fortnox först.'
+        => 'Connect Fortnox and choose an article for time under Administration → Fortnox first.',
+    'Koppla från'
+        => 'Disconnect',
+    'Koppla till Fortnox'
+        => 'Connect to Fortnox',
+    'Kopplad'
+        => 'Connected',
+    'Kopplingen mellan bolag och kunder är sparad.'
+        => 'The links between companies and customers have been saved.',
+    'Kopplingen till Fortnox har gått ut. Koppla igen under Administration → Fortnox.'
+        => 'The connection to Fortnox has expired. Connect again under Administration → Fortnox.',
+    'Kopplingen till Fortnox kunde inte verifieras. Försök igen.'
+        => 'The connection to Fortnox could not be verified. Try again.',
+    'Kopplingen till Fortnox är borttagen.'
+        => 'The connection to Fortnox has been removed.',
     'Krav i Entra ID'
         => 'Requirements in Entra ID',
     'Krav på tvåstegsverifiering'
@@ -1250,6 +1330,10 @@ return [
         => 'Requires the application permission',
     'Kräver text'
         => 'Requires text',
+    'Kund för {company}'
+        => 'Customer for {company}',
+    'Kund i Fortnox'
+        => 'Customer in Fortnox',
     'Kunde inte hämta Graph-token: '
         => 'Could not get a Graph token: ',
     'Kunde inte hämta senaste release från GitHub: '
@@ -1260,6 +1344,8 @@ return [
         => 'Could not fetch {url}: {error}',
     'Kunde inte läsa versionen i zip-filen.'
         => 'Could not read the version in the zip file.',
+    'Kunde inte nå Fortnox.'
+        => 'Could not reach Fortnox.',
     'Kunde inte skapa bilagemappen: '
         => 'Could not create the attachment folder: ',
     'Kunde inte spara bilagan.'
@@ -1274,6 +1360,8 @@ return [
         => 'Could not search Entra ID. Is the GroupMember.Read.All permission missing?',
     'Kunde inte ta bort deltagaren.'
         => 'Could not remove the participant.',
+    'Kundnummer'
+        => 'Customer number',
     'Kursiv (Ctrl+I)'
         => 'Italic (Ctrl+I)',
     'Källa'
@@ -1328,6 +1416,8 @@ return [
         => 'Sign in with Microsoft 365',
     'Logga in med fingeravtryck, ansiktsigenkänning, PIN eller säkerhetsnyckel i stället för lösenord.'
         => 'Sign in with fingerprint, face recognition, PIN or security key instead of a password.',
+    'Logga in på Fortnox utvecklarportal och skapa en integration.'
+        => 'Sign in to the Fortnox developer portal and create an integration.',
     'Logga ut'
         => 'Sign out',
     'Logga ut den här enheten?'
@@ -1342,6 +1432,8 @@ return [
         => 'Local sign-in',
     'Lokal inloggning är avstängd ('
         => 'Local sign-in is disabled (',
+    'Lägg in omdirigerings-URI:n nedan.'
+        => 'Add the redirect URI below.',
     'Lägg till'
         => 'Add',
     'Lägg till grupp'
@@ -1610,6 +1702,8 @@ return [
         => 'Unused',
     'Obligatoriskt'
         => 'Required',
+    'Ofakturerad tid'
+        => 'Uninvoiced time',
     'Ogiltig authenticatorData.'
         => 'Invalid authenticatorData.',
     'Ogiltig clientData.'
@@ -1636,6 +1730,10 @@ return [
         => 'Invalid token.',
     'Ogiltiga domäner: '
         => 'Invalid domains: ',
+    'Ogiltigt artikelnummer.'
+        => 'Invalid article number.',
+    'Ogiltigt kundnummer: {number}'
+        => 'Invalid customer number: {number}',
     'Ogiltigt state. Försök logga in igen.'
         => 'Invalid state. Please try signing in again.',
     'Ogiltigt värde.'
@@ -1654,6 +1752,10 @@ return [
         => 'Unknown action.',
     'Om adressen finns hos oss har vi skickat ett mail med en länk. Kolla även skräpposten.'
         => 'If the address exists, we have sent an email with a link. Check your spam folder too.',
+    'Om du byter Client-ID eller Client-Secret behöver du koppla till Fortnox igen.'
+        => 'If you change the Client ID or Client Secret, you need to connect to Fortnox again.',
+    'Omdirigerings-URI'
+        => 'Redirect URI',
     'Omdirigerings-URI (lägg in under Authentication → Web i app-registreringen)'
         => 'Redirect URI (add under Authentication → Web in the app registration)',
     'Operatör'
@@ -1910,6 +2012,10 @@ return [
         => 'Create a ticket',
     'Skapa ett ärende i stället'
         => 'Create a ticket instead',
+    'Skapa fakturautkast'
+        => 'Create invoice drafts',
+    'Skapa fakturautkast i Fortnox för de valda bolagen?'
+        => 'Create invoice drafts in Fortnox for the selected companies?',
     'Skapa grupp'
         => 'Create group',
     'Skapa konto'
@@ -1932,6 +2038,8 @@ return [
         => 'Created by email',
     'Skapad {date} av {name}'
         => 'Created {date} by {name}',
+    'Skapade fakturautkast'
+        => 'Created invoice drafts',
     'Skapas när första hemligheten sparas'
         => 'Created when the first secret is saved',
     'Skapat'
@@ -2003,6 +2111,10 @@ return [
     'Slutgiltigt. Användaren kan inte kommentera, och ett mailsvar blir ett nytt ärende
                 med hänvisning till det gamla. Operatörer kan öppna det igen genom att byta status.'
         => 'Final. The user cannot comment, and an email reply becomes a new ticket referring to the old one. Operators can reopen it by changing the status.',
+    'Släpp'
+        => 'Release',
+    'Släppa tidposterna på faktura {number}? Gör bara det om utkastet är borttaget i Fortnox, annars kan tiden faktureras två gånger.'
+        => 'Release the time entries on invoice {number}? Only do this if the draft has been deleted in Fortnox, otherwise the time can be invoiced twice.',
     'Slå ihop'
         => 'Merge',
     'Slå ihop med ett annat ärende'
@@ -2093,6 +2205,8 @@ return [
         => 'Closed automatically after {days} reminders without a reply.',
     'Stängt'
         => 'Closed',
+    'Support enligt tidrapport {from} – {to}'
+        => 'Support according to time report {from} – {to}',
     'Svaret har redan använts.'
         => 'The response has already been used.',
     'Svaret ovan sparas som lösning och mailas till användaren.'
@@ -2193,6 +2307,8 @@ return [
         => 'Delete column',
     'Ta bort kommentaren?'
         => 'Delete the comment?',
+    'Ta bort kopplingen till Fortnox? Inga fakturor påverkas.'
+        => 'Remove the connection to Fortnox? No invoices are affected.',
     'Ta bort listan'
         => 'Delete list',
     'Ta bort listan och alla punkter i den?'
@@ -2251,6 +2367,10 @@ return [
         => 'Time in hours',
     'Tid, t.ex. 0,5'
         => 'Time, e.g. 0.5',
+    'Tiden faktureras redan av någon annan. Ladda om sidan.'
+        => 'The time is already being invoiced by someone else. Reload the page.',
+    'Tiden är fakturerad och kan inte tas bort.'
+        => 'The time has been invoiced and cannot be removed.',
     'Tider'
         => 'Times',
     'Tidrapport'
@@ -2261,6 +2381,8 @@ return [
         => 'Time tracking is turned off under Administration → Tickets.',
     'Tidrapportering är avstängd.'
         => 'Time tracking is turned off.',
+    'Tidrapporteringen är avstängd. Slå på den under Administration → Ärenden för att kunna fakturera tid.'
+        => 'Time tracking is turned off. Turn it on under Administration → Tickets to be able to invoice time.',
     'Till'
         => 'To',
     'Till beställningen'
@@ -2349,6 +2471,8 @@ return [
         => 'Follow-up: ',
     'Uppgifter'
         => 'Details',
+    'Uppgifterna är sparade. Klienthemligheten lagras krypterad.'
+        => 'The details have been saved. The client secret is stored encrypted.',
     'Uppladdningen misslyckades. Kontrollera upload_max_filesize och post_max_size i php.ini.'
         => 'The upload failed. Check upload_max_filesize and post_max_size in php.ini.',
     'Upprepa lösenordet'
@@ -2361,6 +2485,10 @@ return [
         => 'With nothing selected, everyone sees Order. If you select groups or people, only they see the page. Operators always see it.',
     'Utgående HTTPS (GitHub, Microsoft 365, mail m.m.)'
         => 'Outgoing HTTPS (GitHub, Microsoft 365, mail etc.)',
+    'Utkast {number} skapat'
+        => 'Draft {number} created',
+    'Utkasten ligger som ej bokförda fakturor i Fortnox. Granska och skicka dem därifrån.'
+        => 'The drafts are unbooked invoices in Fortnox. Review and send them from there.',
     'Utmaningen stämmer inte. Försök igen.'
         => 'The challenge does not match. Please try again.',
     'Utseende'
@@ -2381,6 +2509,8 @@ return [
         => 'Of which done',
     'Varje kod fungerar en gång om du tappar bort telefonen. De visas bara nu.'
         => 'Each code works once if you lose your phone. They are only shown now.',
+    'Varje tidpost blir en fakturarad med den här artikeln. Antalet är timmarna, och priset kommer från artikeln eller kundens prislista i Fortnox.'
+        => 'Each time entry becomes an invoice row with this article. The quantity is the hours, and the price comes from the article or the customer\'s price list in Fortnox.',
     'Vem får se instruktionen'
         => 'Who may see the instruction',
     'Version {version} finns'
@@ -2419,6 +2549,8 @@ return [
         => 'Shown on the order page',
     'Vissa värden kommer från config.php. När du sparar här gäller värdena i webbgränssnittet.'
         => 'Some values come from config.php. When you save here, the values in the web interface apply.',
+    'Välj artikel'
+        => 'Choose article',
     'Välj bolag'
         => 'Choose company',
     'Välj bolag.'
@@ -2443,6 +2575,8 @@ return [
         => 'Choose category',
     'Välj kategori och prioritet. Användaren får sin bekräftelse när ärendet skapas.'
         => 'Choose category and priority. The user gets their confirmation when the ticket is created.',
+    'Välj kund'
+        => 'Choose customer',
     'Välj lösenord'
         => 'Choose password',
     'Välj lösenord och aktivera kontot'
@@ -2451,12 +2585,16 @@ return [
         => 'Choose a password and sign in',
     'Välj minst en artikel.'
         => 'Choose at least one item.',
+    'Välj minst ett bolag.'
+        => 'Choose at least one company.',
     'Välj nytt lösenord'
         => 'Choose a new password',
     'Välj och ordna kolumner'
         => 'Choose and arrange columns',
     'Välj orsak'
         => 'Choose reason',
+    'Välj vilken kund i Fortnox varje bolag ska faktureras som. Bolag utan kund hoppas över när du fakturerar.'
+        => 'Choose which Fortnox customer each company is invoiced as. Companies without a customer are skipped when you invoice.',
     'Väljer du inget ser alla användare instruktionen. Annars bara de du väljer här, plus operatörer.'
         => 'If you select nothing, all users see the instruction. Otherwise only those you select here, plus operators.',
     'Välkommen till {app}! Välj ett lösenord för att aktivera ditt konto. Därefter kan du skapa och följa dina ärenden och beställningar.'
@@ -2510,6 +2648,8 @@ return [
         => 'a subdomain of ',
     'februari'
         => 'February',
+    'finns inte i Fortnox'
+        => 'not found in Fortnox',
     'fre'
         => 'Fri',
     'från #{id}'
@@ -2642,6 +2782,10 @@ return [
         => '{count} posts',
     '{count} per sida'
         => '{count} per page',
+    '{count} tidposter i perioden saknar bolag och kan inte faktureras. Rapportören tillhör inget bolag.'
+        => '{count} time entries in the period have no company and cannot be invoiced. The reporter does not belong to a company.',
+    '{count} tidposter kan faktureras igen.'
+        => '{count} time entries can be invoiced again.',
     '{count} visningar'
         => '{count} views',
     '{created} inskickade, {done} klara'

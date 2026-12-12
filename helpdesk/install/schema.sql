@@ -269,11 +269,21 @@ CREATE TABLE IF NOT EXISTS time_entries (
     note        VARCHAR(500) NOT NULL DEFAULT '',
     company     VARCHAR(190) NULL,
     created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    invoiced_at     DATETIME NULL,
+    fortnox_invoice VARCHAR(30) NULL,
     PRIMARY KEY (id),
     KEY idx_time_ticket (ticket_id),
     KEY idx_time_date (work_date),
+    KEY idx_time_invoice (fortnox_invoice),
     CONSTRAINT fk_time_ticket FOREIGN KEY (ticket_id) REFERENCES tickets (id) ON DELETE CASCADE,
     CONSTRAINT fk_time_user   FOREIGN KEY (user_id)   REFERENCES users (id)   ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Fortnox: kundnummer per bolag
+CREATE TABLE IF NOT EXISTS fortnox_customers (
+    company         VARCHAR(190) NOT NULL,
+    customer_number VARCHAR(50) NOT NULL,
+    PRIMARY KEY (company)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Regler: fält på kontot i Entra ID (t.ex. department) ger medlemskap i en grupp
@@ -696,4 +706,4 @@ CREATE TABLE IF NOT EXISTS kb_attachments (
     CONSTRAINT fk_kb_attachments_user    FOREIGN KEY (uploaded_by) REFERENCES users (id)      ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO settings (k, v) VALUES ('schema_version', '0.82');
+INSERT INTO settings (k, v) VALUES ('schema_version', '0.84');

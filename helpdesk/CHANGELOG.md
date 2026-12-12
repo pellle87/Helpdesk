@@ -2,6 +2,14 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.84
+
+- Fortnox: the time report can be sent to Fortnox as invoice drafts, one per company. Each time entry becomes an invoice row with the chosen article, the hours as quantity and the date, ticket number and note as text. Long notes continue on extra text rows. Prices come from the article or the customer's price list in Fortnox.
+- New page, Administration → Fortnox: connect with OAuth2 using your own integration from the Fortnox developer portal, choose the article for time, and link each company to a Fortnox customer from a list fetched from Fortnox. The client secret and tokens are stored encrypted, and the token is renewed automatically.
+- Reports → Time report → "Invoice in Fortnox" (administrators): shows uninvoiced time per company for the period, so you can choose which companies to invoice. Companies without a customer are skipped, and errors from Fortnox are shown per company.
+- Invoiced time entries are marked with the invoice number. They are not included again and cannot be removed. The time report and the Excel export show the invoice number. If a draft is deleted in Fortnox, its time entries can be released under Administration → Fortnox.
+- The time report's "What was done" column is now called "Note".
+
 ## 0.83
 
 - Time tracking: you can now fill in several rows at once with "+ New row", each with its own time, date and note, and save them together. If one row is wrong, the error says which row and nothing is saved until it is fixed.

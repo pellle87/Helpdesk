@@ -180,6 +180,22 @@ Email is sent from `mail.from_email`. That address must be in the same group.
 - Attachments are saved. Small embedded images, such as logos in signatures, are skipped.
 - Handled email is marked as read and moved to the folder in `mail_fetch.processed_folder`.
 
+## Fortnox (invoicing time)
+
+Time entries can be sent to Fortnox as invoice drafts. Each company gets one draft, with one row per time entry.
+
+1. In the [Fortnox developer portal](https://developer.fortnox.se), create an integration.
+2. Add the redirect URI shown under Administration → Fortnox.
+3. Give the integration the permissions **Invoice**, **Customer**, **Article** and **Company information**.
+4. Copy the Client ID and Client Secret to Administration → Fortnox and click **Connect to Fortnox**. Sign in with a Fortnox user who is allowed to create invoices.
+5. Choose the article used for time. The quantity is the hours, and the price comes from Fortnox.
+6. Link each company to a customer in Fortnox.
+7. Under Reports → Time report, click **Invoice in Fortnox**, choose the companies and create the drafts. Review and send them in Fortnox.
+
+Invoiced time entries are marked with the invoice number, so they cannot be invoiced twice or removed. If a draft is deleted in Fortnox, its time entries can be released under Administration → Fortnox.
+
+The tokens are stored encrypted. The refresh token is valid for 45 days and is renewed every time it is used. If the helpdesk does not use Fortnox for 45 days, connect again.
+
 ## SAML 2.0 (SSO)
 
 Works with e.g. ADFS, Okta, Google Workspace, Keycloak and Entra ID (Enterprise App).
