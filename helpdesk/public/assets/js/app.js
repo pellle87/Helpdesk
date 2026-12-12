@@ -201,7 +201,7 @@
         $('.update-form button').prop('disabled', true);
     });
 
-    // Tema: bläddra mellan alla teman (följ systemet, ljust, mörkt, extra mörkt, Monokai, Nord)
+    // Tema: bläddra mellan alla teman (listan kommer från themes() i PHP via data-themes)
     $('.theme-toggle').on('click', function () {
         var $btn   = $(this);
         var themes = $btn.data('themes') || { auto: '', light: '', dark: '' };

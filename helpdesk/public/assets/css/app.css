@@ -322,6 +322,8 @@ h3 {
 .theme-toggle[data-theme="black"] .theme-icon::before { content: "\25CF"; }
 .theme-toggle[data-theme="monokai"] .theme-icon::before { content: "\25C6"; }
 .theme-toggle[data-theme="nord"] .theme-icon::before  { content: "\2744"; }
+.theme-toggle[data-theme="monokai-dark"] .theme-icon::before { content: "\25C7"; }
+.theme-toggle[data-theme="nord-dark"] .theme-icon::before { content: "\2746"; }
 
 .subnav {
     display: flex;
@@ -5563,8 +5565,9 @@ fieldset.group-checks .hint {
     --own-bg:        rgba(59, 130, 246, 0.10);
 }
 
-/* Monokai */
-[data-theme="monokai"] {
+/* Monokai (och Monokai mörkt, som byter bakgrunderna längre ner) */
+[data-theme="monokai"],
+[data-theme="monokai-dark"] {
     --bg:            #1e1f1c;
     --surface:       #272822;
     --surface-2:     #2f302a;
@@ -5613,8 +5616,9 @@ fieldset.group-checks .hint {
     --p7: #78dce8;
 }
 
-/* Nord */
-[data-theme="nord"] {
+/* Nord (och Nord mörkt, som byter bakgrunderna längre ner) */
+[data-theme="nord"],
+[data-theme="nord-dark"] {
     --bg:            #242933;
     --surface:       #2e3440;
     --surface-2:     #3b4252;
@@ -5661,4 +5665,26 @@ fieldset.group-checks .hint {
     --p5: #81a1c1;
     --p6: #d08770;
     --p7: #8fbcbb;
+}
+
+/* Monokai mörkt: samma färger som Monokai men mörkare bakgrund */
+[data-theme="monokai-dark"] {
+    --bg:            #121310;
+    --surface:       #1a1b17;
+    --surface-2:     #22231e;
+    --border:        #2e2f28;
+    --topbar-bg:     #161713;
+    --topbar-hover:  #2a2b24;
+    --shadow:        0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* Nord mörkt: samma färger som Nord men mörkare bakgrund */
+[data-theme="nord-dark"] {
+    --bg:            #171a21;
+    --surface:       #1e222a;
+    --surface-2:     #272c36;
+    --border:        #343a46;
+    --topbar-bg:     #1b1f26;
+    --topbar-hover:  #2a303b;
+    --shadow:        0 1px 3px rgba(0, 0, 0, 0.5);
 }

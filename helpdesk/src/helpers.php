@@ -252,8 +252,10 @@ function themes(): array
         'light'   => t('Ljust'),
         'dark'    => t('Mörkt'),
         'black'   => t('Extra mörkt'),
-        'monokai' => 'Monokai',
-        'nord'    => 'Nord',
+        'monokai'      => 'Monokai',
+        'monokai-dark' => t('Monokai mörkt'),
+        'nord'         => 'Nord',
+        'nord-dark'    => t('Nord mörkt'),
     ];
 }
 

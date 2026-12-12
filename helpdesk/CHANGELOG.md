@@ -2,6 +2,10 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.96
+
+- Two new themes: **Monokai dark** and **Nord dark**. They use the same text and accent colours as Monokai and Nord, but with darker backgrounds and cards.
+
 ## 0.95
 
 - Three new themes:

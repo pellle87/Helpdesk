@@ -1836,6 +1836,8 @@ return [
         => 'Modules',
     'Moduler → Microsoft 365'
         => 'Modules → Microsoft 365',
+    'Monokai mörkt'
+        => 'Monokai dark',
     'Mottagare'
         => 'Recipient',
     'Mål'
@@ -1864,6 +1866,8 @@ return [
         => 'The download from GitHub failed: ',
     'Nej'
         => 'No',
+    'Nord mörkt'
+        => 'Nord dark',
     'Notiser'
         => 'Notifications',
     'Numrerad lista'
