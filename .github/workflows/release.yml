@@ -1,5 +1,5 @@
 # Skapar en GitHub Release med Helpdesk_<version>.zip (används av uppdateringen i appen)
-# och helpdesk.zip (fast namn för nedladdningslänk), samt Docker-imagen på GHCR.
+# och helpdesk.zip (fast namn för nedladdningslänk), samt Docker-imagen på GHCR och Docker Hub.
 # Kör genom att pusha en tagg, t.ex. v0.03, eller manuellt: Actions -> Release -> Run workflow
 # (taggen skapas då från versionen i helpdesk/src/bootstrap.php).
 name: Release
@@ -83,10 +83,14 @@ jobs:
               --notes-file notes.txt
           fi
 
-  # Container-image: ghcr.io/pellle87/helpdesk:<version> och :latest
+  # Container-image: ghcr.io/pellle87/helpdesk:<version> och :latest,
+  # och på Docker Hub (<användare>/helpdesk) när DOCKERHUB_USERNAME och DOCKERHUB_TOKEN finns
   docker:
     runs-on: ubuntu-latest
     needs: release
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -105,15 +109,52 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Logga in på Docker Hub
+        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        uses: docker/login-action@v3
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+
+      - name: Taggar
+        id: tags
+        run: |
+          {
+            echo "list<<EOF"
+            echo "ghcr.io/${OWNER}/helpdesk:${VER}"
+            echo "ghcr.io/${OWNER}/helpdesk:latest"
+
+            if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
+              HUB_USER=$(echo "$DOCKERHUB_USERNAME" | tr A-Z a-z)
+              echo "docker.io/${HUB_USER}/helpdesk:${VER}"
+              echo "docker.io/${HUB_USER}/helpdesk:latest"
+            else
+              echo "::notice::DOCKERHUB_USERNAME / DOCKERHUB_TOKEN saknas - imagen publiceras bara på GHCR."
+            fi
+
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
       - uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           platforms: linux/amd64,linux/arm64
-          tags: |
-            ghcr.io/${{ env.OWNER }}/helpdesk:${{ env.VER }}
-            ghcr.io/${{ env.OWNER }}/helpdesk:latest
+          tags: ${{ steps.tags.outputs.list }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.version=${{ env.VER }}
             org.opencontainers.image.title=Helpdesk
+
+      # Beskrivningen på Docker Hub hämtas från README.md
+      - name: Beskrivning på Docker Hub
+        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        continue-on-error: true
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+          repository: ${{ env.DOCKERHUB_USERNAME }}/helpdesk
+          short-description: Helpdesk for IT support with Microsoft 365 mail, inbox, SLA, time tracking and signed updates
+          readme-filepath: ./README.md
+          enable-url-completion: true
