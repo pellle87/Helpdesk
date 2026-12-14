@@ -7,3 +7,5 @@ helpdesk/storage/maintenance.flag
 Helpdesk_*.zip
 helpdesk.zip
 .env
+helpdesk/integrity.json
+helpdesk/integrity.json.sig

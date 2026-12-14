@@ -242,6 +242,8 @@ return [
         => 'All roles',
     'Alla statusar'
         => 'All statuses',
+    'Alla {count} programfiler stämmer med den signerade listan.'
+        => 'All {count} program files match the signed list.',
     'Alla ärenden'
         => 'All tickets',
     'Ange datum och tid som ÅÅÅÅ-MM-DD TT:MM.'
@@ -782,6 +784,8 @@ return [
         => 'The email address has been changed. Use the new address when you sign in.',
     'E-postinställningarna är sparade. Lösenord lagras krypterade.'
         => 'The email settings have been saved. Passwords are stored encrypted.',
+    'Ed25519-signaturen är ogiltig.'
+        => 'The Ed25519 signature is invalid.',
     'Ed25519-signaturen är ogiltig. Uppdateringen stoppades.'
         => 'The Ed25519 signature is invalid. The update was stopped.',
     'Egen bakgrundsprocess, sidvisningar som reserv (rekommenderas)'
@@ -837,6 +841,10 @@ return [
         => 'One ticket per alert',
     'Exportera till Outlook (.ics)'
         => 'Export to Outlook (.ics)',
+    'Extra filer'
+        => 'Extra files',
+    'Extra filer (finns inte i releasen)'
+        => 'Extra files (not part of the release)',
     'Extra mörkt'
         => 'Extra dark',
     'FEL för "'
@@ -905,6 +913,8 @@ return [
         => 'Files users can download, e.g. PDF, Word or Excel. At most {size} per file.',
     'Filerna återställdes från backupen.'
         => 'The files were restored from the backup.',
+    'Fillistan kunde inte kontrolleras: {error}'
+        => 'The file list could not be verified: {error}',
     'Filtrera'
         => 'Filter',
     'Filtypen för '
@@ -1113,6 +1123,8 @@ return [
         => 'Helpdesk is running in a container',
     'Helpdesk är uppdaterad från {old} till {new}.'
         => 'Helpdesk has been updated from {old} to {new}.',
+    'Helpdesk: integritetskontrollen hittade avvikelser'
+        => 'Helpdesk: the integrity check found differences',
     'Helpdesken är inte kopplad till Fortnox.'
         => 'The helpdesk is not connected to Fortnox.',
     'Helpdesken är kopplad till Fortnox.'
@@ -1267,6 +1279,8 @@ return [
         => 'No reminder',
     'Ingen rubrikrad hittades, så kolumnerna läses i ordningen Titel, Datum, Starttid, Slutdatum, Sluttid, Beskrivning.'
         => 'No header row was found, so the columns are read in the order Title, Date, Start time, End date, End time, Description.',
+    'Ingen signerad fillista (integrity.json) finns.'
+        => 'There is no signed file list (integrity.json).',
     'Ingen tid registrerad under perioden.'
         => 'No time recorded in the period.',
     'Ingen träff. Skriv hela e-postadressen för att skapa en ny användare.'
@@ -1377,6 +1391,14 @@ return [
         => 'Not started',
     'Inte ännu'
         => 'Not yet',
+    'Integritetskontroll'
+        => 'Integrity check',
+    'Integritetskontroll: {count} filer stämmer.'
+        => 'Integrity check: {count} files match.',
+    'Integritetskontroll: {modified} ändrade, {missing} saknade och {extra} extra filer.'
+        => 'Integrity check: {modified} changed, {missing} missing and {extra} extra files.',
+    'Integritetskontrollen kunde inte köras: '
+        => 'The integrity check could not run:  ',
     'Intern anteckning'
         => 'Internal note',
     'Intern anteckning (syns inte för användaren)'
@@ -1518,8 +1540,14 @@ return [
         => 'The account is disabled in Microsoft 365.',
     'Kontot är inaktiverat.'
         => 'The account is disabled.',
+    'Kontrollen har inte körts ännu.'
+        => 'The check has not run yet.',
     'Kontrollera att katalog-id, program-id och hemlighet stämmer.'
         => 'Check that the tenant ID, application ID and secret are correct.',
+    'Kontrollera nu'
+        => 'Check now',
+    'Kontrollerad'
+        => 'Checked',
     'Kontrollerad '
         => 'Checked ',
     'Kopiera'
@@ -1610,6 +1638,8 @@ return [
         => 'Source',
     'Kör bara via cron eller worker'
         => 'Run only via cron or worker',
+    'Kör integritetskontrollen …'
+        => 'Running the integrity check …',
     'Kör jobben nu'
         => 'Run the jobs now',
     'Kör jobben via sidvisningar (rekommenderas)'
@@ -1810,6 +1840,8 @@ return [
         => 'M365 sign-in',
     'MB per fil.'
         => 'MB per file.',
+    'ML-DSA-65-signaturen (post-kvant) är ogiltig.'
+        => 'The ML-DSA-65 (post-quantum) signature is invalid.',
     'ML-DSA-65-signaturen (post-kvant) är ogiltig. Uppdateringen stoppades.'
         => 'The ML-DSA-65 (post-quantum) signature is invalid. The update was stopped.',
     'Mail'
@@ -2092,6 +2124,8 @@ return [
         => 'If the address exists, we have sent an email with a link. Check your spam folder too.',
     'Om du byter Client-ID eller Client-Secret behöver du koppla till Fortnox igen.'
         => 'If you change the Client ID or Client Secret, you need to connect to Fortnox again.',
+    'Om du inte själv har ändrat filerna kan någon ha fått skrivåtkomst till servern. Kontrollera filerna, eller installera om releasen.'
+        => 'If you did not change the files yourself, someone may have gained write access to the server. Check the files, or reinstall the release.',
     'Omdirigerings-URI'
         => 'Redirect URI',
     'Omdirigerings-URI (lägg in under Authentication → Web i app-registreringen)'
@@ -2198,6 +2232,8 @@ return [
         => 'Application (client) ID',
     'Program-id (client) ska vara ett GUID.'
         => 'The application (client) ID must be a GUID.',
+    'Programfilerna jämförs med releasens signerade fillista (Ed25519 och ML-DSA-65). Ändrade, saknade och extra filer pekas ut. Kontrollen körs varje dygn och efter varje uppdatering, och administratörerna får mejl när den hittar något nytt. Den är en varningslampa, inte ett skydd: den upptäcker ändringar men stoppar inte någon som redan kan skriva i programmappen.'
+        => 'The program files are compared with the release\'s signed file list (Ed25519 and ML-DSA-65). Changed, missing and extra files are listed. The check runs daily and after every update, and administrators get an email when it finds something new. It is a warning light, not a protection: it detects changes but does not stop someone who can already write to the program folder.',
     'Proxyinställningen är sparad.'
         => 'The proxy setting has been saved.',
     'Punkten hittades inte.'
@@ -2331,6 +2367,8 @@ return [
         => 'SSO sign-in failed. Contact support.',
     'SSO-inloggningen misslyckades: '
         => 'SSO sign-in failed: ',
+    'Saknade filer'
+        => 'Missing files',
     'Samma dag'
         => 'The same day',
     'Sammanfattning'
@@ -2381,6 +2419,8 @@ return [
         => 'Page views',
     'Signaturen gäller en annan fil.'
         => 'The signature is for a different file.',
+    'Signaturen kan inte kontrolleras: PHP saknar sodium och openssl-kommandot finns inte.'
+        => 'The signature cannot be checked: PHP lacks sodium and the openssl command is not available.',
     'Signaturen kan inte kontrolleras: PHP saknar sodium och openssl-kommandot finns inte. Ladda ner zip-filen och ladda upp den manuellt.'
         => 'The signature cannot be checked: PHP lacks sodium and the openssl command is missing. Download the zip file and upload it manually.',
     'Signaturen kunde inte hämtas från GitHub: '
@@ -3037,6 +3077,8 @@ return [
         => 'View',
     'Visa "Logga in med Microsoft 365" på inloggningssidan'
         => 'Show "Sign in with Microsoft 365" on the sign-in page',
+    'Visa filerna'
+        => 'Show the files',
     'Visa kalendern'
         => 'View the calendar',
     'Visa loggan i menyn i stället för ikonen och namnet'
@@ -3055,6 +3097,8 @@ return [
         => 'Shown in the menu, in the browser tab and in emails.',
     'Visas på beställningssidan'
         => 'Shown on the order page',
+    'Vissa filer klarade inte integritetskontrollen.'
+        => 'Some files have not passed the integrity check.',
     'Vissa värden kommer från config.php. När du sparar här gäller värdena i webbgränssnittet.'
         => 'Some values come from config.php. When you save here, the values in the web interface apply.',
     'Välj artikel'
@@ -3199,6 +3243,18 @@ return [
         => 'none',
     'inte kontrollerad (kräver OpenSSL 3.5)'
         => 'not checked (needs OpenSSL 3.5)',
+    'integritetskontroll'
+        => 'integrity check',
+    'integrity.json gäller version {manifest}, men version {version} är installerad.'
+        => 'integrity.json is for version {manifest}, but version {version} is installed.',
+    'integrity.json har ändrats efter att den signerades.'
+        => 'integrity.json has been changed after it was signed.',
+    'integrity.json saknas. Det finns bara i installationer från en release (zip eller Docker-image), inte i en git-klon.'
+        => 'integrity.json is missing. It only exists in installations from a release (zip or Docker image), not in a git clone.',
+    'integrity.json är ogiltig.'
+        => 'integrity.json is invalid.',
+    'integrity.json.sig saknas eller är ogiltig.'
+        => 'integrity.json.sig is missing or invalid.',
     'januari'
         => 'January',
     'juli'
@@ -3334,6 +3390,8 @@ return [
         => '{count} images, {unused} unused',
     '{count} filer ersatta (config.php och storage/ rördes inte).'
         => '{count} files replaced (config.php and storage/ were not touched).',
+    '{count} filer som inte finns i den nya versionen togs bort.'
+        => '{count} files that are not in the new version were removed.',
     '{count} händelser importerades till kalendern.'
         => '{count} events were imported to the calendar.',
     '{count} händelser kan importeras.'
@@ -3464,6 +3522,8 @@ return [
         => 'Edit token',
     'Ändra: status, priority, assigned_to, category_ids, subject (resolution_code och resolution_text vid Löst/Stängd)'
         => 'Change: status, priority, assigned_to, category_ids, subject (resolution_code and resolution_text for Resolved/Closed)',
+    'Ändrade filer'
+        => 'Changed files',
     'Är du säker?'
         => 'Are you sure?',
     'Är någon grupp tillagd sätts rollen vid varje inloggning: den högsta rollen bland användarens grupper,
@@ -3578,6 +3638,8 @@ return [
         => 'Increase',
     'Öppna'
         => 'Open',
+    'Öppna integritetskontrollen'
+        => 'Open the integrity check',
     'Öppna original'
         => 'Open original',
     'Öppna tidrapporten'

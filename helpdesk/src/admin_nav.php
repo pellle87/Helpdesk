@@ -28,5 +28,13 @@ function admin_nav(string $active): void
             <a href="<?= h(url($path)) ?>" class="<?= $key === $active ? 'active' : '' ?>"><?= h($label) ?></a>
         <?php endforeach; ?>
     </nav>
+
+    <?php if (Integrity::hasWarning()): ?>
+        <div class="alert alert-error">
+            <strong><?= t('Vissa filer klarade inte integritetskontrollen.') ?></strong>
+            <?= h(Integrity::summary(Integrity::last())) ?>
+            <a href="<?= h(url('admin/update.php')) ?>#integrity"><?= t('Visa filerna') ?></a>
+        </div>
+    <?php endif; ?>
     <?php
 }

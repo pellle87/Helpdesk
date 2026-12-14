@@ -2,6 +2,15 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 0.99
+
+- **Integrity check of the program files**, like Nextcloud's code integrity check:
+  - Every release now contains `integrity.json` with the SHA-256 of every program file, signed with Ed25519 and ML-DSA-65 (`integrity.json.sig`) in the release workflow. The Docker image gets the same list.
+  - The helpdesk compares its files with the signed list and lists changed, missing and extra files (files that are not part of the release). `config.php` and `storage/` are not checked.
+  - Runs as a daily background job, after every update and with **Check now** under Administration → Update. Every admin page shows a warning when files have not passed, and administrators get an email when the check finds something new (not every day for the same finding).
+  - It is a warning light, not a protection: the check runs in the same PHP code it checks, so it detects changes but does not stop someone who can already write to the program folder. Downloads are still verified with Ed25519 and ML-DSA-65 before they are unpacked.
+- The updater now removes files that were part of the previous release but not of the new one, so they do not remain as extra files.
+
 ## 0.98
 
 - **Real client address behind a reverse proxy.** New setting under Administration → System → Reverse proxy: list the trusted proxies (IP or CIDR), or add all private networks with one click. Requests from a trusted proxy take the client address from `X-Forwarded-For` (or `X-Real-IP`), read from the right so that addresses a client adds itself are ignored. Requests from any other address cannot change their address with a header.

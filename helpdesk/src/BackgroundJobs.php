@@ -145,6 +145,10 @@ class BackgroundJobs
     private static function jobs(): array
     {
         return [
+            t('integritetskontroll') => function (int $now) {
+                return Integrity::runScheduled($now);
+            },
+
             t('mailhämtning') => function (int $now) {
                 if (!config('mail_fetch.enabled', false)
                     || (MailSources::method() === 'graph' && !MailSources::graphAvailable())

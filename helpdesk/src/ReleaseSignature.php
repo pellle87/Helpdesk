@@ -74,6 +74,44 @@ class ReleaseSignature
         return $info;
     }
 
+    /**
+     * Kontrollera Ed25519- och ML-DSA-65-signaturen för ett meddelande.
+     * Kastar RuntimeException om någon signatur är ogiltig.
+     *
+     * @return string[] Vad som kontrollerades, t.ex. ["Ed25519 ✔", "ML-DSA-65 ✔"]
+     */
+    public static function verifyMessage(string $message, string $ed25519Base64, string $mldsaBase64): array
+    {
+        $ed25519Pem = @file_get_contents(self::KEY_DIR . '/release-ed25519.pub.pem');
+        $mldsaPem   = @file_get_contents(self::KEY_DIR . '/release-mldsa65.pub.pem');
+
+        if (!$ed25519Pem || !$mldsaPem) {
+            throw new RuntimeException(t('De publika signeringsnycklarna saknas i keys/.'));
+        }
+
+        if (!self::canVerifyEd25519()) {
+            throw new RuntimeException(t('Signaturen kan inte kontrolleras: PHP saknar sodium och openssl-kommandot finns inte.'));
+        }
+
+        if (!self::verifyEd25519($ed25519Pem, $message, (string) base64_decode($ed25519Base64, true))) {
+            throw new RuntimeException(t('Ed25519-signaturen är ogiltig.'));
+        }
+
+        $info = ['Ed25519 ✔'];
+
+        if (self::canVerifyMlDsa()) {
+            if (!self::cliVerify($mldsaPem, $message, (string) base64_decode($mldsaBase64, true))) {
+                throw new RuntimeException(t('ML-DSA-65-signaturen (post-kvant) är ogiltig.'));
+            }
+
+            $info[] = 'ML-DSA-65 ✔';
+        } else {
+            $info[] = 'ML-DSA-65 ' . t('inte kontrollerad (kräver OpenSSL 3.5)');
+        }
+
+        return $info;
+    }
+
     public static function canVerifyEd25519(): bool
     {
         return function_exists('sodium_crypto_sign_verify_detached') || self::cliVersion() !== '';

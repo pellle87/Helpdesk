@@ -47,6 +47,12 @@ if (is_post()) {
     try {
         switch ($action) {
 
+            case 'integrity':
+                $result = Integrity::check();
+                flash($result['status'] === 'ok' ? 'success' : ($result['status'] === 'no_manifest' ? 'info' : 'error'), Integrity::summary($result));
+                redirect('admin/update.php#integrity');
+                break;
+
             case 'check':
                 $release = Updater::autoCheck(true);
 
@@ -307,6 +313,58 @@ docker compose up -d</pre>
         </details>
     <?php endif; ?>
 
+</div>
+
+<?php $integrity = Integrity::last(); ?>
+<div class="card integrity-card" id="integrity">
+    <div class="integrity-head">
+        <h3><?= t('Integritetskontroll') ?></h3>
+
+        <form method="post">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="integrity">
+            <button type="submit" class="btn btn-small"><?= t('Kontrollera nu') ?></button>
+        </form>
+    </div>
+
+    <p class="hint"><?= t('Programfilerna jämförs med releasens signerade fillista (Ed25519 och ML-DSA-65). Ändrade, saknade och extra filer pekas ut. Kontrollen körs varje dygn och efter varje uppdatering, och administratörerna får mejl när den hittar något nytt. Den är en varningslampa, inte ett skydd: den upptäcker ändringar men stoppar inte någon som redan kan skriva i programmappen.') ?></p>
+
+    <?php if ($integrity === null): ?>
+        <p class="muted"><?= t('Kontrollen har inte körts ännu.') ?></p>
+    <?php else: ?>
+        <?php
+        $integrityClass = match ($integrity['status']) {
+            'ok'          => 'alert-success',
+            'no_manifest' => 'alert-info',
+            default       => 'alert-error',
+        };
+        ?>
+        <div class="alert <?= $integrityClass ?>">
+            <?= h(Integrity::summary($integrity)) ?>
+            <div class="muted small">
+                <?= t('Kontrollerad') ?> <?= h(format_datetime($integrity['checked_at'])) ?>
+                <?php if (!empty($integrity['signature'])): ?>
+                    &middot; <?= h(implode(', ', $integrity['signature'])) ?>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <?php
+        $integrityLists = [
+            'modified' => t('Ändrade filer'),
+            'missing'  => t('Saknade filer'),
+            'extra'    => t('Extra filer (finns inte i releasen)'),
+        ];
+        ?>
+        <?php foreach ($integrityLists as $key => $title): ?>
+            <?php if (!empty($integrity[$key])): ?>
+                <details class="integrity-list" open>
+                    <summary><strong><?= h($title) ?></strong> (<?= (int) ($integrity[$key . '_count'] ?? count($integrity[$key])) ?>)</summary>
+                    <pre class="log"><?= h(implode("\n", $integrity[$key])) ?><?= ($integrity[$key . '_count'] ?? 0) > count($integrity[$key]) ? "\n…" : '' ?></pre>
+                </details>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    <?php endif; ?>
 </div>
 
 <div class="card table-wrap">

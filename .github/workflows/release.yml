@@ -35,16 +35,29 @@ jobs:
         run: |
           find helpdesk -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 
-      - name: Bygg zip
-        run: |
-          ./make-release.sh
-          cp "Helpdesk_${VER}.zip" helpdesk.zip
-
       # Ed25519 + ML-DSA-65 (post-kvant), kontrolleras av uppdateraren i helpdesken.
       # Node.js 24 har OpenSSL 3.5, som har ML-DSA.
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+
+      # Signerad fillista (integrity.json) för integritetskontrollen i appen. Läggs i zip-filen.
+      - name: Integritetsmanifest
+        env:
+          HELPDESK_SIGN_ED25519: ${{ secrets.HELPDESK_SIGN_ED25519 }}
+          HELPDESK_SIGN_MLDSA: ${{ secrets.HELPDESK_SIGN_MLDSA }}
+        run: |
+          node tools/make-integrity.mjs
+          if [ -n "$HELPDESK_SIGN_ED25519" ] && [ -n "$HELPDESK_SIGN_MLDSA" ]; then
+            node tools/sign-release.mjs --integrity helpdesk/integrity.json
+          else
+            echo "::warning::Signeringsnycklarna saknas - integrity.json signeras inte och integritetskontrollen visar den som ogiltig."
+          fi
+
+      - name: Bygg zip
+        run: |
+          ./make-release.sh
+          cp "Helpdesk_${VER}.zip" helpdesk.zip
 
       - name: Signera releasen
         env:
@@ -99,6 +112,21 @@ jobs:
           CFG=$(grep -o "APP_VERSION', '[0-9.]*" helpdesk/src/bootstrap.php | grep -o "[0-9.]*$")
           echo "VER=$CFG" >> "$GITHUB_ENV"
           echo "OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr A-Z a-z)" >> "$GITHUB_ENV"
+
+      # Samma signerade fillista som i zip-filen, så att integritetskontrollen fungerar i containern
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Integritetsmanifest
+        env:
+          HELPDESK_SIGN_ED25519: ${{ secrets.HELPDESK_SIGN_ED25519 }}
+          HELPDESK_SIGN_MLDSA: ${{ secrets.HELPDESK_SIGN_MLDSA }}
+        run: |
+          node tools/make-integrity.mjs
+          if [ -n "$HELPDESK_SIGN_ED25519" ] && [ -n "$HELPDESK_SIGN_MLDSA" ]; then
+            node tools/sign-release.mjs --integrity helpdesk/integrity.json
+          fi
 
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3

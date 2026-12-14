@@ -242,6 +242,18 @@ administrators. When installing, a backup of the files and database is taken fir
 release is verified, then the files are replaced (`config.php` and `storage/` are not touched) and the
 database is migrated. Backups can be downloaded and restored on the same page, and the backup folder can be chosen there.
 
+### Integrity check
+
+Every release contains `integrity.json`, the SHA-256 of every program file, signed with Ed25519 and
+ML-DSA-65 like the release itself. The helpdesk compares its files with it every day, after every update and
+when you click **Check now** under **Administration → Update**. Changed, missing and extra files are listed,
+every admin page shows a warning, and administrators get an email when something new is found. Files removed
+in a new release are deleted by the updater.
+
+The check is a warning light, not a protection: it runs in the same PHP code that it checks, so it detects
+changes but does not stop someone who can already write to the program folder. Installations from a git clone
+have no `integrity.json`; the check then only says so.
+
 ## Microsoft 365 and email
 
 Entra ID, fetching email and sending email are set in the web interface under **Administration → Microsoft 365**

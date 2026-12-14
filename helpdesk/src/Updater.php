@@ -598,12 +598,21 @@ class Updater
 
         $migrations = self::migrations($file, $info['prefix'], $old, $new);
 
+        // Filerna i den nuvarande releasen, för att ta bort sådana som den nya inte har
+        $oldFiles = Integrity::manifestFiles();
+
         self::setMaintenance(true);
 
         try {
             try {
                 $count = self::extract($file, $info['prefix'], APP_ROOT);
                 $log[] = t('{count} filer ersatta (config.php och storage/ rördes inte).', ['count' => $count]);
+
+                $removed = Integrity::removeObsolete($oldFiles, Integrity::manifestFiles());
+
+                if ($removed > 0) {
+                    $log[] = t('{count} filer som inte finns i den nya versionen togs bort.', ['count' => $removed]);
+                }
             } catch (Throwable $e) {
                 $log[] = 'FEL: ' . $e->getMessage();
                 self::extract($backup, 'helpdesk/', APP_ROOT);
@@ -634,6 +643,14 @@ class Updater
 
             DB::setSetting('schema_version', $new);
             $log[] = t('Helpdesk är uppdaterad från {old} till {new}.', ['old' => $old, 'new' => $new]);
+
+            // Kontrollera de nya filerna mot releasens signerade fillista
+            try {
+                $log[] = t('Kör integritetskontrollen …');
+                $log[] = Integrity::summary(Integrity::check($new));
+            } catch (Throwable $e) {
+                $log[] = t('Integritetskontrollen kunde inte köras: ') . $e->getMessage();
+            }
         } finally {
             self::setMaintenance(false);
             @unlink($file);
