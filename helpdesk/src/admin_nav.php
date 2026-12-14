@@ -29,7 +29,8 @@ function admin_nav(string $active): void
         <?php endforeach; ?>
     </nav>
 
-    <?php if (Integrity::hasWarning()): ?>
+    <?php // På uppdateringssidan syns resultatet redan i rutan för integritetskontrollen ?>
+    <?php if ($active !== 'update' && Integrity::hasWarning()): ?>
         <div class="alert alert-error">
             <strong><?= t('Vissa filer klarade inte integritetskontrollen.') ?></strong>
             <?= h(Integrity::summary(Integrity::last())) ?>

@@ -2,6 +2,10 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 1.00
+
+- Integrity check: the result is only shown in the integrity check box on the Update page. **Check now** no longer adds a message at the top of the page, and the warning that other admin pages show is not repeated on the Update page.
+
 ## 0.99
 
 - **Integrity check of the program files**, like Nextcloud's code integrity check:

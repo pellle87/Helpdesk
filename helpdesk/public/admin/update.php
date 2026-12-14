@@ -48,8 +48,8 @@ if (is_post()) {
         switch ($action) {
 
             case 'integrity':
-                $result = Integrity::check();
-                flash($result['status'] === 'ok' ? 'success' : ($result['status'] === 'no_manifest' ? 'info' : 'error'), Integrity::summary($result));
+                // Resultatet visas i rutan för integritetskontrollen, inget extra meddelande överst
+                Integrity::check();
                 redirect('admin/update.php#integrity');
                 break;
 
