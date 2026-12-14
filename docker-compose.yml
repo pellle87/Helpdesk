@@ -3,6 +3,7 @@
 #   2. docker compose up -d
 #   3. öppna http://<server>:8080 - första besöket skapar administratörskontot
 # Uppdatering: docker compose pull && docker compose up -d
+# Imagen finns även på Docker Hub: byt till  image: pellle87/helpdesk:${HELPDESK_TAG:-latest}
 # Inställningar för M365, SAML och mail: redigera config.php i volymen helpdesk-data (/data/config.php i containern)
 
 x-helpdesk: &helpdesk

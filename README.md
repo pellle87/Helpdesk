@@ -70,6 +70,13 @@ The interface is available in Swedish and English.
 
 ### Docker Compose
 
+The image is published on both GitHub and Docker Hub, with the same content:
+
+- `ghcr.io/pellle87/helpdesk` (used in the examples below)
+- `pellle87/helpdesk` on [Docker Hub](https://hub.docker.com/r/pellle87/helpdesk)
+
+Tags: `latest` and each version, e.g. `0.98`. Both `linux/amd64` and `linux/arm64`.
+
 Create a folder with two files.
 
 `docker-compose.yml`:
@@ -274,5 +281,5 @@ Authorization: Bearer <token>
 The workflow builds `Helpdesk_<version>.zip` for the release, signs it with the repository secrets
 `HELPDESK_SIGN_ED25519` and `HELPDESK_SIGN_MLDSA`, and publishes `ghcr.io/pellle87/helpdesk:<version>` and `:latest`.
 When the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (a Docker Hub access token with
-Read & Write) exist, the same image is also pushed to Docker Hub as `<username>/helpdesk:<version>` and
+Read & Write) exist, the same image is also pushed to Docker Hub as `pellle87/helpdesk:<version>` and
 `:latest`, and the Docker Hub description is updated from this README.
