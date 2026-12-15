@@ -649,7 +649,7 @@ class Updater
                 $log[] = t('Kör integritetskontrollen …');
                 $log[] = Integrity::summary(Integrity::check($new));
             } catch (Throwable $e) {
-                $log[] = t('Integritetskontrollen kunde inte köras: ') . $e->getMessage();
+                $log[] = t('Integritetskontrollen kunde inte köras') . ': ' . $e->getMessage();
             }
         } finally {
             self::setMaintenance(false);

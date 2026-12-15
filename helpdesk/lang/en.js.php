@@ -86,6 +86,7 @@ return [
     'Understruken (Ctrl+U)',
     'Välj datum',
     '{count} bilder, {unused} oanvända',
+    '{count} ärenden har kategorin. Välj vilken kategori de ska få i stället.',
     'Ändra planerad tid',
     'Är du säker?',
     'Ärendet finns inte.',

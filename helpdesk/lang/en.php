@@ -67,6 +67,8 @@ return [
         => '(attached files)',
     '(du)'
         => '(you)',
+    '(ingen kategori)'
+        => '(no category)',
     '(ingen)'
         => '(none)',
     '(inget innehåll)'
@@ -937,6 +939,8 @@ return [
         => 'Move down',
     'Flytta upp'
         => 'Move up',
+    'Flytta ärendena till'
+        => 'Move the tickets to',
     'Flyttad hit när ärendena slogs ihop'
         => 'Moved here when the tickets were merged',
     'Fortnox avbröt kopplingen: {reason}'
@@ -1249,6 +1253,8 @@ return [
         => 'No releases published yet',
     'Inga tokens ännu.'
         => 'No tokens yet.',
+    'Inga ärenden har kategorin.'
+        => 'No tickets have this category.',
     'Inga ärenden hittades.'
         => 'No tickets found.',
     'Inga ärenden.'
@@ -1397,8 +1403,10 @@ return [
         => 'Integrity check: {count} files match.',
     'Integritetskontroll: {modified} ändrade, {missing} saknade och {extra} extra filer.'
         => 'Integrity check: {modified} changed, {missing} missing and {extra} extra files.',
+    'Integritetskontrollen kunde inte köras'
+        => 'The integrity check could not run',
     'Integritetskontrollen kunde inte köras: '
-        => 'The integrity check could not run:  ',
+        => 'The integrity check could not run: ',
     'Intern anteckning'
         => 'Internal note',
     'Intern anteckning (syns inte för användaren)'
@@ -1451,6 +1459,12 @@ return [
         => 'The categories have been saved.',
     'Kategorin har artiklar och kan inte tas bort.'
         => 'The category has items and cannot be deleted.',
+    'Kategorin hittades inte.'
+        => 'The category was not found.',
+    'Kategorin är borttagen från {count} ärenden.'
+        => 'The category has been removed from {count} tickets.',
+    'Kategorin är borttagen och {count} ärenden flyttades.'
+        => 'The category has been deleted and {count} tickets were moved.',
     'Kategorin är borttagen.'
         => 'The category has been deleted.',
     'Kategorin är skapad.'
@@ -2801,6 +2815,8 @@ return [
         => 'Delete guide',
     'Ta bort instruktionen och dess bilder?'
         => 'Delete the guide and its images?',
+    'Ta bort kategorin'
+        => 'Delete the category',
     'Ta bort kategorin?'
         => 'Delete the category?',
     'Ta bort kolumn'
@@ -3113,6 +3129,8 @@ return [
         => 'Choose or type a new group',
     'Välj eller skriv en ny, t.ex. Nätverk'
         => 'Choose or type a new one, e.g. Network',
+    'Välj en annan kategori att flytta ärendena till.'
+        => 'Choose another category to move the tickets to.',
     'Välj en av bolagets leveransadresser.'
         => 'Pick one of the company\'s delivery addresses.',
     'Välj en fil att importera.'
@@ -3239,6 +3257,8 @@ return [
         => 'all day',
     'i config.php), så registrering fungerar inte.'
         => 'in config.php), so registration does not work.',
+    'inaktiv'
+        => 'inactive',
     'ingen'
         => 'none',
     'inte kontrollerad (kräver OpenSSL 3.5)'
@@ -3410,6 +3430,8 @@ return [
         => '{count} time entries can be invoiced again.',
     '{count} visningar'
         => '{count} views',
+    '{count} ärenden har kategorin. Välj vilken kategori de ska få i stället.'
+        => '{count} tickets have this category. Choose which category they should get instead.',
     '{created} inskickade, {done} klara'
         => '{created} submitted, {done} done',
     '{done} av {total} beställda'
@@ -3550,6 +3572,8 @@ return [
         => 'Tickets and orders',
     'Ärenden per sida'
         => 'Tickets per page',
+    'Ärenden som redan har den kategorin behåller den. Flytten syns i ärendenas historik.'
+        => 'Tickets that already have that category keep it. The move is shown in the tickets\' history.',
     'Ärenden som skickades in under perioden. Pågående som redan passerat målet räknas som missade.'
         => 'Tickets submitted during the period. Open tickets that have already passed the target count as missed.',
     'Ärendena i inkorgen'

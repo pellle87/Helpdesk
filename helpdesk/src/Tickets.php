@@ -646,7 +646,7 @@ class Tickets
         return array_values(array_filter($ids, fn ($id) => in_array($id, $existing, true)));
     }
 
-    private static function categoryNames(array $ids): ?string
+    public static function categoryNames(array $ids): ?string
     {
         if (!$ids) {
             return null;

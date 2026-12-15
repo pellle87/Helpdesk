@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-define('APP_VERSION', '1.00');
+define('APP_VERSION', '1.01');
 define('APP_ROOT', dirname(__DIR__));
 
 $configFile = APP_ROOT . '/config.php';
@@ -56,6 +56,7 @@ require APP_ROOT . '/src/Mailer.php';
 require APP_ROOT . '/src/Users.php';
 require APP_ROOT . '/src/Attachments.php';
 require APP_ROOT . '/src/Tickets.php';
+require APP_ROOT . '/src/Categories.php';
 require APP_ROOT . '/src/Catalog.php';
 require APP_ROOT . '/src/Todos.php';
 require APP_ROOT . '/src/Kb.php';

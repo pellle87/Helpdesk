@@ -4354,6 +4354,45 @@
         });
     });
 
+    // Administration → Kategorier: ta bort en kategori och välj vart ärendena flyttas
+    var categoryDeleteDialog = document.getElementById('category-delete-dialog');
+
+    $(document).on('click', '.category-delete', function () {
+        if (!categoryDeleteDialog) {
+            return;
+        }
+
+        var $button = $(this);
+        var $dialog = $(categoryDeleteDialog);
+        var id      = String($button.data('id'));
+        var count   = parseInt($button.data('count'), 10) || 0;
+        var $select = $dialog.find('select[name="move_to"]');
+
+        $dialog.find('input[name="id"]').val(id);
+        $dialog.find('.category-delete-name').text('"' + $button.data('name') + '"');
+
+        // Kategorin som tas bort går inte att välja som mål
+        $select.find('option').each(function () {
+            var self = $(this).val() === id;
+
+            $(this).prop('hidden', self).prop('disabled', self);
+        });
+
+        $select.val('0');
+
+        $dialog.find('.category-delete-text').text(
+            t('{count} ärenden har kategorin. Välj vilken kategori de ska få i stället.').replace('{count}', count)
+        );
+        $dialog.find('.category-delete-move').toggle(count > 0);
+        $dialog.find('.category-delete-empty').toggle(count === 0);
+
+        categoryDeleteDialog.showModal();
+    });
+
+    $(document).on('click', '.category-delete-cancel', function () {
+        categoryDeleteDialog.close();
+    });
+
     // Knappar med data-confirm frågar innan formuläret skickas
     $(document).on('click', 'button[data-confirm]', function (e) {
         var button = this;
