@@ -81,6 +81,47 @@ class TicketColumns
         }
     }
 
+    /** Filter och sortering i ärendelistan som sparas på kontot (inte sidnummer) */
+    public const LIST_FILTER_KEYS = ['status', 'view', 'type', 'q', 'resolution', 'sort', 'dir'];
+
+    /**
+     * Senast använda filter och sortering i ärendelistan, eller [] om inget sparats.
+     */
+    public static function savedFilters(array $user): array
+    {
+        $saved   = json_decode((string) ($user['list_columns'] ?? ''), true);
+        $filters = is_array($saved['filters'] ?? null) ? $saved['filters'] : [];
+        $clean   = [];
+
+        foreach (self::LIST_FILTER_KEYS as $key) {
+            if (isset($filters[$key]) && is_string($filters[$key]) && $filters[$key] !== '') {
+                $clean[$key] = mb_substr($filters[$key], 0, 200);
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
+     * Spara filter och sortering (bara om de ändrats, så att listan inte skriver i onödan).
+     */
+    public static function saveFilters(array $user, array $filters): void
+    {
+        $clean = [];
+
+        foreach (self::LIST_FILTER_KEYS as $key) {
+            $value = (string) ($filters[$key] ?? '');
+
+            if ($value !== '') {
+                $clean[$key] = mb_substr($value, 0, 200);
+            }
+        }
+
+        if ($clean !== self::savedFilters($user)) {
+            self::store((int) $user['id'], ['filters' => $clean ?: null]);
+        }
+    }
+
     /**
      * Slå ihop med det som redan är sparat, så att kolumner och antal per sida
      * inte skriver över varandra.

@@ -3093,6 +3093,8 @@ return [
         => 'View',
     'Visa "Logga in med Microsoft 365" på inloggningssidan'
         => 'Show "Sign in with Microsoft 365" on the sign-in page',
+    'Visa aktiva ärenden med standardsortering'
+        => 'Show active tickets with the default sort order',
     'Visa filerna'
         => 'Show the files',
     'Visa kalendern'

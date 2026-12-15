@@ -7,6 +7,24 @@ require __DIR__ . '/../src/bootstrap.php';
 $user       = Auth::requireLogin();
 $isOperator = Auth::isOperator($user);
 
+// Listan kommer ihåg filter och sortering: öppnas den utan några val
+// (t.ex. från menyn) används de senast använda
+$listKeys  = array_merge(TicketColumns::LIST_FILTER_KEYS, ['page', 'per_page']);
+$hasChoice = array_intersect_key($_GET, array_flip($listKeys)) !== [];
+
+if (isset($_GET['reset'])) {
+    TicketColumns::saveFilters($user, []);
+    redirect('index.php?status=active');
+}
+
+if (!$hasChoice) {
+    $saved = TicketColumns::savedFilters($user);
+
+    if ($saved) {
+        redirect('index.php?' . http_build_query($saved));
+    }
+}
+
 $filters = [
     'status' => $_GET['status'] ?? 'active',
     'view'   => $_GET['view'] ?? ($isOperator ? 'all' : ''),
@@ -30,6 +48,9 @@ if (in_array($requestedPerPage, TicketColumns::PER_PAGE_OPTIONS, true) && $reque
     TicketColumns::savePerPage((int) $user['id'], $requestedPerPage);
     $user = Users::find((int) $user['id']);
 }
+
+// Kom ihåg valen till nästa gång (sidnummer sparas inte)
+TicketColumns::saveFilters($user, $filters);
 
 $perPage  = TicketColumns::perPage($user);
 $result   = Tickets::listFor($user, $filters + ['per_page' => $perPage]);
@@ -139,6 +160,20 @@ layout_header(t('Ärenden'), 'tickets');
             <option value="<?= $option ?>" <?= $option === $perPage ? 'selected' : '' ?>><?= t('{count} per sida', ['count' => $option]) ?></option>
         <?php endforeach; ?>
     </select>
+
+    <?php
+    // Länken visas när något skiljer sig från standardvisningen
+    $defaultView = $isOperator ? 'all' : '';
+    $isFiltered  = $filters['status'] !== 'active'
+        || $filters['view'] !== $defaultView
+        || $filters['type'] !== ''
+        || $filters['q'] !== ''
+        || $filters['resolution'] !== ''
+        || $filters['sort'] !== '';
+    ?>
+    <?php if ($isFiltered): ?>
+        <a href="<?= h(url('index.php', ['reset' => 1])) ?>" class="btn btn-small filters-reset" title="<?= t('Visa aktiva ärenden med standardsortering') ?>"><?= t('Återställ') ?></a>
+    <?php endif; ?>
 
     <!-- Listan filtreras direkt när ett val ändras (app.js), knappen behövs bara utan JavaScript -->
     <noscript><button type="submit" class="btn"><?= t('Filtrera') ?></button></noscript>

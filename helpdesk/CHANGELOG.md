@@ -2,6 +2,11 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 1.02
+
+- **The ticket list remembers your filters and sort order.** View, status, type, resolution, search and sort column are saved on your account. Opening Tickets from the menu (or on another device) shows the list as you left it. The page number is not remembered.
+- A **Reset** button next to the filters goes back to active tickets with the default sort order. It is only shown when something differs from the default.
+
 ## 1.01
 
 - **Delete categories.** Administration → Categories has a Delete button on every row. A dialog shows how many tickets have the category and lets you choose which category they get instead, or no category. Tickets that already have the target category keep it once, the main category follows the move, and every changed ticket gets a line in its history. API tokens that created tickets in the deleted category use the new one.
