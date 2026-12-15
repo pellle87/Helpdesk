@@ -62,8 +62,14 @@ class M365Login
         $state = bin2hex(random_bytes(16));
         $nonce = bin2hex(random_bytes(16));
 
-        $_SESSION['m365_state'] = $state;
-        $_SESSION['m365_nonce'] = $nonce;
+        // PKCE (RFC 7636): en slumpad kod per inloggning. Microsoft får bara dess
+        // SHA-256-hash nu, och koden själv när token hämtas. En inloggningskod som
+        // fångas upp eller smugglas in i någon annans inloggning går då inte att använda.
+        $verifier = self::base64Url(random_bytes(32));
+
+        $_SESSION['m365_state']    = $state;
+        $_SESSION['m365_nonce']    = $nonce;
+        $_SESSION['m365_verifier'] = $verifier;
 
         return self::endpoint('authorize') . '?' . http_build_query([
             'client_id'     => config('m365.client_id'),
@@ -71,10 +77,20 @@ class M365Login
             'redirect_uri'  => self::redirectUri(),
             'response_mode' => 'query',
             'scope'         => 'openid profile email',
-            'state'         => $state,
-            'nonce'         => $nonce,
-            'prompt'        => 'select_account',
+            'state'                 => $state,
+            'nonce'                 => $nonce,
+            'code_challenge'        => self::base64Url(hash('sha256', $verifier, true)),
+            'code_challenge_method' => 'S256',
+            'prompt'                => 'select_account',
         ]);
+    }
+
+    /**
+     * Base64url utan utfyllnad (RFC 7636, avsnitt 4).
+     */
+    private static function base64Url(string $bytes): string
+    {
+        return rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
     }
 
     /**
@@ -86,12 +102,17 @@ class M365Login
             throw new RuntimeException(t('Microsoft returnerade ett fel: ') . ($query['error_description'] ?? $query['error']));
         }
 
-        $state = $_SESSION['m365_state'] ?? '';
-        $nonce = $_SESSION['m365_nonce'] ?? '';
-        unset($_SESSION['m365_state'], $_SESSION['m365_nonce']);
+        $state    = $_SESSION['m365_state'] ?? '';
+        $nonce    = $_SESSION['m365_nonce'] ?? '';
+        $verifier = $_SESSION['m365_verifier'] ?? '';
+        unset($_SESSION['m365_state'], $_SESSION['m365_nonce'], $_SESSION['m365_verifier']);
 
         if ($state === '' || !hash_equals($state, (string) ($query['state'] ?? ''))) {
             throw new RuntimeException(t('Ogiltigt state. Försök logga in igen.'));
+        }
+
+        if ($verifier === '') {
+            throw new RuntimeException(t('Inloggningen har gått ut. Försök logga in igen.'));
         }
 
         if (empty($query['code'])) {
@@ -105,6 +126,7 @@ class M365Login
             'code'          => $query['code'],
             'redirect_uri'  => self::redirectUri(),
             'scope'         => 'openid profile email',
+            'code_verifier' => $verifier,
         ]);
 
         if ($response['status'] !== 200 || empty($response['json']['id_token'])) {

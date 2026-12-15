@@ -1331,6 +1331,8 @@ return [
         => 'Sign-in started from the IdP is not allowed. Sign in from here instead.',
     'Inloggningar'
         => 'Sessions',
+    'Inloggningen har gått ut. Försök logga in igen.'
+        => 'The sign-in has expired. Please sign in again.',
     'Inloggningen hör inte till en förfrågan härifrån. Försök igen.'
         => 'The sign-in does not belong to a request from here. Please try again.',
     'Inloggningen till brevlådan misslyckades. Kontrollera användarnamn och lösenord.'

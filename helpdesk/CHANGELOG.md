@@ -2,6 +2,10 @@
 
 Release notes are written in English from 0.58 (older entries are in Swedish).
 
+## 1.03
+
+- **PKCE for Microsoft 365 sign-in.** The OpenID Connect sign-in now uses PKCE with S256 (RFC 7636), as recommended by RFC 9700 also for confidential clients. A random code verifier is created for every sign-in and kept in the session; Microsoft only gets its SHA-256 hash, and the verifier itself is sent when the code is exchanged for a token. An intercepted or injected authorization code can therefore not be used. This works alongside the existing state, nonce and client secret checks. No change is needed in Entra ID.
+
 ## 1.02
 
 - **The ticket list remembers your filters and sort order.** View, status, type, resolution, search and sort column are saved on your account. Opening Tickets from the menu (or on another device) shows the list as you left it. The page number is not remembered.
